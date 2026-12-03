@@ -18,6 +18,35 @@ Mỗi tác vụ thực thi phải có một entry theo cấu trúc:
 
 ---
 
+## [LOG-011] Làm mới cache thực đơn sau commit (`T2.4`)
+
+- **Timestamp:** 2026-12-04 01:59 → 02:06 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `4fcb66b` (nhánh `feat/tv2-menu-cache-aside`)
+- **Request:** TV2 duyệt kế hoạch `T2.4`.
+- **Design Decisions:** Listener `@TransactionalEventListener(AFTER_COMMIT)` ở `platform/cache`: `MenuChangedEvent` → tăng version; `StockChangedEvent` → xóa key tồn kho. Chạy đồng bộ, lỗi Redis chỉ cảnh báo. Không sửa nơi phát event.
+- **Planned / Changed Files:** `MenuCacheInvalidationListener` `[NEW]`, `MenuCacheInvalidationTest` `[NEW]`, `MenuCacheRedisTest`, 3 file log.
+- **Verification:** `./mvnw test`: `Tests run: 116, Failures: 0, Errors: 0, Skipped: 0`. Chưa kiểm thử end-to-end toàn ứng dụng với MySQL và Redis thật cùng lúc (`T2.6`), chưa đo tải.
+
+---
+
+## [LOG-010] Cache-Aside cho đọc thực đơn (`T2.3`)
+
+- **Timestamp:** %Y-%m-%d %H:%M → 01:54 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `42e6aea` (nhánh `feat/tv2-menu-cache-aside`)
+- **Request:** TV2 duyệt kế hoạch `T2.3`, gồm tải image `redis:7-alpine` cho test.
+- **Design Decisions:**
+  - Đọc `ver` trước DB; `-1` thì request đó không dùng cache.
+  - `stock:all` luôn chứa toàn bộ món đang bán; map thiếu id thì đọc lại DB, vẫn thiếu thì bỏ món.
+  - Kiểm tra danh mục chỉ khi miss; không cache 404.
+  - Lettuce từ chối lệnh khi mất kết nối và giới hạn thời gian kết nối (khi bật cache).
+  - Không khóa chống stampede, không cache tìm kiếm.
+- **Planned / Changed Files:** `MenuQueryService`, `FoodRepository`, `RedisCacheConfiguration`, `MenuQueryServiceTest`, `MenuCacheRedisTest` `[NEW]`, `docs/phase2-improvements.md`, 3 file log.
+- **Verification:** `./mvnw test`: `Tests run: 114, Failures: 0, Errors: 0, Skipped: 0` (MySQL & `redis:7-alpine` Testcontainers). Lần chạy đầu lỗi 2 lớp khi máy đang tải nặng (container khác chạy lặp): MySQL không khởi động kịp, và `MenuCacheRedisTest` đo trước khi Redis kết nối xong (đã sửa test). Chưa chạy `scripts/test-endpoints.py`, chưa đo tải.
+
+---
+
 ## [LOG-009] Sửa khung Redis (`T2.1`), version cho key chi tiết món (`C2`), tách `MenuQueryService` (`T2.2`)
 
 - **Timestamp:** 2026-12-04 00:31 → 00:40 (+07:00)

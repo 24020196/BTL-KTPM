@@ -33,6 +33,15 @@ public interface FoodRepository extends JpaRepository<Food, Long> {
             order by f.id""")
     List<Food> searchActive(String keyword, Long categoryId);
 
+    /** Tồn kho của toàn bộ món đang bán, dùng nạp byteme:menu:stock:all. */
+    @Query("select f.id as id, f.stockQuantity as stockQuantity from Food f where f.status = 'ACTIVE'")
+    List<StockRow> findActiveStock();
+
+    interface StockRow {
+        Long getId();
+        Integer getStockQuantity();
+    }
+
     boolean existsByName(String name);
     boolean existsByNameAndIdNot(String name, Long id);
 }

@@ -113,8 +113,8 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 - **`config/SecurityConfiguration.java`**:
   - `publicAuth` (`@Order(1)`): áp dụng cho `/api/auth/register`, `/api/auth/token`, gắn `LoginIpFilter` trước `UsernamePasswordAuthenticationFilter`.
   - `protectedApi` (`@Order(2)`): Stateless OAuth2 Resource Server JWT (`RS256`), public routes (`/error`, `/openapi.yaml`, `/swagger-ui*`, `/v3/api-docs/swagger-config`, `/actuator/health/**`, `GET /api/foods/**`), RBAC theo role (`ADMIN` quản lý `foods`, `CUSTOMER` dùng `cart` & tạo/hủy `orders`, `EMPLOYEE` confirm/update status, `CUSTOMER`/`EMPLOYEE` đọc `orders`), custom JSON `401` (`UNAUTHENTICATED`) & `403` (`FORBIDDEN`).
-- **`platform/config/` (`AdapterConfiguration`, `RedisCacheConfiguration`, `JacksonOrderResponseCodec`):** `AdapterConfiguration` nạp cặp khóa RSA, `Clock`, `PasswordHasher`, `TokenIssuer`, `JwtDecoder`, `LoginRateLimiter`; `RedisCacheConfiguration` cấu hình `RedisTemplate<String, Object>` (`StringRedisSerializer` + `GenericJackson2JsonRedisSerializer`, đọc số thập phân thành `BigDecimal`), kích hoạt `RetryPolicyProperties` và bean `MenuCachePort` (`RedisMenuCacheAdapter` khi `byteme.cache.enabled=true`, `NoOpMenuCacheAdapter` khi tắt/không đặt; chọn theo property); `JacksonOrderResponseCodec` triển khai `OrderResponseCodec` tuần tự hóa `OrderDto` cho replay idempotency.
-- **`platform/cache/` & `platform/resilience/`:** `RedisMenuCacheAdapter` (fail-fast fallback về MySQL khi Redis lỗi, không chạy retry loop; version `-1` = bỏ qua cache metadata), `NoOpMenuCacheAdapter`, `RetryPolicyProperties` (`byteme.retry.*`).
+- **`platform/config/` (`AdapterConfiguration`, `RedisCacheConfiguration`, `JacksonOrderResponseCodec`):** `AdapterConfiguration` nạp cặp khóa RSA, `Clock`, `PasswordHasher`, `TokenIssuer`, `JwtDecoder`, `LoginRateLimiter`; `RedisCacheConfiguration` cấu hình `RedisTemplate<String, Object>` (`StringRedisSerializer` + `GenericJackson2JsonRedisSerializer`, đọc số thập phân thành `BigDecimal`; khi bật cache, Lettuce từ chối lệnh lúc mất kết nối, connect timeout `500ms`), kích hoạt `RetryPolicyProperties` và bean `MenuCachePort` (`RedisMenuCacheAdapter` khi `byteme.cache.enabled=true`, `NoOpMenuCacheAdapter` khi tắt/không đặt; chọn theo property); `JacksonOrderResponseCodec` triển khai `OrderResponseCodec` tuần tự hóa `OrderDto` cho replay idempotency.
+- **`platform/cache/` & `platform/resilience/`:** `RedisMenuCacheAdapter` (fail-fast fallback về MySQL khi Redis lỗi, không chạy retry loop; version `-1` = bỏ qua cache metadata), `NoOpMenuCacheAdapter`, `RetryPolicyProperties` (`byteme.retry.*`). `MenuCacheInvalidationListener` (`AFTER_COMMIT`): `MenuChangedEvent` → tăng version, `StockChangedEvent` → xóa key tồn kho.
 - **`platform/security/`:**
   - `BCryptPasswordHasher`: Giới hạn mật khẩu ≤ 72 byte UTF-8.
   - `LocalRsaTokenIssuer`: Ký JWT RS256 (khóa ≥ 2048 bit, TTL mặc định 5400s).
@@ -147,7 +147,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
   - `RegisterService`: Validate `fullName`/`email`/`phone` (nội địa 10 số hoặc `+...`), `password` (8–72 byte UTF-8 khớp `confirmPassword`), check trùng, hash BCrypt, tạo `CUSTOMER` `ACTIVE`.
   - `LoginService`: Tạo `dummyHash` một lần trong constructor và luôn gọi `passwords.matches(...)` kể cả khi email không tồn tại (chống timing attack), kiểm tra `ACTIVE`, cấp `AccessToken` RS256.
 - **`IdempotencyService`**: Chuẩn hóa `Idempotency-Key` (tùy chọn mặc định `byteme.idempotency.required=false`, TTL `24h`), băm SHA-256 (`CreateOrderRequest` + `cart_revision`), `claimCheckout` (`insertIgnore` + `findForUpdate`), `completeCheckout`, trả `409 IDEMPOTENCY_CONFLICT` / `409 CONCURRENT_UPDATE`.
-- **`MenuQueryService`** (query side, chỉ đọc, chưa cache): `getActiveFoods`, `getFoodById`.
+- **`MenuQueryService`** (query side, chỉ đọc, Cache-Aside): `getActiveFoods`, `getFoodById`; TTL metadata `60s` + jitter, tồn kho `3s`; version `-1` thì bỏ qua cache. `FoodRepository.findActiveStock` nạp `stock:all`.
 - **`FoodService`**: `searchFoods`, `createFood`, `updateFood` (khóa `findByIdForUpdate`), `deleteFood` (`findByIdForUpdate`, soft delete `INACTIVE`), `reserveStock`/`releaseStock` (`findByIdForUpdate`), phát `MenuChangedEvent` & `StockChangedEvent`.
 - **`CartService`**: `getCart`, `addToCart` (khóa `User → Cart` khi tạo mới, tăng `cart_revision`), `updateCartItem`, `removeCartItem` (tăng `cart_revision`), `getItemsForCheckout` (`findByUserIdForUpdate`), `getCartRevision`, `clearCart` (giữ nguyên `cart_revision`).
 - **`OrderService`**:
@@ -185,7 +185,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 
 ---
 
-## 9. Test Suite (`src/test/java/org/example/` — 17 files + `gatekeeper/src/test/` — 1 file)
+## 9. Test Suite (`src/test/java/org/example/` — 19 files + `gatekeeper/src/test/` — 1 file)
 
 | File Test | Số `@Test` | Phạm vi kiểm thử |
 | :--- | :---: | :--- |
@@ -197,7 +197,9 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | `AuthWebAndServiceTest.java` | 8 | AuthController MockMvc, strict JSON (`AuthJsonAdvice`), Login/Register service |
 | `FoodCartSecurityTest.java` | 9 | Phân quyền RBAC Food & Cart qua MockMvc |
 | `FoodServiceTest.java` | 11 | Nghiệp vụ `FoodService`, stock reserve/release, search |
-| `MenuQueryServiceTest.java` | 2 | Hợp đồng đọc thực đơn của `MenuQueryService` |
+| `MenuQueryServiceTest.java` | 7 | Hợp đồng đọc thực đơn và Cache-Aside với cache giả |
+| `MenuCacheRedisTest.java` | 1 | Cache-Aside trên Redis thật: hit, TTL, fallback |
+| `MenuCacheInvalidationTest.java` | 2 | Evict chỉ sau commit, rollback không đụng cache |
 | `RedisCacheConfigurationTest.java` | 4 | Chọn adapter theo property, giữ scale giá, version lỗi thì bỏ qua cache |
 | `LoginIpFilterTest.java` | 1 | Rate limit IP tại `LoginIpFilter` (`429`) |
 | `RateLimiterTest.java` | 2 | Fixed window quota & reset trên `LoginRateLimiter` |
@@ -221,7 +223,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 
 ---
 
-## 11. Quick File Index (Chỉ mục đầy đủ 149 file dự án)
+## 11. Quick File Index (Chỉ mục đầy đủ 152 file dự án)
 
 ### 11.1. Cấu hình gốc & Build/Deploy (6 file)
 
@@ -234,7 +236,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | 5 | `.gitignore` | Loại trừ build, `.env`, `.local/`, `.venv/`, `kaggle/dataset/` |
 | 6 | `.dockerignore` | Loại trừ `.git`, `target`, `.env`, `.local`, `.venv` khỏi Docker context |
 
-### 11.2. Mã nguồn chính & Tài nguyên (`src/main/` — 94 file)
+### 11.2. Mã nguồn chính & Tài nguyên (`src/main/` — 95 file)
 
 | STT | Đường dẫn | STT | Đường dẫn |
 | :--- | :--- | :--- | :--- |
@@ -285,8 +287,9 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | 51 | `src/main/java/org/example/entity/OrderType.java` | 98 | `src/main/java/org/example/platform/cache/NoOpMenuCacheAdapter.java` |
 | 52 | `src/main/java/org/example/entity/PaymentMethod.java` | 99 | `src/main/java/org/example/platform/cache/RedisMenuCacheAdapter.java` |
 | 53 | `src/main/java/org/example/entity/User.java` | 99a | `src/main/java/org/example/service/MenuQueryService.java` |
+| 99b | `src/main/java/org/example/platform/cache/MenuCacheInvalidationListener.java` | | |
 
-### 11.3. Bộ kiểm thử (`src/test/` — 17 file)
+### 11.3. Bộ kiểm thử (`src/test/` — 19 file)
 
 | STT | Đường dẫn | STT | Đường dẫn |
 | :--- | :--- | :--- | :--- |
@@ -299,6 +302,8 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | 106 | `src/test/java/org/example/FoodCartSecurityTest.java` | 114 | `src/test/java/org/example/TestAuthKeys.java` |
 | 107 | `src/test/java/org/example/FoodServiceTest.java` | 114a | `src/test/java/org/example/MenuQueryServiceTest.java` |
 | 114b | `src/test/java/org/example/RedisCacheConfigurationTest.java` | | |
+| 114c | `src/test/java/org/example/MenuCacheRedisTest.java` | | |
+| 114d | `src/test/java/org/example/MenuCacheInvalidationTest.java` | | |
 
 ### 11.4. Module `gatekeeper/` (7 file)
 

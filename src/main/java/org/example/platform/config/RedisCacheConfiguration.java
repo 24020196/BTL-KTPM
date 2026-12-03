@@ -3,11 +3,15 @@ package org.example.platform.config;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import io.lettuce.core.ClientOptions;
+import io.lettuce.core.SocketOptions;
+import io.lettuce.core.TimeoutOptions;
 import org.example.platform.cache.NoOpMenuCacheAdapter;
 import org.example.platform.cache.RedisMenuCacheAdapter;
 import org.example.platform.resilience.RetryPolicyProperties;
 import org.example.service.MenuCachePort;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.data.redis.LettuceClientConfigurationBuilderCustomizer;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -16,12 +20,25 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
+import java.time.Duration;
+
 /**
  * Configures Redis serialization and the MenuCachePort adapter with fail-fast fallback.
  */
 @Configuration
 @EnableConfigurationProperties(RetryPolicyProperties.class)
 public class RedisCacheConfiguration {
+
+    /** Mất kết nối thì báo lỗi ngay thay vì xếp hàng chờ, để đường đọc quay về MySQL sớm. */
+    @Bean
+    @ConditionalOnProperty(prefix = "byteme.cache", name = "enabled", havingValue = "true")
+    LettuceClientConfigurationBuilderCustomizer failFastLettuceOptions() {
+        return builder -> builder.clientOptions(ClientOptions.builder()
+                .disconnectedBehavior(ClientOptions.DisconnectedBehavior.REJECT_COMMANDS)
+                .socketOptions(SocketOptions.builder().connectTimeout(Duration.ofMillis(500)).build())
+                .timeoutOptions(TimeoutOptions.enabled())
+                .build());
+    }
 
     @Bean
     @ConditionalOnProperty(prefix = "byteme.cache", name = "enabled", havingValue = "true")
