@@ -59,7 +59,7 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
 
 - [ ] **`C1`** *(Owner: TV1 & TV2 | Depends on: `—` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Chốt Hợp đồng Schema không thêm Flyway — giữ `ddl-auto: none`, cập nhật đồng bộ `src/main/resources/db/schema.sql` cùng 2 script `src/main/resources/db/upgrades/01_p2_order_concurrency_idempotency.sql` & `02_p2_menu_query_indexes.sql`, bảo đảm `DatabaseDesignTests` & `seed.sql` pass.
   - **Evidence:** —
-- [ ] **`C2`** *(Owner: TV2, TV3 & TV4 | Depends on: `—` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Chốt Hợp đồng Redis Keys (`byteme:menu:meta:version`, `byteme:menu:meta:v{ver}:all`, `byteme:menu:meta:v{ver}:cat:{id}`, `byteme:menu:meta:v{ver}:detail:{foodId}`, `byteme:menu:stock:all`, `byteme:menu:stock:{foodId}`, `byteme:rl:ip:{route}:{ip}`, `byteme:rl:email:{hash}`).
+- [ ] **`C2`** *(Owner: TV2, TV3 & TV4 | Depends on: `—` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Chốt Hợp đồng Redis Keys (`byteme:menu:meta:version`, `byteme:menu:meta:v{ver}:all`, `byteme:menu:meta:v{ver}:cat:{id}`, `byteme:menu:meta:detail:{foodId}`, `byteme:menu:stock:all`, `byteme:menu:stock:{foodId}`, `byteme:rl:ip:{route}:{ip}`, `byteme:rl:email:{hash}`).
   - **Evidence:** —
 - [ ] **`C3`** *(Owner: TV1, TV2 & TV3 | Depends on: `—` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Chốt Hợp đồng Domain Events thuần Java (`MenuChangedEvent`, `StockChangedEvent`, listener `AFTER_COMMIT`) & Extended HTTP Errors (`409` `INSUFFICIENT_STOCK`/`FOOD_UNAVAILABLE`/`CONCURRENT_UPDATE`/`IDEMPOTENCY_CONFLICT`; `429` `LOGIN_RATE_LIMITED`/`REGISTER_RATE_LIMITED`/`EDGE_RATE_LIMITED`; `503` `AUTH_BUSY`/`SERVICE_OVERLOADED`).
   - **Evidence:** —
@@ -76,14 +76,14 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
 
 ## Giai đoạn 2 — Tuần 2: Triển khai Lõi theo Thứ tự Phụ thuộc `TV1 → TV2 → TV3 → TV4` (15 mục)
 
-> **Cổng chuyển pha (Gate 2 → 3):** Bốn track làm song song, ai xong trước merge trước (sau PR dùng chung `C3`), miễn `./mvnw test` xanh. Thứ tự liệt kê chỉ là gợi ý.
+> **Cổng chuyển pha (Gate 2 → 3 / Merge Order):** Thực hiện và merge theo đúng trình tự `TV1` (khóa/idempotency/events) → `TV2` (CQRS/cache/indexes) → `TV3` (bulkhead/rate limit/load shedding) → `TV4` (gatekeeper filters & compose isolation).
 
 ### Bước 2A — Track TV1: Lõi Đặt hàng Đồng thời & Events (`feat/tv1-order-concurrency`)
 - [ ] **`T1.1`** *(Owner: TV1 | Depends on: `C1`, `C4` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Bổ sung khóa `PESSIMISTIC_WRITE` (`@Lock` / `SELECT ... FOR UPDATE`) trong repository cho `Food`, `Cart`, `Order` (bao gồm cả `updateFood`, `deleteFood`, thao tác giỏ hàng, `cancel`, `confirm`, `updateStatus`).
   - **Evidence:** —
 - [ ] **`T1.2`** *(Owner: TV1 | Depends on: `T1.1` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Chuẩn hóa **Lock Ordering** (`Idempotency → User → Cart → Order → Food` theo `id` tăng dần) và lấy X-lock `Food` trước khi insert `order_items` để chống deadlock InnoDB FK.
   - **Evidence:** —
-- [ ] **`T1.3`** *(Owner: TV1 | Depends on: `C1`, `T1.2` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Triển khai `Idempotency-Key` (`idempotency_keys` với `UNIQUE(user_id, operation, idempotency_key)` + `request_hash` chỉ gồm payload, replay response khi trùng hợp lệ, trả `409 IDEMPOTENCY_CONFLICT` khi sai payload).
+- [ ] **`T1.3`** *(Owner: TV1 | Depends on: `C1`, `T1.2` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Triển khai `Idempotency-Key` (`idempotency_keys` với `UNIQUE(user_id, operation, idempotency_key)` + `request_hash` gồm payload & `cart_revision`, replay response khi trùng hợp lệ, trả `409 IDEMPOTENCY_CONFLICT` khi sai payload).
   - **Evidence:** —
 - [ ] **`T1.4`** *(Owner: TV1 | Depends on: `C3`, `T1.1` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Phát Domain Events `MenuChangedEvent` & `StockChangedEvent` tại điểm kết thúc nghiệp vụ ghi trong `FoodService` / `OrderService` (phối hợp TV2).
   - **Evidence:** —
@@ -93,17 +93,17 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
   - **Evidence:** —
 - [ ] **`T2.3`** *(Owner: TV2 | Depends on: `T2.1`, `T2.2` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Triển khai **Cache-Aside** (`getActiveFoods`, `getFoodById`) với TTL `60s` + jitter cho `MenuItemView`, TTL `2–5s` cho `stock`, fallback fail-fast có giới hạn về MySQL khi Redis mất kết nối (không chạy retry loop).
   - **Evidence:** —
-- [ ] **`T2.4`** *(Owner: TV2 | Depends on: `C3`, `T2.3` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Triển khai listener `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)` xử lý `MenuChangedEvent` (`INCR meta version`) và `StockChangedEvent` (`DEL stock`).
+- [ ] **`T2.4`** *(Owner: TV2 | Depends on: `C3`, `T1.4`, `T2.3` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Triển khai listener `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)` xử lý `MenuChangedEvent` (`DEL meta detail` + `INCR meta version`) và `StockChangedEvent` (`DEL stock`).
   - **Evidence:** —
 - [ ] **`T2.5`** *(Owner: TV2 | Depends on: `C1`, `T2.2` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Tách query `FoodRepository` có/không `categoryId`, thêm composite indexes `idx_foods_status_category_id`, `idx_foods_status_id`, `idx_orders_status_type_created_id`, `idx_orders_user_created_id` (`02_p2_menu_query_indexes.sql` + `schema.sql`) và đo `EXPLAIN ANALYZE`.
   - **Evidence:** —
 
 ### Bước 2C — Track TV3: Bulkhead, Rate Limiting & Load Shedding (`feat/tv3-auth-bulkhead-k6`)
-- [ ] **`T3.1`** *(Owner: TV3 | Depends on: `C4` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Cài đặt GoF Decorator **`BulkheadPasswordHasher`** dùng `Semaphore` (`finally release()`), nối vào `AdapterConfiguration.passwordHasher(...)` với `${AUTH_BCRYPT_MAX_CONCURRENT:2}` (nhỏ hơn số vCPU), `tryAcquire(maxWait)` chờ ngắn.
+- [ ] **`T3.1`** *(Owner: TV3 | Depends on: `C4` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Cài đặt GoF Decorator **`BulkheadPasswordHasher`** dùng `Semaphore` (`tryAcquire()` non-blocking, `finally release()`), nối vào `AdapterConfiguration.passwordHasher(...)` với `${AUTH_BCRYPT_MAX_CONCURRENT:8}`.
   - **Evidence:** —
 - [ ] **`T3.2`** *(Owner: TV3 | Depends on: `C3`, `T3.1` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Ánh xạ `AuthenticationCapacityExceeded` sang **`503 Service Unavailable`** (`AUTH_BUSY`, `Cache-Control: no-store`, `Retry-After`) trong `AuthErrors` và tầng filter.
   - **Evidence:** —
-- [ ] **`T3.3`** *(Owner: TV3 | Depends on: `C2` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Mở rộng `LoginIpFilter` + `LoginRateLimiter` bao phủ thêm `POST /api/auth/register` (`REGISTER_RATE_LIMITED`); làm in-memory trước, chuyển sang Redis shared quota khi `T2.1` xong; xử lý trusted `X-Forwarded-For` từ Gatekeeper.
+- [ ] **`T3.3`** *(Owner: TV3 | Depends on: `C2`, `T2.1` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Mở rộng `LoginIpFilter` + `LoginRateLimiter` bao phủ thêm `POST /api/auth/register` (`REGISTER_RATE_LIMITED`); hỗ trợ Redis shared quota; xử lý trusted `X-Forwarded-For` từ Gatekeeper.
   - **Evidence:** —
 - [ ] **`T3.4`** *(Owner: TV3 | Depends on: `T3.1`, `T3.3` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Thêm Micrometer metrics theo dõi `auth.bcrypt.active`, `auth.bcrypt.rejected.503`, `auth.rate_limit.429` qua `/actuator/metrics`.
   - **Evidence:** —
