@@ -1,6 +1,6 @@
 # Nhật ký Thay đổi (Changelog) — Dự án ByteMe (KTPM)
 
-> [← Quay lại README chính](../../README.md) | [Xem Bản đồ Mã nguồn (`codebase-log.md`)](./codebase-log.md)
+> [← Quay lại README chính](../../README.md) | [Xem Bản đồ Mã nguồn (`codebase-log.md`)](./codebase-log.md) | [Xem Workload Checklist (`workload-checklist.md`)](./workload-checklist.md)
 
 Tài liệu này ghi nhận mọi thay đổi quan trọng về mã nguồn, cấu hình, schema CSDL, kiểm thử và tài liệu của dự án **ByteMe** (`org.example`) theo quy trình 5 bước bắt buộc trong [`AGENTS.md`](../../AGENTS.md).
 
@@ -15,6 +15,35 @@ Mỗi tác vụ thực thi phải có một entry theo cấu trúc:
 - **Planned / Changed Files**: Danh sách file dự kiến và thực tế thay đổi (`[NEW]`, `[MODIFY]`, `[DELETE]`)
 - **Summary of Changes**: Tóm tắt nội dung thực hiện (cập nhật khi `DONE`)
 - **Verification**: Lệnh kiểm chứng và kết quả thực tế (cập nhật khi `DONE`)
+
+---
+
+## [LOG-004] Tạo docs/logs/workload-checklist.md & Bổ sung Rule Agent Đọc/Ghi Checklist
+
+- **Timestamp:** 2026-12-03 16:58 → 17:00 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `5830aef` (`docs: add Azure Retry Pattern and k6 Retry Workload owned by TV1`)
+- **Request:** Tạo `docs/logs/workload-checklist.md` đồng bộ toàn bộ hạng mục Phase 2 và bổ sung quy tắc bắt buộc AI Agent phải đọc và ghi cập nhật checklist vào `AGENTS.md` và `GEMINI.md`.
+- **Design Decisions:**
+  - Tên file chuẩn `docs/logs/workload-checklist.md`, bao phủ 36 hạng mục Phase 2 từ `docs/phase2-improvements.md` (`C1–C5`, `T1.1–T1.7`, `T2.1–T2.6`, `T3.1–T3.6`, `T4.1–T4.6`, `V1–V6`).
+  - Định dạng checkbox `- [ ]` / `- [x]` kèm metadata (`Owner`, `Status`: `TODO`/`IN_PROGRESS`/`DONE`/`BLOCKED`, `LOG-xxx`, `Updated`, dòng con `Evidence`) và bảng `Progress Summary`.
+  - Tích hợp quy tắc vào `AGENTS.md` & `GEMINI.md` tại Bước 1 (đọc checklist), Bước 4 (đánh dấu `IN_PROGRESS` nếu thuộc mã việc checklist) và Bước 5 (tick `[x]`/`DONE` + ghi `Evidence` + cập nhật `Progress Summary` sau khi verify).
+- **Planned / Changed Files:**
+  - `[MODIFY]` `docs/logs/changelog.md`
+  - `[NEW]` `docs/logs/workload-checklist.md`
+  - `[MODIFY]` `AGENTS.md`
+  - `[MODIFY]` `GEMINI.md`
+  - `[MODIFY]` `docs/logs/codebase-log.md`
+  - `[MODIFY]` `docs/phase2-improvements.md`
+- **Summary of Changes:**
+  - Tạo `docs/logs/workload-checklist.md` với bảng tổng quan tiến độ (`0 / 36`), quy ước cập nhật bắt buộc cho AI Agent, và 36 hạng mục chi tiết gồm `C1–C5` (Shared Contracts), `T1.1–T1.7` (TV1), `T2.1–T2.6` (TV2), `T3.1–T3.6` (TV3), `T4.1–T4.6` (TV4), `V1–V6` (KPI nghiệm thu Phase 2).
+  - Cập nhật `AGENTS.md` (Bước 1, Bước 4, Bước 5) và `GEMINI.md` (Bước 1, Bước 4, Bước 5) bắt buộc đọc `docs/logs/workload-checklist.md` trước khi làm, đánh dấu `IN_PROGRESS` khi bắt đầu và chỉ tick `[x]` / `DONE` kèm `LOG-xxx`, ngày và `Evidence` sau khi chạy verify.
+  - Đồng bộ liên kết điều hướng và chỉ mục file (`118` → `119` file, `docs/` `9` → `10` file) trong `docs/logs/codebase-log.md`, `docs/logs/changelog.md` và `docs/phase2-improvements.md`.
+- **Verification:**
+  - Kiểm tra 36 mã hạng mục trong `docs/logs/workload-checklist.md`: `Checklist IDs -> Checked: 36 Missing: 0`.
+  - Kiểm tra quy tắc trong rule files: `AGENTS.md refs: 3 bytes: 6201`; `GEMINI.md refs: 3 bytes: 1187` (`< 24,000` bytes).
+  - Kiểm tra đồng bộ tài liệu: `codebase-log has 119 & checklist: True`; `phase2-improvements has checklist: True`.
+  - Kiểm tra `git status -u -s`: chỉ thay đổi/tạo 6 file dự kiến (`AGENTS.md`, `GEMINI.md`, `docs/logs/changelog.md`, `docs/logs/codebase-log.md`, `docs/phase2-improvements.md`, `docs/logs/workload-checklist.md`).
 
 ---
 

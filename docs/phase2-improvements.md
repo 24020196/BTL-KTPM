@@ -1,6 +1,6 @@
 # Kế hoạch Triển khai Phase 2 — Dự án ByteMe (`org.example`, Nhóm 4 Thành viên)
 
-> [← Quay lại README chính](../README.md) | [Xem Codebase Log](./logs/codebase-log.md) | [Nghiên cứu Design Patterns](./design-pattern-research.md) | [Baseline k6 Phase 1](../kaggle/results/phase1-baseline/README.md)
+> [← Quay lại README chính](../README.md) | [Xem Codebase Log](./logs/codebase-log.md) | [Xem Workload Checklist](./logs/workload-checklist.md) | [Nghiên cứu Design Patterns](./design-pattern-research.md) | [Baseline k6 Phase 1](../kaggle/results/phase1-baseline/README.md)
 
 ## Mục lục
 
@@ -346,7 +346,7 @@ flowchart LR
 ```
 
 - **Thứ tự merge lên `develop` tại Tuần 3:** `TV1` (`01_p2_*` + `schema.sql` + Events) → `TV2` (`02_p2_*` + Cache-Aside `AFTER_COMMIT`) → `TV3` (Bulkhead + RateLimit + `503` + k6 script) → `TV4` (Gatekeeper `gatekeeper.jar` + `compose.yaml` + Kaggle run).
-- **Quy tắc bắt buộc trên mọi PR (theo [`AGENTS.md`](../AGENTS.md)):** Pass `./mvnw test` (gồm `ArchitectureTest` và `DatabaseDesignTests`), cập nhật `docs/logs/changelog.md` và `docs/logs/codebase-log.md`.
+- **Quy tắc bắt buộc trên mọi PR (theo [`AGENTS.md`](../AGENTS.md)):** Pass `./mvnw test` (gồm `ArchitectureTest` và `DatabaseDesignTests`), cập nhật `docs/logs/changelog.md`, `docs/logs/codebase-log.md` và tick hoàn thành kèm bằng chứng trong `docs/logs/workload-checklist.md`.
 
 ---
 
