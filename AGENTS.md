@@ -1,4 +1,4 @@
-# AGENTS.md — Quy tắc Vận hành Bắt buộc cho AI Agent (Dự án KTPM)
+# AGENTS.md — Quy tắc Vận hành Bắt buộc cho AI Agent (Dự án ByteMe / KTPM)
 
 ## 1. Phạm vi áp dụng
 - **Bắt buộc tuyệt đối** cho mọi yêu cầu có chỉnh sửa file, viết/sửa mã nguồn, thay đổi cấu hình, migration, test hoặc chạy lệnh gây thay đổi trạng thái.
@@ -35,8 +35,8 @@ Mọi tác vụ có chỉnh sửa/thực thi **PHẢI** đi qua đúng 5 bước
   1. Cập nhật entry tương ứng trong `docs/logs/changelog.md` từ `IN_PROGRESS` sang `DONE` (hoặc `ROLLED_BACK` nếu phải hoàn tác), ghi rõ các file thực tế đã sửa và kết quả kiểm thử.
   2. Cập nhật `docs/logs/codebase-log.md` đồng bộ cho mọi file, class, method, endpoint, migration, test hoặc cấu hình được thêm, sửa hoặc xóa.
 
-## 3. Quy tắc Kỹ thuật & Bảo mật đặc thù dự án KTPM
-- **Bảo mật bí mật**: Tuyệt đối không đọc, in ra hoặc ghi nội dung file `.env` vào tài liệu/log. Chỉ tham chiếu tên biến từ `.env.example`, `application.yaml`, `docker-compose.yml`.
-- **Database & Flyway**: Hibernate dùng `ddl-auto: validate`. Không chỉnh sửa các file migration Flyway đã chạy (`V1__...`, `V2__...`); mọi thay đổi schema phải tạo file migration mới `V{n}__mo_ta.sql`.
-- **Tính toàn vẹn giao dịch & Concurrency**: Bảo toàn `@Transactional`, khóa bi quan `PESSIMISTIC_WRITE` kèm sắp xếp `productCode` tăng dần (chống deadlock/overselling), và khóa lạc quan `@Version` (trả `409 Conflict`).
-- **Kiểm thử bắt buộc**: Khi thay đổi logic Controller/Service/Repository/Entity/Security, bắt buộc chạy test tương ứng (bao gồm các bài test trong `src/test/java/com/test/ktpm/Concurrency/`) trước khi đánh dấu `DONE`.
+## 3. Quy tắc Kỹ thuật & Bảo mật đặc thù dự án ByteMe (`org.example`)
+- **Bảo mật bí mật & Khóa RSA**: Tuyệt đối không đọc, in ra hoặc ghi nội dung `.env`, `.local/private.pem`, `.local/public.pem`, `.local/docker-keys/` vào tài liệu/log. Chỉ tham chiếu tên biến/đường dẫn từ `.env.example`, `compose.yaml`, `application.yml` và `scripts/`.
+- **Kiến trúc phân tầng & ArchUnit (`ArchitectureTest`)**: Tầng nghiệp vụ (`org.example.service`) tuyệt đối không import web/HTTP (`org.springframework.web`, `org.springframework.http`, `jakarta.servlet`) hay thư viện DB/ORM (`org.springframework.data`, `org.springframework.jdbc`, `org.springframework.orm`, `jakarta.persistence`, `org.hibernate`, `java.sql`) và không gọi trực tiếp method của `JpaRepository` (`flush`, `saveAndFlush`). Controller không gọi thẳng Repository.
+- **Database Schema & Múi giờ**: Hiện tại Hibernate dùng `ddl-auto: none` và khởi tạo qua `src/main/resources/db/schema.sql` (`CREATE TABLE IF NOT EXISTS`). Giữ nguyên múi giờ UTC (`+00:00`) và kiểu `DECIMAL(15,2)` cho tiền tệ; mọi thay đổi bảng/cột/index ở Phase 2 phải cập nhật đồng bộ `schema.sql` kèm script migration rõ ràng.
+- **Tính toàn vẹn giao dịch & Kiểm thử bắt buộc**: Bảo toàn `@Transactional` ranh giới ngoài cùng cho checkout/hủy đơn (tuyệt đối không chuyển trừ kho sang `REQUIRES_NEW` làm vỡ tính nguyên tử). Khi thay đổi mã Java/cấu hình, bắt buộc chạy `./mvnw test` (hoặc `./mvnw test -Dtest="!*IntegrationTest,!DatabaseDesignTests"` khi không có Docker, và full `./mvnw test` với Testcontainers khi có Docker) — bắt buộc pass `ArchitectureTest` và các bài test đồng thời/bảo mật liên quan trước khi đánh dấu `DONE`.
