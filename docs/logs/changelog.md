@@ -18,6 +18,32 @@ Mỗi tác vụ thực thi phải có một entry theo cấu trúc:
 
 ---
 
+## [LOG-003] Bổ sung Azure Retry Pattern & k6 Retry Workload vào Kế hoạch Phase 2
+
+- **Timestamp:** 2026-12-03 16:46 → 16:48 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `ce63e5a` (`docs: refine Phase 2 plan for ByteMe infra and rebalance 4-member tasks`)
+- **Request:** Bổ sung thiết kế **Retry Pattern** và **k6 Retry Workload** chuẩn [Microsoft Azure Architecture — Retry Pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/retry) vào [docs/phase2-improvements.md](../phase2-improvements.md), giao **TV1** làm chủ sở hữu chính.
+- **Design Decisions:**
+  - **Phạm vi thực hiện:** Cập nhật tài liệu kế hoạch `docs/phase2-improvements.md` và `docs/logs/changelog.md` (chưa viết code Java).
+  - **Kiến trúc Retry 3 tầng chống Nested Retries:** (1) Backend DB Transient Retry (`TransientRetryExecutor` ngoài `@Transactional` cho InnoDB deadlock/lock timeout/Optimistic conflict, `maxAttempts = 3`, `Exponential Backoff + Full Jitter`, `Retry Budget`, JPA/JDBC fail-fast bên dưới); (2) Gatekeeper chỉ retry lỗi kết nối `502`/`504` tối đa `1–2` lần cho `GET` và `POST /api/orders` có `Idempotency-Key`, `Cancel` ngay với `4xx` và không retry `429`/`503`; (3) Client / k6 Retry Workload tôn trọng `Retry-After` + `Exponential Backoff + Full Jitter` + `Retry Budget <= 20%` chống `Retry Storm`. Redis Cache giữ fail-fast fallback về MySQL.
+  - **Phân công chủ sở hữu:** Giao **TV1** sở hữu toàn bộ Retry Policy chống Nested Retries, `TransientRetryExecutor` + metrics `byteme.retry.*`, unit/integration tests Retry và kịch bản **k6 Retry Workload** (`T1.2`, `T1.6`, `T1.7`); **TV3** tích hợp vào suite k6 mixed-load; **TV4** áp dụng cấu hình non-nested retry trong `gatekeeper/application.yml`.
+- **Planned / Changed Files:**
+  - `[MODIFY]` `docs/logs/changelog.md`
+  - `[MODIFY]` `docs/phase2-improvements.md`
+- **Summary of Changes:**
+  - Cập nhật Mục `2.3` và bổ sung Mục `2.6` (Azure Retry Pattern, sơ đồ `flowchart TD`, 3 chiến lược `Cancel`/`Retry immediately`/`Retry after delay`, `TransientRetryExecutor`, logging `WARN`/`ERROR`, metrics `byteme.retry.*`).
+  - Cập nhật Mục `5.2` (bước 5: Upstream Retry có điều kiện cho Gatekeeper) và bổ sung Hợp đồng `6.5` (Single-Layer Retry Ownership chống Nested Retries).
+  - Cập nhật Phần 7 (`7.1`, `7.2` TV1/TV3/TV4) giao **TV1** sở hữu Retry Policy & k6 Retry Workload (`T1.7`).
+  - Bổ sung KPI Retry Workload (`8.1`) và rủi ro Nested Retries & Retry Storm (`8.2`).
+- **Verification:**
+  - Kiểm tra 15 từ khóa Azure Retry Pattern trong `docs/phase2-improvements.md`: `Checked: 15 Missing: 0`.
+  - Kiểm tra tham chiếu Flyway cũ (`V2_1__`, `V2_2__`, `db/migration/`): `0` kết quả.
+  - Kiểm tra Mermaid: 4 biểu đồ (`flowchart LR`, `flowchart TD`, `flowchart TD`, `flowchart LR`) hợp lệ.
+  - Kiểm tra `git status -u -s`: chỉ thay đổi ` M docs/logs/changelog.md` và ` M docs/phase2-improvements.md`.
+
+---
+
 ## [LOG-002] Tinh chỉnh Kế hoạch Phase 2 khớp hạ tầng ByteMe & tái cân bằng 4 thành viên
 
 - **Timestamp:** 2026-12-03 16:29 → 16:32 (+07:00)
