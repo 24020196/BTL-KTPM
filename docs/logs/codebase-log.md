@@ -1,6 +1,6 @@
 # Codebase Log — Dự án ByteMe (`org.example`)
 
-> [← Quay lại README chính](../../README.md) | [Xem Nhật ký Thay đổi (`changelog.md`)](./changelog.md)
+> [← Quay lại README chính](../../README.md) | [Xem Nhật ký Thay đổi (`changelog.md`)](./changelog.md) | [Xem Workload Checklist (`workload-checklist.md`)](./workload-checklist.md)
 
 Tài liệu này là bản đồ kiến trúc và danh mục chi tiết toàn bộ mã nguồn, cơ sở dữ liệu, cấu hình, bộ kiểm thử, script vận hành và báo cáo benchmark/bảo mật hiện tại của dự án **ByteMe** (`org.example`, baseline commit `be5eb8a`). Mọi AI Agent phải đọc tài liệu này trước khi phân tích, lập kế hoạch hoặc sửa đổi mã nguồn, và cập nhật đồng bộ sau khi hoàn tất thay đổi.
 
@@ -200,11 +200,11 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
   - `kaggle/script/byteme_kaggle_benchmark.ipynb`, `kaggle/script/README.md`.
   - `kaggle/results/phase1-baseline/` (`README.md`, `k6-summary.txt`, `load_test_report.png`): Benchmark Phase 1 ngày 26/10/2026 trên Kaggle CPU (4 vCPU, 30 GB RAM, k6 50→200→500 VUs): **18.029 requests, 0% lỗi, ~99 RPS (đỉnh 162 RPS), P50 = 1,16s, P95 = 8,56s (không đạt ngưỡng < 500ms), P99 = 10,02s (không đạt ngưỡng < 1200ms)**.
 - **`zap/` (6 file) & `docs/security-report.md`:** 3 đợt kiểm thử `be-anonymous`, `be-authenticated`, `bola-ownership` (72 tổ hợp thao tác-vai trò, không ghi nhận sai lệch quyền BOLA).
-- **`docs/` (9 file):** `2026.md` (đề bài), `Project KTPM.md` (18 UC), `architecture-single-restaurant.md`, `database-design.md`, `design-pattern-research.md` (nghiên cứu Mục 2–5), `security-report.md`, `phase2-improvements.md`, `logs/codebase-log.md`, `logs/changelog.md`.
+- **`docs/` (10 file):** `2026.md` (đề bài), `Project KTPM.md` (18 UC), `architecture-single-restaurant.md`, `database-design.md`, `design-pattern-research.md` (nghiên cứu Mục 2–5), `security-report.md`, `phase2-improvements.md`, `logs/codebase-log.md`, `logs/changelog.md`, `logs/workload-checklist.md`.
 
 ---
 
-## 11. Quick File Index (Chỉ mục đầy đủ 118 file dự án)
+## 11. Quick File Index (Chỉ mục đầy đủ 119 file dự án)
 
 ### 11.1. Cấu hình gốc & Build/Deploy (6 file)
 
@@ -271,7 +271,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | 86 | `src/test/java/org/example/dev/LocalTokenCli.java` | 93 | `src/test/java/org/example/RateLimiterTest.java` |
 | 87 | `src/test/java/org/example/FoodCartSecurityTest.java` | 94 | `src/test/java/org/example/TestAuthKeys.java` |
 
-### 11.4. Tooling, Benchmark, Security Scans & Docs (`scripts/`, `kaggle/`, `zap/`, `docs/` — 24 file)
+### 11.4. Tooling, Benchmark, Security Scans & Docs (`scripts/`, `kaggle/`, `zap/`, `docs/` — 25 file)
 
 | STT | Đường dẫn | STT | Đường dẫn |
 | :--- | :--- | :--- | :--- |
@@ -287,3 +287,4 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | 104 | `zap/be-anonymous/ALERTS.json` | 116 | `docs/logs/codebase-log.md` |
 | 105 | `zap/be-anonymous/RUN.json` | 117 | `docs/phase2-improvements.md` |
 | 106 | `docs/security-report.md` | 118 | `docs/Project KTPM.md` |
+| 119 | `docs/logs/workload-checklist.md` | | |

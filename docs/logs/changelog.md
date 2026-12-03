@@ -1,6 +1,6 @@
 # Nhật ký Thay đổi (Changelog) — Dự án ByteMe (KTPM)
 
-> [← Quay lại README chính](../../README.md) | [Xem Bản đồ Mã nguồn (`codebase-log.md`)](./codebase-log.md)
+> [← Quay lại README chính](../../README.md) | [Xem Bản đồ Mã nguồn (`codebase-log.md`)](./codebase-log.md) | [Xem Workload Checklist (`workload-checklist.md`)](./workload-checklist.md)
 
 Tài liệu này ghi nhận mọi thay đổi quan trọng về mã nguồn, cấu hình, schema CSDL, kiểm thử và tài liệu của dự án **ByteMe** (`org.example`) theo quy trình 5 bước bắt buộc trong [`AGENTS.md`](../../AGENTS.md).
 
@@ -15,6 +15,61 @@ Mỗi tác vụ thực thi phải có một entry theo cấu trúc:
 - **Planned / Changed Files**: Danh sách file dự kiến và thực tế thay đổi (`[NEW]`, `[MODIFY]`, `[DELETE]`)
 - **Summary of Changes**: Tóm tắt nội dung thực hiện (cập nhật khi `DONE`)
 - **Verification**: Lệnh kiểm chứng và kết quả thực tế (cập nhật khi `DONE`)
+
+---
+
+## [LOG-004] Tạo docs/logs/workload-checklist.md & Bổ sung Rule Agent Đọc/Ghi Checklist
+
+- **Timestamp:** 2026-12-03 16:58 → 17:00 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `5830aef` (`docs: add Azure Retry Pattern and k6 Retry Workload owned by TV1`)
+- **Request:** Tạo `docs/logs/workload-checklist.md` đồng bộ toàn bộ hạng mục Phase 2 và bổ sung quy tắc bắt buộc AI Agent phải đọc và ghi cập nhật checklist vào `AGENTS.md` và `GEMINI.md`.
+- **Design Decisions:**
+  - Tên file chuẩn `docs/logs/workload-checklist.md`, bao phủ 36 hạng mục Phase 2 từ `docs/phase2-improvements.md` (`C1–C5`, `T1.1–T1.7`, `T2.1–T2.6`, `T3.1–T3.6`, `T4.1–T4.6`, `V1–V6`).
+  - Định dạng checkbox `- [ ]` / `- [x]` kèm metadata (`Owner`, `Status`: `TODO`/`IN_PROGRESS`/`DONE`/`BLOCKED`, `LOG-xxx`, `Updated`, dòng con `Evidence`) và bảng `Progress Summary`.
+  - Tích hợp quy tắc vào `AGENTS.md` & `GEMINI.md` tại Bước 1 (đọc checklist), Bước 4 (đánh dấu `IN_PROGRESS` nếu thuộc mã việc checklist) và Bước 5 (tick `[x]`/`DONE` + ghi `Evidence` + cập nhật `Progress Summary` sau khi verify).
+- **Planned / Changed Files:**
+  - `[MODIFY]` `docs/logs/changelog.md`
+  - `[NEW]` `docs/logs/workload-checklist.md`
+  - `[MODIFY]` `AGENTS.md`
+  - `[MODIFY]` `GEMINI.md`
+  - `[MODIFY]` `docs/logs/codebase-log.md`
+  - `[MODIFY]` `docs/phase2-improvements.md`
+- **Summary of Changes:**
+  - Tạo `docs/logs/workload-checklist.md` với bảng tổng quan tiến độ (`0 / 36`), quy ước cập nhật bắt buộc cho AI Agent, và 36 hạng mục chi tiết gồm `C1–C5` (Shared Contracts), `T1.1–T1.7` (TV1), `T2.1–T2.6` (TV2), `T3.1–T3.6` (TV3), `T4.1–T4.6` (TV4), `V1–V6` (KPI nghiệm thu Phase 2).
+  - Cập nhật `AGENTS.md` (Bước 1, Bước 4, Bước 5) và `GEMINI.md` (Bước 1, Bước 4, Bước 5) bắt buộc đọc `docs/logs/workload-checklist.md` trước khi làm, đánh dấu `IN_PROGRESS` khi bắt đầu và chỉ tick `[x]` / `DONE` kèm `LOG-xxx`, ngày và `Evidence` sau khi chạy verify.
+  - Đồng bộ liên kết điều hướng và chỉ mục file (`118` → `119` file, `docs/` `9` → `10` file) trong `docs/logs/codebase-log.md`, `docs/logs/changelog.md` và `docs/phase2-improvements.md`.
+- **Verification:**
+  - Kiểm tra 36 mã hạng mục trong `docs/logs/workload-checklist.md`: `Checklist IDs -> Checked: 36 Missing: 0`.
+  - Kiểm tra quy tắc trong rule files: `AGENTS.md refs: 3 bytes: 6201`; `GEMINI.md refs: 3 bytes: 1187` (`< 24,000` bytes).
+  - Kiểm tra đồng bộ tài liệu: `codebase-log has 119 & checklist: True`; `phase2-improvements has checklist: True`.
+  - Kiểm tra `git status -u -s`: chỉ thay đổi/tạo 6 file dự kiến (`AGENTS.md`, `GEMINI.md`, `docs/logs/changelog.md`, `docs/logs/codebase-log.md`, `docs/phase2-improvements.md`, `docs/logs/workload-checklist.md`).
+
+---
+
+## [LOG-003] Bổ sung Azure Retry Pattern & k6 Retry Workload vào Kế hoạch Phase 2
+
+- **Timestamp:** 2026-12-03 16:46 → 16:48 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `ce63e5a` (`docs: refine Phase 2 plan for ByteMe infra and rebalance 4-member tasks`)
+- **Request:** Bổ sung thiết kế **Retry Pattern** và **k6 Retry Workload** chuẩn [Microsoft Azure Architecture — Retry Pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/retry) vào [docs/phase2-improvements.md](../phase2-improvements.md), giao **TV1** làm chủ sở hữu chính.
+- **Design Decisions:**
+  - **Phạm vi thực hiện:** Cập nhật tài liệu kế hoạch `docs/phase2-improvements.md` và `docs/logs/changelog.md` (chưa viết code Java).
+  - **Kiến trúc Retry 3 tầng chống Nested Retries:** (1) Backend DB Transient Retry (`TransientRetryExecutor` ngoài `@Transactional` cho InnoDB deadlock/lock timeout/Optimistic conflict, `maxAttempts = 3`, `Exponential Backoff + Full Jitter`, `Retry Budget`, JPA/JDBC fail-fast bên dưới); (2) Gatekeeper chỉ retry lỗi kết nối `502`/`504` tối đa `1–2` lần cho `GET` và `POST /api/orders` có `Idempotency-Key`, `Cancel` ngay với `4xx` và không retry `429`/`503`; (3) Client / k6 Retry Workload tôn trọng `Retry-After` + `Exponential Backoff + Full Jitter` + `Retry Budget <= 20%` chống `Retry Storm`. Redis Cache giữ fail-fast fallback về MySQL.
+  - **Phân công chủ sở hữu:** Giao **TV1** sở hữu toàn bộ Retry Policy chống Nested Retries, `TransientRetryExecutor` + metrics `byteme.retry.*`, unit/integration tests Retry và kịch bản **k6 Retry Workload** (`T1.2`, `T1.6`, `T1.7`); **TV3** tích hợp vào suite k6 mixed-load; **TV4** áp dụng cấu hình non-nested retry trong `gatekeeper/application.yml`.
+- **Planned / Changed Files:**
+  - `[MODIFY]` `docs/logs/changelog.md`
+  - `[MODIFY]` `docs/phase2-improvements.md`
+- **Summary of Changes:**
+  - Cập nhật Mục `2.3` và bổ sung Mục `2.6` (Azure Retry Pattern, sơ đồ `flowchart TD`, 3 chiến lược `Cancel`/`Retry immediately`/`Retry after delay`, `TransientRetryExecutor`, logging `WARN`/`ERROR`, metrics `byteme.retry.*`).
+  - Cập nhật Mục `5.2` (bước 5: Upstream Retry có điều kiện cho Gatekeeper) và bổ sung Hợp đồng `6.5` (Single-Layer Retry Ownership chống Nested Retries).
+  - Cập nhật Phần 7 (`7.1`, `7.2` TV1/TV3/TV4) giao **TV1** sở hữu Retry Policy & k6 Retry Workload (`T1.7`).
+  - Bổ sung KPI Retry Workload (`8.1`) và rủi ro Nested Retries & Retry Storm (`8.2`).
+- **Verification:**
+  - Kiểm tra 15 từ khóa Azure Retry Pattern trong `docs/phase2-improvements.md`: `Checked: 15 Missing: 0`.
+  - Kiểm tra tham chiếu Flyway cũ (`V2_1__`, `V2_2__`, `db/migration/`): `0` kết quả.
+  - Kiểm tra Mermaid: 4 biểu đồ (`flowchart LR`, `flowchart TD`, `flowchart TD`, `flowchart LR`) hợp lệ.
+  - Kiểm tra `git status -u -s`: chỉ thay đổi ` M docs/logs/changelog.md` và ` M docs/phase2-improvements.md`.
 
 ---
 
