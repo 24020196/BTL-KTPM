@@ -7,6 +7,10 @@ import org.example.dto.FoodRequest;
 import org.example.entity.Food;
 import org.example.repository.CategoryRepository;
 import org.example.repository.FoodRepository;
+import org.example.shared.api.ErrorCodes;
+import org.example.shared.api.MenuChangedEvent;
+import org.example.shared.api.StockChangedEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +28,7 @@ public class FoodService {
 
     private final FoodRepository foodRepository;
     private final CategoryRepository categoryRepository;
+    private final ApplicationEventPublisher events;
 
     @Transactional(readOnly = true)
     public List<FoodDto> getActiveFoods(Long categoryId) {
@@ -69,12 +74,15 @@ public class FoodService {
                 .stockQuantity(request.stockQuantity() != null ? request.stockQuantity() : 0)
                 .status(request.status() != null ? request.status() : ACTIVE)
                 .build();
-        return FoodDto.fromEntity(foodRepository.save(food));
+        Food saved = foodRepository.save(food);
+        events.publishEvent(new MenuChangedEvent(saved.getId()));
+        events.publishEvent(new StockChangedEvent(saved.getId() != null ? List.of(saved.getId()) : List.of()));
+        return FoodDto.fromEntity(saved);
     }
 
     @Transactional
     public FoodDto updateFood(Long id, FoodRequest request) {
-        Food food = findFood(id);
+        Food food = findFoodForUpdate(id);
         requireCategory(request.categoryId());
 
         String name = request.name().trim();
@@ -82,6 +90,7 @@ public class FoodService {
             throw duplicateName();
         }
 
+        Integer previousStock = food.getStockQuantity();
         food.setCategoryId(request.categoryId());
         food.setName(name);
         food.setDescription(request.description());
@@ -89,12 +98,20 @@ public class FoodService {
         food.setImageUrl(request.imageUrl());
         if (request.stockQuantity() != null) food.setStockQuantity(request.stockQuantity());
         if (request.status() != null) food.setStatus(request.status());
+
+        events.publishEvent(new MenuChangedEvent(food.getId()));
+        if (request.stockQuantity() != null && !request.stockQuantity().equals(previousStock)) {
+            events.publishEvent(new StockChangedEvent(List.of(food.getId())));
+        }
         return FoodDto.fromEntity(food);
     }
 
     @Transactional
     public void deleteFood(Long id) {
-        findFood(id).setStatus("INACTIVE");
+        Food food = findFoodForUpdate(id);
+        food.setStatus("INACTIVE");
+        events.publishEvent(new MenuChangedEvent(food.getId()));
+        events.publishEvent(new StockChangedEvent(List.of(food.getId())));
     }
 
 
@@ -115,10 +132,10 @@ public class FoodService {
 
     @Transactional
     public FoodDto reserveStock(long id, int quantity) {
-        Food food = findFood(id);
+        Food food = findFoodForUpdate(id);
         requireActive(food);
         if (food.getStockQuantity() < quantity) {
-            throw BusinessException.conflict("INSUFFICIENT_STOCK", "Món \"" + food.getName() + "\" không đủ tồn kho.");
+            throw BusinessException.conflict(ErrorCodes.INSUFFICIENT_STOCK, "Món \"" + food.getName() + "\" không đủ tồn kho.");
         }
         food.setStockQuantity(food.getStockQuantity() - quantity);
         return FoodDto.fromEntity(food);
@@ -126,12 +143,16 @@ public class FoodService {
 
     @Transactional
     public void releaseStock(long id, int quantity) {
-        Food food = findFood(id);
+        Food food = findFoodForUpdate(id);
         food.setStockQuantity(food.getStockQuantity() + quantity);
     }
 
     private Food findFood(long id) {
         return foodRepository.findById(id).orElseThrow(FoodService::foodNotFound);
+    }
+
+    private Food findFoodForUpdate(long id) {
+        return foodRepository.findByIdForUpdate(id).orElseThrow(FoodService::foodNotFound);
     }
 
     private void requireCategory(Long categoryId) {
@@ -142,7 +163,7 @@ public class FoodService {
 
     private static void requireActive(Food food) {
         if (!ACTIVE.equals(food.getStatus())) {
-            throw BusinessException.conflict("FOOD_UNAVAILABLE", "Món \"" + food.getName() + "\" đã ngừng bán.");
+            throw BusinessException.conflict(ErrorCodes.FOOD_UNAVAILABLE, "Món \"" + food.getName() + "\" đã ngừng bán.");
         }
     }
 

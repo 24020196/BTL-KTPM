@@ -20,8 +20,16 @@ public class Cart {
     @Column(name = "user_id", nullable = false, unique = true)
     private Long userId;
 
+    @Column(name = "cart_revision", nullable = false)
+    @Builder.Default
+    private long cartRevision = 0L;
+
     @OneToMany(mappedBy = "cart", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("id")
     @Builder.Default
     private List<CartItem> items = new ArrayList<>();
+
+    public void incrementRevision() {
+        this.cartRevision++;
+    }
 }

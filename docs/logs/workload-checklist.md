@@ -34,21 +34,21 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
 
 | Giai đoạn | Phạm vi mã việc | Hoàn thành | Tỷ lệ |
 | :--- | :--- | :---: | :---: |
-| **Giai đoạn 1 — Tuần 1: Shared Contracts & Hạ tầng** | `C1`–`C5`, `T2.1`, `T4.1` | `0 / 7` | `0%` |
-| **Giai đoạn 2 — Tuần 2: Triển khai Lõi (`TV1 → TV2 → TV3 → TV4`)** | `T1.1`–`T1.4`, `T2.2`–`T2.5`, `T3.1`–`T3.5`, `T4.2`–`T4.3` | `0 / 15` | `0%` |
+| **Giai đoạn 1 — Tuần 1: Shared Contracts & Hạ tầng** | `C1`–`C5`, `T2.1`, `T4.1` | `7 / 7` | `100%` |
+| **Giai đoạn 2 — Tuần 2: Triển khai Lõi (`TV1 → TV2 → TV3 → TV4`)** | `T1.1`–`T1.4`, `T2.2`–`T2.5`, `T3.1`–`T3.5`, `T4.2`–`T4.3` | `4 / 15` | `27%` |
 | **Giai đoạn 3 — Tuần 3: Tích hợp, Retry & Kiểm thử** | `T1.5`, `T1.7`, `T2.6`, `T3.6`, `T4.4` | `0 / 5` | `0%` |
 | **Giai đoạn 4 — Tuần 4: Đối chiếu, Kaggle k6, ZAP & KPI** | `T1.6`, `T4.5`, `T4.6`, `V1`–`V6` | `0 / 9` | `0%` |
-| **Tổng cộng toàn Phase 2** | **36 hạng mục** | **`0 / 36`** | **`0%`** |
+| **Tổng cộng toàn Phase 2** | **36 hạng mục** | **`11 / 36`** | **`31%`** |
 
 ### Theo Nhóm / Thành viên
 
 | Nhóm / Thành viên | Phạm vi mã việc | Hoàn thành | Tỷ lệ |
 | :--- | :--- | :---: | :---: |
-| **Shared Contracts Tuần 1** | `C1`–`C5` | `0 / 5` | `0%` |
-| **Track TV1 — Mục 2 & Azure Retry Pattern** | `T1.1`–`T1.7` | `0 / 7` | `0%` |
-| **Track TV2 — Mục 3 & Đối chiếu Tuần 4** | `T2.1`–`T2.6` | `0 / 6` | `0%` |
+| **Shared Contracts Tuần 1** | `C1`–`C5` | `5 / 5` | `100%` |
+| **Track TV1 — Mục 2 & Azure Retry Pattern** | `T1.1`–`T1.7` | `4 / 7` | `57%` |
+| **Track TV2 — Mục 3 & Đối chiếu Tuần 4** | `T2.1`–`T2.6` | `1 / 6` | `17%` |
 | **Track TV3 — Mục 4 & k6 Mixed-Load** | `T3.1`–`T3.6` | `0 / 6` | `0%` |
-| **Track TV4 — Mục 5, Kaggle & ZAP** | `T4.1`–`T4.6` | `0 / 6` | `0%` |
+| **Track TV4 — Mục 5, Kaggle & ZAP** | `T4.1`–`T4.6` | `1 / 6` | `17%` |
 | **Nghiệm thu & KPI Phase 2** | `V1`–`V6` | `0 / 6` | `0%` |
 
 ---
@@ -57,20 +57,20 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
 
 > **Cổng chuyển pha (Gate 1 → 2):** Toàn bộ 5 hợp đồng dùng chung (`C1`–`C5`), khung Redis (`T2.1`) và skeleton `gatekeeper/` (`T4.1`) phải được thống nhất trước khi các nhánh tính năng bắt đầu code song song.
 
-- [ ] **`C1`** *(Owner: TV1 & TV2 | Depends on: `—` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Chốt Hợp đồng Schema không thêm Flyway — giữ `ddl-auto: none`, cập nhật đồng bộ `src/main/resources/db/schema.sql` cùng 2 script `src/main/resources/db/upgrades/01_p2_order_concurrency_idempotency.sql` & `02_p2_menu_query_indexes.sql`, bảo đảm `DatabaseDesignTests` & `seed.sql` pass.
-  - **Evidence:** —
-- [ ] **`C2`** *(Owner: TV2, TV3 & TV4 | Depends on: `—` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Chốt Hợp đồng Redis Keys (`byteme:menu:meta:version`, `byteme:menu:meta:v{ver}:all`, `byteme:menu:meta:v{ver}:cat:{id}`, `byteme:menu:meta:detail:{foodId}`, `byteme:menu:stock:all`, `byteme:menu:stock:{foodId}`, `byteme:rl:ip:{route}:{ip}`, `byteme:rl:email:{hash}`).
-  - **Evidence:** —
-- [ ] **`C3`** *(Owner: TV1, TV2 & TV3 | Depends on: `—` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Chốt Hợp đồng Domain Events thuần Java (`MenuChangedEvent`, `StockChangedEvent`, listener `AFTER_COMMIT`) & Extended HTTP Errors (`409` `INSUFFICIENT_STOCK`/`FOOD_UNAVAILABLE`/`CONCURRENT_UPDATE`/`IDEMPOTENCY_CONFLICT`; `429` `LOGIN_RATE_LIMITED`/`REGISTER_RATE_LIMITED`/`EDGE_RATE_LIMITED`; `503` `AUTH_BUSY`/`SERVICE_OVERLOADED`).
-  - **Evidence:** —
-- [ ] **`C4`** *(Owner: All | Depends on: `—` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Tuân thủ 5 luật `ArchitectureTest.java` (`org.example.service` không import Web/JPA/Hibernate/JDBC/Redis; không gọi `JpaRepository.flush`/`saveAndFlush`; `controller` không phụ thuộc `repository`; các adapter Redis, Bulkhead, Retry đặt ở `org.example.platform.*`).
-  - **Evidence:** —
-- [ ] **`C5`** *(Owner: TV1, TV2 & TV4 | Depends on: `C3` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Chốt Hợp đồng Retry Policy & Chống Nested Retries chuẩn Azure (Mục `6.5`): `Cancel` ngay `4xx` nghiệp vụ; Backend retry DB transient ngoài `@Transactional` (`maxAttempts = 3`, `50ms..500ms`, `Exponential Backoff + Full Jitter`, `Retry Budget`); Redis Cache fail-fast fallback về MySQL; Gatekeeper chỉ retry `502`/`504` tối đa `1–2` lần cho `GET` và `POST /api/orders` có `Idempotency-Key`; Client/k6 tôn trọng `Retry-After` với `Retry Budget <= 20%`.
-  - **Evidence:** —
-- [ ] **`T2.1`** *(Owner: TV2 | Depends on: `C2`, `C4` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Cấu hình Redis starter & serializer ở `platform/cache` / `platform/config`, kèm interface cache port thuần Java trong `org.example.service`.
-  - **Evidence:** —
-- [ ] **`T4.1`** *(Owner: TV4 | Depends on: `C2`, `C4` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Khởi tạo module `gatekeeper/` (Spring Cloud Gateway, `pom.xml`, `Dockerfile`, đóng gói `gatekeeper.jar`) **chỉ mount `public.pem` (read-only)**, không có `private.pem` hay `DB_*`.
-  - **Evidence:** —
+- [x] **`C1`** *(Owner: TV1 & TV2 | Depends on: `—` | Status: `DONE` | LOG: `LOG-006, LOG-007` | Updated: `2026-12-03`)*: Chốt Hợp đồng Schema không thêm Flyway — giữ `ddl-auto: none`, cập nhật đồng bộ `src/main/resources/db/schema.sql` cùng 2 script `src/main/resources/db/upgrades/01_p2_order_concurrency_idempotency.sql` & `02_p2_menu_query_indexes.sql`, bảo đảm `DatabaseDesignTests` & `seed.sql` pass.
+  - **Evidence:** Đã triển khai `schema.sql` (`version`, `cart_revision`, `ck_foods_stock_non_negative`, 4 composite index nội tuyến, bảng `idempotency_keys`) cùng `db/upgrades/01_p2_order_concurrency_idempotency.sql` & `02_p2_menu_query_indexes.sql`; full `.\mvnw.cmd test` pass `98/98` trên Testcontainers MySQL `8.4.13` (gồm `DatabaseDesignTests` `12/12`, `AuthIntegrationTest` `8/8`, `OrderIntegrationTest` `14/14`, `ArchitectureTest` `5/5`, `Phase2ContractsTest` `6/6`) và `.\mvnw.cmd -f gatekeeper/pom.xml test` pass `1/1`.
+- [x] **`C2`** *(Owner: TV2, TV3 & TV4 | Depends on: `—` | Status: `DONE` | LOG: `LOG-006` | Updated: `2026-12-03`)*: Chốt Hợp đồng Redis Keys (`byteme:menu:meta:version`, `byteme:menu:meta:v{ver}:all`, `byteme:menu:meta:v{ver}:cat:{id}`, `byteme:menu:meta:detail:{foodId}`, `byteme:menu:stock:all`, `byteme:menu:stock:{foodId}`, `byteme:rl:ip:{route}:{ip}`, `byteme:rl:email:{hash}`).
+  - **Evidence:** Tạo `org.example.shared.api.RedisKeys`; `Phase2ContractsTest.redisKeysMatchSharedContract` pass trong lượt chạy `64/64` backend tests.
+- [x] **`C3`** *(Owner: TV1, TV2 & TV3 | Depends on: `—` | Status: `DONE` | LOG: `LOG-006` | Updated: `2026-12-03`)*: Chốt Hợp đồng Domain Events thuần Java (`MenuChangedEvent`, `StockChangedEvent`, listener `AFTER_COMMIT`) & Extended HTTP Errors (`409` `INSUFFICIENT_STOCK`/`FOOD_UNAVAILABLE`/`CONCURRENT_UPDATE`/`IDEMPOTENCY_CONFLICT`; `429` `LOGIN_RATE_LIMITED`/`REGISTER_RATE_LIMITED`/`EDGE_RATE_LIMITED`; `503` `AUTH_BUSY`/`SERVICE_OVERLOADED`).
+  - **Evidence:** Tạo `MenuChangedEvent`, `StockChangedEvent`, `ErrorCodes`, `ServiceUnavailableException` và handler `503` (`Retry-After`, `Cache-Control: no-store`) trong `GlobalErrors`; `Phase2ContractsTest` (`domainEventsAndErrorCodesAreImmutableAndComplete`, `globalErrorsMapsServiceUnavailableTo503WithRetryAfterAndNoStore`) pass.
+- [x] **`C4`** *(Owner: All | Depends on: `—` | Status: `DONE` | LOG: `LOG-006` | Updated: `2026-12-03`)*: Tuân thủ 5 luật `ArchitectureTest.java` (`org.example.service` không import Web/JPA/Hibernate/JDBC/Redis; không gọi `JpaRepository.flush`/`saveAndFlush`; `controller` không phụ thuộc `repository`; các adapter Redis, Bulkhead, Retry đặt ở `org.example.platform.*`).
+  - **Evidence:** Cập nhật `ArchitectureTest.java` chặn thêm `io.lettuce..`, `redis.clients..` trong `org.example.service`; `ArchitectureTest` pass `5/5` sau toàn bộ thay đổi mã nguồn.
+- [x] **`C5`** *(Owner: TV1, TV2 & TV4 | Depends on: `C3` | Status: `DONE` | LOG: `LOG-006` | Updated: `2026-12-03`)*: Chốt Hợp đồng Retry Policy & Chống Nested Retries chuẩn Azure (Mục `6.5`): `Cancel` ngay `4xx` nghiệp vụ; Backend retry DB transient ngoài `@Transactional` (`maxAttempts = 3`, `50ms..500ms`, `Exponential Backoff + Full Jitter`, `Retry Budget`); Redis Cache fail-fast fallback về MySQL; Gatekeeper chỉ retry `502`/`504` tối đa `1–2` lần cho `GET` và `POST /api/orders` có `Idempotency-Key`; Client/k6 tôn trọng `Retry-After` với `Retry Budget <= 20%`.
+  - **Evidence:** Tạo `RetryPolicyProperties` (`byteme.retry.*` cấu hình trong `application.yml`); `Phase2ContractsTest.retryPolicyPropertiesExposeAzureContractDefaults` pass.
+- [x] **`T2.1`** *(Owner: TV2 | Depends on: `C2`, `C4` | Status: `DONE` | LOG: `LOG-006` | Updated: `2026-12-03`)*: Cấu hình Redis starter & serializer ở `platform/cache` / `platform/config`, kèm interface cache port thuần Java trong `org.example.service`.
+  - **Evidence:** Thêm `spring-boot-starter-data-redis` vào `pom.xml`; tạo `MenuItemView`, `MenuCachePort` (thuần Java), `RedisCacheConfiguration`, `RedisMenuCacheAdapter` (fail-fast fallback), `NoOpMenuCacheAdapter`; `ArchitectureTest` `5/5` + `Phase2ContractsTest` `6/6` + `64/64` backend tests pass.
+- [x] **`T4.1`** *(Owner: TV4 | Depends on: `C2`, `C4` | Status: `DONE` | LOG: `LOG-006` | Updated: `2026-12-03`)*: Khởi tạo module `gatekeeper/` (Spring Cloud Gateway, `pom.xml`, `Dockerfile`, đóng gói `gatekeeper.jar`) **chỉ mount `public.pem` (read-only)**, không có `private.pem` hay `DB_*`.
+  - **Evidence:** Tạo Maven project độc lập `gatekeeper/` (`Spring Cloud 2025.0.0`, `GatekeeperProperties` chỉ dùng `public.pem`); `.\mvnw.cmd -f gatekeeper/pom.xml test package` pass `GatekeeperApplicationTest` (`1/1`) và đóng gói `gatekeeper/target/gatekeeper.jar` (`45,781,751` bytes).
 
 ---
 
@@ -79,14 +79,14 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
 > **Cổng chuyển pha (Gate 2 → 3 / Merge Order):** Thực hiện và merge theo đúng trình tự `TV1` (khóa/idempotency/events) → `TV2` (CQRS/cache/indexes) → `TV3` (bulkhead/rate limit/load shedding) → `TV4` (gatekeeper filters & compose isolation).
 
 ### Bước 2A — Track TV1: Lõi Đặt hàng Đồng thời & Events (`feat/tv1-order-concurrency`)
-- [ ] **`T1.1`** *(Owner: TV1 | Depends on: `C1`, `C4` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Bổ sung khóa `PESSIMISTIC_WRITE` (`@Lock` / `SELECT ... FOR UPDATE`) trong repository cho `Food`, `Cart`, `Order` (bao gồm cả `updateFood`, `deleteFood`, thao tác giỏ hàng, `cancel`, `confirm`, `updateStatus`).
-  - **Evidence:** —
-- [ ] **`T1.2`** *(Owner: TV1 | Depends on: `T1.1` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Chuẩn hóa **Lock Ordering** (`Idempotency → User → Cart → Order → Food` theo `id` tăng dần) và lấy X-lock `Food` trước khi insert `order_items` để chống deadlock InnoDB FK.
-  - **Evidence:** —
-- [ ] **`T1.3`** *(Owner: TV1 | Depends on: `C1`, `T1.2` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Triển khai `Idempotency-Key` (`idempotency_keys` với `UNIQUE(user_id, operation, idempotency_key)` + `request_hash` gồm payload & `cart_revision`, replay response khi trùng hợp lệ, trả `409 IDEMPOTENCY_CONFLICT` khi sai payload).
-  - **Evidence:** —
-- [ ] **`T1.4`** *(Owner: TV1 | Depends on: `C3`, `T1.1` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Phát Domain Events `MenuChangedEvent` & `StockChangedEvent` tại điểm kết thúc nghiệp vụ ghi trong `FoodService` / `OrderService` (phối hợp TV2).
-  - **Evidence:** —
+- [x] **`T1.1`** *(Owner: TV1 | Depends on: `C1`, `C4` | Status: `DONE` | LOG: `LOG-008` | Updated: `2026-12-03`)*: Bổ sung khóa `PESSIMISTIC_WRITE` (`@Lock` / `SELECT ... FOR UPDATE`) trong repository cho `Food`, `Cart`, `Order` (bao gồm cả `updateFood`, `deleteFood`, thao tác giỏ hàng, `cancel`, `confirm`, `updateStatus`).
+  - **Evidence:** Thêm `findByIdForUpdate` & `findAllByIdInForUpdateOrderByIdAsc` (`FoodRepository`), `findByUserIdForUpdate` (`CartRepository`), `findByIdForUpdate` (`OrderRepository`, `UserRepository`); nối vào `FoodService`, `CartService`, `OrderService`. Full `.\mvnw.cmd test` pass `102/102` (gồm `ArchitectureTest` `5/5`, `FoodServiceTest` `11/11`, `OrderServiceTest` `10/10`, `OrderIntegrationTest` `17/17`).
+- [x] **`T1.2`** *(Owner: TV1 | Depends on: `T1.1` | Status: `DONE` | LOG: `LOG-008` | Updated: `2026-12-03`)*: Chuẩn hóa **Lock Ordering** (`Idempotency → User → Cart → Order → Food` theo `id` tăng dần) và lấy X-lock `Food` trước khi insert `order_items` để chống deadlock InnoDB FK.
+  - **Evidence:** `CartService` khóa `User → Cart` khi tạo giỏ; `OrderService` khóa `Idempotency → Cart → Food (id ASC)` trước `orders.save(order)` và hoàn kho theo `foodId` tăng dần khi hủy đơn; `OrderServiceTest` (`checkoutUsesServerPricesInAscendingFoodIdOrderAndClearsCartLast`, `customerCanOnlyCancelPendingAndStockIsRestoredOnceInAscendingFoodIdOrder`) & `OrderIntegrationTest` `17/17` pass.
+- [x] **`T1.3`** *(Owner: TV1 | Depends on: `C1`, `T1.2` | Status: `DONE` | LOG: `LOG-008` | Updated: `2026-12-03`)*: Triển khai `Idempotency-Key` (`idempotency_keys` với `UNIQUE(user_id, operation, idempotency_key)` + `request_hash` gồm payload & `cart_revision`, replay response khi trùng hợp lệ, trả `409 IDEMPOTENCY_CONFLICT` khi sai payload).
+  - **Evidence:** Tạo `IdempotencyKey`, `IdempotencyKeyRepository` (`insertIgnore` + `findForUpdate`), `OrderResponseCodec`/`JacksonOrderResponseCodec`, `IdempotencyService`, nhận `Idempotency-Key` ở `OrderController.create`; `OrderWebTest` `11/11`, `OrderIntegrationTest` (`idempotencyKeyReplaysCompletedCheckoutEvenAfterCartClearedAndRejectsConflicts`, `failedCheckoutRollsBackIdempotencyKeySoRetrySucceeds`) & `ArchitectureTest` `5/5` pass.
+- [x] **`T1.4`** *(Owner: TV1 | Depends on: `C3`, `T1.1` | Status: `DONE` | LOG: `LOG-008` | Updated: `2026-12-03`)*: Phát Domain Events `MenuChangedEvent` & `StockChangedEvent` tại điểm kết thúc nghiệp vụ ghi trong `FoodService` / `OrderService` (phối hợp TV2).
+  - **Evidence:** Phát `MenuChangedEvent` & `StockChangedEvent` trong `FoodService` và `OrderService`; `FoodServiceTest` `11/11`, `OrderServiceTest` `10/10`, và `OrderIntegrationTest.domainEventsArePublishedAfterCommitOnlyForFoodAndOrderWrites` (xác minh `@TransactionalEventListener(AFTER_COMMIT)` chỉ bắn sau commit, không bắn khi rollback) pass.
 
 ### Bước 2B — Track TV2: Logical CQRS, Cache-Aside & Indexes (`feat/tv2-menu-cache-cqrs`)
 - [ ] **`T2.2`** *(Owner: TV2 | Depends on: `C4`, `T2.1` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Tách Query Side **`MenuQueryService`** (Logical CQRS) khỏi Command Side `FoodService`; thiết kế **`MenuItemView`** (metadata) + lớp **`stock`** nội bộ ghép trả `FoodDto` giữ nguyên hợp đồng `openapi.yaml`.

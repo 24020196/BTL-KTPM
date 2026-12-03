@@ -8,6 +8,7 @@ import org.example.dto.UpdateCartItemRequest;
 import org.example.entity.Cart;
 import org.example.entity.CartItem;
 import org.example.repository.CartRepository;
+import org.example.repository.UserRepository;
 import org.example.common.BusinessException;
 import org.example.dto.FoodDto;
 import org.springframework.stereotype.Service;
@@ -23,6 +24,7 @@ import java.util.Optional;
 public class CartService {
 
     private final CartRepository cartRepository;
+    private final UserRepository userRepository;
     private final FoodService foodService;
 
     @Transactional(readOnly = true)
@@ -34,8 +36,8 @@ public class CartService {
 
     @Transactional
     public CartDto addToCart(long userId, AddToCartRequest request) {
-        Cart cart = cartRepository.findByUserId(userId)
-                .orElseGet(() -> cartRepository.save(Cart.builder().userId(userId).build()));
+        Cart cart = cartRepository.findByUserIdForUpdate(userId)
+                .orElseGet(() -> createCartLocked(userId));
         FoodDto food = foodService.getAvailableFood(request.foodId());
 
         Optional<CartItem> existingItem = cart.getItems().stream()
@@ -58,13 +60,14 @@ public class CartService {
             cart.getItems().add(newItem);
         }
 
+        cart.incrementRevision();
         cartRepository.saveChanges(cart);
         return toCartDto(cart);
     }
 
     @Transactional
     public CartDto updateCartItem(long userId, Long cartItemId, UpdateCartItemRequest request) {
-        Cart cart = cartRepository.findByUserId(userId).orElseThrow(CartService::cartItemNotFound);
+        Cart cart = cartRepository.findByUserIdForUpdate(userId).orElseThrow(CartService::cartItemNotFound);
 
         CartItem cartItem = cart.getItems().stream()
                 .filter(item -> item.getId().equals(cartItemId))
@@ -72,38 +75,52 @@ public class CartService {
                 .orElseThrow(CartService::cartItemNotFound);
 
         cartItem.setQuantity(request.quantity());
+        cart.incrementRevision();
         cartRepository.saveChanges(cart);
         return toCartDto(cart);
     }
 
     @Transactional
     public CartDto removeCartItem(long userId, Long cartItemId) {
-        Cart cart = cartRepository.findByUserId(userId).orElseThrow(CartService::cartItemNotFound);
+        Cart cart = cartRepository.findByUserIdForUpdate(userId).orElseThrow(CartService::cartItemNotFound);
 
         boolean removed = cart.getItems().removeIf(item -> item.getId().equals(cartItemId));
         if (!removed) {
             throw cartItemNotFound();
         }
 
+        cart.incrementRevision();
         cartRepository.saveChanges(cart);
         return toCartDto(cart);
     }
 
 
-    @Transactional(readOnly = true)
+    @Transactional
     public Map<Long, Integer> getItemsForCheckout(long userId) {
         Map<Long, Integer> items = new LinkedHashMap<>();
-        cartRepository.findByUserId(userId).ifPresent(cart ->
+        cartRepository.findByUserIdForUpdate(userId).ifPresent(cart ->
                 cart.getItems().forEach(item -> items.put(item.getFoodId(), item.getQuantity())));
         return items;
     }
 
+    @Transactional(readOnly = true)
+    public long getCartRevision(long userId) {
+        return cartRepository.findByUserId(userId).map(Cart::getCartRevision).orElse(0L);
+    }
+
     @Transactional
     public void clearCart(long userId) {
-        cartRepository.findByUserId(userId).ifPresent(cart -> {
+        cartRepository.findByUserIdForUpdate(userId).ifPresent(cart -> {
             cart.getItems().clear();
             cartRepository.saveChanges(cart);
         });
+    }
+
+    private Cart createCartLocked(long userId) {
+        // Lock User before inserting Cart to enforce User -> Cart lock ordering.
+        userRepository.findByIdForUpdate(userId);
+        return cartRepository.findByUserIdForUpdate(userId)
+                .orElseGet(() -> cartRepository.save(Cart.builder().userId(userId).cartRevision(0L).build()));
     }
 
     private CartDto toCartDto(Cart cart) {

@@ -19,8 +19,9 @@ class ArchitectureTest {
                 .should().dependOnClassesThat().resideInAnyPackage(
                         "org.springframework.web..", "org.springframework.http..", "jakarta.servlet..",
                         "org.springframework.data..", "org.springframework.jdbc..", "org.springframework.orm..",
-                        "jakarta.persistence..", "org.hibernate..", "java.sql..")
-                .because("tầng nghiệp vụ không import framework web hay thư viện DB (docs/2026.md)")
+                        "jakarta.persistence..", "org.hibernate..", "java.sql..",
+                        "io.lettuce..", "redis.clients..")
+                .because("tầng nghiệp vụ không import framework web, thư viện DB hay Redis client (docs/2026.md & C4)")
                 .check(CLASSES);
     }
 

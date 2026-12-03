@@ -7,10 +7,14 @@ import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
@@ -19,15 +23,21 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.util.AopTestUtils;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.example.dto.AddToCartRequest;
+import org.example.dto.FoodRequest;
 import org.example.dto.UpdateCartItemRequest;
 import org.example.service.CartService;
+import org.example.service.FoodService;
 import org.example.common.BusinessException;
 import org.example.dto.CreateOrderRequest;
 import org.example.entity.*;
 import org.example.service.OrderService;
+import org.example.shared.api.MenuChangedEvent;
 import org.example.shared.api.Role;
+import org.example.shared.api.StockChangedEvent;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -41,6 +51,7 @@ import static org.mockito.Mockito.*;
 
 @SpringBootTest
 @ActiveProfiles("test")
+@Import(OrderIntegrationTest.AfterCommitCollectorConfig.class)
 @Testcontainers
 class OrderIntegrationTest {
     @Container static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.4")
@@ -55,14 +66,17 @@ class OrderIntegrationTest {
 
     @Autowired JdbcTemplate db;
     @Autowired OrderService service;
+    @Autowired FoodService foodService;
     @Autowired TransactionTemplate transactions;
+    @Autowired AfterCommitCollector eventCollector;
     @MockitoSpyBean CartService carts;
 
     @BeforeEach void seed() {
-        for (String table : List.of("order_items", "orders", "cart_items", "carts", "foods", "categories", "users"))
+        for (String table : List.of("idempotency_keys", "order_items", "orders", "cart_items", "carts", "foods", "categories", "users"))
             db.update("DELETE FROM " + table);
         new ResourceDatabasePopulator(new ClassPathResource("db/seed.sql"))
                 .execute(Objects.requireNonNull(db.getDataSource()));
+        eventCollector.clear();
     }
 
     private CartService cartTarget() {
@@ -276,6 +290,91 @@ class OrderIntegrationTest {
         assertEquals(before, stock(5));
         assertEquals(3, carts.getCart(4L).items().size());
         assertEquals(8, db.queryForObject("SELECT COUNT(*) FROM orders", Integer.class));
+    }
+
+    @Test void idempotencyKeyReplaysCompletedCheckoutEvenAfterCartClearedAndRejectsConflicts() {
+        int stock1Before = stock(1);
+        var first = service.create(CUSTOMER, dineIn(), "idem-ok-1");
+        assertEquals(stock1Before - 2, stock(1));
+        assertEquals(0, db.queryForObject("SELECT COUNT(*) FROM cart_items WHERE cart_id = 1", Integer.class));
+        assertEquals(1, db.queryForObject("SELECT COUNT(*) FROM idempotency_keys WHERE idempotency_key = 'idem-ok-1'", Integer.class));
+
+        // Retry after cart cleared returns exact same order without creating a second order or deducting stock again.
+        var replayed = service.create(CUSTOMER, dineIn(), "idem-ok-1");
+        assertEquals(first.id(), replayed.id());
+        assertEquals(0, first.totalAmount().compareTo(replayed.totalAmount()));
+        assertEquals(first.items().size(), replayed.items().size());
+        assertEquals(stock1Before - 2, stock(1));
+        assertEquals(9, db.queryForObject("SELECT COUNT(*) FROM orders", Integer.class));
+
+        // Reusing the same key with a different payload returns 409 IDEMPOTENCY_CONFLICT.
+        var differentTable = new CreateOrderRequest(OrderType.DINE_IN, "B99", null, null, null, PaymentMethod.CASH, null);
+        assertCode("IDEMPOTENCY_CONFLICT", () -> service.create(CUSTOMER, differentTable, "idem-ok-1"));
+
+        // Modifying the cart increments cart_revision; reusing the old key now returns 409 IDEMPOTENCY_CONFLICT.
+        carts.addToCart(CUSTOMER, add(5, 1));
+        assertCode("IDEMPOTENCY_CONFLICT", () -> service.create(CUSTOMER, dineIn(), "idem-ok-1"));
+        assertEquals(9, db.queryForObject("SELECT COUNT(*) FROM orders", Integer.class));
+    }
+
+    @Test void failedCheckoutRollsBackIdempotencyKeySoRetrySucceeds() {
+        db.update("UPDATE foods SET status = 'INACTIVE' WHERE id = 14");
+        assertCode("FOOD_UNAVAILABLE", () -> service.create(CUSTOMER, dineIn(), "idem-retry-1"));
+        assertEquals(0, db.queryForObject("SELECT COUNT(*) FROM idempotency_keys WHERE idempotency_key = 'idem-retry-1'", Integer.class));
+
+        db.update("UPDATE foods SET status = 'ACTIVE' WHERE id = 14");
+        var order = service.create(CUSTOMER, dineIn(), "idem-retry-1");
+        assertNotNull(order.id());
+        assertEquals(1, db.queryForObject("SELECT COUNT(*) FROM idempotency_keys WHERE idempotency_key = 'idem-retry-1' AND status = 'COMPLETED'", Integer.class));
+    }
+
+    @Test void domainEventsArePublishedAfterCommitOnlyForFoodAndOrderWrites() {
+        assertThrows(IllegalStateException.class, () -> transactions.executeWithoutResult(status -> {
+            foodService.updateFood(1L, new FoodRequest(1L, "Phở bò tái", null, new BigDecimal("66000.00"), null, 40, "ACTIVE"));
+            throw new IllegalStateException("rollback menu update");
+        }));
+        assertTrue(eventCollector.menuEvents.isEmpty());
+        assertTrue(eventCollector.stockEvents.isEmpty());
+
+        foodService.updateFood(1L, new FoodRequest(1L, "Phở bò tái", null, new BigDecimal("66000.00"), null, 40, "ACTIVE"));
+        assertEquals(List.of(new MenuChangedEvent(1L)), eventCollector.menuEvents);
+        assertEquals(List.of(new StockChangedEvent(List.of(1L))), eventCollector.stockEvents);
+
+        eventCollector.clear();
+        var created = service.create(CUSTOMER, dineIn());
+        assertEquals(List.of(new StockChangedEvent(List.of(1L, 2L, 14L))), eventCollector.stockEvents);
+
+        eventCollector.clear();
+        service.cancel(CUSTOMER, created.id());
+        assertEquals(List.of(new StockChangedEvent(List.of(1L, 2L, 14L))), eventCollector.stockEvents);
+    }
+
+    @TestConfiguration
+    static class AfterCommitCollectorConfig {
+        @Bean
+        AfterCommitCollector afterCommitCollector() {
+            return new AfterCommitCollector();
+        }
+    }
+
+    static class AfterCommitCollector {
+        final List<MenuChangedEvent> menuEvents = new CopyOnWriteArrayList<>();
+        final List<StockChangedEvent> stockEvents = new CopyOnWriteArrayList<>();
+
+        @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+        void onMenuChanged(MenuChangedEvent event) {
+            menuEvents.add(event);
+        }
+
+        @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+        void onStockChanged(StockChangedEvent event) {
+            stockEvents.add(event);
+        }
+
+        void clear() {
+            menuEvents.clear();
+            stockEvents.clear();
+        }
     }
 
     private static AddToCartRequest add(long foodId, int quantity) {

@@ -1,6 +1,7 @@
 package org.example.common;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.example.shared.api.ServiceUnavailableException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -72,6 +73,14 @@ public class GlobalErrors {
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     ResponseEntity<ApiError> media(HttpServletRequest r) {
         return error(r, 415, "UNSUPPORTED_MEDIA_TYPE", "Chỉ hỗ trợ application/json.");
+    }
+
+    @ExceptionHandler(ServiceUnavailableException.class)
+    ResponseEntity<ApiError> serviceUnavailable(ServiceUnavailableException e, HttpServletRequest r) {
+        return ResponseEntity.status(503)
+                .header("Retry-After", Long.toString(e.retryAfterSeconds()))
+                .cacheControl(CacheControl.noStore())
+                .body(new ApiError(503, e.code(), e.getMessage(), r.getRequestURI()));
     }
 
     @ExceptionHandler(Exception.class)
