@@ -35,10 +35,10 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
 | Giai đoạn | Phạm vi mã việc | Hoàn thành | Tỷ lệ |
 | :--- | :--- | :---: | :---: |
 | **Giai đoạn 1 — Tuần 1: Shared Contracts & Hạ tầng** | `C1`–`C5`, `T2.1`, `T4.1` | `7 / 7` | `100%` |
-| **Giai đoạn 2 — Tuần 2: Triển khai Lõi (`TV1 → TV2 → TV3 → TV4`)** | `T1.1`–`T1.4`, `T2.2`–`T2.5`, `T3.1`–`T3.5`, `T4.2`–`T4.3` | `7 / 15` | `47%` |
+| **Giai đoạn 2 — Tuần 2: Triển khai Lõi (`TV1 → TV2 → TV3 → TV4`)** | `T1.1`–`T1.4`, `T2.2`–`T2.5`, `T3.1`–`T3.5`, `T4.2`–`T4.3` | `8 / 15` | `53%` |
 | **Giai đoạn 3 — Tuần 3: Tích hợp, Retry & Kiểm thử** | `T1.5`, `T1.7`, `T2.6`, `T3.6`, `T4.4` | `0 / 5` | `0%` |
 | **Giai đoạn 4 — Tuần 4: Đối chiếu, Kaggle k6, ZAP & KPI** | `T1.6`, `T4.5`, `T4.6`, `V1`–`V6` | `0 / 9` | `0%` |
-| **Tổng cộng toàn Phase 2** | **36 hạng mục** | **`14 / 36`** | **`39%`** |
+| **Tổng cộng toàn Phase 2** | **36 hạng mục** | **`15 / 36`** | **`42%`** |
 
 ### Theo Nhóm / Thành viên
 
@@ -46,7 +46,7 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
 | :--- | :--- | :---: | :---: |
 | **Shared Contracts Tuần 1** | `C1`–`C5` | `5 / 5` | `100%` |
 | **Track TV1 — Mục 2 & Azure Retry Pattern** | `T1.1`–`T1.7` | `4 / 7` | `57%` |
-| **Track TV2 — Mục 3 & Đối chiếu Tuần 4** | `T2.1`–`T2.6` | `4 / 6` | `67%` |
+| **Track TV2 — Mục 3 & Đối chiếu Tuần 4** | `T2.1`–`T2.6` | `5 / 6` | `83%` |
 | **Track TV3 — Mục 4 & k6 Mixed-Load** | `T3.1`–`T3.6` | `0 / 6` | `0%` |
 | **Track TV4 — Mục 5, Kaggle & ZAP** | `T4.1`–`T4.6` | `1 / 6` | `17%` |
 | **Nghiệm thu & KPI Phase 2** | `V1`–`V6` | `0 / 6` | `0%` |
@@ -96,8 +96,8 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
   - **Evidence:** Cache-Aside trong `MenuQueryService`; `./mvnw test` pass `114/114` (`MenuQueryServiceTest` 7, `MenuCacheRedisTest` 1 trên Redis thật: đọc lặp không chạm repository, TTL `60-70s`/`3s`, Redis tắt vẫn trả thực đơn). Chưa evict theo event (`T2.4`).
 - [x] **`T2.4`** *(Owner: TV2 | Depends on: `C3`, `T1.4`, `T2.3` | Status: `DONE` | LOG: `LOG-011` | Updated: `2026-12-04`)*: Triển khai listener `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)` xử lý `MenuChangedEvent` (`INCR meta version`) và `StockChangedEvent` (`DEL stock`).
   - **Evidence:** `MenuCacheInvalidationListener`; `./mvnw test` pass `116/116` (`MenuCacheInvalidationTest` 2: chỉ evict sau commit, rollback giữ nguyên cache; `MenuCacheRedisTest`: đổi giá thấy ngay sau khi listener chạy).
-- [ ] **`T2.5`** *(Owner: TV2 | Depends on: `C1`, `T2.2` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Tách query `FoodRepository` có/không `categoryId`, thêm composite indexes `idx_foods_status_category_id`, `idx_foods_status_id`, `idx_orders_status_type_created_id`, `idx_orders_user_created_id` (`02_p2_menu_query_indexes.sql` + `schema.sql`) và đo `EXPLAIN ANALYZE`.
-  - **Evidence:** —
+- [x] **`T2.5`** *(Owner: TV2 | Depends on: `C1`, `T2.2` | Status: `DONE` | LOG: `LOG-012` | Updated: `2026-12-04`)*: Tách query `FoodRepository` có/không `categoryId`, thêm composite indexes `idx_foods_status_category_id`, `idx_foods_status_id`, `idx_orders_status_type_created_id`, `idx_orders_user_created_id` (`02_p2_menu_query_indexes.sql` + `schema.sql`) và đo `EXPLAIN ANALYZE`.
+  - **Evidence:** Tách `findAllActive`/`findActiveByCategory`; `EXPLAIN ANALYZE` trong `docs/phase2-explain.md` (`MenuQueryExplainTest`): index danh mục và đơn hàng được dùng, list toàn bộ món không hưởng lợi, `idx_foods_status_id` không được dùng; `./mvnw test` pass `117/117`.
 
 ### Bước 2C — Track TV3: Bulkhead, Rate Limiting & Load Shedding (`feat/tv3-auth-bulkhead-k6`)
 - [ ] **`T3.1`** *(Owner: TV3 | Depends on: `C4` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Cài đặt GoF Decorator **`BulkheadPasswordHasher`** dùng `Semaphore` (`tryAcquire()` non-blocking, `finally release()`), nối vào `AdapterConfiguration.passwordHasher(...)` với `${AUTH_BCRYPT_MAX_CONCURRENT:8}`.

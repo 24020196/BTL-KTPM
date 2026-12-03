@@ -19,11 +19,11 @@ public interface FoodRepository extends JpaRepository<Food, Long> {
     @Query("select f from Food f where f.id in :ids order by f.id asc")
     List<Food> findAllByIdInForUpdateOrderByIdAsc(Collection<Long> ids);
 
-    @Query("""
-            select f from Food f
-            where f.status = 'ACTIVE' and (:categoryId is null or f.categoryId = :categoryId)
-            order by f.id""")
-    List<Food> findActive(Long categoryId);
+    @Query("select f from Food f where f.status = 'ACTIVE' order by f.id")
+    List<Food> findAllActive();
+
+    @Query("select f from Food f where f.status = 'ACTIVE' and f.categoryId = :categoryId order by f.id")
+    List<Food> findActiveByCategory(Long categoryId);
 
     @Query("""
             select f from Food f

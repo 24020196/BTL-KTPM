@@ -35,8 +35,8 @@ class MenuCacheRedisTest {
         Food food = Food.builder().id(1L).categoryId(1L).name("Phở").price(new BigDecimal("40000.00"))
                 .stockQuantity(5).status("ACTIVE").build();
         when(categories.existsById(1L)).thenReturn(true);
-        when(foods.findActive(null)).thenReturn(List.of(food));
-        when(foods.findActive(1L)).thenReturn(List.of(food));
+        when(foods.findAllActive()).thenReturn(List.of(food));
+        when(foods.findActiveByCategory(1L)).thenReturn(List.of(food));
         when(foods.findById(1L)).thenReturn(Optional.of(food));
 
         try (GenericContainer<?> redis = new GenericContainer<>("redis:7-alpine").withExposedPorts(6379)) {
@@ -99,7 +99,7 @@ class MenuCacheRedisTest {
                             assertEquals(expected, service.getActiveFoods(null));
                             assertEquals(expected.get(0), service.getFoodById(1L));
                         });
-                        verify(foods).findActive(null);
+                        verify(foods).findAllActive();
                         verify(foods).findById(1L);
                     });
         }

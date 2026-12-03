@@ -57,7 +57,9 @@ public class MenuQueryService {
         if (categoryId != null && !categoryRepository.existsById(categoryId)) {
             throw BusinessException.notFound("CATEGORY_NOT_FOUND", "Không tìm thấy danh mục.");
         }
-        List<Food> foods = foodRepository.findActive(categoryId);
+        List<Food> foods = categoryId == null
+                ? foodRepository.findAllActive()
+                : foodRepository.findActiveByCategory(categoryId);
         if (useCache) {
             cache.putActiveMenuMeta(version, categoryId,
                     foods.stream().map(MenuItemView::fromEntity).toList(), metaTtl());
