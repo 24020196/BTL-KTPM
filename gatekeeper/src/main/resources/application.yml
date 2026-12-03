@@ -1,0 +1,31 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: byteme-gatekeeper
+  data:
+    redis:
+      host: ${REDIS_HOST:redis}
+      port: ${REDIS_PORT:6379}
+      timeout: ${REDIS_TIMEOUT:500ms}
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: byteme-backend-api
+              uri: ${BACKEND_URI:http://byteme-backend:8080}
+              predicates:
+                - Path=/api/**,/openapi.yaml,/swagger-ui/**,/v3/api-docs/**
+
+gatekeeper:
+  public-key-file: ${GATEKEEPER_PUBLIC_KEY_FILE:/run/auth/public.pem}
+  backend-uri: ${BACKEND_URI:http://byteme-backend:8080}
+  max-body-bytes: ${GATEKEEPER_MAX_BODY_BYTES:1048576}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

@@ -8,13 +8,17 @@ import org.example.dto.OrderDto;
 import org.example.dto.OrderPage;
 import org.example.entity.*;
 import org.example.repository.OrderRepository;
+import org.example.shared.api.ErrorCodes;
 import org.example.shared.api.Role;
+import org.example.shared.api.StockChangedEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
@@ -29,13 +33,39 @@ public class OrderService {
     private final CartService cartService;
     private final FoodService foodService;
     private final Clock clock;
+    private final IdempotencyService idempotencyService;
+    private final ApplicationEventPublisher events;
 
     // Checkout runs atomically.
     @Transactional
     public OrderDto create(long customerId, CreateOrderRequest request) {
+        return create(customerId, request, null);
+    }
+
+    @Transactional
+    public OrderDto create(long customerId, CreateOrderRequest request, String idempotencyKey) {
         CreateOrderRequest input = applyOrderTypeRules(request);
+        String normalizedKey = idempotencyService.normalizeKey(idempotencyKey);
+
+        IdempotencyKey claimedKey = null;
+        if (normalizedKey != null) {
+            var claim = idempotencyService.claimCheckout(
+                    customerId, normalizedKey, idempotencyService.computeCheckoutHash(input, 0L));
+            if (claim instanceof IdempotencyService.ClaimResult.CompletedExisting existing) {
+                long currentRevision = cartService.getCartRevision(customerId);
+                String expectedHash = idempotencyService.computeCheckoutHash(input, currentRevision);
+                if (!existing.storedRequestHash().equals(expectedHash)) {
+                    throw BusinessException.conflict(ErrorCodes.IDEMPOTENCY_CONFLICT,
+                            "Idempotency-Key đã được sử dụng với nội dung hoặc giỏ hàng khác.");
+                }
+                return existing.order();
+            }
+            claimedKey = ((IdempotencyService.ClaimResult.Claimed) claim).record();
+        }
+
         Map<Long, Integer> cart = cartService.getItemsForCheckout(customerId);
         if (cart.isEmpty()) throw BusinessException.invalid("EMPTY_CART", "Giỏ hàng đang rỗng.");
+        long cartRevision = cartService.getCartRevision(customerId);
 
         Instant now = now();
         Order order = Order.builder()
@@ -51,8 +81,11 @@ public class OrderService {
                 .createdAt(now)
                 .updatedAt(now)
                 .build();
-        // Reserve stock and snapshot each item.
-        cart.forEach((foodId, quantity) -> {
+
+        // Lock and reserve foods in ascending foodId order before saving order_items to prevent InnoDB deadlocks.
+        List<Long> sortedFoodIds = cart.keySet().stream().distinct().sorted().toList();
+        for (Long foodId : sortedFoodIds) {
+            int quantity = cart.get(foodId);
             FoodDto food = foodService.reserveStock(foodId, quantity);
             order.getItems().add(OrderItem.builder()
                     .order(order)
@@ -61,11 +94,19 @@ public class OrderService {
                     .unitPrice(food.price())
                     .quantity(quantity)
                     .build());
-        });
+        }
+
         Order saved = orders.save(order);
-        // Clear the cart after saving.
+        // Clear the cart after saving while preserving cartRevision for idempotent replay verification.
         cartService.clearCart(customerId);
-        return OrderDto.fromEntity(saved);
+
+        OrderDto result = OrderDto.fromEntity(saved);
+        if (claimedKey != null) {
+            String finalHash = idempotencyService.computeCheckoutHash(input, cartRevision);
+            idempotencyService.completeCheckout(claimedKey, finalHash, result);
+        }
+        events.publishEvent(new StockChangedEvent(sortedFoodIds));
+        return result;
     }
 
     @Transactional(readOnly = true)
@@ -95,7 +136,7 @@ public class OrderService {
 
     @Transactional
     public OrderDto cancel(long customerId, long orderId) {
-        Order order = orders.findById(orderId).orElseThrow(OrderService::orderNotFound);
+        Order order = orders.findByIdForUpdate(orderId).orElseThrow(OrderService::orderNotFound);
         requireOwner(order, customerId);
         // Customers can cancel pending orders only.
         if (order.getStatus() != OrderStatus.PENDING) throw invalidTransition();
@@ -111,7 +152,7 @@ public class OrderService {
     public OrderDto updateStatus(long employeeId, long orderId, OrderStatus next) {
         if (next == OrderStatus.PENDING)
             throw BusinessException.invalid("VALIDATION_ERROR", "Không thể chuyển đơn về PENDING.");
-        Order order = orders.findById(orderId).orElseThrow(OrderService::orderNotFound);
+        Order order = orders.findByIdForUpdate(orderId).orElseThrow(OrderService::orderNotFound);
         if (!canMove(order, next)) throw invalidTransition();
         return OrderDto.fromEntity(moveTo(order, next, employeeId));
     }
@@ -132,8 +173,16 @@ public class OrderService {
     private Order moveTo(Order order, OrderStatus next, long actorId) {
         Instant now = now();
         if (next == OrderStatus.CANCELLED) {
-            // Restore reserved stock.
-            order.getItems().forEach(item -> foodService.releaseStock(item.getFoodId(), item.getQuantity()));
+            // Restore reserved stock in ascending foodId order to preserve global lock ordering.
+            List<OrderItem> sortedItems = order.getItems().stream()
+                    .sorted(Comparator.comparing(OrderItem::getFoodId))
+                    .toList();
+            sortedItems.forEach(item -> foodService.releaseStock(item.getFoodId(), item.getQuantity()));
+            List<Long> releasedFoodIds = sortedItems.stream()
+                    .map(OrderItem::getFoodId)
+                    .distinct()
+                    .toList();
+            events.publishEvent(new StockChangedEvent(releasedFoodIds));
             order.setCancelledAt(now);
         }
         if (next == OrderStatus.CONFIRMED) {

@@ -1,12 +1,24 @@
 package org.example.repository;
 
+import jakarta.persistence.LockModeType;
 import org.example.entity.Food;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 public interface FoodRepository extends JpaRepository<Food, Long> {
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select f from Food f where f.id = :id")
+    Optional<Food> findByIdForUpdate(Long id);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select f from Food f where f.id in :ids order by f.id asc")
+    List<Food> findAllByIdInForUpdateOrderByIdAsc(Collection<Long> ids);
+
     @Query("""
             select f from Food f
             where f.status = 'ACTIVE' and (:categoryId is null or f.categoryId = :categoryId)

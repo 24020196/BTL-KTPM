@@ -193,6 +193,205 @@ class DatabaseDesignTests {
                 db.queryForObject("SELECT COUNT(*) FROM " + table, Long.class), table));
     }
 
+    @Test
+    void phase2SchemaConstraintsAndIndexesAreEnforced() {
+        rollback(jdbc -> {
+            assertEquals(0L, jdbc.queryForObject("SELECT version FROM foods WHERE id = 1", Long.class));
+            assertEquals(0L, jdbc.queryForObject("SELECT cart_revision FROM carts WHERE id = 1", Long.class));
+            assertEquals(0L, jdbc.queryForObject("SELECT version FROM orders WHERE id = 1001", Long.class));
+
+            reject(jdbc, "UPDATE foods SET stock_quantity = -1 WHERE id = 1");
+
+            jdbc.update("""
+                    INSERT INTO idempotency_keys (user_id, operation, idempotency_key, request_hash, status, expires_at)
+                    VALUES (4, 'CHECKOUT', 'key-1', REPEAT('a', 64), 'PROCESSING', NOW(6))
+                    """);
+            reject(jdbc, """
+                    INSERT INTO idempotency_keys (user_id, operation, idempotency_key, request_hash, status, expires_at)
+                    VALUES (4, 'CHECKOUT', 'key-1', REPEAT('b', 64), 'PROCESSING', NOW(6))
+                    """);
+            reject(jdbc, """
+                    INSERT INTO idempotency_keys (user_id, operation, idempotency_key, request_hash, status, expires_at)
+                    VALUES (4, 'CHECKOUT', 'key-2', REPEAT('a', 64), 'FAILED', NOW(6))
+                    """);
+        });
+
+        Set<String> indexes = values("""
+                SELECT DISTINCT INDEX_NAME
+                FROM information_schema.STATISTICS
+                WHERE TABLE_SCHEMA = DATABASE()
+                """);
+        assertTrue(indexes.containsAll(Set.of(
+                "idx_foods_status_category_id",
+                "idx_foods_status_id",
+                "idx_orders_status_type_created_id",
+                "idx_orders_user_created_id",
+                "idx_idempotency_expires_at"
+        )));
+    }
+
+    @Test
+    void phase2UpgradeScriptsApplyCleanlyToPhase1Schema() {
+        String rootUrl = String.format("jdbc:mysql://%s:%d/?serverTimezone=UTC",
+                MYSQL.getHost(), MYSQL.getFirstMappedPort());
+        JdbcTemplate rootJdbc = new JdbcTemplate(new DriverManagerDataSource(rootUrl, "root", MYSQL.getPassword()));
+        String tempDb = "byteme_upgrade_check";
+        rootJdbc.execute("DROP DATABASE IF EXISTS `" + tempDb + "`");
+        rootJdbc.execute("CREATE DATABASE `" + tempDb + "` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_ci");
+
+        try {
+            String upgradeUrl = String.format("jdbc:mysql://%s:%d/%s?serverTimezone=UTC",
+                    MYSQL.getHost(), MYSQL.getFirstMappedPort(), tempDb);
+            DriverManagerDataSource upgradeDs = new DriverManagerDataSource(upgradeUrl, "root", MYSQL.getPassword());
+            JdbcTemplate upgradeJdbc = new JdbcTemplate(upgradeDs);
+
+            for (String ddl : List.of(
+                    """
+                    CREATE TABLE `users` (
+                        `id` BIGINT NOT NULL AUTO_INCREMENT,
+                        `full_name` VARCHAR(150) NOT NULL,
+                        `email` VARCHAR(254) NOT NULL,
+                        `phone` VARCHAR(20) NOT NULL,
+                        `password_hash` VARCHAR(60) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+                        `role` VARCHAR(20) COLLATE utf8mb4_0900_as_cs NOT NULL DEFAULT 'CUSTOMER',
+                        `status` VARCHAR(20) COLLATE utf8mb4_0900_as_cs NOT NULL DEFAULT 'ACTIVE',
+                        `created_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+                        `updated_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+                        PRIMARY KEY (`id`),
+                        CONSTRAINT `uq_users_email` UNIQUE (`email`),
+                        CONSTRAINT `uq_users_phone` UNIQUE (`phone`)
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_as_ci
+                    """,
+                    """
+                    CREATE TABLE `categories` (
+                        `id` BIGINT NOT NULL AUTO_INCREMENT,
+                        `name` VARCHAR(100) NOT NULL,
+                        `description` VARCHAR(500) NULL,
+                        `created_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+                        `updated_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+                        PRIMARY KEY (`id`),
+                        CONSTRAINT `uq_categories_name` UNIQUE (`name`)
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_as_ci
+                    """,
+                    """
+                    CREATE TABLE `foods` (
+                        `id` BIGINT NOT NULL AUTO_INCREMENT,
+                        `category_id` BIGINT NOT NULL,
+                        `name` VARCHAR(150) NOT NULL,
+                        `description` TEXT NULL,
+                        `price` DECIMAL(15,2) NOT NULL,
+                        `image_url` VARCHAR(2048) NULL,
+                        `stock_quantity` INT NOT NULL DEFAULT 0,
+                        `status` VARCHAR(20) COLLATE utf8mb4_0900_as_cs NOT NULL DEFAULT 'ACTIVE',
+                        `created_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+                        `updated_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+                        PRIMARY KEY (`id`),
+                        CONSTRAINT `uq_foods_name` UNIQUE (`name`),
+                        CONSTRAINT `fk_foods_category` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`)
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_as_ci
+                    """,
+                    """
+                    CREATE TABLE `carts` (
+                        `id` BIGINT NOT NULL AUTO_INCREMENT,
+                        `user_id` BIGINT NOT NULL,
+                        `created_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+                        `updated_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+                        PRIMARY KEY (`id`),
+                        CONSTRAINT `uq_carts_user` UNIQUE (`user_id`),
+                        CONSTRAINT `fk_carts_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_as_ci
+                    """,
+                    """
+                    CREATE TABLE `cart_items` (
+                        `id` BIGINT NOT NULL AUTO_INCREMENT,
+                        `cart_id` BIGINT NOT NULL,
+                        `food_id` BIGINT NOT NULL,
+                        `quantity` INT NOT NULL,
+                        `created_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+                        `updated_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+                        PRIMARY KEY (`id`),
+                        CONSTRAINT `uq_cart_items_cart_food` UNIQUE (`cart_id`, `food_id`),
+                        CONSTRAINT `fk_cart_items_cart` FOREIGN KEY (`cart_id`) REFERENCES `carts` (`id`) ON DELETE CASCADE,
+                        CONSTRAINT `fk_cart_items_food` FOREIGN KEY (`food_id`) REFERENCES `foods` (`id`)
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_as_ci
+                    """,
+                    """
+                    CREATE TABLE `orders` (
+                        `id` BIGINT NOT NULL AUTO_INCREMENT,
+                        `user_id` BIGINT NOT NULL,
+                        `status` VARCHAR(20) COLLATE utf8mb4_0900_as_cs NOT NULL DEFAULT 'PENDING',
+                        `order_type` VARCHAR(20) COLLATE utf8mb4_0900_as_cs NOT NULL,
+                        `table_number` VARCHAR(20) NULL,
+                        `recipient_name` VARCHAR(150) NULL,
+                        `shipping_phone` VARCHAR(20) NULL,
+                        `shipping_address` VARCHAR(500) NULL,
+                        `payment_method` VARCHAR(20) COLLATE utf8mb4_0900_as_cs NOT NULL,
+                        `note` VARCHAR(500) NULL,
+                        `confirmed_by` BIGINT NULL,
+                        `confirmed_at` DATETIME(6) NULL,
+                        `cancelled_at` DATETIME(6) NULL,
+                        `completed_at` DATETIME(6) NULL,
+                        `created_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+                        `updated_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+                        PRIMARY KEY (`id`),
+                        CONSTRAINT `fk_orders_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`),
+                        CONSTRAINT `fk_orders_confirmed_by` FOREIGN KEY (`confirmed_by`) REFERENCES `users` (`id`)
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_as_ci
+                    """,
+                    """
+                    CREATE TABLE `order_items` (
+                        `id` BIGINT NOT NULL AUTO_INCREMENT,
+                        `order_id` BIGINT NOT NULL,
+                        `food_id` BIGINT NOT NULL,
+                        `food_name` VARCHAR(150) NOT NULL,
+                        `unit_price` DECIMAL(15,2) NOT NULL,
+                        `quantity` INT NOT NULL,
+                        `created_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+                        PRIMARY KEY (`id`),
+                        CONSTRAINT `uq_order_items_order_food` UNIQUE (`order_id`, `food_id`),
+                        CONSTRAINT `fk_order_items_order` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`),
+                        CONSTRAINT `fk_order_items_food` FOREIGN KEY (`food_id`) REFERENCES `foods` (`id`)
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_as_ci
+                    """
+            )) {
+                upgradeJdbc.execute(ddl);
+            }
+
+            new ResourceDatabasePopulator(
+                    new ClassPathResource("db/upgrades/01_p2_order_concurrency_idempotency.sql"),
+                    new ClassPathResource("db/upgrades/02_p2_menu_query_indexes.sql")
+            ).execute(upgradeDs);
+
+            Set<String> columns = Set.copyOf(upgradeJdbc.queryForList("""
+                    SELECT CONCAT(TABLE_NAME, '.', COLUMN_NAME)
+                    FROM information_schema.COLUMNS
+                    WHERE TABLE_SCHEMA = ?
+                    """, String.class, tempDb));
+            assertTrue(columns.containsAll(Set.of("foods.version", "carts.cart_revision", "orders.version")));
+
+            Integer idempotencyTableCount = upgradeJdbc.queryForObject("""
+                    SELECT COUNT(*) FROM information_schema.TABLES
+                    WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'idempotency_keys'
+                    """, Integer.class, tempDb);
+            assertEquals(1, idempotencyTableCount);
+
+            Set<String> upgradedIndexes = Set.copyOf(upgradeJdbc.queryForList("""
+                    SELECT DISTINCT INDEX_NAME
+                    FROM information_schema.STATISTICS
+                    WHERE TABLE_SCHEMA = ?
+                    """, String.class, tempDb));
+            assertTrue(upgradedIndexes.containsAll(Set.of(
+                    "idx_foods_status_category_id",
+                    "idx_foods_status_id",
+                    "idx_orders_status_type_created_id",
+                    "idx_orders_user_created_id",
+                    "idx_idempotency_expires_at"
+            )));
+        } finally {
+            rootJdbc.execute("DROP DATABASE IF EXISTS `" + tempDb + "`");
+        }
+    }
+
     private static void runScript(String path) {
         new ResourceDatabasePopulator(new ClassPathResource(path)).execute(dataSource);
     }

@@ -18,6 +18,131 @@ Mỗi tác vụ thực thi phải có một entry theo cấu trúc:
 
 ---
 
+## [LOG-008] Triển khai Bước 2A (Track TV1) — Pessimistic Locking, Lock Ordering, Idempotency-Key & Domain Events (`T1.1`–`T1.4`)
+
+- **Timestamp:** 2026-12-03 22:59 → 23:17 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `72dad70` (+ uncommitted `LOG-006`, `LOG-007`)
+- **Request:** Thực hiện Bước 2A — Track TV1 (`T1.1`, `T1.2`, `T1.3`, `T1.4`) trong `docs/logs/workload-checklist.md`.
+- **Design Decisions:**
+  - **`cart_revision` & `request_hash` (`T1.3`):** Tăng `cart_revision` khi `addToCart`/`updateCartItem`/`removeCartItem`; giữ nguyên `cart_revision` khi `clearCart` sau checkout; `request_hash = SHA-256(normalized CreateOrderRequest + cart_revision)`.
+  - **`Idempotency-Key` (`T1.3`):** Tùy chọn mặc định (`byteme.idempotency.required=false`, TTL `24h`) giữ tương thích 100% test/script Phase 1; chống gap-lock deadlock bằng native `INSERT IGNORE` trước `SELECT ... FOR UPDATE`.
+  - **Lock Ordering (`T1.2`):** Chuẩn hóa thứ tự `Idempotency → User → Cart → Order → Food (id tăng dần)` và lấy X-lock `Food` trước khi insert `order_items`; cập nhật assertion thứ tự trong `OrderServiceTest.java` sang thứ tự tăng dần (`1 → 5` và `1 → 3 → 7`).
+- **Planned / Changed Files:**
+  - `[MODIFY]` `docs/logs/changelog.md`
+  - `[MODIFY]` `docs/logs/workload-checklist.md`
+  - `[MODIFY]` `docs/logs/codebase-log.md`
+  - `[MODIFY]` `src/main/java/org/example/entity/Cart.java`
+  - `[NEW]` `src/main/java/org/example/entity/IdempotencyStatus.java`
+  - `[NEW]` `src/main/java/org/example/entity/IdempotencyKey.java`
+  - `[MODIFY]` `src/main/java/org/example/repository/FoodRepository.java`
+  - `[MODIFY]` `src/main/java/org/example/repository/CartRepository.java`
+  - `[MODIFY]` `src/main/java/org/example/repository/OrderRepository.java`
+  - `[MODIFY]` `src/main/java/org/example/repository/UserRepository.java`
+  - `[NEW]` `src/main/java/org/example/repository/IdempotencyKeyRepository.java`
+  - `[NEW]` `src/main/java/org/example/service/OrderResponseCodec.java`
+  - `[NEW]` `src/main/java/org/example/platform/config/JacksonOrderResponseCodec.java`
+  - `[NEW]` `src/main/java/org/example/service/IdempotencyService.java`
+  - `[MODIFY]` `src/main/java/org/example/service/FoodService.java`
+  - `[MODIFY]` `src/main/java/org/example/service/CartService.java`
+  - `[MODIFY]` `src/main/java/org/example/service/OrderService.java`
+  - `[MODIFY]` `src/main/java/org/example/controller/OrderController.java`
+  - `[MODIFY]` `src/main/resources/application.yml`
+  - `[MODIFY]` `src/test/java/org/example/FoodServiceTest.java`
+  - `[MODIFY]` `src/test/java/org/example/OrderServiceTest.java`
+  - `[MODIFY]` `src/test/java/org/example/OrderWebTest.java`
+  - `[MODIFY]` `src/test/java/org/example/OrderIntegrationTest.java`
+- **Summary of Changes:**
+  - **`T1.1` (Pessimistic Locking):** Thêm `findByIdForUpdate`, `findAllByIdInForUpdateOrderByIdAsc` (`FoodRepository`), `findByUserIdForUpdate` (`CartRepository`), `findByIdForUpdate` (`OrderRepository`, `UserRepository`), và ánh xạ `Cart.cartRevision` + `incrementRevision()`.
+  - **`T1.2` (Lock Ordering):** `CartService` khóa `User → Cart` khi tạo giỏ mới và khóa `Cart` trong `addToCart`/`updateCartItem`/`removeCartItem`/`getItemsForCheckout`/`clearCart`; `FoodService` khóa `Food` ở `updateFood`/`deleteFood`/`reserveStock`/`releaseStock`; `OrderService` khóa theo thứ tự `Idempotency → Cart → Food (id ASC)` trước `orders.save(order)` và hoàn kho theo `foodId` tăng dần khi hủy đơn.
+  - **`T1.3` (`Idempotency-Key`):** Tạo `IdempotencyStatus`, `IdempotencyKey`, `IdempotencyKeyRepository` (`insertIgnore` + `findForUpdate` + `saveChanges`), `OrderResponseCodec`, `JacksonOrderResponseCodec`, `IdempotencyService` (`SHA-256` gồm payload chuẩn hóa & `cart_revision`, replay `OrderDto` sau khi giỏ rỗng, trả `409 IDEMPOTENCY_CONFLICT` khi lệch payload/giỏ, trả `409 CONCURRENT_UPDATE` khi `PROCESSING`), và nhận `@RequestHeader("Idempotency-Key")` tại `OrderController.create`.
+  - **`T1.4` (Domain Events):** Phát `MenuChangedEvent` và `StockChangedEvent` tại điểm kết thúc nghiệp vụ ghi trong `FoodService` (`createFood`, `updateFood`, `deleteFood`) và `OrderService` (`create`, `cancel`, `updateStatus` sang `CANCELLED`).
+- **Verification:**
+  - Full backend suite (`.\mvnw.cmd test` trên Testcontainers MySQL `8.4.13`): **`Tests run: 102, Failures: 0, Errors: 0, Skipped: 0`** (`AdaptersTest` 2, `ArchitectureTest` 5, `AuthIntegrationTest` 8, `AuthWebAndServiceTest` 8, `DatabaseDesignTests` 12, `FoodCartSecurityTest` 9, `FoodServiceTest` 11, `LoginIpFilterTest` 1, `OrderIntegrationTest` 17, `OrderServiceTest` 10, `OrderWebTest` 11, `Phase2ContractsTest` 6, `RateLimiterTest` 2).
+  - Gatekeeper suite (`.\mvnw.cmd -f gatekeeper/pom.xml test`): **`Tests run: 1, Failures: 0, Errors: 0, Skipped: 0`** (`GatekeeperApplicationTest`).
+  - `git status -u -s`: chỉ thay đổi/tạo các file dự kiến (không đụng `.env` hay `.local/*.pem`).
+
+---
+
+## [LOG-007] Kiểm chứng Schema Phase 2 & Upgrade Scripts trên Testcontainers MySQL 8.4 — Hoàn tất `C1` & `Gate 1 → 2`
+
+- **Timestamp:** 2026-12-03 22:40 → 22:49 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `72dad70` (+ uncommitted `LOG-006`)
+- **Request:** Tiếp tục công việc Tuần 1: bật Docker chạy Testcontainers MySQL 8.4 để kiểm chứng hợp đồng schema (`C1`: `schema.sql`, `seed.sql`, 2 upgrade scripts) và đóng Cổng chuyển pha `Gate 1 → 2` (`7 / 7`).
+- **Design Decisions:**
+  - Mở rộng `DatabaseDesignTests.java` thêm 2 `@Test`: kiểm tra ràng buộc/index Phase 2 (`ck_foods_stock_non_negative`, cột `version`/`cart_revision`, `idempotency_keys`, 4 composite indexes + `idx_idempotency_expires_at`) và kiểm tra áp dụng sạch `01_p2_order_concurrency_idempotency.sql` + `02_p2_menu_query_indexes.sql` lên một schema Phase 1 tạm trên MySQL 8.4.
+  - Chạy tuần tự full `.\mvnw.cmd test` và `.\mvnw.cmd -f gatekeeper/pom.xml test` để xác minh toàn bộ hệ thống trước khi đánh dấu `C1` là `DONE`.
+- **Planned / Changed Files:**
+  - `[MODIFY]` `docs/logs/changelog.md`
+  - `[MODIFY]` `src/test/java/org/example/DatabaseDesignTests.java`
+  - `[MODIFY]` `docs/logs/codebase-log.md`
+  - `[MODIFY]` `docs/logs/workload-checklist.md`
+- **Summary of Changes:**
+  - Bổ sung `phase2SchemaConstraintsAndIndexesAreEnforced()` và `phase2UpgradeScriptsApplyCleanlyToPhase1Schema()` vào `src/test/java/org/example/DatabaseDesignTests.java`.
+  - Xác minh toàn bộ `schema.sql`, `seed.sql` và 2 upgrade scripts (`01_p2_order_concurrency_idempotency.sql`, `02_p2_menu_query_indexes.sql`) chạy sạch trên Testcontainers MySQL `8.4.13`, đóng `C1` và hoàn tất `7 / 7` hạng mục Giai đoạn 1 (`Gate 1 → 2`).
+- **Verification:**
+  - Full backend suite (`.\mvnw.cmd test`): **`Tests run: 98, Failures: 0, Errors: 0, Skipped: 0`** (`AdaptersTest` 2, `ArchitectureTest` 5, `AuthIntegrationTest` 8, `AuthWebAndServiceTest` 8, `DatabaseDesignTests` 12, `FoodCartSecurityTest` 9, `FoodServiceTest` 11, `LoginIpFilterTest` 1, `OrderIntegrationTest` 14, `OrderServiceTest` 10, `OrderWebTest` 10, `Phase2ContractsTest` 6, `RateLimiterTest` 2).
+  - Gatekeeper suite (`.\mvnw.cmd -f gatekeeper/pom.xml test`): **`Tests run: 1, Failures: 0, Errors: 0, Skipped: 0`** (`GatekeeperApplicationTest`).
+  - `git status -u -s`: chỉ thay đổi/tạo các file dự kiến, không rò rỉ `.env` hay `.local/*.pem`.
+
+---
+
+## [LOG-006] Triển khai Giai đoạn 1 Phase 2 — Shared Contracts (`C1`–`C5`) & Hạ tầng Nền tảng (`T2.1`, `T4.1`)
+
+- **Timestamp:** 2026-12-03 17:48 → 17:58 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `72dad70`
+- **Request:** Thực hiện Giai đoạn 1 (Tuần 1) trong `docs/logs/workload-checklist.md`: chốt 5 Shared Contracts (`C1`–`C5`), dựng khung Redis & cache port (`T2.1`) và khởi tạo module `gatekeeper/` (`T4.1`).
+- **Design Decisions:**
+  - **Module `gatekeeper/` (`T4.1`):** Tổ chức thành Maven project độc lập (`gatekeeper/pom.xml`, `gatekeeper/Dockerfile`, đóng gói `gatekeeper/target/gatekeeper.jar`), giữ nguyên `pom.xml` và `Dockerfile` gốc của backend.
+  - **Hiện thực hóa `C1`–`C5`:** Triển khai đầy đủ mã nguồn & cấu hình nền tảng cho cả 7 hạng mục (`schema.sql` + 2 upgrade scripts; `RedisKeys`, `MenuChangedEvent`, `StockChangedEvent`, `ErrorCodes`, `ServiceUnavailableException`, `RetryPolicyProperties`; siết `ArchitectureTest`; Redis starter + `MenuCachePort` + adapter; skeleton `gatekeeper/`).
+  - **Kiểm chứng khi Docker tắt:** Chạy `.\mvnw.cmd test -Dtest="!*IntegrationTest,!DatabaseDesignTests"` và `.\mvnw.cmd -f gatekeeper/pom.xml test package`; giữ `C1` ở trạng thái `IN_PROGRESS` cho tới khi bật Docker Desktop chạy pass `DatabaseDesignTests`.
+- **Planned / Changed Files:**
+  - `[MODIFY]` `docs/logs/changelog.md`
+  - `[MODIFY]` `docs/logs/workload-checklist.md`
+  - `[MODIFY]` `docs/logs/codebase-log.md`
+  - `[MODIFY]` `src/main/resources/db/schema.sql`
+  - `[NEW]` `src/main/resources/db/upgrades/01_p2_order_concurrency_idempotency.sql`
+  - `[NEW]` `src/main/resources/db/upgrades/02_p2_menu_query_indexes.sql`
+  - `[NEW]` `src/main/java/org/example/shared/api/RedisKeys.java`
+  - `[NEW]` `src/main/java/org/example/shared/api/MenuChangedEvent.java`
+  - `[NEW]` `src/main/java/org/example/shared/api/StockChangedEvent.java`
+  - `[NEW]` `src/main/java/org/example/shared/api/ErrorCodes.java`
+  - `[NEW]` `src/main/java/org/example/shared/api/ServiceUnavailableException.java`
+  - `[MODIFY]` `src/main/java/org/example/common/GlobalErrors.java`
+  - `[NEW]` `src/main/java/org/example/platform/resilience/RetryPolicyProperties.java`
+  - `[MODIFY]` `src/test/java/org/example/ArchitectureTest.java`
+  - `[MODIFY]` `pom.xml`
+  - `[NEW]` `src/main/java/org/example/dto/MenuItemView.java`
+  - `[NEW]` `src/main/java/org/example/service/MenuCachePort.java`
+  - `[NEW]` `src/main/java/org/example/platform/config/RedisCacheConfiguration.java`
+  - `[NEW]` `src/main/java/org/example/platform/cache/RedisMenuCacheAdapter.java`
+  - `[NEW]` `src/main/java/org/example/platform/cache/NoOpMenuCacheAdapter.java`
+  - `[MODIFY]` `src/main/resources/application.yml`
+  - `[MODIFY]` `src/main/resources/application-test.yml`
+  - `[NEW]` `gatekeeper/pom.xml`
+  - `[NEW]` `gatekeeper/Dockerfile`
+  - `[NEW]` `gatekeeper/src/main/java/org/example/gatekeeper/GatekeeperApplication.java`
+  - `[NEW]` `gatekeeper/src/main/java/org/example/gatekeeper/config/GatekeeperProperties.java`
+  - `[NEW]` `gatekeeper/src/main/resources/application.yml`
+  - `[NEW]` `gatekeeper/src/test/resources/application-test.yml`
+  - `[NEW]` `gatekeeper/src/test/java/org/example/gatekeeper/GatekeeperApplicationTest.java`
+  - `[NEW]` `src/test/java/org/example/Phase2ContractsTest.java`
+- **Summary of Changes:**
+  - **`C1` (Schema Contract):** Cập nhật `src/main/resources/db/schema.sql` giữ `ddl-auto: none` & UTC, bổ sung `foods.version`, `ck_foods_stock_non_negative`, `carts.cart_revision`, `orders.version`, 4 composite index nội tuyến trong `CREATE TABLE IF NOT EXISTS` (bảo đảm rerun idempotent), và bảng `idempotency_keys`; tạo 2 script nâng cấp `01_p2_order_concurrency_idempotency.sql` và `02_p2_menu_query_indexes.sql`.
+  - **`C2`, `C3`, `C5` (Shared Contracts):** Tạo `RedisKeys`, `MenuChangedEvent`, `StockChangedEvent`, `ErrorCodes`, `ServiceUnavailableException`, bổ sung ánh xạ HTTP `503` (`Retry-After` + `Cache-Control: no-store`) trong `GlobalErrors`, và tạo `RetryPolicyProperties` (`byteme.retry.*`: `maxAttempts=3`, `baseDelayMs=50`, `maxDelayMs=500`, `retryBudgetRatio=0.20`, `jitterEnabled=true`).
+  - **`C4` (ArchUnit):** Cập nhật `ArchitectureTest.java` chặn thêm `io.lettuce..` và `redis.clients..` trong `org.example.service`.
+  - **`T2.1` (Redis Starter & Cache Port):** Thêm `spring-boot-starter-data-redis` vào `pom.xml`, tạo `MenuItemView`, `MenuCachePort` thuần Java trong `org.example.service`, `RedisCacheConfiguration` (Jackson + StringRedisSerializer), `RedisMenuCacheAdapter` (fail-fast fallback, không retry loop) và `NoOpMenuCacheAdapter` (khi `byteme.cache.enabled=false`).
+  - **`T4.1` (Gatekeeper Skeleton):** Khởi tạo Maven project độc lập `gatekeeper/` (`Spring Boot 3.5.16`, `Spring Cloud 2025.0.0`, `spring-cloud-starter-gateway-server-webflux`), `Dockerfile` riêng, `GatekeeperProperties` chỉ dùng `public.pem` (không `private.pem`, không `DB_*`), cấu hình route forward và đóng gói `gatekeeper.jar`.
+- **Verification:**
+  - Backend tests (`.\mvnw.cmd test -Dtest="!*IntegrationTest,!DatabaseDesignTests"`): `Tests run: 64, Failures: 0, Errors: 0, Skipped: 0` (`AdaptersTest` 2, `ArchitectureTest` 5, `AuthWebAndServiceTest` 8, `FoodCartSecurityTest` 9, `FoodServiceTest` 11, `LoginIpFilterTest` 1, `OrderServiceTest` 10, `OrderWebTest` 10, `Phase2ContractsTest` 6, `RateLimiterTest` 2).
+  - Gatekeeper build & test (`.\mvnw.cmd -f gatekeeper/pom.xml test package`): `Tests run: 1, Failures: 0, Errors: 0, Skipped: 0` (`GatekeeperApplicationTest`), đóng gói thành công `gatekeeper/target/gatekeeper.jar` (`45,781,751` bytes).
+  - Docker đang tắt trên máy (`DOCKER_UNAVAILABLE`) nên `DatabaseDesignTests` chưa chạy; `C1` được giữ ở trạng thái `IN_PROGRESS` trong `docs/logs/workload-checklist.md` cho tới khi xác minh trên Testcontainers MySQL 8.4.
+  - `git status -u -s`: chỉ thay đổi/tạo các file dự kiến (không đụng `.env` hay `.local/*.pem`).
+
+---
+
 ## [LOG-005] Sắp xếp lại `docs/logs/workload-checklist.md` theo Lịch trình Tuần tự 4 Giai đoạn
 
 - **Timestamp:** 2026-12-03 17:12 → 17:13 (+07:00)
