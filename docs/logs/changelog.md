@@ -18,6 +18,29 @@ Mỗi tác vụ thực thi phải có một entry theo cấu trúc:
 
 ---
 
+## [LOG-005] Sắp xếp lại `docs/logs/workload-checklist.md` theo Lịch trình Tuần tự 4 Giai đoạn
+
+- **Timestamp:** 2026-12-03 17:12 → 17:13 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `cb9f451` (`docs: add workload-checklist and sync agent rules and logs`)
+- **Request:** Sắp xếp lại `docs/logs/workload-checklist.md` theo lịch trình tuần tự 4 Giai đoạn / 4 Tuần khớp Mục `7.3` của `docs/phase2-improvements.md`, giữ nguyên 36 mã việc gốc (`C1`–`C5`, `T1.1`–`T4.6`, `V1`–`V6`) và bổ sung trường `Depends on`.
+- **Design Decisions:**
+  - Tổ chức 36 hạng mục theo 4 Giai đoạn / 4 Tuần tuần tự (Tuần 1: 7 mục; Tuần 2: 15 mục theo thứ tự merge `TV1 → TV2 → TV3 → TV4`; Tuần 3: 5 mục; Tuần 4: 9 mục).
+  - Giữ nguyên 100% 36 mã việc gốc, bổ sung trường `Depends on` theo đúng thứ tự phụ thuộc topological, và duy trì cả 2 bảng `Progress Summary` (theo **Giai đoạn** và theo **Thành viên**).
+- **Planned / Changed Files:**
+  - `[MODIFY]` `docs/logs/changelog.md`
+  - `[MODIFY]` `docs/logs/workload-checklist.md`
+- **Summary of Changes:**
+  - Tái cấu trúc `docs/logs/workload-checklist.md` thành 4 giai đoạn tuần tự kèm cổng chuyển pha (`Gate 1 → 2`, `Gate 2 → 3 / Merge Order`, `Gate 3 → 4`, `Cổng hoàn tất Phase 2`) và trường `Depends on` cho từng hạng mục.
+  - Bổ sung bảng `Progress Summary` theo 4 Giai đoạn bên cạnh bảng theo Nhóm / Thành viên.
+- **Verification:**
+  - Kiểm tra mã việc trong `docs/logs/workload-checklist.md`: `Expected IDs: 36 Found: 36 Missing: 0 Duplicates: 0`.
+  - Số dòng checkbox & bằng chứng: `Checkboxes: 36 Evidence lines: 36`.
+  - Kiểm tra thứ tự phụ thuộc (`Depends on`): `Topological violations: 0`.
+  - Kiểm tra `git status -u -s`: chỉ thay đổi 2 file dự kiến (` M docs/logs/changelog.md`, ` M docs/logs/workload-checklist.md`).
+
+---
+
 ## [LOG-004] Tạo docs/logs/workload-checklist.md & Bổ sung Rule Agent Đọc/Ghi Checklist
 
 - **Timestamp:** 2026-12-03 16:58 → 17:00 (+07:00)
