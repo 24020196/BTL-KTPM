@@ -8,13 +8,17 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
+import org.example.dto.FoodDto;
 import org.example.entity.Food;
+import org.example.platform.cache.MenuCacheInvalidationListener;
 import org.example.platform.config.RedisCacheConfiguration;
 import org.example.repository.CategoryRepository;
 import org.example.repository.FoodRepository;
 import org.example.service.MenuCachePort;
 import org.example.service.MenuQueryService;
+import org.example.shared.api.MenuChangedEvent;
 import org.example.shared.api.RedisKeys;
+import org.example.shared.api.StockChangedEvent;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration;
@@ -75,15 +79,25 @@ class MenuCacheRedisTest {
                             assertTrue(ttl > 0 && ttl <= 3_000, key + " ttl=" + ttl);
                         }
 
+                        // Admin đổi giá: sau khi listener chạy, lần đọc kế tiếp thấy giá mới ngay.
+                        var listener = new MenuCacheInvalidationListener(cache);
+                        food.setPrice(new BigDecimal("45000.00"));
+                        food.setStockQuantity(2);
+                        listener.onMenuChanged(new MenuChangedEvent(1L));
+                        listener.onStockChanged(new StockChangedEvent(List.of(1L)));
                         // INCR của Redis phải đọc lại được bằng chính serializer của adapter.
-                        assertEquals(1L, cache.incrementMetaVersion());
                         assertEquals(1L, cache.currentMetaVersion());
+                        assertFalse(keys.hasKey(RedisKeys.MENU_STOCK_ALL));
+                        assertFalse(keys.hasKey(RedisKeys.menuStock(1)));
+                        var expected = List.of(FoodDto.fromEntity(food));
+                        assertEquals(expected, service.getActiveFoods(null));
+                        assertEquals(expected.get(0), service.getFoodById(1L));
 
                         clearInvocations(foods);
                         redis.stop();
                         assertTimeout(Duration.ofSeconds(3), () -> {
-                            assertEquals(all, service.getActiveFoods(null));
-                            assertEquals(detail, service.getFoodById(1L));
+                            assertEquals(expected, service.getActiveFoods(null));
+                            assertEquals(expected.get(0), service.getFoodById(1L));
                         });
                         verify(foods).findActive(null);
                         verify(foods).findById(1L);

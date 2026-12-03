@@ -18,6 +18,18 @@ Mỗi tác vụ thực thi phải có một entry theo cấu trúc:
 
 ---
 
+## [LOG-011] Làm mới cache thực đơn sau commit (`T2.4`)
+
+- **Timestamp:** 2026-12-04 01:59 → 02:06 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `4fcb66b` (nhánh `feat/tv2-menu-cache-aside`)
+- **Request:** TV2 duyệt kế hoạch `T2.4`.
+- **Design Decisions:** Listener `@TransactionalEventListener(AFTER_COMMIT)` ở `platform/cache`: `MenuChangedEvent` → tăng version; `StockChangedEvent` → xóa key tồn kho. Chạy đồng bộ, lỗi Redis chỉ cảnh báo. Không sửa nơi phát event.
+- **Planned / Changed Files:** `MenuCacheInvalidationListener` `[NEW]`, `MenuCacheInvalidationTest` `[NEW]`, `MenuCacheRedisTest`, 3 file log.
+- **Verification:** `./mvnw test`: `Tests run: 116, Failures: 0, Errors: 0, Skipped: 0`. Chưa kiểm thử end-to-end toàn ứng dụng với MySQL và Redis thật cùng lúc (`T2.6`), chưa đo tải.
+
+---
+
 ## [LOG-010] Cache-Aside cho đọc thực đơn (`T2.3`)
 
 - **Timestamp:** %Y-%m-%d %H:%M → 01:54 (+07:00)
