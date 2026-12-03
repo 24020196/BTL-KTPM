@@ -35,10 +35,10 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
 | Giai đoạn | Phạm vi mã việc | Hoàn thành | Tỷ lệ |
 | :--- | :--- | :---: | :---: |
 | **Giai đoạn 1 — Tuần 1: Shared Contracts & Hạ tầng** | `C1`–`C5`, `T2.1`, `T4.1` | `7 / 7` | `100%` |
-| **Giai đoạn 2 — Tuần 2: Triển khai Lõi (`TV1 → TV2 → TV3 → TV4`)** | `T1.1`–`T1.4`, `T2.2`–`T2.5`, `T3.1`–`T3.5`, `T4.2`–`T4.3` | `5 / 15` | `33%` |
+| **Giai đoạn 2 — Tuần 2: Triển khai Lõi (`TV1 → TV2 → TV3 → TV4`)** | `T1.1`–`T1.4`, `T2.2`–`T2.5`, `T3.1`–`T3.5`, `T4.2`–`T4.3` | `6 / 15` | `40%` |
 | **Giai đoạn 3 — Tuần 3: Tích hợp, Retry & Kiểm thử** | `T1.5`, `T1.7`, `T2.6`, `T3.6`, `T4.4` | `0 / 5` | `0%` |
 | **Giai đoạn 4 — Tuần 4: Đối chiếu, Kaggle k6, ZAP & KPI** | `T1.6`, `T4.5`, `T4.6`, `V1`–`V6` | `0 / 9` | `0%` |
-| **Tổng cộng toàn Phase 2** | **36 hạng mục** | **`12 / 36`** | **`33%`** |
+| **Tổng cộng toàn Phase 2** | **36 hạng mục** | **`13 / 36`** | **`36%`** |
 
 ### Theo Nhóm / Thành viên
 
@@ -46,7 +46,7 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
 | :--- | :--- | :---: | :---: |
 | **Shared Contracts Tuần 1** | `C1`–`C5` | `5 / 5` | `100%` |
 | **Track TV1 — Mục 2 & Azure Retry Pattern** | `T1.1`–`T1.7` | `4 / 7` | `57%` |
-| **Track TV2 — Mục 3 & Đối chiếu Tuần 4** | `T2.1`–`T2.6` | `2 / 6` | `33%` |
+| **Track TV2 — Mục 3 & Đối chiếu Tuần 4** | `T2.1`–`T2.6` | `3 / 6` | `50%` |
 | **Track TV3 — Mục 4 & k6 Mixed-Load** | `T3.1`–`T3.6` | `0 / 6` | `0%` |
 | **Track TV4 — Mục 5, Kaggle & ZAP** | `T4.1`–`T4.6` | `1 / 6` | `17%` |
 | **Nghiệm thu & KPI Phase 2** | `V1`–`V6` | `0 / 6` | `0%` |
@@ -92,8 +92,8 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
 ### Bước 2B — Track TV2: Logical CQRS, Cache-Aside & Indexes (`feat/tv2-menu-cache-cqrs`)
 - [x] **`T2.2`** *(Owner: TV2 | Depends on: `C4`, `T2.1` | Status: `DONE` | LOG: `LOG-009` | Updated: `2026-12-04`)*: Tách Query Side **`MenuQueryService`** (Logical CQRS) khỏi Command Side `FoodService`; thiết kế **`MenuItemView`** (metadata) + lớp **`stock`** nội bộ ghép trả `FoodDto` giữ nguyên hợp đồng `openapi.yaml`.
   - **Evidence:** Tạo `MenuQueryService` (2 `GET` của `FoodController`), bỏ 2 hàm đọc tương ứng khỏi `FoodService`; `./mvnw test` pass `108/108` (`MenuQueryServiceTest` 2, `FoodCartSecurityTest` 9, `ArchitectureTest` 5).
-- [ ] **`T2.3`** *(Owner: TV2 | Depends on: `T2.1`, `T2.2` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Triển khai **Cache-Aside** (`getActiveFoods`, `getFoodById`) với TTL `60s` + jitter cho `MenuItemView`, TTL `2–5s` cho `stock`, fallback fail-fast có giới hạn về MySQL khi Redis mất kết nối (không chạy retry loop).
-  - **Evidence:** —
+- [x] **`T2.3`** *(Owner: TV2 | Depends on: `T2.1`, `T2.2` | Status: `DONE` | LOG: `LOG-010` | Updated: `2026-12-04`)*: Triển khai **Cache-Aside** (`getActiveFoods`, `getFoodById`) với TTL `60s` + jitter cho `MenuItemView`, TTL `2–5s` cho `stock`, fallback fail-fast có giới hạn về MySQL khi Redis mất kết nối (không chạy retry loop).
+  - **Evidence:** Cache-Aside trong `MenuQueryService`; `./mvnw test` pass `114/114` (`MenuQueryServiceTest` 7, `MenuCacheRedisTest` 1 trên Redis thật: đọc lặp không chạm repository, TTL `60-70s`/`3s`, Redis tắt vẫn trả thực đơn). Chưa evict theo event (`T2.4`).
 - [ ] **`T2.4`** *(Owner: TV2 | Depends on: `C3`, `T1.4`, `T2.3` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Triển khai listener `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)` xử lý `MenuChangedEvent` (`INCR meta version`) và `StockChangedEvent` (`DEL stock`).
   - **Evidence:** —
 - [ ] **`T2.5`** *(Owner: TV2 | Depends on: `C1`, `T2.2` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Tách query `FoodRepository` có/không `categoryId`, thêm composite indexes `idx_foods_status_category_id`, `idx_foods_status_id`, `idx_orders_status_type_created_id`, `idx_orders_user_created_id` (`02_p2_menu_query_indexes.sql` + `schema.sql`) và đo `EXPLAIN ANALYZE`.
