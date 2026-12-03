@@ -69,22 +69,18 @@ Mục 2 triển khai đầy đủ toàn bộ các kỹ thuật trong Phần 2 c�
 ### 2.3. Unit of Work & Transaction Boundary
 
 - Giữ nguyên ranh giới `@Transactional` ở điểm vào ngoài cùng của `OrderService` (`create`, `cancel`, `confirm`, `updateStatus`).
-- **`create` chạy `Isolation.READ_COMMITTED`:** ở REPEATABLE READ (mặc định), một lần đọc thường trước khi khóa giỏ (tra key) cố định snapshot, các lần đọc thường sau đó có thể vẫn thấy giỏ cũ dù request khác đã đặt xong. Phải có test double-submit xác nhận.
-- **Giới hạn của khóa dòng với Admin:** khóa không chặn được việc admin gửi `stockQuantity` đọc từ trước. Khi chỉ sửa tên/giá, client **không gửi** `stockQuantity` (service đã giữ nguyên tồn kho khi trường này `null`).
-- Đổi sang các method đọc có khóa và sắp thứ tự `foodId` sẽ làm một số unit test cũ (`OrderServiceTest`, `FoodServiceTest`) đỏ; sửa test là một phần của `T1.1`/`T1.2`.
 - **Tuyệt đối không dùng `REQUIRES_NEW`** cho `reserveStock` hay `clearCart` (phá vỡ tính nguyên tử All-or-Nothing).
 - Khi xảy ra deadlock hoặc lock wait timeout (`PessimisticLockingFailureException` / SQL transient error), bọc cơ chế **retry hữu hạn** ở **bên ngoài** transaction đã rollback qua `TransientRetryExecutor` (chi tiết tại Mục `2.6`); nếu vẫn vượt ngưỡng mới để `GlobalErrors` trả `409 CONCURRENT_UPDATE`.
 
 ### 2.4. Idempotency Key (Chống Retry / Double-Click khi Checkout)
 
-- **Schema (`idempotency_keys`):** `id`, `user_id`, `operation` (`CHECKOUT`), `idempotency_key` (`VARCHAR(128)`), `request_hash` (`CHAR(64)` SHA-256 **chỉ của `CreateOrderRequest` đã chuẩn hóa**), `order_id` (`FK -> orders`), `response_status`, `response_body` (`JSON`), `expires_at` (`DATETIME(6)`), ràng buộc **`UNIQUE(user_id, operation, idempotency_key)`** làm hàng rào cuối.
-  - Không đưa trạng thái giỏ vào `request_hash`: đặt xong giỏ bị dọn, nếu hash tính cả giỏ thì request gửi lại sẽ ra hash khác và nhận `409` thay vì được trả lại đơn cũ.
+- **Schema (`idempotency_keys`):** `id`, `user_id`, `operation` (`CHECKOUT`), `idempotency_key` (`VARCHAR(128)`), `request_hash` (`CHAR(64)` SHA-256 gồm `CreateOrderRequest` chuẩn hóa + `cart_revision`), `status` (`PROCESSING` / `COMPLETED`), `order_id` (`FK -> orders`), `response_status`, `response_body` (`JSON`), `expires_at` (`DATETIME(6)`), ràng buộc **`UNIQUE(user_id, operation, idempotency_key)`** làm hàng rào cuối.
 - **Tích hợp sạch ArchUnit:** `OrderController.create` nhận header `Idempotency-Key` (tùy chọn hoặc bắt buộc qua cấu hình), truyền vào `OrderService.create(...)` thông qua DTO/tham số thuần Java (service không đọc `HttpServletRequest`).
 - **Luồng xử lý:**
-  1. Trong transaction checkout, **insert key trước** khi đọc giỏ. Request trùng đang chạy song song sẽ bị `UNIQUE` chặn (chờ khóa) tới khi request đầu commit hoặc rollback.
-  2. Nếu insert báo trùng key: transaction này rollback, đọc bản ghi đã commit trong **transaction mới**; `request_hash` khớp thì trả lại đúng đơn cũ (kể cả khi giỏ hiện đã rỗng), khác thì `409 IDEMPOTENCY_CONFLICT`. Không cần trạng thái `PROCESSING` vì bản ghi chưa commit không ai đọc được.
-  3. Lưu kết quả vào `idempotency_keys`, tạo `Order`, trừ kho, dọn giỏ trong cùng transaction; rollback thì key cũng mất nên client gửi lại được.
-  4. `Idempotency-Key` là tùy chọn thì chỉ request **có gửi key** được bảo vệ: test và k6 phải gửi, báo cáo ghi rõ.
+  1. Tra/đăng ký key **trước** khi đọc giỏ: nếu đã `COMPLETED` và `request_hash` khớp → replay nguyên response/order cũ (kể cả khi giỏ hiện tại đã rỗng hoặc có món mới); nếu `request_hash` khác → trả `409 IDEMPOTENCY_CONFLICT`.
+  2. Nếu bản ghi đang ở `PROCESSING` → trả `409 CONCURRENT_UPDATE` (hoặc đợi ngắn có giới hạn).
+  3. Ghi hoàn tất `idempotency_keys`, tạo `Order`, trừ kho `foods`, dọn giỏ `carts` trong cùng transaction; nếu thất bại/rollback thì giải phóng key thất bại để client gửi lại hợp lệ.
+  4. Lưu thêm `cart_revision` trên `carts` để phát hiện giỏ thay đổi giữa các ý định đặt hàng khác nhau.
 
 ### 2.5. Nhánh Thí nghiệm Đối chiếu (Tuần 4): Optimistic Locking (`@Version`) & Atomic Conditional Update
 
@@ -126,13 +122,12 @@ flowchart TD
 
 - **Phạm vi ưu tiên:** `GET /api/foods` (`getActiveFoods(categoryId)`) và `GET /api/foods/{id}` (`getFoodById(id)`) — không cache tràn lan `GET /api/foods/search?q=...` để tránh bùng nổ key.
 - **Chốt hợp đồng `stockQuantity` (Phương án 1 — Không phá `openapi.yaml` & test Phase 1):**
-  - **API đầu ra giữ nguyên `FoodDto`** (`id`, `categoryId`, `name`, `description`, `price`, `imageUrl`, `stockQuantity`, `status`), giữ nguyên hợp đồng `openapi.yaml` và `scripts/test-endpoints.py`. Lưu ý: chuyển `GET` sang `MenuQueryService` thì `FoodCartSecurityTest` (đang mock `FoodService`) phải sửa theo.
+  - **API đầu ra giữ nguyên `FoodDto`** (`id`, `categoryId`, `name`, `description`, `price`, `imageUrl`, `stockQuantity`, `status`), bảo toàn 100% tương thích với `openapi.yaml`, `FoodServiceTest`, `FoodCartSecurityTest` và `scripts/test-endpoints.py`.
   - **Bên trong `MenuQueryService` tách thành 2 tầng đọc/cache độc lập:**
-    1. **Metadata thực đơn (`MenuItemView`):** Gồm `id`, `categoryId`, `name`, `description`, `price`, `imageUrl`, `status`. Cache trong Redis (`byteme:menu:meta:v{ver}:all`, `:cat:{id}`, `byteme:menu:meta:v{ver}:detail:{foodId}`) với **TTL dài `60s` + jitter**, **chỉ evict `AFTER_COMMIT` khi `ADMIN` tạo/sửa/ngừng bán món (`MenuChangedEvent`)** — nhờ đó checkout liên tục không làm mất cache metadata.
+    1. **Metadata thực đơn (`MenuItemView`):** Gồm `id`, `categoryId`, `name`, `description`, `price`, `imageUrl`, `status`. Cache trong Redis (`byteme:menu:meta:v{ver}:all`, `:cat:{id}`, `byteme:menu:meta:detail:{foodId}`) với **TTL dài `60s` + jitter**, **chỉ evict `AFTER_COMMIT` khi `ADMIN` tạo/sửa/ngừng bán món (`MenuChangedEvent`)** — nhờ đó checkout liên tục không làm mất cache metadata.
     2. **Tồn kho hiển thị (`foodId → stockQuantity`):** Cache riêng với **TTL ngắn `2–5s`** (`byteme:menu:stock:all`, `byteme:menu:stock:{foodId}`) hoặc truy vấn nhẹ `SELECT id, stock_quantity FROM foods`, evict `AFTER_COMMIT` theo `StockChangedEvent`, rồi ghép với `MenuItemView` để trả về `FoodDto`.
   - **Bất biến tuyệt đối:** `FoodService.reserveStock` và kiểm tra chốt đơn (`POST /api/orders`) **tuyệt đối không đọc từ cache**, luôn khóa dòng trực tiếp trên MySQL (`SELECT ... FOR UPDATE`).
 - **Luồng Evict sau Commit & Chống Stampede/Outage:**
-  - **Mọi** key metadata (kể cả chi tiết món) mang `v{ver}`. Query đọc `ver` **trước** khi đọc DB và ghi cache theo đúng `ver` đó, nên reader đọc dữ liệu cũ chỉ ghi được vào key phiên bản cũ.
   - Cache chỉ lưu immutable DTO/record (không bao giờ lưu JPA Entity), thêm jitter vào TTL chống Cache Stampede, và fallback về MySQL có giới hạn khi Redis lỗi.
   - Command Side (`FoodService`, `OrderService`) phát Domain Event (`MenuChangedEvent`, `StockChangedEvent`); listener tại tầng adapter dùng `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)` (hoặc `TransactionAwareCacheDecorator`) chỉ xóa key liên quan và tăng `INCR byteme:menu:meta:version` **sau khi transaction ngoài cùng commit thành công**.
 
@@ -144,7 +139,7 @@ flowchart TD
     FC -->|"GET /api/foods, /api/foods/{id}"| QRY["Query Side: MenuQueryService (Read-Only)"]
 
     CMD -->|"Write + Pessimistic Lock"| DBW["MySQL 8.4"]
-    CMD -->|"MenuChangedEvent (Admin)"| EVTM["AFTER_COMMIT: INCR meta version"]
+    CMD -->|"MenuChangedEvent (Admin)"| EVTM["AFTER_COMMIT: DEL meta detail + INCR meta version"]
     CMD -->|"StockChangedEvent (Order/Stock)"| EVTS["AFTER_COMMIT: DEL stock keys"]
     EVTM --> RDM["Redis: MenuItemView Metadata Cache (60s + jitter)"]
     EVTS --> RDS["Redis: Stock Cache (2-5s)"]
@@ -175,10 +170,10 @@ flowchart TD
 
 - **Thiết kế sát code hiện tại (`AdapterConfiguration.java` & `BCryptPasswordHasher.java`):**
   - Tạo **`BulkheadPasswordHasher`** trong `org.example.platform.security` triển khai cùng interface `org.example.service.PasswordHasher`.
-  - Bên trong dùng `java.util.concurrent.Semaphore(maxConcurrent)` với **`tryAcquire(maxWait)` chờ ngắn có giới hạn** (cấu hình được, ví dụ `500ms`): không chờ chút nào thì khi nhiều người đăng nhập cùng lúc phần lớn nhận `503` ngay.
-    - Hết thời gian chờ mà không có permit → ném `AuthenticationCapacityExceeded`. Thread servlet vẫn bị giữ trong lúc chờ, nên giữ `maxWait` ngắn và đo lại.
+  - Bên trong dùng `java.util.concurrent.Semaphore(maxConcurrent)` với **`tryAcquire()` không chờ** (fail-fast):
+    - Nếu không còn permit → ném ngay `AuthenticationCapacityExceeded` (không giữ servlet thread xếp hàng chờ BCrypt).
     - Nếu giành được permit → gọi `delegate.hash(...)` hoặc `delegate.matches(...)`, bắt buộc `release()` trong khối `finally`.
-  - Cập nhật `AdapterConfiguration.passwordHasher(...)` để bọc `BCryptPasswordHasher` bằng `BulkheadPasswordHasher` với tham số cấu hình `${AUTH_BCRYPT_MAX_CONCURRENT:2}` (phải **nhỏ hơn số vCPU**; Kaggle có 4, đặt 8 thì BCrypt vẫn chiếm hết CPU; thử 2 và 3).
+  - Cập nhật `AdapterConfiguration.passwordHasher(...)` để bọc `BCryptPasswordHasher` bằng `BulkheadPasswordHasher` với tham số cấu hình `${AUTH_BCRYPT_MAX_CONCURRENT:8}`.
   - **Lợi ích kép:** Cả `LoginService` (kể cả đường `dummyHash` khi email không tồn tại) lẫn `RegisterService` đều được bảo vệ tự động mà **không sửa 1 dòng code trong `org.example.service`**, đảm bảo pass 100% `ArchitectureTest`.
 
 ### 4.2. Rate Limiting (Chống lạm dụng + Bảo vệ `/register`)
@@ -193,9 +188,7 @@ flowchart TD
 
 - **Tầng xác thực (`AuthErrors` & Filter):** Ánh xạ `AuthenticationCapacityExceeded` sang **`503 Service Unavailable`** với mã lỗi `AUTH_BUSY`, `Cache-Control: no-store`, header `Retry-After` (tuyệt đối không trả `401` vì chưa xác minh được mật khẩu, và không để rơi vào `500` ở `GlobalErrors`).
 - **Tầng biên / Web Adapter (`LoadSheddingFilter`):** Giới hạn tổng số request đồng thời vào nhóm auth (`maxInFlightAuth`) tách riêng với nhóm đọc thực đơn/đặt hàng (`GET /api/foods`, `POST /api/orders`) để khi bão login nổ ra, tải xác thực bị cắt sớm ở `503` mà luồng thực đơn & đặt hàng vẫn duy trì dưới ngưỡng SLO.
-- **Quy tắc báo cáo tải:** Mọi benchmark k6 Phase 2 phải tách rõ số lượng `2xx` thành công, `429` có chủ đích (vượt quota) và `503` có chủ đích (quá tải năng lực), kèm **tỷ lệ bị từ chối** (p95 đẹp nhờ từ chối nhiều thì chưa phải cải thiện).
-  - k6 mặc định tính `429`/`503` vào `http_req_failed`: dùng `http.expectedStatuses` / tách metric để ngưỡng `< 1%` chỉ tính lỗi ngoài chủ đích.
-  - k6 bắn từ một IP: nới `AUTH_LOGIN_IP_LIMIT` và quota biên khi đo hiệu năng; đo rate limit bằng kịch bản riêng.
+- **Quy tắc báo cáo tải:** Mọi benchmark k6 Phase 2 phải tách rõ số lượng `2xx` thành công, `429` có chủ đích (vượt quota) và `503` có chủ đích (quá tải năng lực).
 
 ---
 
@@ -239,7 +232,7 @@ Toàn bộ 4 thành viên **bắt buộc chốt 6 hợp đồng sau ở Tuần 1
 
 | File SQL nâng cấp | Chủ sở hữu | Thay đổi chính (cập nhật đồng bộ vào `schema.sql`) |
 | :--- | :---: | :--- |
-| **`src/main/resources/db/upgrades/01_p2_order_concurrency_idempotency.sql`** | **TV1** | Bảng `idempotency_keys` (`UNIQUE(user_id, operation, idempotency_key)`), cột `version BIGINT NOT NULL DEFAULT 0` trên `foods` & `orders` (cho nhánh đối chiếu Optimistic Tuần 4), và `CHECK (stock_quantity >= 0)` trên `foods` |
+| **`src/main/resources/db/upgrades/01_p2_order_concurrency_idempotency.sql`** | **TV1** | Bảng `idempotency_keys` (`UNIQUE(user_id, operation, idempotency_key)`), cột `cart_revision BIGINT NOT NULL DEFAULT 0` trên `carts`, cột `version BIGINT NOT NULL DEFAULT 0` trên `foods` & `orders` (cho nhánh đối chiếu Optimistic Tuần 4), và `CHECK (stock_quantity >= 0)` trên `foods` |
 | **`src/main/resources/db/upgrades/02_p2_menu_query_indexes.sql`** | **TV2** | `idx_foods_status_category_id`, `idx_foods_status_id`, `idx_orders_status_type_created_id`, `idx_orders_user_created_id` |
 
 *(Lưu ý: khi cập nhật `schema.sql`, luôn chạy lại `DatabaseDesignTests` để bảo đảm dữ liệu mẫu `seed.sql` và toàn bộ ràng buộc CHECK/FK vẫn pass.)*
@@ -250,7 +243,7 @@ Toàn bộ 4 thành viên **bắt buộc chốt 6 hợp đồng sau ở Tuần 1
 | :--- | :--- | :---: | :--- |
 | `byteme:menu:meta:version` | Counter `Long` (không TTL) | TV2 | Version tăng sau commit khi ADMIN đổi món (`MenuChangedEvent`) |
 | `byteme:menu:meta:v{ver}:all` / `:cat:{id}` | JSON immutable `List<MenuItemView>`, TTL `60s` + jitter | TV2 | Cache metadata danh sách thực đơn đang bán |
-| `byteme:menu:meta:v{ver}:detail:{foodId}` | JSON immutable `MenuItemView`, TTL `60s` + jitter | TV2 | Cache metadata chi tiết món ăn |
+| `byteme:menu:meta:detail:{foodId}` | JSON immutable `MenuItemView`, TTL `60s` + jitter | TV2 | Cache metadata chi tiết món ăn |
 | `byteme:menu:stock:all` / `byteme:menu:stock:{foodId}` | `Map<Long, Integer>` / `Integer`, TTL `2–5s` | TV2 | Cache tồn kho hiển thị ngắn hạn, evict theo `StockChangedEvent` |
 | `byteme:rl:ip:{route}:{ip}` / `:email:{hash}` | Counter/Bucket theo window | TV3 & TV4 | Shared rate limiting login, register & edge |
 
@@ -301,7 +294,7 @@ Toàn bộ 4 thành viên **bắt buộc chốt 6 hợp đồng sau ở Tuần 1
 - **Checklist (`T1.1` – `T1.7`):**
   - `T1.1`: Bổ sung khóa `PESSIMISTIC_WRITE` cho `Food`, `Cart`, `Order` (bao gồm cả `updateFood`, `deleteFood`, thao tác giỏ, `cancel`, `confirm`, `updateStatus`).
   - `T1.2`: Chuẩn hóa **Lock Ordering** (`Idempotency → User → Cart → Order → Food ASC`) và khóa X `Food` trước khi insert `order_items`.
-  - `T1.3`: Triển khai `Idempotency-Key` (`idempotency_keys` + `request_hash` chỉ gồm body, replay response, `409 IDEMPOTENCY_CONFLICT` khi sai payload).
+  - `T1.3`: Triển khai `Idempotency-Key` (`idempotency_keys` + `request_hash` gồm body & `cart_revision`, replay response, `409 IDEMPOTENCY_CONFLICT` khi sai payload).
   - `T1.4`: Phát `MenuChangedEvent` & `StockChangedEvent` tại điểm kết thúc nghiệp vụ ghi (phối hợp TV2).
   - `T1.5`: Viết trọn bộ **10 kịch bản kiểm thử đồng thời** (Mục `8.1` `design-pattern-research.md`) dùng `CountDownLatch` / `CyclicBarrier` trên Testcontainers MySQL 8.4.
   - `T1.6`: Ở Tuần 4, phối hợp TV2 chạy đối chiếu nhánh Optimistic Locking (`@Version`) & Atomic Conditional Update trên cùng bộ test tranh chấp.
@@ -314,7 +307,7 @@ Toàn bộ 4 thành viên **bắt buộc chốt 6 hợp đồng sau ở Tuần 1
   - `T2.1`: Cấu hình Redis client/serializer ở `platform/config` và interface cache port thuần Java trong `service`.
   - `T2.2`: Tách Query Side **`MenuQueryService`** (Logical CQRS) tách biệt khỏi Command Side `FoodService`; thiết kế **`MenuItemView`** (metadata) và lớp **`stock`** nội bộ ghép trả `FoodDto` giữ nguyên `openapi.yaml`.
   - `T2.3`: Triển khai **Cache-Aside** (`getActiveFoods`, `getFoodById`) với TTL `60s` + jitter cho `MenuItemView`, TTL `2–5s` cho `stock`, fallback fail-fast có giới hạn về MySQL khi Redis mất kết nối (không chạy retry loop).
-  - `T2.4`: Triển khai listener `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)` xử lý `MenuChangedEvent` (`INCR meta version`) và `StockChangedEvent` (`DEL stock`).
+  - `T2.4`: Triển khai listener `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)` xử lý `MenuChangedEvent` (`DEL meta detail` + `INCR meta version`) và `StockChangedEvent` (`DEL stock`).
   - `T2.5`: Tách query `FoodRepository` có/không `categoryId`, thêm composite indexes `idx_foods_status_category_id`, `idx_foods_status_id`, `idx_orders_*` và đo `EXPLAIN ANALYZE`.
   - `T2.6`: Viết integration test chứng minh warm hit (0 SQL query), rollback transaction không làm bẩn cache, `ArchitectureTest` pass; đồng thời **ở Tuần 4 hỗ trợ TV1 dựng cấu hình/benchmark đối chiếu Optimistic Locking (`@Version`) & Atomic Conditional Update**.
 - **DoD:** Hit ratio ≥ 80% trên workload đọc thực đơn; rollback transaction ghi không lộ dữ liệu bẩn ra cache; `EXPLAIN ANALYZE` chứng minh sử dụng index đúng thiết kế; không phá test Phase 1.
@@ -322,7 +315,7 @@ Toàn bộ 4 thành viên **bắt buộc chốt 6 hợp đồng sau ở Tuần 1
 #### Thành viên 3 — Mục 4 + Kịch bản k6 Mixed-Load: Bảo vệ Đăng nhập & Báo cáo Tải
 - **File/Package sở hữu:** `platform/security/BulkheadPasswordHasher.java`, `platform/security/AuthenticationCapacityExceeded.java` (hoặc ngoại lệ trong `service`), `platform/config/AdapterConfiguration.java`, `platform/security/LoginIpFilter.java`, `platform/security/LoginRateLimiter.java`, `controller/AuthErrors.java`, `platform/web/LoadSheddingFilter.java`, `src/test/java/org/example/AuthResilienceTest.java`, kịch bản k6 mixed-load (`kaggle/script/`).
 - **Checklist (`T3.1` – `T3.6`):**
-  - `T3.1`: Cài đặt GoF Decorator **`BulkheadPasswordHasher`** dùng Java `Semaphore` (`tryAcquire(maxWait)` chờ ngắn có giới hạn, `finally release()`), nối vào `AdapterConfiguration.passwordHasher()`.
+  - `T3.1`: Cài đặt GoF Decorator **`BulkheadPasswordHasher`** dùng Java `Semaphore` (`tryAcquire()` non-blocking, `finally release()`), nối vào `AdapterConfiguration.passwordHasher()`.
   - `T3.2`: Ánh xạ `AuthenticationCapacityExceeded` → **`503 Service Unavailable`** (`AUTH_BUSY`, `Cache-Control: no-store`, `Retry-After`) trong `AuthErrors` và tại tầng filter.
   - `T3.3`: Mở rộng `LoginIpFilter` + `LoginRateLimiter` bao phủ thêm `POST /api/auth/register`; hỗ trợ Redis shared quota; xử lý trusted `X-Forwarded-For` từ Gatekeeper.
   - `T3.4`: Thêm Micrometer metrics theo dõi `auth.bcrypt.active`, `auth.bcrypt.rejected.503`, `auth.rate_limit.429` qua `/actuator/metrics`.
@@ -352,7 +345,7 @@ flowchart LR
     W3 --> W4["Tuần 4: Nhánh đối chiếu (TV1+TV2), Kịch bản k6 (TV3), Chạy Kaggle & ZAP (TV4)"]
 ```
 
-- **Làm trước một PR dùng chung nhỏ** (class sự kiện `MenuChangedEvent`/`StockChangedEvent` rỗng, mã lỗi mới, dependency trong `pom.xml`). Sau đó **ai xong trước merge trước** vào `main`, miễn test xanh; người merge sau tự cập nhật từ `main`. Thứ tự sau chỉ là gợi ý: `TV1` (`01_p2_*` + `schema.sql` + Events) → `TV2` (`02_p2_*` + Cache-Aside `AFTER_COMMIT`) → `TV3` (Bulkhead + RateLimit + `503` + k6 script) → `TV4` (Gatekeeper `gatekeeper.jar` + `compose.yaml` + Kaggle run).
+- **Thứ tự merge lên `develop` tại Tuần 3:** `TV1` (`01_p2_*` + `schema.sql` + Events) → `TV2` (`02_p2_*` + Cache-Aside `AFTER_COMMIT`) → `TV3` (Bulkhead + RateLimit + `503` + k6 script) → `TV4` (Gatekeeper `gatekeeper.jar` + `compose.yaml` + Kaggle run).
 - **Quy tắc bắt buộc trên mọi PR (theo [`AGENTS.md`](../AGENTS.md)):** Pass `./mvnw test` (gồm `ArchitectureTest` và `DatabaseDesignTests`), cập nhật `docs/logs/changelog.md`, `docs/logs/codebase-log.md` và tick hoàn thành kèm bằng chứng trong `docs/logs/workload-checklist.md`.
 
 ---
@@ -369,8 +362,6 @@ flowchart LR
 | **Tính đúng đắn đặt hàng (10 kịch bản đồng thời)** | Chưa khóa (nguy cơ lost update) | **`0` overselling, `0` double-restock, `0` duplicate checkout** |
 | **Tách biệt quá tải xác thực** | Dùng chung pool không giới hạn | **`429` (quota) & `503 AUTH_BUSY` (overload) tách riêng; luồng thực đơn ổn định** |
 | **k6 Retry Workload (chuẩn Azure)** | Chưa có Retry Policy / Budget | **Tỷ lệ khuếch đại retry (`Retry amplification`) `<= 20%`, `0` đơn trùng sau timeout, không xảy ra Retry Storm** |
-
-> **Baseline để so sánh:** số `P95 8,56 s` được đo trên commit `ed8be73` (không có trong repo này). Phải đo lại baseline từ `be5eb8a` **trong cùng phiên Kaggle** với bản cải tiến; nên chạy thử Kaggle từ Tuần 2, không dồn hết vào Tuần 4.
 
 ### 8.2. Quản trị Rủi ro Kỹ thuật
 

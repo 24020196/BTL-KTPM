@@ -18,24 +18,6 @@ Mỗi tác vụ thực thi phải có một entry theo cấu trúc:
 
 ---
 
-## [LOG-006] Sửa các lỗi thiết kế trong Kế hoạch Phase 2 trước khi triển khai
-
-- **Timestamp:** 2026-12-03 (+07:00)
-- **Status:** `DONE`
-- **Baseline Commit:** `cf92bec`
-- **Request:** Sửa những lỗi mà nếu để sau sẽ tốn công; chỉ sửa tài liệu, giữ nguyên phạm vi và phân công.
-- **Changed Files:** `[MODIFY]` `docs/phase2-improvements.md`, `docs/logs/workload-checklist.md`, `docs/logs/changelog.md`
-- **Summary of Changes:**
-  - Idempotency: `request_hash` chỉ tính từ body (bỏ `cart_revision`); bỏ trạng thái `PROCESSING`.
-  - Checkout dùng `READ_COMMITTED`; ghi rõ giới hạn khóa dòng với Admin gửi tồn kho cũ.
-  - Cache chi tiết món cũng mang version (`v{ver}:detail`).
-  - Bulkhead: mặc định 2 permit, chờ ngắn; k6 tách `429`/`503` và nới quota theo IP khi đo.
-  - Bỏ thứ tự merge bắt buộc: PR dùng chung trước, sau đó xong trước merge trước vào `main`.
-  - Ghi chú test cũ phải sửa theo và việc đo lại baseline trong cùng phiên Kaggle.
-- **Verification:** Chỉ sửa tài liệu; rà bằng đọc và tìm từ khóa. Chưa chạy code/test, các thiết kế trên cần test xác nhận khi triển khai.
-
----
-
 ## [LOG-005] Sắp xếp lại `docs/logs/workload-checklist.md` theo Lịch trình Tuần tự 4 Giai đoạn
 
 - **Timestamp:** 2026-12-03 17:12 → 17:13 (+07:00)
