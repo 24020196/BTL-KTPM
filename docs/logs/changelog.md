@@ -18,6 +18,30 @@ Mỗi tác vụ thực thi phải có một entry theo cấu trúc:
 
 ---
 
+## [LOG-002] Tinh chỉnh Kế hoạch Phase 2 khớp hạ tầng ByteMe & tái cân bằng 4 thành viên
+
+- **Timestamp:** 2026-12-03 16:29 → 16:32 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `15b4a30` (`docs: sync codebase log, agent rules, and Phase 2 plan for ByteMe`)
+- **Request:** Tinh chỉnh [docs/phase2-improvements.md](../phase2-improvements.md) theo phân tích đối chiếu với mã nguồn thực tế ByteMe (`org.example`) qua 4 quyết định đã chốt ở phiên `/grill-me`.
+- **Design Decisions:**
+  - **Chiến lược Schema (Không thêm Flyway):** Cập nhật trực tiếp `src/main/resources/db/schema.sql` (giữ tương thích 100% với `DatabaseDesignTests`, `compose.yaml`, `kaggle/dataset/schema.sql`) kèm 2 file nâng cấp độc lập `db/upgrades/01_p2_order_concurrency_idempotency.sql` (TV1) và `db/upgrades/02_p2_menu_query_indexes.sql` (TV2).
+  - **Hợp đồng `stockQuantity` (Phương án 1):** Giữ nguyên API contract `FoodDto` (không phá `openapi.yaml` hay test Phase 1); tách nội bộ `MenuQueryService` gồm lớp `MenuItemView` (metadata TTL `60s` + jitter, evict `AFTER_COMMIT` theo `MenuChangedEvent`) và lớp `stock` (TTL `2–5s`, evict `AFTER_COMMIT` theo `StockChangedEvent`); `FoodService.reserveStock` luôn khóa và đọc DB thật.
+  - **Hạ tầng đồng bộ Docker Compose & Kaggle CPU:** Dùng `Redis 7 + Spring Cloud Gateway (gatekeeper.jar)`; trên Kaggle CPU cài `redis-server` và đóng gói `kaggle/dataset/` gồm 4 file (`application.jar`, `gatekeeper.jar`, `schema.sql`, `seed.sql`) chạy song song để k6 đo đúng kiến trúc thật.
+  - **Tái cân bằng 4 thành viên:** TV1 tập trung lõi Mục 2 (`Pessimistic` + `Lock Ordering` + `Transaction/Retry` + `Idempotency` + 10 test Testcontainers); TV2 làm Mục 3 + hỗ trợ TV1 nhánh đối chiếu Optimistic/Conditional ở Tuần 4; TV3 làm Mục 4 + viết kịch bản k6 mixed-load & báo cáo phân tách `2xx`/`429`/`503`; TV4 làm Mục 5 (`gatekeeper/` + `gatekeeper.jar` + `compose.yaml` + `InternalGatewayFilter`) + đóng gói & vận hành Kaggle k6 + ZAP/BOLA.
+- **Planned / Changed Files:**
+  - `[MODIFY]` `docs/logs/changelog.md`
+  - `[MODIFY]` `docs/phase2-improvements.md`
+- **Summary of Changes:**
+  - Cập nhật Phần 2 (`2.5`), Phần 3 (`3.1`, `3.2` + sơ đồ Mermaid), Phần 5 (`5.3` đồng bộ Docker Compose & Kaggle CPU), Phần 6 (`6.1` `schema.sql` + `db/upgrades/`, `6.2` Redis keys tách `meta` & `stock`), và Phần 7 (tái cân bằng checklist `T1.1`–`T4.6`, lộ trình 4 tuần & thứ tự merge) trong `docs/phase2-improvements.md`.
+- **Verification:**
+  - Kiểm tra 18 từ khóa mới bắt buộc trong `docs/phase2-improvements.md`: `Checked: 18 Missing: 0`.
+  - Kiểm tra tham chiếu Flyway cũ (`V2_1__`, `V2_2__`, `db/migration/`): `0` kết quả.
+  - Kiểm tra Mermaid: 3 biểu đồ (`flowchart LR`, `flowchart TD`, `flowchart LR`) hợp lệ.
+  - Kiểm tra `git status -u -s`: chỉ thay đổi ` M docs/logs/changelog.md` và ` M docs/phase2-improvements.md`.
+
+---
+
 ## [LOG-001] Đồng bộ Codebase Log, Agent Rules & Kế hoạch Phase 2 cho ByteMe (`org.example`)
 
 - **Timestamp:** 2026-12-03 15:53 → 15:57 (+07:00)
