@@ -31,21 +31,6 @@ public class FoodService {
     private final ApplicationEventPublisher events;
 
     @Transactional(readOnly = true)
-    public List<FoodDto> getActiveFoods(Long categoryId) {
-        if (categoryId != null) requireCategory(categoryId);
-        return foodRepository.findActive(categoryId).stream().map(FoodDto::fromEntity).toList();
-    }
-
-    @Transactional(readOnly = true)
-    public FoodDto getFoodById(Long id) {
-        Food food = findFood(id);
-        if (!ACTIVE.equals(food.getStatus())) {
-            throw foodNotFound();
-        }
-        return FoodDto.fromEntity(food);
-    }
-
-    @Transactional(readOnly = true)
     public List<FoodDto> searchFoods(String keyword, Long categoryId) {
         if (keyword == null || keyword.trim().isEmpty() || keyword.trim().length() > 100) {
             throw BusinessException.invalid("VALIDATION_ERROR", "Từ khóa phải có từ 1 đến 100 ký tự.");

@@ -7,6 +7,7 @@ import org.example.common.BusinessException;
 import org.example.config.SecurityConfiguration;
 import org.example.controller.FoodController;
 import org.example.service.FoodService;
+import org.example.service.MenuQueryService;
 import org.example.platform.security.LoginRateLimiter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,6 +33,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class FoodCartSecurityTest {
     @Autowired MockMvc http;
     @MockitoBean FoodService foods;
+    @MockitoBean MenuQueryService menu;
     @MockitoBean CartService cart;
     @MockitoBean JwtDecoder decoder;
     @MockitoBean LoginRateLimiter limiter;
@@ -55,7 +57,7 @@ class FoodCartSecurityTest {
         http.perform(put("/api/foods/1").contentType("application/json").content("{}"))
                 .andExpect(status().isUnauthorized());
         http.perform(delete("/api/foods/1")).andExpect(status().isUnauthorized());
-        verify(foods).getActiveFoods(null);
+        verify(menu).getActiveFoods(null);
     }
 
     @Test void onlyAdminCanWriteFoods() throws Exception {
@@ -150,7 +152,7 @@ class FoodCartSecurityTest {
     }
 
     @Test void foodAndCartErrorsUseTheSharedErrorBody() throws Exception {
-        when(foods.getFoodById(999L)).thenThrow(BusinessException.notFound("FOOD_NOT_FOUND", "Không tìm thấy món ăn."));
+        when(menu.getFoodById(999L)).thenThrow(BusinessException.notFound("FOOD_NOT_FOUND", "Không tìm thấy món ăn."));
         http.perform(get("/api/foods/999")).andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("FOOD_NOT_FOUND")).andExpect(jsonPath("$.path").value("/api/foods/999"))
                 .andExpect(jsonPath("$.message").value("Không tìm thấy món ăn."));

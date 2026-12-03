@@ -33,16 +33,12 @@ public class NoOpMenuCacheAdapter implements MenuCachePort {
     }
 
     @Override
-    public Optional<MenuItemView> getMenuMetaDetail(long foodId) {
+    public Optional<MenuItemView> getMenuMetaDetail(long version, long foodId) {
         return Optional.empty();
     }
 
     @Override
-    public void putMenuMetaDetail(long foodId, MenuItemView item, Duration ttl) {
-    }
-
-    @Override
-    public void evictMenuMetaDetail(long foodId) {
+    public void putMenuMetaDetail(long version, long foodId, MenuItemView item, Duration ttl) {
     }
 
     @Override

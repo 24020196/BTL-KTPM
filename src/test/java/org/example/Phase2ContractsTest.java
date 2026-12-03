@@ -35,7 +35,7 @@ class Phase2ContractsTest {
         assertEquals("byteme:menu:meta:version", RedisKeys.MENU_META_VERSION);
         assertEquals("byteme:menu:meta:v4:all", RedisKeys.menuMetaAll(4));
         assertEquals("byteme:menu:meta:v4:cat:2", RedisKeys.menuMetaByCategory(4, 2));
-        assertEquals("byteme:menu:meta:detail:15", RedisKeys.menuMetaDetail(15));
+        assertEquals("byteme:menu:meta:v4:detail:15", RedisKeys.menuMetaDetail(4, 15));
         assertEquals("byteme:menu:stock:all", RedisKeys.MENU_STOCK_ALL);
         assertEquals("byteme:menu:stock:15", RedisKeys.menuStock(15));
         assertEquals("byteme:rl:ip:login:127.0.0.1", RedisKeys.rateLimitIp("login", "127.0.0.1"));
@@ -97,13 +97,12 @@ class Phase2ContractsTest {
         assertEquals(0L, cache.currentMetaVersion());
         assertEquals(0L, cache.incrementMetaVersion());
         assertTrue(cache.getActiveMenuMeta(1L, null).isEmpty());
-        assertTrue(cache.getMenuMetaDetail(1L).isEmpty());
+        assertTrue(cache.getMenuMetaDetail(1L, 1L).isEmpty());
         assertTrue(cache.getAllStock().isEmpty());
         assertTrue(cache.getFoodStock(1L).isEmpty());
 
         cache.putActiveMenuMeta(1L, 2L, List.of(), Duration.ofSeconds(60));
-        cache.putMenuMetaDetail(1L, new MenuItemView(1L, 2L, "A", null, BigDecimal.ONE, null, "ACTIVE"), Duration.ofSeconds(60));
-        cache.evictMenuMetaDetail(1L);
+        cache.putMenuMetaDetail(1L, 1L, new MenuItemView(1L, 2L, "A", null, BigDecimal.ONE, null, "ACTIVE"), Duration.ofSeconds(60));
         cache.putAllStock(Map.of(1L, 5), Duration.ofSeconds(3));
         cache.putFoodStock(1L, 5, Duration.ofSeconds(3));
         cache.evictStock(List.of(1L));

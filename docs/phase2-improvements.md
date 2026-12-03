@@ -124,7 +124,7 @@ flowchart TD
 - **Chốt hợp đồng `stockQuantity` (Phương án 1 — Không phá `openapi.yaml` & test Phase 1):**
   - **API đầu ra giữ nguyên `FoodDto`** (`id`, `categoryId`, `name`, `description`, `price`, `imageUrl`, `stockQuantity`, `status`), bảo toàn 100% tương thích với `openapi.yaml`, `FoodServiceTest`, `FoodCartSecurityTest` và `scripts/test-endpoints.py`.
   - **Bên trong `MenuQueryService` tách thành 2 tầng đọc/cache độc lập:**
-    1. **Metadata thực đơn (`MenuItemView`):** Gồm `id`, `categoryId`, `name`, `description`, `price`, `imageUrl`, `status`. Cache trong Redis (`byteme:menu:meta:v{ver}:all`, `:cat:{id}`, `byteme:menu:meta:detail:{foodId}`) với **TTL dài `60s` + jitter**, **chỉ evict `AFTER_COMMIT` khi `ADMIN` tạo/sửa/ngừng bán món (`MenuChangedEvent`)** — nhờ đó checkout liên tục không làm mất cache metadata.
+    1. **Metadata thực đơn (`MenuItemView`):** Gồm `id`, `categoryId`, `name`, `description`, `price`, `imageUrl`, `status`. Cache trong Redis (`byteme:menu:meta:v{ver}:all`, `:cat:{id}`, `byteme:menu:meta:v{ver}:detail:{foodId}`; đọc `ver` trước khi đọc DB) với **TTL dài `60s` + jitter**, **chỉ evict `AFTER_COMMIT` khi `ADMIN` tạo/sửa/ngừng bán món (`MenuChangedEvent`)** — nhờ đó checkout liên tục không làm mất cache metadata.
     2. **Tồn kho hiển thị (`foodId → stockQuantity`):** Cache riêng với **TTL ngắn `2–5s`** (`byteme:menu:stock:all`, `byteme:menu:stock:{foodId}`) hoặc truy vấn nhẹ `SELECT id, stock_quantity FROM foods`, evict `AFTER_COMMIT` theo `StockChangedEvent`, rồi ghép với `MenuItemView` để trả về `FoodDto`.
   - **Bất biến tuyệt đối:** `FoodService.reserveStock` và kiểm tra chốt đơn (`POST /api/orders`) **tuyệt đối không đọc từ cache**, luôn khóa dòng trực tiếp trên MySQL (`SELECT ... FOR UPDATE`).
 - **Luồng Evict sau Commit & Chống Stampede/Outage:**
@@ -139,7 +139,7 @@ flowchart TD
     FC -->|"GET /api/foods, /api/foods/{id}"| QRY["Query Side: MenuQueryService (Read-Only)"]
 
     CMD -->|"Write + Pessimistic Lock"| DBW["MySQL 8.4"]
-    CMD -->|"MenuChangedEvent (Admin)"| EVTM["AFTER_COMMIT: DEL meta detail + INCR meta version"]
+    CMD -->|"MenuChangedEvent (Admin)"| EVTM["AFTER_COMMIT: INCR meta version"]
     CMD -->|"StockChangedEvent (Order/Stock)"| EVTS["AFTER_COMMIT: DEL stock keys"]
     EVTM --> RDM["Redis: MenuItemView Metadata Cache (60s + jitter)"]
     EVTS --> RDS["Redis: Stock Cache (2-5s)"]
@@ -243,7 +243,7 @@ Toàn bộ 4 thành viên **bắt buộc chốt 6 hợp đồng sau ở Tuần 1
 | :--- | :--- | :---: | :--- |
 | `byteme:menu:meta:version` | Counter `Long` (không TTL) | TV2 | Version tăng sau commit khi ADMIN đổi món (`MenuChangedEvent`) |
 | `byteme:menu:meta:v{ver}:all` / `:cat:{id}` | JSON immutable `List<MenuItemView>`, TTL `60s` + jitter | TV2 | Cache metadata danh sách thực đơn đang bán |
-| `byteme:menu:meta:detail:{foodId}` | JSON immutable `MenuItemView`, TTL `60s` + jitter | TV2 | Cache metadata chi tiết món ăn |
+| `byteme:menu:meta:v{ver}:detail:{foodId}` | JSON immutable `MenuItemView`, TTL `60s` + jitter | TV2 | Cache metadata chi tiết món ăn |
 | `byteme:menu:stock:all` / `byteme:menu:stock:{foodId}` | `Map<Long, Integer>` / `Integer`, TTL `2–5s` | TV2 | Cache tồn kho hiển thị ngắn hạn, evict theo `StockChangedEvent` |
 | `byteme:rl:ip:{route}:{ip}` / `:email:{hash}` | Counter/Bucket theo window | TV3 & TV4 | Shared rate limiting login, register & edge |
 
@@ -307,7 +307,7 @@ Toàn bộ 4 thành viên **bắt buộc chốt 6 hợp đồng sau ở Tuần 1
   - `T2.1`: Cấu hình Redis client/serializer ở `platform/config` và interface cache port thuần Java trong `service`.
   - `T2.2`: Tách Query Side **`MenuQueryService`** (Logical CQRS) tách biệt khỏi Command Side `FoodService`; thiết kế **`MenuItemView`** (metadata) và lớp **`stock`** nội bộ ghép trả `FoodDto` giữ nguyên `openapi.yaml`.
   - `T2.3`: Triển khai **Cache-Aside** (`getActiveFoods`, `getFoodById`) với TTL `60s` + jitter cho `MenuItemView`, TTL `2–5s` cho `stock`, fallback fail-fast có giới hạn về MySQL khi Redis mất kết nối (không chạy retry loop).
-  - `T2.4`: Triển khai listener `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)` xử lý `MenuChangedEvent` (`DEL meta detail` + `INCR meta version`) và `StockChangedEvent` (`DEL stock`).
+  - `T2.4`: Triển khai listener `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)` xử lý `MenuChangedEvent` (`INCR meta version`) và `StockChangedEvent` (`DEL stock`).
   - `T2.5`: Tách query `FoodRepository` có/không `categoryId`, thêm composite indexes `idx_foods_status_category_id`, `idx_foods_status_id`, `idx_orders_*` và đo `EXPLAIN ANALYZE`.
   - `T2.6`: Viết integration test chứng minh warm hit (0 SQL query), rollback transaction không làm bẩn cache, `ArchitectureTest` pass; đồng thời **ở Tuần 4 hỗ trợ TV1 dựng cấu hình/benchmark đối chiếu Optimistic Locking (`@Version`) & Atomic Conditional Update**.
 - **DoD:** Hit ratio ≥ 80% trên workload đọc thực đơn; rollback transaction ghi không lộ dữ liệu bẩn ra cache; `EXPLAIN ANALYZE` chứng minh sử dụng index đúng thiết kế; không phá test Phase 1.

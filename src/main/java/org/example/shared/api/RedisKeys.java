@@ -20,8 +20,8 @@ public final class RedisKeys {
         return "byteme:menu:meta:v" + version + ":cat:" + categoryId;
     }
 
-    public static String menuMetaDetail(long foodId) {
-        return "byteme:menu:meta:detail:" + foodId;
+    public static String menuMetaDetail(long version, long foodId) {
+        return "byteme:menu:meta:v" + version + ":detail:" + foodId;
     }
 
     public static String menuStock(long foodId) {

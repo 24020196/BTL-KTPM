@@ -1,13 +1,12 @@
 package org.example.platform.config;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.example.platform.cache.NoOpMenuCacheAdapter;
 import org.example.platform.cache.RedisMenuCacheAdapter;
 import org.example.platform.resilience.RetryPolicyProperties;
 import org.example.service.MenuCachePort;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -26,10 +25,11 @@ public class RedisCacheConfiguration {
 
     @Bean
     @ConditionalOnProperty(prefix = "byteme.cache", name = "enabled", havingValue = "true")
-    @ConditionalOnBean(RedisConnectionFactory.class)
     RedisTemplate<String, Object> menuRedisTemplate(RedisConnectionFactory connectionFactory) {
         ObjectMapper redisMapper = new ObjectMapper();
         redisMapper.registerModule(new JavaTimeModule());
+        // Không bật thì giá 40000.00 đọc lại từ Redis thành double 40000.0.
+        redisMapper.enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
 
         GenericJackson2JsonRedisSerializer valueSerializer = new GenericJackson2JsonRedisSerializer(redisMapper);
         StringRedisSerializer keySerializer = new StringRedisSerializer();
@@ -46,7 +46,6 @@ public class RedisCacheConfiguration {
 
     @Bean
     @ConditionalOnProperty(prefix = "byteme.cache", name = "enabled", havingValue = "true")
-    @ConditionalOnBean(name = "menuRedisTemplate")
     MenuCachePort redisMenuCachePort(RedisTemplate<String, Object> menuRedisTemplate) {
         ObjectMapper converter = new ObjectMapper();
         converter.registerModule(new JavaTimeModule());
@@ -54,7 +53,7 @@ public class RedisCacheConfiguration {
     }
 
     @Bean
-    @ConditionalOnMissingBean(MenuCachePort.class)
+    @ConditionalOnProperty(prefix = "byteme.cache", name = "enabled", havingValue = "false", matchIfMissing = true)
     MenuCachePort noOpMenuCachePort() {
         return new NoOpMenuCacheAdapter();
     }
