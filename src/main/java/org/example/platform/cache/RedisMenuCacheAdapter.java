@@ -44,9 +44,9 @@ public class RedisMenuCacheAdapter implements MenuCachePort {
             }
             return Long.parseLong(raw.toString());
         } catch (RuntimeException ex) {
-            log.warn("Redis read failed for {}, failing fast to version 0: {}",
+            log.warn("Redis read failed for {}, bypassing metadata cache: {}",
                     RedisKeys.MENU_META_VERSION, ex.getMessage());
-            return 0L;
+            return -1L;
         }
     }
 
@@ -63,6 +63,9 @@ public class RedisMenuCacheAdapter implements MenuCachePort {
 
     @Override
     public Optional<List<MenuItemView>> getActiveMenuMeta(long version, Long categoryId) {
+        if (version < 0) {
+            return Optional.empty();
+        }
         String key = categoryId == null
                 ? RedisKeys.menuMetaAll(version)
                 : RedisKeys.menuMetaByCategory(version, categoryId);
@@ -80,6 +83,9 @@ public class RedisMenuCacheAdapter implements MenuCachePort {
 
     @Override
     public void putActiveMenuMeta(long version, Long categoryId, List<MenuItemView> items, Duration ttl) {
+        if (version < 0) {
+            return;
+        }
         String key = categoryId == null
                 ? RedisKeys.menuMetaAll(version)
                 : RedisKeys.menuMetaByCategory(version, categoryId);
@@ -91,8 +97,11 @@ public class RedisMenuCacheAdapter implements MenuCachePort {
     }
 
     @Override
-    public Optional<MenuItemView> getMenuMetaDetail(long foodId) {
-        String key = RedisKeys.menuMetaDetail(foodId);
+    public Optional<MenuItemView> getMenuMetaDetail(long version, long foodId) {
+        if (version < 0) {
+            return Optional.empty();
+        }
+        String key = RedisKeys.menuMetaDetail(version, foodId);
         try {
             Object raw = redisTemplate.opsForValue().get(key);
             if (raw == null) {
@@ -106,22 +115,15 @@ public class RedisMenuCacheAdapter implements MenuCachePort {
     }
 
     @Override
-    public void putMenuMetaDetail(long foodId, MenuItemView item, Duration ttl) {
-        String key = RedisKeys.menuMetaDetail(foodId);
+    public void putMenuMetaDetail(long version, long foodId, MenuItemView item, Duration ttl) {
+        if (version < 0) {
+            return;
+        }
+        String key = RedisKeys.menuMetaDetail(version, foodId);
         try {
             redisTemplate.opsForValue().set(key, item, ttl);
         } catch (RuntimeException ex) {
             log.warn("Redis write failed for {}: {}", key, ex.getMessage());
-        }
-    }
-
-    @Override
-    public void evictMenuMetaDetail(long foodId) {
-        String key = RedisKeys.menuMetaDetail(foodId);
-        try {
-            redisTemplate.delete(key);
-        } catch (RuntimeException ex) {
-            log.warn("Redis delete failed for {}: {}", key, ex.getMessage());
         }
     }
 

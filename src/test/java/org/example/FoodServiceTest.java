@@ -96,11 +96,7 @@ class FoodServiceTest {
 
     @Test void missingCategoryOrFoodIsNotFound() {
         assertError(BusinessException.Type.NOT_FOUND, "CATEGORY_NOT_FOUND", () -> service.createFood(request("Phở")));
-        assertError(BusinessException.Type.NOT_FOUND, "CATEGORY_NOT_FOUND", () -> service.getActiveFoods(9L));
-        assertError(BusinessException.Type.NOT_FOUND, "FOOD_NOT_FOUND", () -> service.getFoodById(9L));
         assertError(BusinessException.Type.NOT_FOUND, "FOOD_NOT_FOUND", () -> service.deleteFood(9L));
-        when(foods.findById(8L)).thenReturn(Optional.of(food(8, 3, "INACTIVE")));
-        assertError(BusinessException.Type.NOT_FOUND, "FOOD_NOT_FOUND", () -> service.getFoodById(8L));
     }
 
     @Test void searchEscapesLikeWildcardsAndRejectsBadKeywords() {

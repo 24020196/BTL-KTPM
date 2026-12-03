@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.example.dto.FoodDto;
 import org.example.dto.FoodRequest;
 import org.example.service.FoodService;
+import org.example.service.MenuQueryService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,15 +18,16 @@ import java.util.List;
 public class FoodController {
 
     private final FoodService foodService;
+    private final MenuQueryService menuQueryService;
 
     @GetMapping
     public ResponseEntity<List<FoodDto>> getFoods(@RequestParam(required = false) Long categoryId) {
-        return ResponseEntity.ok(foodService.getActiveFoods(categoryId));
+        return ResponseEntity.ok(menuQueryService.getActiveFoods(categoryId));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<FoodDto> getFoodById(@PathVariable Long id) {
-        return ResponseEntity.ok(foodService.getFoodById(id));
+        return ResponseEntity.ok(menuQueryService.getFoodById(id));
     }
 
     @GetMapping("/search")

@@ -13,6 +13,10 @@ import java.util.Optional;
  */
 public interface MenuCachePort {
 
+    /**
+     * Version hiện tại của metadata, hoặc -1 khi không đọc được (bỏ qua cache metadata).
+     * Phải đọc version TRƯỚC khi đọc DB, rồi dùng đúng số đó cho get/put.
+     */
     long currentMetaVersion();
 
     long incrementMetaVersion();
@@ -21,11 +25,9 @@ public interface MenuCachePort {
 
     void putActiveMenuMeta(long version, Long categoryId, List<MenuItemView> items, Duration ttl);
 
-    Optional<MenuItemView> getMenuMetaDetail(long foodId);
+    Optional<MenuItemView> getMenuMetaDetail(long version, long foodId);
 
-    void putMenuMetaDetail(long foodId, MenuItemView item, Duration ttl);
-
-    void evictMenuMetaDetail(long foodId);
+    void putMenuMetaDetail(long version, long foodId, MenuItemView item, Duration ttl);
 
     Optional<Map<Long, Integer>> getAllStock();
 

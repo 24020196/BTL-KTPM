@@ -18,6 +18,22 @@ Mỗi tác vụ thực thi phải có một entry theo cấu trúc:
 
 ---
 
+## [LOG-009] Sửa khung Redis (`T2.1`), version cho key chi tiết món (`C2`), tách `MenuQueryService` (`T2.2`)
+
+- **Timestamp:** 2026-12-04 00:31 → 00:40 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `2c01bf0` (nhánh `feat/tv2-menu-cache-cqrs`)
+- **Request:** TV2 duyệt kế hoạch sau khi đối chiếu kế hoạch Mục 3 với code.
+- **Design Decisions:**
+  - Bean cache chọn theo `byteme.cache.enabled`, bỏ `@ConditionalOnBean` (bật cache vẫn ra NoOp).
+  - Đọc số thập phân từ Redis thành `BigDecimal` để giữ đúng giá.
+  - Key chi tiết món thành `byteme:menu:meta:v{ver}:detail:{foodId}`; đọc version lỗi trả `-1` (bỏ qua cache); bỏ `evictMenuMetaDetail` vì `INCR` version đã vô hiệu key cũ.
+  - `MenuQueryService` nhận 2 `GET` (chưa cache, không `@Transactional`); tìm kiếm giữ ở `FoodService`.
+- **Planned / Changed Files:** `RedisCacheConfiguration`, `RedisKeys`, `MenuCachePort`, `RedisMenuCacheAdapter`, `NoOpMenuCacheAdapter`, `MenuQueryService` `[NEW]`, `FoodService`, `FoodController`, `RedisCacheConfigurationTest` `[NEW]`, `MenuQueryServiceTest` `[NEW]`, `FoodServiceTest`, `FoodCartSecurityTest`, `Phase2ContractsTest`, `docs/phase2-improvements.md`, 3 file log.
+- **Verification:** `./mvnw test` (Testcontainers MySQL): `Tests run: 108, Failures: 0, Errors: 0, Skipped: 0`. Chưa chạy với Redis server thật, chưa chạy `scripts/test-endpoints.py` và gatekeeper (không đổi).
+
+---
+
 ## [LOG-008] Triển khai Bước 2A (Track TV1) — Pessimistic Locking, Lock Ordering, Idempotency-Key & Domain Events (`T1.1`–`T1.4`)
 
 - **Timestamp:** 2026-12-03 22:59 → 23:17 (+07:00)
