@@ -18,6 +18,18 @@ Mỗi tác vụ thực thi phải có một entry theo cấu trúc:
 
 ---
 
+## [LOG-013] Test toàn luồng cache thực đơn với MySQL và Redis (`T2.6`)
+
+- **Timestamp:** 2026-12-04 11:16 → 11:20 (+07:00)
+- **Status:** `DONE` (phần test; `T2.6` còn mở)
+- **Baseline Commit:** `fbf9d81` (nhánh `feat/tv2-menu-e2e-test`)
+- **Request:** TV2 duyệt kế hoạch `T2.6` (phần test).
+- **Design Decisions:** Chạy cả ứng dụng, bật cache, MySQL 8.4 + Redis 7 Testcontainers; TTL dài để evict không đạt giả; đếm câu SQL bằng Hibernate statistics. Không dựng cấu hình đối chiếu khóa (đụng code TV1, chờ `T1.5`) nên `T2.6` chưa đóng.
+- **Planned / Changed Files:** `MenuCacheAndQueryTest` `[NEW]`, 3 file log.
+- **Verification:** `./mvnw test`: `Tests run: 122, Failures: 0, Errors: 0, Skipped: 0`. Phát hiện cho TV4: `/actuator/health` trả `200` khi Redis sống và `503` khi Redis tắt, dù thực đơn và đặt đơn vẫn chạy.
+
+---
+
 ## [LOG-012] Tách query thực đơn và đo `EXPLAIN ANALYZE` (`T2.5`)
 
 - **Timestamp:** 2026-12-04 02:35 → 02:47 (+07:00)
