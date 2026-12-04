@@ -5,7 +5,3 @@ spring:
 byteme:
   cache:
     enabled: false
-management:
-  health:
-    redis:
-      enabled: false

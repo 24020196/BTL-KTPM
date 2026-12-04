@@ -48,7 +48,6 @@ import org.testcontainers.junit.jupiter.Testcontainers;
         "byteme.cache.meta-ttl-seconds=600",
         "byteme.cache.meta-jitter-seconds=0",
         "byteme.cache.stock-ttl-seconds=600",
-        "management.health.redis.enabled=true",
         "spring.jpa.properties.hibernate.generate_statistics=true"})
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -103,7 +102,7 @@ class MenuCacheAndQueryTest {
 
         assertEquals(0, statistics.getPrepareStatementCount());
         assertEquals(cold, warm);
-        // Đối chứng cho phép ghi nhận ở kịch bản 5: Redis sống thì health là 200.
+        // Đối chứng cho kịch bản 5: Redis sống thì health là 200.
         assertEquals(200, http.perform(get("/actuator/health")).andReturn().getResponse().getStatus());
     }
 
@@ -169,9 +168,8 @@ class MenuCacheAndQueryTest {
         });
         int remaining = db.queryForObject("SELECT stock_quantity FROM foods WHERE id = 1", Integer.class);
         assertEquals(remaining, detail(1).get("stockQuantity").asInt());
-        // Chỉ ghi lại làm bằng chứng cho phần health check (không thuộc phạm vi TV2), không khẳng định.
-        System.out.println("HEALTH_WITH_REDIS_DOWN="
-                + http.perform(get("/actuator/health")).andReturn().getResponse().getStatus());
+        // Redis chỉ là cache: Redis chết không được làm ứng dụng bị coi là không khỏe.
+        assertEquals(200, http.perform(get("/actuator/health")).andReturn().getResponse().getStatus());
     }
 
     private FoodRequest request(BigDecimal price) {
