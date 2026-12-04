@@ -185,7 +185,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 
 ---
 
-## 9. Test Suite (`src/test/java/org/example/` — 20 files + `gatekeeper/src/test/` — 1 file)
+## 9. Test Suite (`src/test/java/org/example/` — 21 files + `gatekeeper/src/test/` — 1 file)
 
 | File Test | Số `@Test` | Phạm vi kiểm thử |
 | :--- | :---: | :--- |
@@ -201,6 +201,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | `MenuCacheRedisTest.java` | 1 | Cache-Aside trên Redis thật: hit, TTL, fallback |
 | `MenuCacheInvalidationTest.java` | 2 | Evict chỉ sau commit, rollback không đụng cache |
 | `MenuQueryExplainTest.java` | 1 | `EXPLAIN ANALYZE` thực đơn & đơn hàng, ghi `target/phase2-explain.txt` |
+| `MenuCacheAndQueryTest.java` | 5 | Toàn luồng cache với MySQL & Redis thật: 0 SQL khi hit, rollback, đơn hàng, admin đổi món, Redis tắt |
 | `RedisCacheConfigurationTest.java` | 4 | Chọn adapter theo property, giữ scale giá, version lỗi thì bỏ qua cache |
 | `LoginIpFilterTest.java` | 1 | Rate limit IP tại `LoginIpFilter` (`429`) |
 | `RateLimiterTest.java` | 2 | Fixed window quota & reset trên `LoginRateLimiter` |
@@ -224,7 +225,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 
 ---
 
-## 11. Quick File Index (Chỉ mục đầy đủ 154 file dự án)
+## 11. Quick File Index (Chỉ mục đầy đủ 155 file dự án)
 
 ### 11.1. Cấu hình gốc & Build/Deploy (6 file)
 
@@ -290,7 +291,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | 53 | `src/main/java/org/example/entity/User.java` | 99a | `src/main/java/org/example/service/MenuQueryService.java` |
 | 99b | `src/main/java/org/example/platform/cache/MenuCacheInvalidationListener.java` | | |
 
-### 11.3. Bộ kiểm thử (`src/test/` — 20 file)
+### 11.3. Bộ kiểm thử (`src/test/` — 21 file)
 
 | STT | Đường dẫn | STT | Đường dẫn |
 | :--- | :--- | :--- | :--- |
@@ -306,6 +307,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | 114c | `src/test/java/org/example/MenuCacheRedisTest.java` | | |
 | 114d | `src/test/java/org/example/MenuCacheInvalidationTest.java` | | |
 | 114e | `src/test/java/org/example/MenuQueryExplainTest.java` | | |
+| 114f | `src/test/java/org/example/MenuCacheAndQueryTest.java` | | |
 
 ### 11.4. Module `gatekeeper/` (7 file)
 
