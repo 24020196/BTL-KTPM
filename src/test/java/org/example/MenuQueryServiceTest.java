@@ -45,7 +45,7 @@ class MenuQueryServiceTest {
 
     @Test void readsKeepTheFoodDtoContract() {
         var food = food(1, "ACTIVE");
-        when(foods.findActive(null)).thenReturn(List.of(food));
+        when(foods.findAllActive()).thenReturn(List.of(food));
         when(foods.findById(1L)).thenReturn(Optional.of(food));
 
         assertEquals(List.of(FoodDto.fromEntity(food)), service.getActiveFoods(null));
@@ -65,8 +65,8 @@ class MenuQueryServiceTest {
     @Test void secondReadIsServedFromCacheWithoutTouchingTheDatabase() {
         var food = food(1, "ACTIVE");
         when(categories.existsById(1L)).thenReturn(true);
-        when(foods.findActive(null)).thenReturn(List.of(food));
-        when(foods.findActive(1L)).thenReturn(List.of(food));
+        when(foods.findAllActive()).thenReturn(List.of(food));
+        when(foods.findActiveByCategory(1L)).thenReturn(List.of(food));
         when(foods.findById(1L)).thenReturn(Optional.of(food));
         var all = service.getActiveFoods(null);
         var byCategory = service.getActiveFoods(1L);
@@ -81,7 +81,7 @@ class MenuQueryServiceTest {
 
     @Test void categoryListNeverOverwritesTheFullStockMap() {
         when(categories.existsById(1L)).thenReturn(true);
-        when(foods.findActive(1L)).thenReturn(List.of(food(1, "ACTIVE")));
+        when(foods.findActiveByCategory(1L)).thenReturn(List.of(food(1, "ACTIVE")));
         service.getActiveFoods(1L);
         assertNull(cache.allStock);
 
@@ -91,7 +91,7 @@ class MenuQueryServiceTest {
     }
 
     @Test void stockMapMissingAnItemIsReloadedAndStoppedItemsAreDropped() {
-        when(foods.findActive(null)).thenReturn(List.of(food(1, "ACTIVE"), food(2, "ACTIVE")));
+        when(foods.findAllActive()).thenReturn(List.of(food(1, "ACTIVE"), food(2, "ACTIVE")));
         service.getActiveFoods(null);
         cache.allStock = Map.of(1L, 5);
         when(foods.findActiveStock()).thenReturn(List.of(row(1, 5), row(2, 7)));
@@ -118,7 +118,7 @@ class MenuQueryServiceTest {
     @Test void unreadableVersionSkipsTheCacheCompletely() {
         cache.version = -1;
         var food = food(1, "ACTIVE");
-        when(foods.findActive(null)).thenReturn(List.of(food));
+        when(foods.findAllActive()).thenReturn(List.of(food));
         when(foods.findById(1L)).thenReturn(Optional.of(food));
 
         service.getActiveFoods(null);

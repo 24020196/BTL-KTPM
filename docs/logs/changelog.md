@@ -18,6 +18,18 @@ Mỗi tác vụ thực thi phải có một entry theo cấu trúc:
 
 ---
 
+## [LOG-012] Tách query thực đơn và đo `EXPLAIN ANALYZE` (`T2.5`)
+
+- **Timestamp:** 2026-12-04 02:35 → 02:47 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `a4008cd` (nhánh `feat/tv2-menu-query-index`)
+- **Request:** TV2 duyệt kế hoạch `T2.5`.
+- **Design Decisions:** `findActive(categoryId)` → `findAllActive()` + `findActiveByCategory(categoryId)`. Đo cũ/mới và có/không index ở hai cỡ dữ liệu, ghi đúng số kể cả khi không cải thiện. Không thêm/bớt index, không sửa query đơn hàng (TV1) và tìm kiếm.
+- **Planned / Changed Files:** `FoodRepository`, `MenuQueryService`, `MenuQueryServiceTest`, `MenuCacheRedisTest`, `MenuQueryExplainTest` `[NEW]`, `docs/phase2-explain.md` `[NEW]`, 3 file log.
+- **Verification:** `./mvnw test`: `Tests run: 117, Failures: 0, Errors: 0, Skipped: 0`. Số đo: `docs/phase2-explain.md` (tách query không đổi kế hoạch thực thi; `idx_foods_status_id` không được dùng).
+
+---
+
 ## [LOG-011] Làm mới cache thực đơn sau commit (`T2.4`)
 
 - **Timestamp:** 2026-12-04 01:59 → 02:06 (+07:00)

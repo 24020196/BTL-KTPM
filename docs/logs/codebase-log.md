@@ -101,7 +101,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | `MySqlAccountRepository.java` | Triển khai `AccountRepository` dùng `UserRepository`, bắt MySQL error `1062` → `DuplicateAccountException` | — |
 | `UserRepository.java` | `JpaRepository<User, Long>`: `existsByEmailOrPhone`, `findByEmail`, `findByIdForUpdate` (`PESSIMISTIC_WRITE`) | Tuần tự hóa tạo giỏ `User → Cart` |
 | `CategoryRepository.java` | `JpaRepository<Category, Long>` | — |
-| `FoodRepository.java` | `findByIdForUpdate`, `findAllByIdInForUpdateOrderByIdAsc`, `findActive`, `searchActive`, `existsByName`, `existsByNameAndIdNot` | Khóa `PESSIMISTIC_WRITE` cho đường ghi |
+| `FoodRepository.java` | `findByIdForUpdate`, `findAllByIdInForUpdateOrderByIdAsc`, `findAllActive`, `findActiveByCategory`, `findActiveStock`, `searchActive`, `existsByName`, `existsByNameAndIdNot` | Khóa `PESSIMISTIC_WRITE` cho đường ghi |
 | `CartRepository.java` | `findByUserId`, `findByUserIdForUpdate` (`PESSIMISTIC_WRITE`), `default saveChanges(Cart)` | Gói `saveAndFlush` để pass ArchUnit |
 | `OrderRepository.java` | `findByIdForUpdate` (`PESSIMISTIC_WRITE`), `search`, `countMatching`, `default findPage(...)` | Khóa đơn khi `cancel`/`confirm`/`updateStatus` |
 | `IdempotencyKeyRepository.java` | `insertIgnore` (native `INSERT IGNORE`), `findForUpdate` (`PESSIMISTIC_WRITE`), `default saveChanges(...)` | Chống gap-lock deadlock trên key mới |
@@ -147,7 +147,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
   - `RegisterService`: Validate `fullName`/`email`/`phone` (nội địa 10 số hoặc `+...`), `password` (8–72 byte UTF-8 khớp `confirmPassword`), check trùng, hash BCrypt, tạo `CUSTOMER` `ACTIVE`.
   - `LoginService`: Tạo `dummyHash` một lần trong constructor và luôn gọi `passwords.matches(...)` kể cả khi email không tồn tại (chống timing attack), kiểm tra `ACTIVE`, cấp `AccessToken` RS256.
 - **`IdempotencyService`**: Chuẩn hóa `Idempotency-Key` (tùy chọn mặc định `byteme.idempotency.required=false`, TTL `24h`), băm SHA-256 (`CreateOrderRequest` + `cart_revision`), `claimCheckout` (`insertIgnore` + `findForUpdate`), `completeCheckout`, trả `409 IDEMPOTENCY_CONFLICT` / `409 CONCURRENT_UPDATE`.
-- **`MenuQueryService`** (query side, chỉ đọc, Cache-Aside): `getActiveFoods`, `getFoodById`; TTL metadata `60s` + jitter, tồn kho `3s`; version `-1` thì bỏ qua cache. `FoodRepository.findActiveStock` nạp `stock:all`.
+- **`MenuQueryService`** (query side, chỉ đọc, Cache-Aside): `getActiveFoods`, `getFoodById`; TTL metadata `60s` + jitter, tồn kho `3s`; version `-1` thì bỏ qua cache. `FoodRepository.findActiveStock` nạp `stock:all`; danh sách dùng `findAllActive` / `findActiveByCategory` (số đo: `docs/phase2-explain.md`).
 - **`FoodService`**: `searchFoods`, `createFood`, `updateFood` (khóa `findByIdForUpdate`), `deleteFood` (`findByIdForUpdate`, soft delete `INACTIVE`), `reserveStock`/`releaseStock` (`findByIdForUpdate`), phát `MenuChangedEvent` & `StockChangedEvent`.
 - **`CartService`**: `getCart`, `addToCart` (khóa `User → Cart` khi tạo mới, tăng `cart_revision`), `updateCartItem`, `removeCartItem` (tăng `cart_revision`), `getItemsForCheckout` (`findByUserIdForUpdate`), `getCartRevision`, `clearCart` (giữ nguyên `cart_revision`).
 - **`OrderService`**:
@@ -185,7 +185,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 
 ---
 
-## 9. Test Suite (`src/test/java/org/example/` — 19 files + `gatekeeper/src/test/` — 1 file)
+## 9. Test Suite (`src/test/java/org/example/` — 20 files + `gatekeeper/src/test/` — 1 file)
 
 | File Test | Số `@Test` | Phạm vi kiểm thử |
 | :--- | :---: | :--- |
@@ -200,6 +200,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | `MenuQueryServiceTest.java` | 7 | Hợp đồng đọc thực đơn và Cache-Aside với cache giả |
 | `MenuCacheRedisTest.java` | 1 | Cache-Aside trên Redis thật: hit, TTL, fallback |
 | `MenuCacheInvalidationTest.java` | 2 | Evict chỉ sau commit, rollback không đụng cache |
+| `MenuQueryExplainTest.java` | 1 | `EXPLAIN ANALYZE` thực đơn & đơn hàng, ghi `target/phase2-explain.txt` |
 | `RedisCacheConfigurationTest.java` | 4 | Chọn adapter theo property, giữ scale giá, version lỗi thì bỏ qua cache |
 | `LoginIpFilterTest.java` | 1 | Rate limit IP tại `LoginIpFilter` (`429`) |
 | `RateLimiterTest.java` | 2 | Fixed window quota & reset trên `LoginRateLimiter` |
@@ -223,7 +224,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 
 ---
 
-## 11. Quick File Index (Chỉ mục đầy đủ 152 file dự án)
+## 11. Quick File Index (Chỉ mục đầy đủ 154 file dự án)
 
 ### 11.1. Cấu hình gốc & Build/Deploy (6 file)
 
@@ -289,7 +290,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | 53 | `src/main/java/org/example/entity/User.java` | 99a | `src/main/java/org/example/service/MenuQueryService.java` |
 | 99b | `src/main/java/org/example/platform/cache/MenuCacheInvalidationListener.java` | | |
 
-### 11.3. Bộ kiểm thử (`src/test/` — 19 file)
+### 11.3. Bộ kiểm thử (`src/test/` — 20 file)
 
 | STT | Đường dẫn | STT | Đường dẫn |
 | :--- | :--- | :--- | :--- |
@@ -304,6 +305,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | 114b | `src/test/java/org/example/RedisCacheConfigurationTest.java` | | |
 | 114c | `src/test/java/org/example/MenuCacheRedisTest.java` | | |
 | 114d | `src/test/java/org/example/MenuCacheInvalidationTest.java` | | |
+| 114e | `src/test/java/org/example/MenuQueryExplainTest.java` | | |
 
 ### 11.4. Module `gatekeeper/` (7 file)
 
