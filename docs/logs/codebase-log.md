@@ -38,7 +38,8 @@ Tài liệu này là bản đồ kiến trúc và danh mục chi tiết toàn b�
   - `auth`: `private-key-file` (`.local/private.pem`), `public-key-file` (`.local/public.pem`), `ttl-seconds: 5400`, `login.email-limit: 10`, `login.ip-limit: 100`, `login.window-seconds: 900`.
   - `server.port`: `${SERVER_PORT:8080}`.
   - `springdoc.swagger-ui.url`: `/openapi.yaml`.
-- **`src/main/resources/application-test.yml`**: `spring.jpa.show-sql: false`, `byteme.cache.enabled: false`, `management.health.redis.enabled: false` (connection MySQL cấp bởi Testcontainers `@DynamicPropertySource`).
+- **Health:** `management.health.redis.enabled: false` trong `application.yml` (Redis hỏng không làm `/actuator/health` DOWN, `LOG-015`).
+- **`src/main/resources/application-test.yml`**: `spring.jpa.show-sql: false`, `byteme.cache.enabled: false` (connection MySQL cấp bởi Testcontainers `@DynamicPropertySource`).
 - **`Dockerfile`**: Multi-stage build (`eclipse-temurin:21-jdk` đóng gói `target/application.jar` → `eclipse-temurin:21-jre` chạy với user non-root `10001:10001`, expose `8080`).
 - **`compose.yaml`**:
   - `mysql` (`mysql:8.4`, bind `127.0.0.1:${DB_PORT:-3306}:3306`, mount `schema.sql` vào `/docker-entrypoint-initdb.d/01-schema.sql` và `seed.sql` vào `/opt/byteme/seed.sql`, healthcheck TCP).

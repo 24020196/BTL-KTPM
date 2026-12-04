@@ -18,6 +18,33 @@ Mỗi tác vụ thực thi phải có một entry theo cấu trúc:
 
 ---
 
+## [LOG-015] Health check không còn phụ thuộc Redis
+
+- **Timestamp:** 2026-12-04 11:44 → 11:47 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `6c353f9` (nhánh `fix/tv2-redis-health`)
+- **Request:** TV2 duyệt sửa lỗi phát hiện ở `LOG-014` trước khi bàn giao.
+- **Design Decisions:** `management.health.redis.enabled: false` trong `application.yml` (Redis chỉ là cache, hỏng thì ứng dụng vẫn phục vụ). Bỏ dòng trùng trong `application-test.yml` để test kiểm tra đúng cấu hình thật.
+- **Planned / Changed Files:** `application.yml`, `application-test.yml`, `MenuCacheAndQueryTest`, `docs/logs/changelog.md`, `docs/logs/codebase-log.md`.
+- **Verification:** Test mới fail trước khi sửa (`expected 200 but was 503`); sau khi sửa `./mvnw package`: `Tests run: 122, Failures: 0`; `scripts/test-endpoints.py` (cache tắt, không Redis): `196 passed, 0 failed`. Health không còn báo trạng thái Redis; theo dõi qua log `WARN` của `RedisMenuCacheAdapter`.
+
+---
+
+## [LOG-014] Chạy `scripts/test-endpoints.py` trên ứng dụng thật trước bàn giao (TV2)
+
+- **Timestamp:** 2026-12-04 11:37 → 11:40 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `6c353f9`
+- **Request:** TV2 duyệt chạy script API hai lượt: cache tắt (mặc định) và cache bật.
+- **Design Decisions:** Backend chạy bằng JVM trên máy (cổng `18080`), MySQL Compose (cổng `13306`), Redis tạm cho lượt 2; xong thì dọn container và volume do lần chạy tạo ra. Không sửa code.
+- **Planned / Changed Files:** `docs/logs/changelog.md`; `.venv/`, `.local/` (gitignore).
+- **Verification:** `scripts/test-endpoints.py`:
+  - Cache tắt, không có Redis: `195 passed, 1 failed` (cleanup đạt). Lỗi duy nhất: `Backend health` nhận `503` thay vì `200` (`Redis health check failed`).
+  - Cache bật, Redis 7: `196 passed, 0 failed` (cleanup đạt).
+- **Còn mở:** `spring-boot-starter-data-redis` (thêm ở `T2.1`) làm `/actuator/health` phụ thuộc Redis ngay cả khi cache tắt. Hướng đề xuất: `management.health.redis.enabled: false` trong `application.yml`; chưa sửa vì file dùng chung với TV3/TV4.
+
+---
+
 ## [LOG-013] Test toàn luồng cache thực đơn với MySQL và Redis (`T2.6`)
 
 - **Timestamp:** 2026-12-04 11:16 → 11:20 (+07:00)
