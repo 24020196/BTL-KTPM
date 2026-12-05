@@ -6,6 +6,7 @@ import java.security.spec.*;
 import java.time.Clock;
 import java.util.Base64;
 import com.nimbusds.jose.jwk.RSAKey;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.*;
@@ -22,8 +23,13 @@ public class AdapterConfiguration {
     @Bean Clock clock() { return Clock.systemUTC(); }
     @Bean PasswordHasher passwordHasher(
             @Value("${auth.bcrypt.max-concurrent:8}") int maxConcurrent,
-            @Value("${auth.bcrypt.retry-after-seconds:2}") long retryAfterSeconds) {
-        return new BulkheadPasswordHasher(new BCryptPasswordHasher(), maxConcurrent, retryAfterSeconds);
+            @Value("${auth.bcrypt.retry-after-seconds:2}") long retryAfterSeconds,
+            ObjectProvider<MeterRegistry> meterRegistryProvider) {
+        return new BulkheadPasswordHasher(
+                new BCryptPasswordHasher(),
+                maxConcurrent,
+                retryAfterSeconds,
+                meterRegistryProvider.getIfAvailable());
     }
     @Bean RSAKey rsaKey(@Value("${auth.private-key-file}") String privateFile,@Value("${auth.public-key-file}") String publicFile) throws Exception {
         var factory=KeyFactory.getInstance("RSA");
@@ -80,7 +86,8 @@ public class AdapterConfiguration {
             @Value("${auth.login.email-limit}") int email,
             @Value("${auth.login.ip-limit}") int ip,
             @Value("${auth.register.ip-limit:30}") int registerIp,
-            @Value("${auth.login.window-seconds}") long window) {
-        return new LoginRateLimiter(store, email, ip, registerIp, window);
+            @Value("${auth.login.window-seconds}") long window,
+            ObjectProvider<MeterRegistry> meterRegistryProvider) {
+        return new LoginRateLimiter(store, email, ip, registerIp, window, meterRegistryProvider.getIfAvailable());
     }
 }

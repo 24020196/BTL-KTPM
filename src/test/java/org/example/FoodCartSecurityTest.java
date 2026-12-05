@@ -163,4 +163,20 @@ class FoodCartSecurityTest {
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("foodId"));
     }
+
+    @Test void actuatorMetricsRequiresAdminRole() throws Exception {
+        http.perform(get("/actuator/metrics/auth.bcrypt.active"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
+        http.perform(get("/actuator/metrics/auth.bcrypt.active").header("Authorization", "Bearer CUSTOMER"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("FORBIDDEN"));
+        http.perform(get("/actuator/metrics/auth.bcrypt.active").header("Authorization", "Bearer EMPLOYEE"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("FORBIDDEN"));
+        int adminStatus = http.perform(get("/actuator/metrics/auth.bcrypt.active")
+                .header("Authorization", "Bearer ADMIN")).andReturn().getResponse().getStatus();
+        org.junit.jupiter.api.Assertions.assertNotEquals(401, adminStatus);
+        org.junit.jupiter.api.Assertions.assertNotEquals(403, adminStatus);
+    }
 }

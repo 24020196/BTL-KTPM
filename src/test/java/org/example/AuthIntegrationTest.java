@@ -141,4 +141,22 @@ class AuthIntegrationTest {
                 .content("{\"email\":\"valid@scope.example\",\"password\":\"x\"} {}"))
                 .andReturn().getResponse().getStatus());
     }
+
+    @Test void actuatorAuthMetricsAreExposedOnlyToAdmin() throws Exception {
+        String customerToken = tokens.issue(new org.example.shared.api.AuthenticatedUser("4",
+                org.example.shared.api.Role.CUSTOMER)).value();
+        String adminToken = tokens.issue(new org.example.shared.api.AuthenticatedUser("1",
+                org.example.shared.api.Role.ADMIN)).value();
+
+        assertEquals(401, http.perform(get("/actuator/metrics/auth.bcrypt.active")).andReturn().getResponse().getStatus());
+        assertEquals(403, http.perform(get("/actuator/metrics/auth.bcrypt.active")
+                .header("Authorization", "Bearer " + customerToken)).andReturn().getResponse().getStatus());
+
+        for (String metric : new String[]{"auth.bcrypt.active", "auth.bcrypt.rejected.503", "auth.rate_limit.429"}) {
+            var res = http.perform(get("/actuator/metrics/" + metric)
+                    .header("Authorization", "Bearer " + adminToken)).andReturn().getResponse();
+            assertEquals(200, res.getStatus(), "Metric missing: " + metric);
+            assertEquals(metric, json.readTree(res.getContentAsString()).path("name").asText());
+        }
+    }
 }

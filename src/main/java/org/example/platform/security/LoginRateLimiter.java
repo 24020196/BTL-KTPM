@@ -1,5 +1,7 @@
 package org.example.platform.security;
 
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -15,6 +17,8 @@ import org.example.shared.api.RedisKeys;
  * backed by either {@link InMemoryRateLimitStore} or {@link RedisRateLimitStore}.
  */
 public final class LoginRateLimiter {
+    public static final String METRIC_RATE_LIMITED = "auth.rate_limit.429";
+
     public static final class LimitExceeded extends RuntimeException {
         private final long retry;
         private final String code;
@@ -43,12 +47,25 @@ public final class LoginRateLimiter {
     private final int ipLimit;
     private final int registerIpLimit;
     private final long window;
+    private final Counter loginEmailLimited;
+    private final Counter loginIpLimited;
+    private final Counter registerIpLimited;
 
     public LoginRateLimiter(Clock clock, int emailLimit, int ipLimit, long window) {
-        this(new InMemoryRateLimitStore(clock), emailLimit, ipLimit, ipLimit, window);
+        this(new InMemoryRateLimitStore(clock), emailLimit, ipLimit, ipLimit, window, null);
     }
 
     public LoginRateLimiter(RateLimitStore store, int emailLimit, int ipLimit, int registerIpLimit, long window) {
+        this(store, emailLimit, ipLimit, registerIpLimit, window, null);
+    }
+
+    public LoginRateLimiter(
+            RateLimitStore store,
+            int emailLimit,
+            int ipLimit,
+            int registerIpLimit,
+            long window,
+            MeterRegistry meterRegistry) {
         this.store = Objects.requireNonNull(store, "store must not be null");
         if (emailLimit <= 0 || ipLimit <= 0 || registerIpLimit <= 0 || window <= 0) {
             throw new IllegalArgumentException("Quota phải dương");
@@ -57,28 +74,48 @@ public final class LoginRateLimiter {
         this.ipLimit = ipLimit;
         this.registerIpLimit = registerIpLimit;
         this.window = window;
+        if (meterRegistry != null) {
+            this.loginEmailLimited = counter(meterRegistry, "login", "email");
+            this.loginIpLimited = counter(meterRegistry, "login", "ip");
+            this.registerIpLimited = counter(meterRegistry, "register", "ip");
+        } else {
+            this.loginEmailLimited = null;
+            this.loginIpLimited = null;
+            this.registerIpLimited = null;
+        }
     }
 
     public void email(String email) {
         String key = RedisKeys.rateLimitEmail(sha256Hex(normalizeEmail(email)));
-        consume(key, emailLimit, ErrorCodes.LOGIN_RATE_LIMITED);
+        consume(key, emailLimit, ErrorCodes.LOGIN_RATE_LIMITED, loginEmailLimited);
     }
 
     public void ip(String ip) {
         String key = RedisKeys.rateLimitIp("login", normalizeIp(ip));
-        consume(key, ipLimit, ErrorCodes.LOGIN_RATE_LIMITED);
+        consume(key, ipLimit, ErrorCodes.LOGIN_RATE_LIMITED, loginIpLimited);
     }
 
     public void registerIp(String ip) {
         String key = RedisKeys.rateLimitIp("register", normalizeIp(ip));
-        consume(key, registerIpLimit, ErrorCodes.REGISTER_RATE_LIMITED);
+        consume(key, registerIpLimit, ErrorCodes.REGISTER_RATE_LIMITED, registerIpLimited);
     }
 
-    private void consume(String key, int limit, String errorCode) {
+    private void consume(String key, int limit, String errorCode, Counter counter) {
         RateLimitStore.Decision decision = store.consume(key, limit, window);
         if (!decision.allowed()) {
+            if (counter != null) {
+                counter.increment();
+            }
             throw new LimitExceeded(decision.retryAfterSeconds(), errorCode);
         }
+    }
+
+    private static Counter counter(MeterRegistry registry, String route, String dimension) {
+        return Counter.builder(METRIC_RATE_LIMITED)
+                .description("Auth requests rejected with 429 due to rate limit quota")
+                .tag("route", route)
+                .tag("dimension", dimension)
+                .register(registry);
     }
 
     private static String normalizeEmail(String email) {

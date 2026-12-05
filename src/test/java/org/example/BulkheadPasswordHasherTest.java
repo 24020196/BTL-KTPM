@@ -2,6 +2,7 @@ package org.example;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -53,19 +54,22 @@ class BulkheadPasswordHasherTest {
             }
         };
 
-        var bulkhead = new BulkheadPasswordHasher(slowDelegate, 2, 3L);
+        var registry = new SimpleMeterRegistry();
+        var bulkhead = new BulkheadPasswordHasher(slowDelegate, 2, 3L, registry);
         try (var pool = Executors.newFixedThreadPool(3)) {
             Future<String> f1 = pool.submit(() -> bulkhead.hash("p1"));
             Future<Boolean> f2 = pool.submit(() -> bulkhead.matches("p2", "hashed:p2"));
             assertTrue(entered.await(5, TimeUnit.SECONDS));
             assertEquals(2, bulkhead.activeCount());
             assertEquals(0, bulkhead.availablePermits());
+            assertEquals(2.0, registry.get(BulkheadPasswordHasher.METRIC_ACTIVE).gauge().value());
 
             AuthenticationCapacityExceeded ex = assertThrows(
                     AuthenticationCapacityExceeded.class,
                     () -> bulkhead.matches("p3", "hashed:p3"));
             assertEquals(ErrorCodes.AUTH_BUSY, ex.code());
             assertEquals(3L, ex.retryAfterSeconds());
+            assertEquals(1.0, registry.get(BulkheadPasswordHasher.METRIC_REJECTED).counter().count());
 
             release.countDown();
             assertEquals("hashed:p1", f1.get(5, TimeUnit.SECONDS));
@@ -75,6 +79,7 @@ class BulkheadPasswordHasherTest {
         assertEquals(2, maxObserved.get());
         assertEquals(0, bulkhead.activeCount());
         assertEquals(2, bulkhead.availablePermits());
+        assertEquals(0.0, registry.get(BulkheadPasswordHasher.METRIC_ACTIVE).gauge().value());
     }
 
     @Test

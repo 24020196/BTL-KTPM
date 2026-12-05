@@ -1,5 +1,6 @@
 package org.example;
 
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -80,5 +81,28 @@ class RateLimiterTest {
         assertTrue(keysSeen.contains("byteme:rl:ip:register:10.1.1.1"));
         assertTrue(keysSeen.contains("byteme:rl:ip:login:10.1.1.1"));
         assertTrue(keysSeen.stream().anyMatch(k -> k.startsWith("byteme:rl:email:") && k.length() == "byteme:rl:email:".length() + 64));
+    }
+
+    @Test
+    void recordsMicrometerRateLimitMetricsByRouteAndDimension() {
+        var registry = new SimpleMeterRegistry();
+        var clock = new MutableClock();
+        var quota = new LoginRateLimiter(new InMemoryRateLimitStore(clock), 1, 1, 1, 600, registry);
+
+        quota.email("m@example.test");
+        assertThrows(LoginRateLimiter.LimitExceeded.class, () -> quota.email("m@example.test"));
+
+        quota.ip("10.0.0.1");
+        assertThrows(LoginRateLimiter.LimitExceeded.class, () -> quota.ip("10.0.0.1"));
+
+        quota.registerIp("10.0.0.1");
+        assertThrows(LoginRateLimiter.LimitExceeded.class, () -> quota.registerIp("10.0.0.1"));
+
+        assertEquals(1.0, registry.get(LoginRateLimiter.METRIC_RATE_LIMITED)
+                .tag("route", "login").tag("dimension", "email").counter().count());
+        assertEquals(1.0, registry.get(LoginRateLimiter.METRIC_RATE_LIMITED)
+                .tag("route", "login").tag("dimension", "ip").counter().count());
+        assertEquals(1.0, registry.get(LoginRateLimiter.METRIC_RATE_LIMITED)
+                .tag("route", "register").tag("dimension", "ip").counter().count());
     }
 }
