@@ -6,8 +6,11 @@ import java.security.spec.*;
 import java.time.Clock;
 import java.util.Base64;
 import com.nimbusds.jose.jwk.RSAKey;
+import io.micrometer.core.instrument.MeterRegistry;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.*;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.oauth2.core.*;
 import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
@@ -18,7 +21,16 @@ import org.example.platform.security.*;
 @Configuration
 public class AdapterConfiguration {
     @Bean Clock clock() { return Clock.systemUTC(); }
-    @Bean PasswordHasher passwordHasher() { return new BCryptPasswordHasher(); }
+    @Bean PasswordHasher passwordHasher(
+            @Value("${auth.bcrypt.max-concurrent:8}") int maxConcurrent,
+            @Value("${auth.bcrypt.retry-after-seconds:2}") long retryAfterSeconds,
+            ObjectProvider<MeterRegistry> meterRegistryProvider) {
+        return new BulkheadPasswordHasher(
+                new BCryptPasswordHasher(),
+                maxConcurrent,
+                retryAfterSeconds,
+                meterRegistryProvider.getIfAvailable());
+    }
     @Bean RSAKey rsaKey(@Value("${auth.private-key-file}") String privateFile,@Value("${auth.public-key-file}") String publicFile) throws Exception {
         var factory=KeyFactory.getInstance("RSA");
         var pub=(RSAPublicKey)factory.generatePublic(new X509EncodedKeySpec(pem(publicFile)));
@@ -47,8 +59,35 @@ public class AdapterConfiguration {
             } catch(RuntimeException e) { return OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token","JWT không hợp lệ",null)); }
         });return decoder;
     }
-    @Bean LoginRateLimiter loginRateLimiter(Clock clock,@Value("${auth.login.email-limit}") int email,
-         @Value("${auth.login.ip-limit}") int ip,@Value("${auth.login.window-seconds}") long window) {
-        return new LoginRateLimiter(clock,email,ip,window);
+    @Bean ClientIpResolver clientIpResolver(
+            Clock clock,
+            @Value("${byteme.gateway.trust-forwarded-headers:false}") boolean trustForwardedHeaders,
+            @Value("${byteme.gateway.shared-secret:}") String sharedSecret,
+            @Value("${byteme.gateway.signature-max-skew-seconds:60}") long maxSkewSeconds) {
+        return new ClientIpResolver(trustForwardedHeaders, sharedSecret, maxSkewSeconds, clock);
+    }
+
+    @Bean RateLimitStore rateLimitStore(
+            Clock clock,
+            @Value("${byteme.rate-limit.redis-enabled:false}") boolean redisEnabled,
+            ObjectProvider<StringRedisTemplate> redisTemplateProvider) {
+        InMemoryRateLimitStore inMemory = new InMemoryRateLimitStore(clock);
+        if (redisEnabled) {
+            StringRedisTemplate redisTemplate = redisTemplateProvider.getIfAvailable();
+            if (redisTemplate != null) {
+                return new RedisRateLimitStore(redisTemplate, inMemory);
+            }
+        }
+        return inMemory;
+    }
+
+    @Bean LoginRateLimiter loginRateLimiter(
+            RateLimitStore store,
+            @Value("${auth.login.email-limit}") int email,
+            @Value("${auth.login.ip-limit}") int ip,
+            @Value("${auth.register.ip-limit:30}") int registerIp,
+            @Value("${auth.login.window-seconds}") long window,
+            ObjectProvider<MeterRegistry> meterRegistryProvider) {
+        return new LoginRateLimiter(store, email, ip, registerIp, window, meterRegistryProvider.getIfAvailable());
     }
 }

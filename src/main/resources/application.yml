@@ -41,17 +41,35 @@ byteme:
   idempotency:
     required: ${BYTEME_IDEMPOTENCY_REQUIRED:false}
     ttl-hours: ${BYTEME_IDEMPOTENCY_TTL_HOURS:24}
+  rate-limit:
+    redis-enabled: ${BYTEME_RATE_LIMIT_REDIS_ENABLED:false}
+  load-shedding:
+    auth-max-in-flight: ${AUTH_MAX_IN_FLIGHT:16}
+    retry-after-seconds: ${AUTH_LOAD_SHEDDING_RETRY_AFTER_SECONDS:2}
+  gateway:
+    trust-forwarded-headers: ${BYTEME_GATEWAY_TRUST_FORWARDED_HEADERS:false}
+    shared-secret: ${GATEWAY_SHARED_SECRET:}
+    signature-max-skew-seconds: ${BYTEME_GATEWAY_SIGNATURE_MAX_SKEW_SECONDS:60}
 auth:
   private-key-file: ${AUTH_JWT_PRIVATE_KEY_FILE:.local/private.pem}
   public-key-file: ${AUTH_JWT_PUBLIC_KEY_FILE:.local/public.pem}
   ttl-seconds: ${AUTH_ACCESS_TOKEN_TTL_SECONDS:5400}
+  bcrypt:
+    max-concurrent: ${AUTH_BCRYPT_MAX_CONCURRENT:8}
+    retry-after-seconds: ${AUTH_BUSY_RETRY_AFTER_SECONDS:2}
   login:
     email-limit: ${AUTH_LOGIN_EMAIL_LIMIT:10}
     ip-limit: ${AUTH_LOGIN_IP_LIMIT:100}
     window-seconds: ${AUTH_LOGIN_WINDOW_SECONDS:900}
+  register:
+    ip-limit: ${AUTH_REGISTER_IP_LIMIT:30}
 server:
   port: ${SERVER_PORT:8080}
 management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
   health:
     redis:
       # Redis chỉ là cache thực đơn: Redis tắt hoặc hỏng thì ứng dụng vẫn phục vụ, không báo DOWN.

@@ -10,10 +10,12 @@ import org.example.platform.cache.NoOpMenuCacheAdapter;
 import org.example.platform.cache.RedisMenuCacheAdapter;
 import org.example.platform.resilience.RetryPolicyProperties;
 import org.example.service.MenuCachePort;
+import org.springframework.boot.autoconfigure.condition.AnyNestedCondition;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.data.redis.LettuceClientConfigurationBuilderCustomizer;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -29,9 +31,9 @@ import java.time.Duration;
 @EnableConfigurationProperties(RetryPolicyProperties.class)
 public class RedisCacheConfiguration {
 
-    /** Mất kết nối thì báo lỗi ngay thay vì xếp hàng chờ, để đường đọc quay về MySQL sớm. */
+    /** Mất kết nối thì báo lỗi ngay thay vì xếp hàng chờ, để cache và rate limit fallback sớm. */
     @Bean
-    @ConditionalOnProperty(prefix = "byteme.cache", name = "enabled", havingValue = "true")
+    @Conditional(AnyRedisFeatureEnabled.class)
     LettuceClientConfigurationBuilderCustomizer failFastLettuceOptions() {
         return builder -> builder.clientOptions(ClientOptions.builder()
                 .disconnectedBehavior(ClientOptions.DisconnectedBehavior.REJECT_COMMANDS)
@@ -73,5 +75,17 @@ public class RedisCacheConfiguration {
     @ConditionalOnProperty(prefix = "byteme.cache", name = "enabled", havingValue = "false", matchIfMissing = true)
     MenuCachePort noOpMenuCachePort() {
         return new NoOpMenuCacheAdapter();
+    }
+
+    static final class AnyRedisFeatureEnabled extends AnyNestedCondition {
+        AnyRedisFeatureEnabled() {
+            super(ConfigurationPhase.REGISTER_BEAN);
+        }
+
+        @ConditionalOnProperty(prefix = "byteme.cache", name = "enabled", havingValue = "true")
+        static class MenuCacheEnabled {}
+
+        @ConditionalOnProperty(prefix = "byteme.rate-limit", name = "redis-enabled", havingValue = "true")
+        static class RateLimitRedisEnabled {}
     }
 }

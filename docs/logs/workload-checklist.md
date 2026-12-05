@@ -35,10 +35,10 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
 | Giai đoạn | Phạm vi mã việc | Hoàn thành | Tỷ lệ |
 | :--- | :--- | :---: | :---: |
 | **Giai đoạn 1 — Tuần 1: Shared Contracts & Hạ tầng** | `C1`–`C5`, `T2.1`, `T4.1` | `7 / 7` | `100%` |
-| **Giai đoạn 2 — Tuần 2: Triển khai Lõi (`TV1 → TV2 → TV3 → TV4`)** | `T1.1`–`T1.4`, `T2.2`–`T2.5`, `T3.1`–`T3.5`, `T4.2`–`T4.3` | `8 / 15` | `53%` |
+| **Giai đoạn 2 — Tuần 2: Triển khai Lõi (`TV1 → TV2 → TV3 → TV4`)** | `T1.1`–`T1.4`, `T2.2`–`T2.5`, `T3.1`–`T3.5`, `T4.2`–`T4.3` | `13 / 15` | `87%` |
 | **Giai đoạn 3 — Tuần 3: Tích hợp, Retry & Kiểm thử** | `T1.5`, `T1.7`, `T2.6`, `T3.6`, `T4.4` | `0 / 5` | `0%` |
 | **Giai đoạn 4 — Tuần 4: Đối chiếu, Kaggle k6, ZAP & KPI** | `T1.6`, `T4.5`, `T4.6`, `V1`–`V6` | `0 / 9` | `0%` |
-| **Tổng cộng toàn Phase 2** | **36 hạng mục** | **`15 / 36`** | **`42%`** |
+| **Tổng cộng toàn Phase 2** | **36 hạng mục** | **`20 / 36`** | **`56%`** |
 
 ### Theo Nhóm / Thành viên
 
@@ -47,7 +47,7 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
 | **Shared Contracts Tuần 1** | `C1`–`C5` | `5 / 5` | `100%` |
 | **Track TV1 — Mục 2 & Azure Retry Pattern** | `T1.1`–`T1.7` | `4 / 7` | `57%` |
 | **Track TV2 — Mục 3 & Đối chiếu Tuần 4** | `T2.1`–`T2.6` | `5 / 6` | `83%` |
-| **Track TV3 — Mục 4 & k6 Mixed-Load** | `T3.1`–`T3.6` | `0 / 6` | `0%` |
+| **Track TV3 — Mục 4 & k6 Mixed-Load** | `T3.1`–`T3.6` | `5 / 6` | `83%` |
 | **Track TV4 — Mục 5, Kaggle & ZAP** | `T4.1`–`T4.6` | `1 / 6` | `17%` |
 | **Nghiệm thu & KPI Phase 2** | `V1`–`V6` | `0 / 6` | `0%` |
 
@@ -100,16 +100,16 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
   - **Evidence:** Tách `findAllActive`/`findActiveByCategory`; `EXPLAIN ANALYZE` trong `docs/phase2-explain.md` (`MenuQueryExplainTest`): index danh mục và đơn hàng được dùng, list toàn bộ món không hưởng lợi, `idx_foods_status_id` không được dùng; `./mvnw test` pass `117/117`.
 
 ### Bước 2C — Track TV3: Bulkhead, Rate Limiting & Load Shedding (`feat/tv3-auth-bulkhead-k6`)
-- [ ] **`T3.1`** *(Owner: TV3 | Depends on: `C4` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Cài đặt GoF Decorator **`BulkheadPasswordHasher`** dùng `Semaphore` (`tryAcquire()` non-blocking, `finally release()`), nối vào `AdapterConfiguration.passwordHasher(...)` với `${AUTH_BCRYPT_MAX_CONCURRENT:8}`.
-  - **Evidence:** —
-- [ ] **`T3.2`** *(Owner: TV3 | Depends on: `C3`, `T3.1` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Ánh xạ `AuthenticationCapacityExceeded` sang **`503 Service Unavailable`** (`AUTH_BUSY`, `Cache-Control: no-store`, `Retry-After`) trong `AuthErrors` và tầng filter.
-  - **Evidence:** —
-- [ ] **`T3.3`** *(Owner: TV3 | Depends on: `C2`, `T2.1` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Mở rộng `LoginIpFilter` + `LoginRateLimiter` bao phủ thêm `POST /api/auth/register` (`REGISTER_RATE_LIMITED`); hỗ trợ Redis shared quota; xử lý trusted `X-Forwarded-For` từ Gatekeeper.
-  - **Evidence:** —
-- [ ] **`T3.4`** *(Owner: TV3 | Depends on: `T3.1`, `T3.3` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Thêm Micrometer metrics theo dõi `auth.bcrypt.active`, `auth.bcrypt.rejected.503`, `auth.rate_limit.429` qua `/actuator/metrics`.
-  - **Evidence:** —
-- [ ] **`T3.5`** *(Owner: TV3 | Depends on: `C3`, `T3.1` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Bổ sung `LoadSheddingFilter` bảo vệ nhóm đọc thực đơn / đặt hàng khỏi bão auth.
-  - **Evidence:** —
+- [x] **`T3.1`** *(Owner: TV3 | Depends on: `C4` | Status: `DONE` | LOG: `LOG-016` | Updated: `2026-12-05`)*: Cài đặt GoF Decorator **`BulkheadPasswordHasher`** dùng `Semaphore` (`tryAcquire()` non-blocking, `finally release()`), nối vào `AdapterConfiguration.passwordHasher(...)` với `${AUTH_BCRYPT_MAX_CONCURRENT:8}`.
+  - **Evidence:** Tạo `BulkheadPasswordHasher` + `AuthenticationCapacityExceeded`, nối `AdapterConfiguration` (`auth.bcrypt.max-concurrent: 8`); `BulkheadPasswordHasherTest` `3/3` (giới hạn permit, fail-fast, `0` rò rỉ khi lỗi) & `ArchitectureTest` `5/5` pass trong lượt chạy `93/93` non-Docker backend tests (`f734e2e`).
+- [x] **`T3.2`** *(Owner: TV3 | Depends on: `C3`, `T3.1` | Status: `DONE` | LOG: `LOG-016` | Updated: `2026-12-05`)*: Ánh xạ `AuthenticationCapacityExceeded` sang **`503 Service Unavailable`** (`AUTH_BUSY`, `Cache-Control: no-store`, `Retry-After`) trong `AuthErrors` và tầng filter.
+  - **Evidence:** Bổ sung handler `AuthenticationCapacityExceeded` → `503 AUTH_BUSY` (`Retry-After`, `Cache-Control: no-store`) trong `AuthErrors` và bắt lỗi tầng filter trong `LoadSheddingFilter`; `AuthWebAndServiceTest` `10/10` (`webLoginReturns503AuthBusyWhenBulkheadSaturated`, `webRegisterReturns503AuthBusyWhenBulkheadSaturated`) & `LoadSheddingFilterTest` `3/3` pass (`c868c4d`).
+- [x] **`T3.3`** *(Owner: TV3 | Depends on: `C2`, `T2.1` | Status: `DONE` | LOG: `LOG-016` | Updated: `2026-12-05`)*: Mở rộng `LoginIpFilter` + `LoginRateLimiter` bao phủ thêm `POST /api/auth/register` (`REGISTER_RATE_LIMITED`); hỗ trợ Redis shared quota; xử lý trusted `X-Forwarded-For` từ Gatekeeper.
+  - **Evidence:** Tạo `RateLimitStore`, `InMemoryRateLimitStore`, `RedisRateLimitStore` (Lua script nguyên tử + fail-fast fallback), `ClientIpResolver` (HMAC-SHA256 `X-Gateway-Signature` + `X-Gateway-Timestamp`), mở rộng `LoginRateLimiter`/`LoginIpFilter` cho `/api/auth/register`; `LoginIpFilterTest` `3/3`, `RateLimiterTest` `4/4`, `RedisRateLimitStoreTest` `2/2`, `RedisCacheConfigurationTest` `4/4` pass (`a87b2ac`). *(Chưa chạy `RedisRateLimitIntegrationTest` trên container thật do Docker đang tắt.)*
+- [x] **`T3.4`** *(Owner: TV3 | Depends on: `T3.1`, `T3.3` | Status: `DONE` | LOG: `LOG-016` | Updated: `2026-12-05`)*: Thêm Micrometer metrics theo dõi `auth.bcrypt.active`, `auth.bcrypt.rejected.503`, `auth.rate_limit.429` qua `/actuator/metrics`.
+  - **Evidence:** Gắn `MeterRegistry` vào `BulkheadPasswordHasher` & `LoginRateLimiter`, mở `health,metrics` trong `application.yml`, giới hạn `/actuator/metrics/**` cho `ADMIN`; `BulkheadPasswordHasherTest` `3/3`, `RateLimiterTest` `4/4`, `FoodCartSecurityTest` `10/10` (`actuatorMetricsRequiresAdminRole`) pass (`ce24de5`). *(Test `AuthIntegrationTest.actuatorAuthMetricsAreExposedOnlyToAdmin` đã biên dịch, chờ chạy khi bật Docker.)*
+- [x] **`T3.5`** *(Owner: TV3 | Depends on: `C3`, `T3.1` | Status: `DONE` | LOG: `LOG-016` | Updated: `2026-12-05`)*: Bổ sung `LoadSheddingFilter` bảo vệ nhóm đọc thực đơn / đặt hàng khỏi bão auth.
+  - **Evidence:** Tạo `LoadSheddingFilter` (`org.example.platform.web`, `${AUTH_MAX_IN_FLIGHT:16}`, metrics `auth.load_shedding.*`) gắn trước `LoginIpFilter` trên `publicAuth`; `LoadSheddingFilterTest` `3/3` (cắt bão auth `503 AUTH_BUSY`, `GET /api/foods` & `POST /api/orders` đi qua bình thường, `0` rò rỉ permit), `93/93` non-Docker backend tests + `1/1` gatekeeper pass.
 
 ### Bước 2D — Track TV4: Gatekeeper Filters & Compose Isolation (`feat/tv4-gatekeeper-infra`)
 - [ ] **`T4.2`** *(Owner: TV4 | Depends on: `C2`, `C5`, `T4.1` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Cài đặt chuỗi filter biên trên Gatekeeper: body size limit, strip header giả mạo, edge IP rate limit (Redis), verify JWT RS256, gắn `X-Correlation-Id` + `X-Gateway-Signature` + trusted `X-Forwarded-For`, và cấu hình **`Retry` GatewayFilter non-nested theo hợp đồng `6.5` của TV1** (`502`/`504` chỉ cho `GET` và `POST /api/orders` có `Idempotency-Key`, không retry `4xx`/`429`/`503`).
