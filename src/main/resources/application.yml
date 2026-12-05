@@ -47,6 +47,7 @@ byteme:
     auth-max-in-flight: ${AUTH_MAX_IN_FLIGHT:16}
     retry-after-seconds: ${AUTH_LOAD_SHEDDING_RETRY_AFTER_SECONDS:2}
   gateway:
+    enforce-internal-auth: ${BYTEME_GATEWAY_ENFORCE_INTERNAL_AUTH:false}
     trust-forwarded-headers: ${BYTEME_GATEWAY_TRUST_FORWARDED_HEADERS:false}
     shared-secret: ${GATEWAY_SHARED_SECRET:}
     signature-max-skew-seconds: ${BYTEME_GATEWAY_SIGNATURE_MAX_SKEW_SECONDS:60}

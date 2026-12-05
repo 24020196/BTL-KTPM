@@ -6,8 +6,8 @@ services:
       MYSQL_USER: ${DB_USERNAME:-starter}
       MYSQL_PASSWORD: ${DB_PASSWORD:-local-development-only}
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-local-development-root-only}
-    ports:
-      - "127.0.0.1:${DB_PORT:-3306}:3306"
+    networks:
+      - internal-net
     volumes:
       - mysql_data:/var/lib/mysql
       - ./src/main/resources/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
@@ -18,21 +18,77 @@ services:
       timeout: 5s
       retries: 20
       start_period: 10s
-  backend:
+
+  redis:
+    image: redis:7-alpine
+    networks:
+      - internal-net
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  byteme-backend:
     build:
       context: .
     environment:
       DB_URL: jdbc:mysql://mysql:3306/${DB_NAME:-starter}
       DB_USERNAME: ${DB_USERNAME:-starter}
       DB_PASSWORD: ${DB_PASSWORD:-local-development-only}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      BYTEME_CACHE_ENABLED: ${BYTEME_CACHE_ENABLED:-true}
+      BYTEME_RATE_LIMIT_REDIS_ENABLED: ${BYTEME_RATE_LIMIT_REDIS_ENABLED:-true}
+      BYTEME_GATEWAY_TRUST_FORWARDED_HEADERS: "true"
+      BYTEME_GATEWAY_ENFORCE_INTERNAL_AUTH: "true"
+      GATEWAY_SHARED_SECRET: ${GATEWAY_SHARED_SECRET:-local-dev-gateway-shared-secret}
       AUTH_JWT_PRIVATE_KEY_FILE: /run/auth/private.pem
       AUTH_JWT_PUBLIC_KEY_FILE: /run/auth/public.pem
-    ports:
-      - "127.0.0.1:${SERVER_PORT:-8080}:8080"
+    networks:
+      - internal-net
     volumes:
       - ./.local/docker-keys:/run/auth:ro
+    healthcheck:
+      test: [ "CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080'" ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
     depends_on:
       mysql:
         condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  byteme-gatekeeper:
+    build:
+      context: ./gatekeeper
+    environment:
+      BACKEND_URI: http://byteme-backend:8080
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      GATEKEEPER_PUBLIC_KEY_FILE: /run/auth/public.pem
+      GATEWAY_SHARED_SECRET: ${GATEWAY_SHARED_SECRET:-local-dev-gateway-shared-secret}
+    networks:
+      - public-net
+      - internal-net
+    ports:
+      - "127.0.0.1:${SERVER_PORT:-8080}:8080"
+    volumes:
+      - ./.local/docker-keys/public.pem:/run/auth/public.pem:ro
+    depends_on:
+      byteme-backend:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+networks:
+  public-net:
+    driver: bridge
+  internal-net:
+    internal: true
+
 volumes:
   mysql_data:

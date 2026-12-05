@@ -41,27 +41,43 @@ public final class ClientIpResolver {
 
     public String resolve(HttpServletRequest request) {
         String remoteAddr = normalize(request.getRemoteAddr());
-        if (!trustForwardedHeaders || sharedSecret.isEmpty()) {
+        if (!trustForwardedHeaders) {
             return remoteAddr;
+        }
+        String candidateIp = verifyAndExtractForwardedIp(request);
+        return candidateIp != null ? candidateIp : remoteAddr;
+    }
+
+    /**
+     * Validates {@code X-Gateway-Signature} + {@code X-Gateway-Timestamp} against the shared secret
+     * for {@code timestamp:method:path:clientIp}. Always fails closed when secret or headers are missing/invalid.
+     */
+    public boolean hasValidGatewaySignature(HttpServletRequest request) {
+        return verifyAndExtractForwardedIp(request) != null;
+    }
+
+    private String verifyAndExtractForwardedIp(HttpServletRequest request) {
+        if (sharedSecret.isEmpty()) {
+            return null;
         }
         String candidateIp = extractForwardedIp(request);
         if (candidateIp == null) {
-            return remoteAddr;
+            return null;
         }
         String rawTimestamp = request.getHeader(HEADER_GATEWAY_TIMESTAMP);
         String signature = request.getHeader(HEADER_GATEWAY_SIGNATURE);
         if (rawTimestamp == null || rawTimestamp.isBlank() || signature == null || signature.isBlank()) {
-            return remoteAddr;
+            return null;
         }
         long timestamp;
         try {
             timestamp = Long.parseLong(rawTimestamp.trim());
         } catch (NumberFormatException e) {
-            return remoteAddr;
+            return null;
         }
         long now = clock.instant().getEpochSecond();
         if (Math.abs(now - timestamp) > maxSkewSeconds) {
-            return remoteAddr;
+            return null;
         }
         String path = request.getServletPath();
         if (path == null || path.isBlank()) {
@@ -70,10 +86,7 @@ public final class ClientIpResolver {
         String expected = sign(sharedSecret, timestamp, request.getMethod(), path, candidateIp);
         byte[] expectedBytes = expected.getBytes(StandardCharsets.UTF_8);
         byte[] actualBytes = signature.trim().toLowerCase().getBytes(StandardCharsets.UTF_8);
-        if (MessageDigest.isEqual(expectedBytes, actualBytes)) {
-            return candidateIp;
-        }
-        return remoteAddr;
+        return MessageDigest.isEqual(expectedBytes, actualBytes) ? candidateIp : null;
     }
 
     /**

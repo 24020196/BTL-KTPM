@@ -35,10 +35,10 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
 | Giai đoạn | Phạm vi mã việc | Hoàn thành | Tỷ lệ |
 | :--- | :--- | :---: | :---: |
 | **Giai đoạn 1 — Tuần 1: Shared Contracts & Hạ tầng** | `C1`–`C5`, `T2.1`, `T4.1` | `7 / 7` | `100%` |
-| **Giai đoạn 2 — Tuần 2: Triển khai Lõi (`TV1 → TV2 → TV3 → TV4`)** | `T1.1`–`T1.4`, `T2.2`–`T2.5`, `T3.1`–`T3.5`, `T4.2`–`T4.3` | `13 / 15` | `87%` |
-| **Giai đoạn 3 — Tuần 3: Tích hợp, Retry & Kiểm thử** | `T1.5`, `T1.7`, `T2.6`, `T3.6`, `T4.4` | `0 / 5` | `0%` |
+| **Giai đoạn 2 — Tuần 2: Triển khai Lõi (`TV1 → TV2 → TV3 → TV4`)** | `T1.1`–`T1.4`, `T2.2`–`T2.5`, `T3.1`–`T3.5`, `T4.2`–`T4.3` | `15 / 15` | `100%` |
+| **Giai đoạn 3 — Tuần 3: Tích hợp, Retry & Kiểm thử** | `T1.5`, `T1.7`, `T2.6`, `T3.6`, `T4.4` | `1 / 5` | `20%` |
 | **Giai đoạn 4 — Tuần 4: Đối chiếu, Kaggle k6, ZAP & KPI** | `T1.6`, `T4.5`, `T4.6`, `V1`–`V6` | `0 / 9` | `0%` |
-| **Tổng cộng toàn Phase 2** | **36 hạng mục** | **`20 / 36`** | **`56%`** |
+| **Tổng cộng toàn Phase 2** | **36 hạng mục** | **`23 / 36`** | **`64%`** |
 
 ### Theo Nhóm / Thành viên
 
@@ -48,7 +48,7 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
 | **Track TV1 — Mục 2 & Azure Retry Pattern** | `T1.1`–`T1.7` | `4 / 7` | `57%` |
 | **Track TV2 — Mục 3 & Đối chiếu Tuần 4** | `T2.1`–`T2.6` | `5 / 6` | `83%` |
 | **Track TV3 — Mục 4 & k6 Mixed-Load** | `T3.1`–`T3.6` | `5 / 6` | `83%` |
-| **Track TV4 — Mục 5, Kaggle & ZAP** | `T4.1`–`T4.6` | `1 / 6` | `17%` |
+| **Track TV4 — Mục 5, Kaggle & ZAP** | `T4.1`–`T4.6` | `4 / 6` | `67%` |
 | **Nghiệm thu & KPI Phase 2** | `V1`–`V6` | `0 / 6` | `0%` |
 
 ---
@@ -112,10 +112,10 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
   - **Evidence:** Tạo `LoadSheddingFilter` (`org.example.platform.web`, `${AUTH_MAX_IN_FLIGHT:16}`, metrics `auth.load_shedding.*`) gắn trước `LoginIpFilter` trên `publicAuth`; `LoadSheddingFilterTest` `3/3` (cắt bão auth `503 AUTH_BUSY`, `GET /api/foods` & `POST /api/orders` đi qua bình thường, `0` rò rỉ permit), full `.\mvnw.cmd test` `139/139` + `gatekeeper` `1/1` pass (`842e694`).
 
 ### Bước 2D — Track TV4: Gatekeeper Filters & Compose Isolation (`feat/tv4-gatekeeper-infra`)
-- [ ] **`T4.2`** *(Owner: TV4 | Depends on: `C2`, `C5`, `T4.1` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Cài đặt chuỗi filter biên trên Gatekeeper: body size limit, strip header giả mạo, edge IP rate limit (Redis), verify JWT RS256, gắn `X-Correlation-Id` + `X-Gateway-Signature` + trusted `X-Forwarded-For`, và cấu hình **`Retry` GatewayFilter non-nested theo hợp đồng `6.5` của TV1** (`502`/`504` chỉ cho `GET` và `POST /api/orders` có `Idempotency-Key`, không retry `4xx`/`429`/`503`).
-  - **Evidence:** —
-- [ ] **`T4.3`** *(Owner: TV4 | Depends on: `T4.2` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Cập nhật `compose.yaml` chạy 4 container (`byteme-gatekeeper`, `byteme-backend`, `mysql`, `redis`) cô lập `internal-net`; gắn `InternalGatewayFilter` tại backend chống truy cập trực tiếp (tắt ở test MockMvc qua cờ `gateway.trust.enabled=false`).
-  - **Evidence:** —
+- [x] **`T4.2`** *(Owner: TV4 | Depends on: `C2`, `C5`, `T4.1` | Status: `DONE` | LOG: `LOG-017` | Updated: `2026-12-05`)*: Cài đặt chuỗi filter biên trên Gatekeeper: body size limit, strip header giả mạo, edge IP rate limit (Redis), verify JWT RS256, gắn `X-Correlation-Id` + `X-Gateway-Signature` + trusted `X-Forwarded-For`, và cấu hình **`Retry` GatewayFilter non-nested theo hợp đồng `6.5` của TV1** (`502`/`504` chỉ cho `GET` và `POST /api/orders` có `Idempotency-Key`, không retry `4xx`/`429`/`503`).
+  - **Evidence:** Cài đặt `HeaderSanitizationFilter`, `RequestBodySizeLimitFilter` (`413` + bounded cache replay body), `EdgeRateLimitFilter` + `RedisEdgeRateLimitStore`/`InMemoryEdgeRateLimitStore`, `EdgeJwtVerificationFilter` + `PublicKeyJwtVerifier`, `TrustedForwardingFilter` + `GatewayHmacSigner`, và 3 route `Retry` (`series: []`) trong `gatekeeper/src/main/resources/application.yml`. `.\mvnw.cmd -f gatekeeper/pom.xml package "-Dtest=!*IntegrationTest"` pass `6/6` (`GatekeeperApplicationTest` 1/1, `GatekeeperE2eTest` 5/5) & đóng gói `gatekeeper.jar` (`46,455,899` bytes). (`GatekeeperRedisRateLimitIntegrationTest` chờ chạy khi bật Docker.)
+- [x] **`T4.3`** *(Owner: TV4 | Depends on: `T4.2` | Status: `DONE` | LOG: `LOG-017` | Updated: `2026-12-05`)*: Cập nhật `compose.yaml` chạy 4 container (`byteme-gatekeeper`, `byteme-backend`, `mysql`, `redis`) cô lập `internal-net`; gắn `InternalGatewayFilter` tại backend chống truy cập trực tiếp (tắt ở test MockMvc qua cờ `gateway.trust.enabled=false`).
+  - **Evidence:** Thêm `ClientIpResolver.hasValidGatewaySignature` + `InternalGatewayFilter` (chặn bypass cả `/actuator/health/**` khi `byteme.gateway.enforce-internal-auth=true`) trong `SecurityConfiguration`; nâng cấp `compose.yaml` 4 container cô lập `internal-net` (`internal: true`, `byteme-gatekeeper` chỉ mount `public.pem` read-only). `docker compose config` exit `0`; backend non-Docker suite pass `98/98` (gồm `ArchitectureTest` 5/5, `InternalGatewayFilterTest` 4/4, `GatewayBypassWebTest` 1/1). (`docker compose up` & `GatewayBypassIntegrationTest` chờ chạy khi bật Docker.)
 
 ---
 
@@ -131,8 +131,8 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
   - **Evidence (một phần):** `MenuCacheAndQueryTest` 5/5 (warm hit `0` SQL, rollback không đổi cache, đặt/hủy đơn và admin đổi món thấy ngay, Redis tắt vẫn xem và đặt được); `./mvnw test` pass `122/122`, gồm `ArchitectureTest`. **Còn lại:** cấu hình nền cho đối chiếu Tuần 4, chờ chốt với TV1.
 - [ ] **`T3.6`** *(Owner: TV3 | Depends on: `T3.1`, `T3.2`, `T3.3`, `T3.4`, `T3.5`, `T1.7` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Viết `AuthResilienceTest.java` mô phỏng flood login/register song song với `GET /api/foods`; viết **kịch bản k6 mixed-load** (tích hợp **k6 Retry Workload** của TV1 + đọc thực đơn + tìm kiếm + checkout tranh chấp + duplicate idempotency + auth flood) và **khung báo cáo phân tách `2xx` / `429` / `503` / tỷ lệ retry**.
   - **Evidence:** —
-- [ ] **`T4.4`** *(Owner: TV4 | Depends on: `T4.2`, `T4.3` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Viết E2E test kiểm tra chặn bypass gateway, từ chối token rác tại biên (`401`), giới hạn body quá lớn (`413`), và chặn giả mạo `X-Forwarded-For`.
-  - **Evidence:** —
+- [x] **`T4.4`** *(Owner: TV4 | Depends on: `T4.2`, `T4.3` | Status: `DONE` | LOG: `LOG-017` | Updated: `2026-12-05`)*: Viết E2E test kiểm tra chặn bypass gateway, từ chối token rác tại biên (`401`), giới hạn body quá lớn (`413`), và chặn giả mạo `X-Forwarded-For`.
+  - **Evidence:** `GatekeeperE2eTest` (`5/5` pass), `InternalGatewayFilterTest` (`4/4` pass), `GatewayBypassWebTest` (`1/1` pass) chứng minh `401` token rác tại biên, `413` body quá lớn (`Content-Length` & chunked), strip & chống giả mạo `X-Forwarded-For`/`X-Gateway-Signature`, `429` edge rate limit fallback, non-nested Retry (`502`/`504` giữ body) và chặn bypass `403`. (`GatewayBypassIntegrationTest` & `GatekeeperRedisRateLimitIntegrationTest` đã biên dịch sạch, chờ Docker Desktop chạy Testcontainers.)
 
 ---
 

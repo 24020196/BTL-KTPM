@@ -18,6 +18,63 @@ Mỗi tác vụ thực thi phải có một entry theo cấu trúc:
 
 ---
 
+## [LOG-017] Triển khai Bước 2D & `T4.4` (Track TV4) — Gatekeeper Edge Filters, `InternalGatewayFilter`, Compose 4 Container & E2E Tests (`T4.2`–`T4.4`)
+
+- **Timestamp:** 2026-12-05 17:05 → 17:14 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `574d52a` (nhánh `feat/tv4-gatekeeper-infra`, ngang `origin/main`)
+- **Request:** Triển khai Bước 2D (`T4.2`, `T4.3`) cùng `T4.4` (E2E Gatekeeper ↔ Backend) trên nhánh cá nhân `feat/tv4-gatekeeper-infra`, chia 3 commit tuần tự theo từng đầu việc.
+- **Design Decisions:**
+  - **Nhánh & Commit:** Tách nhánh `feat/tv4-gatekeeper-infra` từ `main` (`574d52a`), chia 3 commit tuần tự: Commit 1 (`717192e`, `T4.2`), Commit 2 (`7e2b97d`, `T4.3`), Commit 3 (`T4.4` + sửa `series: []` trên Retry + đồng bộ log `DONE`).
+  - **Thuật toán ký Gateway (`T4.2` & `T4.3`):** Giữ đúng hợp đồng HMAC-SHA256 `ClientIpResolver.sign` (`timestamp:method:path:clientIp` lowercase hex) với headers `X-Real-Client-Ip`, `X-Forwarded-For`, `X-Gateway-Timestamp`, `X-Gateway-Signature`, `X-Correlation-Id`.
+  - **Edge Rate Limit & Fallback (`T4.2`):** Redis Lua script theo khóa `byteme:rl:ip:{route}:{ip}` với timeout ngắn `200ms`, fail-fast fallback sang bộ đếm in-memory + log `WARN` (không retry loop); `management.health.redis.enabled: false`.
+  - **Chống Nested Retries (`T4.2`):** Đặt rõ `series: []` trong Spring Cloud Gateway `Retry` args (tránh mặc định `Series.SERVER_ERROR` retry nhầm `503 AUTH_BUSY`) và cấu hình 3 route tách biệt (`GET`, `POST /api/orders` có `Idempotency-Key`, và non-retryable).
+  - **Chống Bypass tại Backend (`T4.3`):** `InternalGatewayFilter` mặc định `byteme.gateway.enforce-internal-auth=false` ở local/test; khi bật `true` trong `compose.yaml` sẽ kiểm tra chữ ký gateway trên **mọi đường dẫn kể cả `/actuator/health/**`** và trả `403 FORBIDDEN` (`Cache-Control: no-store`) nếu thiếu/sai/hết hạn chữ ký; `byteme-backend` trong `compose.yaml` dùng TCP healthcheck nội bộ.
+- **Planned / Changed Files:**
+  - `[MODIFY]` `docs/logs/changelog.md`
+  - `[MODIFY]` `docs/logs/workload-checklist.md`
+  - `[MODIFY]` `docs/logs/codebase-log.md`
+  - `[MODIFY]` `gatekeeper/pom.xml`
+  - `[MODIFY]` `gatekeeper/src/main/java/org/example/gatekeeper/config/GatekeeperProperties.java`
+  - `[NEW]` `gatekeeper/src/main/java/org/example/gatekeeper/config/GatekeeperConfiguration.java`
+  - `[NEW]` `gatekeeper/src/main/java/org/example/gatekeeper/security/PublicKeyJwtVerifier.java`
+  - `[NEW]` `gatekeeper/src/main/java/org/example/gatekeeper/security/GatewayHmacSigner.java`
+  - `[NEW]` `gatekeeper/src/main/java/org/example/gatekeeper/ratelimit/EdgeRateLimitStore.java`
+  - `[NEW]` `gatekeeper/src/main/java/org/example/gatekeeper/ratelimit/InMemoryEdgeRateLimitStore.java`
+  - `[NEW]` `gatekeeper/src/main/java/org/example/gatekeeper/ratelimit/RedisEdgeRateLimitStore.java`
+  - `[NEW]` `gatekeeper/src/main/java/org/example/gatekeeper/filter/GatekeeperHeaders.java`
+  - `[NEW]` `gatekeeper/src/main/java/org/example/gatekeeper/filter/GatekeeperErrorWriter.java`
+  - `[NEW]` `gatekeeper/src/main/java/org/example/gatekeeper/filter/HeaderSanitizationFilter.java`
+  - `[NEW]` `gatekeeper/src/main/java/org/example/gatekeeper/filter/RequestBodySizeLimitFilter.java`
+  - `[NEW]` `gatekeeper/src/main/java/org/example/gatekeeper/filter/EdgeRateLimitFilter.java`
+  - `[NEW]` `gatekeeper/src/main/java/org/example/gatekeeper/filter/EdgeJwtVerificationFilter.java`
+  - `[NEW]` `gatekeeper/src/main/java/org/example/gatekeeper/filter/TrustedForwardingFilter.java`
+  - `[MODIFY]` `gatekeeper/src/main/resources/application.yml`
+  - `[MODIFY]` `gatekeeper/src/test/resources/application-test.yml`
+  - `[NEW]` `gatekeeper/src/test/java/org/example/gatekeeper/GatekeeperE2eTest.java`
+  - `[NEW]` `gatekeeper/src/test/java/org/example/gatekeeper/GatekeeperRedisRateLimitIntegrationTest.java`
+  - `[MODIFY]` `src/main/java/org/example/platform/security/ClientIpResolver.java`
+  - `[NEW]` `src/main/java/org/example/platform/security/InternalGatewayFilter.java`
+  - `[MODIFY]` `src/main/java/org/example/config/SecurityConfiguration.java`
+  - `[MODIFY]` `src/main/resources/application.yml`
+  - `[MODIFY]` `src/main/resources/application-test.yml`
+  - `[NEW]` `src/test/java/org/example/InternalGatewayFilterTest.java`
+  - `[NEW]` `src/test/java/org/example/GatewayBypassWebTest.java`
+  - `[NEW]` `src/test/java/org/example/GatewayBypassIntegrationTest.java`
+  - `[MODIFY]` `compose.yaml`
+  - `[MODIFY]` `.env.example`
+- **Summary of Changes:**
+  - **`T4.2` (Commit 1 — `717192e`):** Cài đặt chuỗi `GlobalFilter` có thứ tự trên `gatekeeper/`: `HeaderSanitizationFilter` (`-500`), `RequestBodySizeLimitFilter` (`-400`, chặn `413` cho cả `Content-Length` & chunked stream + bounded cache để replay body khi retry), `EdgeRateLimitFilter` (`-300`, `RedisEdgeRateLimitStore` Lua theo `byteme:rl:ip:{route}:{ip}` với fail-fast fallback `InMemoryEdgeRateLimitStore`), `EdgeJwtVerificationFilter` (`-200`, `PublicKeyJwtVerifier` RS256 chỉ đọc `public.pem`), `TrustedForwardingFilter` (`-100`, `GatewayHmacSigner`), cùng 3 route non-nested Retry (`502`/`504` chỉ cho `GET` & `POST /api/orders` có `Idempotency-Key`).
+  - **`T4.3` (Commit 2 — `7e2b97d`):** Bổ sung `ClientIpResolver.hasValidGatewaySignature(...)` và `InternalGatewayFilter` tại backend gắn đầu cả 2 `SecurityFilterChain` (kiểm tra chữ ký trên toàn bộ đường dẫn kể cả `/actuator/health/**` khi `byteme.gateway.enforce-internal-auth=true`); nâng cấp `compose.yaml` lên 4 container cô lập `internal-net` (`mysql`, `redis`, `byteme-backend`, `byteme-gatekeeper` chỉ mount `public.pem` read-only) và cập nhật `.env.example`.
+  - **`T4.4` (Commit 3):** Thêm `GatekeeperE2eTest` (chặn JWT rác `401`, body quá lớn `413`, strip & chống giả mạo header, `429 EDGE_RATE_LIMITED` fallback khi Redis tắt, non-nested Retry với `series: []` sửa ở `gatekeeper/src/main/resources/application.yml`), `GatekeeperRedisRateLimitIntegrationTest`, và `GatewayBypassIntegrationTest`.
+- **Verification:**
+  - Gatekeeper non-Docker suite & packaging (`.\mvnw.cmd -f gatekeeper/pom.xml package "-Dtest=!*IntegrationTest"`): **`Tests run: 6, Failures: 0, Errors: 0, Skipped: 0`** (`GatekeeperApplicationTest` 1/1, `GatekeeperE2eTest` 5/5); đóng gói thành công `gatekeeper/target/gatekeeper.jar` (`46,455,899` bytes).
+  - Backend non-Docker suite (`.\mvnw.cmd test "-Dtest=!*IntegrationTest,!DatabaseDesignTests,!MenuCacheAndQueryTest,!MenuCacheRedisTest,!MenuQueryExplainTest"`): **`Tests run: 98, Failures: 0, Errors: 0, Skipped: 0`** (biên dịch toàn bộ 28 file test gồm `GatewayBypassIntegrationTest`; pass `ArchitectureTest` 5/5, `InternalGatewayFilterTest` 4/4, `GatewayBypassWebTest` 1/1, `Phase2ContractsTest` 6/6, `AuthWebAndServiceTest` 10/10, `FoodCartSecurityTest` 10/10, `OrderWebTest` 11/11...).
+  - `docker compose config`: exit `0` (xác minh 4 container, `internal-net: internal: true`, `byteme-gatekeeper` chỉ mount `public.pem` và không có `private.pem` hay `DB_*`).
+  - **Lưu ý môi trường Docker:** Docker Desktop đang tắt trên máy (`DOCKER_UNAVAILABLE`), nên các bài test Testcontainers (`GatewayBypassIntegrationTest`, `GatekeeperRedisRateLimitIntegrationTest`, và các `*IntegrationTest`/`DatabaseDesignTests` hiện có) đã biên dịch sạch và chờ chạy lại full suite khi bật Docker.
+
+---
+
 ## [LOG-016] Triển khai Bước 2C (Track TV3) — Bulkhead, `503 AUTH_BUSY`, Rate Limiting `/register` + Redis + Trusted IP, Micrometer Metrics & `LoadSheddingFilter` (`T3.1`–`T3.5`)
 
 - **Timestamp:** 2026-12-05 14:35 → 14:47 (+07:00)
