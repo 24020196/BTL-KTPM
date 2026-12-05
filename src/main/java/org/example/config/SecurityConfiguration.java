@@ -11,6 +11,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.example.platform.security.*;
@@ -26,20 +27,30 @@ public class SecurityConfiguration {
             ObjectMapper json,
             ObjectProvider<ClientIpResolver> ipResolverProvider,
             ObjectProvider<MeterRegistry> meterRegistryProvider,
+            @Value("${byteme.gateway.enforce-internal-auth:false}") boolean enforceInternalAuth,
             @Value("${byteme.load-shedding.auth-max-in-flight:16}") int authMaxInFlight,
             @Value("${byteme.load-shedding.retry-after-seconds:2}") long loadSheddingRetryAfter) throws Exception {
         ClientIpResolver ipResolver = ipResolverProvider.getIfAvailable(ClientIpResolver::untrusted);
+        InternalGatewayFilter internalGatewayFilter = new InternalGatewayFilter(enforceInternalAuth, ipResolver, json);
         LoadSheddingFilter loadSheddingFilter = new LoadSheddingFilter(
                 authMaxInFlight, loadSheddingRetryAfter, json, meterRegistryProvider.getIfAvailable());
         LoginIpFilter loginIpFilter = new LoginIpFilter(limiter, json, ipResolver);
         return http.securityMatcher("/api/auth/register","/api/auth/token")
           .csrf(csrf->csrf.disable()).sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
           .authorizeHttpRequests(auth->auth.anyRequest().permitAll())
-          .addFilterBefore(loadSheddingFilter, UsernamePasswordAuthenticationFilter.class)
+          .addFilterBefore(internalGatewayFilter, UsernamePasswordAuthenticationFilter.class)
+          .addFilterAfter(loadSheddingFilter, InternalGatewayFilter.class)
           .addFilterAfter(loginIpFilter, LoadSheddingFilter.class).build();
     }
-    @Bean @Order(2) SecurityFilterChain protectedApi(HttpSecurity http,ObjectMapper json) throws Exception {
+    @Bean @Order(2) SecurityFilterChain protectedApi(
+            HttpSecurity http,
+            ObjectMapper json,
+            ObjectProvider<ClientIpResolver> ipResolverProvider,
+            @Value("${byteme.gateway.enforce-internal-auth:false}") boolean enforceInternalAuth) throws Exception {
+        ClientIpResolver ipResolver = ipResolverProvider.getIfAvailable(ClientIpResolver::untrusted);
+        InternalGatewayFilter internalGatewayFilter = new InternalGatewayFilter(enforceInternalAuth, ipResolver, json);
         return http.csrf(csrf->csrf.disable()).sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+          .addFilterBefore(internalGatewayFilter, BearerTokenAuthenticationFilter.class)
           .authorizeHttpRequests(auth->auth.requestMatchers("/error", "/openapi.yaml","/swagger-ui.html","/swagger-ui/**", "/v3/api-docs/swagger-config", "/actuator/health", "/actuator/health/**").permitAll()
               .requestMatchers("/actuator/metrics", "/actuator/metrics/**").hasRole("ADMIN")
               .requestMatchers(HttpMethod.GET, "/api/foods", "/api/foods/**").permitAll()

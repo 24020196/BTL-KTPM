@@ -5,3 +5,5 @@ spring:
 byteme:
   cache:
     enabled: false
+  gateway:
+    enforce-internal-auth: false
