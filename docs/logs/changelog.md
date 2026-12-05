@@ -18,6 +18,57 @@ Mỗi tác vụ thực thi phải có một entry theo cấu trúc:
 
 ---
 
+## [LOG-016] Triển khai Bước 2C (Track TV3) — Bulkhead, `503 AUTH_BUSY`, Rate Limiting `/register` + Redis + Trusted IP, Micrometer Metrics & `LoadSheddingFilter` (`T3.1`–`T3.5`)
+
+- **Timestamp:** 2026-12-05 14:35 → 14:47 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `4bc0c0a` (nhánh `feat/tv3-auth-bulkhead-k6`)
+- **Request:** Thực hiện Bước 2C — Track TV3 (`T3.1`, `T3.2`, `T3.3`, `T3.4`, `T3.5`) trong `docs/logs/workload-checklist.md`, chia thành 5 commit tuần tự theo từng đầu việc.
+- **Design Decisions:**
+  - **Nhánh & Commit:** Nhánh `feat/tv3-auth-bulkhead-k6` tách từ `main` (`4bc0c0a`), chia 5 commit tương ứng `T3.1` → `T3.5`, gom log trong `LOG-016`.
+  - **Redis Rate Limiting & Fallback (`T3.3`):** Cờ riêng `byteme.rate-limit.redis-enabled` (mặc định `false`), chạy Lua script nguyên tử với key chuẩn `RedisKeys`; khi Redis lỗi thì fail-fast fallback sang in-memory + log `WARN` (không retry loop).
+  - **Trusted `X-Forwarded-For` (`T3.3`):** Mặc định dùng `remoteAddr`; chỉ tin `X-Real-Client-Ip`/`X-Forwarded-For` khi `byteme.gateway.trust-forwarded-headers=true` và xác thực khớp chữ ký HMAC-SHA256 `X-Gateway-Signature` + `X-Gateway-Timestamp`.
+  - **Actuator Metrics (`T3.4`):** Expose `health,metrics` trong `application.yml`, giới hạn `/actuator/metrics/**` cho role `ADMIN` để giữ sạch quét OWASP ZAP ẩn danh.
+- **Planned / Changed Files:**
+  - `[MODIFY]` `docs/logs/changelog.md`
+  - `[MODIFY]` `docs/logs/workload-checklist.md`
+  - `[MODIFY]` `docs/logs/codebase-log.md`
+  - `[NEW]` `src/main/java/org/example/platform/security/AuthenticationCapacityExceeded.java`
+  - `[NEW]` `src/main/java/org/example/platform/security/BulkheadPasswordHasher.java`
+  - `[NEW]` `src/main/java/org/example/platform/security/RateLimitStore.java`
+  - `[NEW]` `src/main/java/org/example/platform/security/InMemoryRateLimitStore.java`
+  - `[NEW]` `src/main/java/org/example/platform/security/RedisRateLimitStore.java`
+  - `[NEW]` `src/main/java/org/example/platform/security/ClientIpResolver.java`
+  - `[NEW]` `src/main/java/org/example/platform/web/LoadSheddingFilter.java`
+  - `[MODIFY]` `src/main/java/org/example/platform/security/LoginRateLimiter.java`
+  - `[MODIFY]` `src/main/java/org/example/platform/security/LoginIpFilter.java`
+  - `[MODIFY]` `src/main/java/org/example/platform/config/AdapterConfiguration.java`
+  - `[MODIFY]` `src/main/java/org/example/platform/config/RedisCacheConfiguration.java`
+  - `[MODIFY]` `src/main/java/org/example/config/SecurityConfiguration.java`
+  - `[MODIFY]` `src/main/java/org/example/controller/AuthErrors.java`
+  - `[MODIFY]` `src/main/resources/application.yml`
+  - `[NEW]` `src/test/java/org/example/BulkheadPasswordHasherTest.java`
+  - `[NEW]` `src/test/java/org/example/RedisRateLimitStoreTest.java`
+  - `[NEW]` `src/test/java/org/example/RedisRateLimitIntegrationTest.java`
+  - `[NEW]` `src/test/java/org/example/LoadSheddingFilterTest.java`
+  - `[MODIFY]` `src/test/java/org/example/LoginIpFilterTest.java`
+  - `[MODIFY]` `src/test/java/org/example/RateLimiterTest.java`
+  - `[MODIFY]` `src/test/java/org/example/AuthWebAndServiceTest.java`
+  - `[MODIFY]` `src/test/java/org/example/AuthIntegrationTest.java`
+  - `[MODIFY]` `src/test/java/org/example/FoodCartSecurityTest.java`
+- **Summary of Changes:**
+  - **`T3.1` (Commit 1 — `f734e2e`):** Tạo `AuthenticationCapacityExceeded` (kế thừa `ServiceUnavailableException` với `ErrorCodes.AUTH_BUSY`) và GoF Decorator `BulkheadPasswordHasher` dùng `Semaphore` (`tryAcquire()` non-blocking, `finally release()`), nối vào `AdapterConfiguration.passwordHasher(...)` với `${AUTH_BCRYPT_MAX_CONCURRENT:8}` mà không sửa `org.example.service`.
+  - **`T3.2` (Commit 2 — `c868c4d`):** Ánh xạ `AuthenticationCapacityExceeded` sang HTTP `503 Service Unavailable` (`AUTH_BUSY`, `Retry-After`, `Cache-Control: no-store`) trong `AuthErrors` (và bổ sung bắt lỗi tại tầng filter ở `LoadSheddingFilter`).
+  - **`T3.3` (Commit 3 — `a87b2ac`):** Tách `RateLimitStore` (`InMemoryRateLimitStore`, `RedisRateLimitStore` chạy Lua script nguyên tử với khóa `RedisKeys` + fail-fast fallback in-memory), mở rộng `LoginRateLimiter` + `LoginIpFilter` bảo vệ thêm `POST /api/auth/register` (`REGISTER_RATE_LIMITED`, `${AUTH_REGISTER_IP_LIMIT:30}`), thêm `ClientIpResolver` xác thực chữ ký HMAC-SHA256 `X-Gateway-Signature` + `X-Gateway-Timestamp` cho `X-Real-Client-Ip`/`X-Forwarded-For`, và mở rộng `failFastLettuceOptions()` khi `byteme.rate-limit.redis-enabled=true`.
+  - **`T3.4` (Commit 4 — `ce24de5`):** Đăng ký Micrometer metrics `auth.bcrypt.active` (Gauge), `auth.bcrypt.rejected.503` (Counter), `auth.rate_limit.429` (Counter theo `route`/`dimension`); mở `management.endpoints.web.exposure.include: health,metrics` và giới hạn `/actuator/metrics/**` cho role `ADMIN`.
+  - **`T3.5` (Commit 5):** Tạo `LoadSheddingFilter` (`org.example.platform.web`, Semaphore `${AUTH_MAX_IN_FLIGHT:16}`, metrics `auth.load_shedding.active` & `auth.load_shedding.rejected.503`) gắn trước `LoginIpFilter` trên `publicAuth` để cắt bão `/api/auth/*` ở `503 AUTH_BUSY` mà không ảnh hưởng `GET /api/foods` hay `POST /api/orders`.
+- **Verification:**
+  - Backend non-Docker suite (`.\mvnw.cmd test -Dtest="!*IntegrationTest,!DatabaseDesignTests,!MenuCacheAndQueryTest,!MenuCacheRedisTest,!MenuQueryExplainTest"`): **`Tests run: 93, Failures: 0, Errors: 0, Skipped: 0`** (`AdaptersTest` 2, `ArchitectureTest` 5, `AuthWebAndServiceTest` 10, `BulkheadPasswordHasherTest` 3, `FoodCartSecurityTest` 10, `FoodServiceTest` 11, `LoadSheddingFilterTest` 3, `LoginIpFilterTest` 3, `MenuCacheInvalidationTest` 2, `MenuQueryServiceTest` 7, `OrderServiceTest` 10, `OrderWebTest` 11, `Phase2ContractsTest` 6, `RateLimiterTest` 4, `RedisCacheConfigurationTest` 4, `RedisRateLimitStoreTest` 2).
+  - Gatekeeper suite (`.\mvnw.cmd -f gatekeeper/pom.xml test`): **`Tests run: 1, Failures: 0, Errors: 0, Skipped: 0`** (`GatekeeperApplicationTest`).
+  - Lưu ý môi trường: Docker Desktop đang tắt (`DOCKER_UNAVAILABLE`) nên các bài test Testcontainers (`RedisRateLimitIntegrationTest`, `AuthIntegrationTest`, `DatabaseDesignTests`, `OrderIntegrationTest`, `MenuCache*Test`) đã biên dịch sạch nhưng chưa chạy container thật — cần chạy lại full `.\mvnw.cmd test` khi bật Docker.
+
+---
+
 ## [LOG-015] Health check không còn phụ thuộc Redis
 
 - **Timestamp:** 2026-12-04 11:44 → 11:47 (+07:00)

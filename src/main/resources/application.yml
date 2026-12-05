@@ -43,6 +43,9 @@ byteme:
     ttl-hours: ${BYTEME_IDEMPOTENCY_TTL_HOURS:24}
   rate-limit:
     redis-enabled: ${BYTEME_RATE_LIMIT_REDIS_ENABLED:false}
+  load-shedding:
+    auth-max-in-flight: ${AUTH_MAX_IN_FLIGHT:16}
+    retry-after-seconds: ${AUTH_LOAD_SHEDDING_RETRY_AFTER_SECONDS:2}
   gateway:
     trust-forwarded-headers: ${BYTEME_GATEWAY_TRUST_FORWARDED_HEADERS:false}
     shared-secret: ${GATEWAY_SHARED_SECRET:}
