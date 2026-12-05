@@ -28,6 +28,7 @@ spring:
                 - name: Retry
                   args:
                     retries: 1
+                    series: []
                     statuses:
                       - BAD_GATEWAY
                       - GATEWAY_TIMEOUT
@@ -36,6 +37,7 @@ spring:
                     exceptions:
                       - java.io.IOException
                       - java.util.concurrent.TimeoutException
+                      - org.springframework.cloud.gateway.support.TimeoutException
             - id: byteme-backend-checkout-idempotent-retryable
               uri: ${BACKEND_URI:http://byteme-backend:8080}
               predicates:
@@ -46,6 +48,7 @@ spring:
                 - name: Retry
                   args:
                     retries: 1
+                    series: []
                     statuses:
                       - BAD_GATEWAY
                       - GATEWAY_TIMEOUT
@@ -54,6 +57,7 @@ spring:
                     exceptions:
                       - java.io.IOException
                       - java.util.concurrent.TimeoutException
+                      - org.springframework.cloud.gateway.support.TimeoutException
             - id: byteme-backend-non-retryable
               uri: ${BACKEND_URI:http://byteme-backend:8080}
               predicates:

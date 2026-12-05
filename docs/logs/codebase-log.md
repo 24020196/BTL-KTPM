@@ -34,17 +34,19 @@ Tài liệu này là bản đồ kiến trúc và danh mục chi tiết toàn b�
   - `datasource`: `${DB_URL}`, `${DB_USERNAME}`, `${DB_PASSWORD}`, `hikari.connection-init-sql: SET time_zone = '+00:00'`.
   - `jackson.deserialization`: `fail-on-numbers-for-enums: true`, `accept-float-as-int: false`.
   - `jpa`: `open-in-view: false`, `hibernate.ddl-auto: none`, `hibernate.jdbc.time_zone: UTC`.
-  - `data.redis` & `byteme.*`: `REDIS_HOST`, `REDIS_PORT`, `REDIS_TIMEOUT`; `byteme.cache.enabled` (`false` mặc định khi chưa cấu hình/trong `test`), TTL metadata `60s` + jitter `10s`, stock `3s`; `byteme.retry` (`max-attempts: 3`, `base-delay-ms: 50`, `max-delay-ms: 500`, `retry-budget-ratio: 0.20`, `jitter-enabled: true`); `byteme.idempotency` (`required: false`, `ttl-hours: 24`); `byteme.rate-limit.redis-enabled` (`false` mặc định); `byteme.load-shedding` (`auth-max-in-flight: 16`, `retry-after-seconds: 2`); `byteme.gateway` (`trust-forwarded-headers: false`, `shared-secret`, `signature-max-skew-seconds: 60`).
+  - `data.redis` & `byteme.*`: `REDIS_HOST`, `REDIS_PORT`, `REDIS_TIMEOUT`; `byteme.cache.enabled` (`false` mặc định khi chưa cấu hình/trong `test`), TTL metadata `60s` + jitter `10s`, stock `3s`; `byteme.retry` (`max-attempts: 3`, `base-delay-ms: 50`, `max-delay-ms: 500`, `retry-budget-ratio: 0.20`, `jitter-enabled: true`); `byteme.idempotency` (`required: false`, `ttl-hours: 24`); `byteme.rate-limit.redis-enabled` (`false` mặc định); `byteme.load-shedding` (`auth-max-in-flight: 16`, `retry-after-seconds: 2`); `byteme.gateway` (`enforce-internal-auth: false`, `trust-forwarded-headers: false`, `shared-secret`, `signature-max-skew-seconds: 60`).
   - `auth`: `private-key-file` (`.local/private.pem`), `public-key-file` (`.local/public.pem`), `ttl-seconds: 5400`, `bcrypt.max-concurrent: 8`, `bcrypt.retry-after-seconds: 2`, `login.email-limit: 10`, `login.ip-limit: 100`, `login.window-seconds: 900`, `register.ip-limit: 30`.
   - `server.port`: `${SERVER_PORT:8080}`.
   - `springdoc.swagger-ui.url`: `/openapi.yaml`.
 - **Health & Metrics:** `management.endpoints.web.exposure.include: health,metrics` và `management.health.redis.enabled: false` trong `application.yml` (Redis hỏng không làm `/actuator/health` DOWN, `LOG-015`; `/actuator/metrics/**` chỉ mở cho `ADMIN`, `LOG-016`).
-- **`src/main/resources/application-test.yml`**: `spring.jpa.show-sql: false`, `byteme.cache.enabled: false` (connection MySQL cấp bởi Testcontainers `@DynamicPropertySource`).
+- **`src/main/resources/application-test.yml`**: `spring.jpa.show-sql: false`, `byteme.cache.enabled: false`, `byteme.gateway.enforce-internal-auth: false` (connection MySQL cấp bởi Testcontainers `@DynamicPropertySource`).
 - **`Dockerfile`**: Multi-stage build (`eclipse-temurin:21-jdk` đóng gói `target/application.jar` → `eclipse-temurin:21-jre` chạy với user non-root `10001:10001`, expose `8080`).
-- **`compose.yaml`**:
-  - `mysql` (`mysql:8.4`, bind `127.0.0.1:${DB_PORT:-3306}:3306`, mount `schema.sql` vào `/docker-entrypoint-initdb.d/01-schema.sql` và `seed.sql` vào `/opt/byteme/seed.sql`, healthcheck TCP).
-  - `backend` (build `.`, bind `127.0.0.1:${SERVER_PORT:-8080}:8080`, mount `./.local/docker-keys:/run/auth:ro`, phụ thuộc `mysql` healthy).
-- **`.env.example`**: Biến mẫu `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, `DB_ROOT_PASSWORD`, `DB_PORT`, `SERVER_PORT`, `DB_URL`. *(Tuyệt đối không đọc/log `.env`, `.local/private.pem`, `.local/docker-keys/`).*
+- **`compose.yaml`** (4 container cô lập mạng `LOG-017`):
+  - `mysql` (`mysql:8.4`, chỉ `internal-net`, không expose port host, mount `schema.sql` & `seed.sql`, healthcheck TCP).
+  - `redis` (`redis:7-alpine`, chỉ `internal-net`, không expose port host, healthcheck `redis-cli ping`).
+  - `byteme-backend` (build `.`, chỉ `internal-net`, mount `./.local/docker-keys:/run/auth:ro`, bật `BYTEME_GATEWAY_ENFORCE_INTERNAL_AUTH=true`, `BYTEME_GATEWAY_TRUST_FORWARDED_HEADERS=true`, `BYTEME_CACHE_ENABLED=true`, `BYTEME_RATE_LIMIT_REDIS_ENABLED=true`, TCP healthcheck `:8080`).
+  - `byteme-gatekeeper` (build `./gatekeeper`, gắn `public-net` + `internal-net`, bind `127.0.0.1:${SERVER_PORT:-8080}:8080`, **chỉ mount `./.local/docker-keys/public.pem:/run/auth/public.pem:ro`**, không có `private.pem` hay `DB_*`).
+- **`.env.example`**: Biến mẫu `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, `DB_ROOT_PASSWORD`, `DB_PORT`, `SERVER_PORT`, `GATEWAY_SHARED_SECRET`, `BYTEME_CACHE_ENABLED`, `BYTEME_RATE_LIMIT_REDIS_ENABLED`, `DB_URL`. *(Tuyệt đối không đọc/log `.env`, `.local/private.pem`, `.local/docker-keys/`).*
 - **`.gitignore` / `.dockerignore`**: Loại trừ `target/`, IDE configs, `.env`, `.env.*` (trừ `.env.example`), `.local/`, `.venv/`, `kaggle/dataset/`, `__pycache__/`.
 
 ---
@@ -112,15 +114,16 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 ## 5. Security, Platform & Common (`config`, `platform`, `common`, `shared.api`)
 
 - **`config/SecurityConfiguration.java`**:
-  - `publicAuth` (`@Order(1)`): áp dụng cho `/api/auth/register`, `/api/auth/token`, gắn `LoadSheddingFilter` trước `LoginIpFilter` (trước `UsernamePasswordAuthenticationFilter`) để cắt bão auth ở `503 AUTH_BUSY` và giới hạn quota IP cả login/register.
-  - `protectedApi` (`@Order(2)`): Stateless OAuth2 Resource Server JWT (`RS256`), public routes (`/error`, `/openapi.yaml`, `/swagger-ui*`, `/v3/api-docs/swagger-config`, `/actuator/health/**`, `GET /api/foods/**`), `/actuator/metrics/**` giới hạn cho `ADMIN`, RBAC theo role (`ADMIN` quản lý `foods`, `CUSTOMER` dùng `cart` & tạo/hủy `orders`, `EMPLOYEE` confirm/update status, `CUSTOMER`/`EMPLOYEE` đọc `orders`), custom JSON `401` (`UNAUTHENTICATED`) & `403` (`FORBIDDEN`).
+  - `publicAuth` (`@Order(1)`): áp dụng cho `/api/auth/register`, `/api/auth/token`, gắn `InternalGatewayFilter` → `LoadSheddingFilter` → `LoginIpFilter` (trước `UsernamePasswordAuthenticationFilter`) để chặn bypass (khi bật `enforce-internal-auth`), cắt bão auth ở `503 AUTH_BUSY` và giới hạn quota IP cả login/register.
+  - `protectedApi` (`@Order(2)`): Gắn `InternalGatewayFilter` trước `BearerTokenAuthenticationFilter` (chặn bypass trên toàn bộ route gồm `/actuator/health/**` khi bật `enforce-internal-auth`); Stateless OAuth2 Resource Server JWT (`RS256`), public routes (`/error`, `/openapi.yaml`, `/swagger-ui*`, `/v3/api-docs/swagger-config`, `/actuator/health/**`, `GET /api/foods/**`), `/actuator/metrics/**` giới hạn cho `ADMIN`, RBAC theo role, custom JSON `401` (`UNAUTHENTICATED`) & `403` (`FORBIDDEN`).
 - **`platform/config/` (`AdapterConfiguration`, `RedisCacheConfiguration`, `JacksonOrderResponseCodec`):** `AdapterConfiguration` nạp cặp khóa RSA, `Clock`, `PasswordHasher` (bọc `BCryptPasswordHasher` bằng `BulkheadPasswordHasher` + Micrometer), `TokenIssuer`, `JwtDecoder`, `ClientIpResolver`, `RateLimitStore` (`RedisRateLimitStore` khi `byteme.rate-limit.redis-enabled=true` fallback `InMemoryRateLimitStore`), `LoginRateLimiter`; `RedisCacheConfiguration` cấu hình `RedisTemplate<String, Object>` (`StringRedisSerializer` + `GenericJackson2JsonRedisSerializer`, đọc số thập phân thành `BigDecimal`; khi bật cache hoặc Redis rate-limit, Lettuce từ chối lệnh lúc mất kết nối, connect timeout `500ms`), kích hoạt `RetryPolicyProperties` và bean `MenuCachePort` (`RedisMenuCacheAdapter` khi `byteme.cache.enabled=true`, `NoOpMenuCacheAdapter` khi tắt/không đặt; chọn theo property); `JacksonOrderResponseCodec` triển khai `OrderResponseCodec` tuần tự hóa `OrderDto` cho replay idempotency.
 - **`platform/cache/` & `platform/resilience/`:** `RedisMenuCacheAdapter` (fail-fast fallback về MySQL khi Redis lỗi, không chạy retry loop; version `-1` = bỏ qua cache metadata), `NoOpMenuCacheAdapter`, `RetryPolicyProperties` (`byteme.retry.*`). `MenuCacheInvalidationListener` (`AFTER_COMMIT`): `MenuChangedEvent` → tăng version, `StockChangedEvent` → xóa key tồn kho.
 - **`platform/security/` & `platform/web/`:**
   - `BCryptPasswordHasher`: Giới hạn mật khẩu ≤ 72 byte UTF-8.
   - `BulkheadPasswordHasher` & `AuthenticationCapacityExceeded`: GoF Decorator bọc `PasswordHasher` bằng `Semaphore(maxConcurrent)` non-blocking (`tryAcquire()` / `finally release()`), ném `AuthenticationCapacityExceeded` (`503 AUTH_BUSY`) khi bão hòa, xuất Micrometer `auth.bcrypt.active` & `auth.bcrypt.rejected.503`.
   - `LocalRsaTokenIssuer`: Ký JWT RS256 (khóa ≥ 2048 bit, TTL mặc định 5400s).
-  - `ClientIpResolver`: Mặc định trả `remoteAddr`; chỉ tin `X-Real-Client-Ip`/`X-Forwarded-For` khi bật `byteme.gateway.trust-forwarded-headers=true` và xác thực khớp chữ ký HMAC-SHA256 `X-Gateway-Signature` + `X-Gateway-Timestamp`.
+  - `ClientIpResolver`: Mặc định trả `remoteAddr`; chỉ tin `X-Real-Client-Ip`/`X-Forwarded-For` khi bật `byteme.gateway.trust-forwarded-headers=true` và xác thực khớp chữ ký HMAC-SHA256 `X-Gateway-Signature` + `X-Gateway-Timestamp`; cung cấp `hasValidGatewaySignature(HttpServletRequest)` dùng chung cho `InternalGatewayFilter`.
+  - `InternalGatewayFilter`: Khi `byteme.gateway.enforce-internal-auth=true`, kiểm tra chữ ký HMAC-SHA256 từ Gatekeeper trên mọi đường dẫn kể cả `/actuator/health/**`, trả `403 FORBIDDEN` (`Cache-Control: no-store`) nếu gọi bypass.
   - `RateLimitStore`, `InMemoryRateLimitStore`, `RedisRateLimitStore`: Lưu trữ fixed-window cho auth rate limiting; `RedisRateLimitStore` chạy Lua script nguyên tử với khóa `RedisKeys`, fail-fast fallback sang `InMemoryRateLimitStore` khi Redis lỗi.
   - `LoginIpFilter`: Chặn `POST /api/auth/token` (`429 LOGIN_RATE_LIMITED`) và `POST /api/auth/register` (`429 REGISTER_RATE_LIMITED`) quá quota IP qua `ClientIpResolver`, kèm `Retry-After` & `Cache-Control: no-store`.
   - `LoginRateLimiter`: Quota `email`, `ip` (login) và `registerIp` (register) trên `RateLimitStore`, ghi Micrometer counter `auth.rate_limit.429` theo `route`/`dimension`.
@@ -128,7 +131,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 - **`common/` & `shared/api/`:**
   - `ApiError` (record `{status, code, message, path, fieldErrors}`), `BusinessException` (`INVALID` 400, `FORBIDDEN` 403, `NOT_FOUND` 404, `CONFLICT` 409), `CurrentUser` (parse `userId` dương), `GlobalErrors` (`@RestControllerAdvice` ánh xạ `BusinessException`, validation, `DataIntegrityViolationException` → 409 `CONFLICT`, `PessimisticLockingFailureException` → 409 `CONCURRENT_UPDATE`, `ServiceUnavailableException` → 503 `Retry-After` + `no-store`, fallback 500), `AuthenticatedUser`, `Role` (`CUSTOMER`, `EMPLOYEE`, `ADMIN`), `RedisKeys`, `MenuChangedEvent`, `StockChangedEvent`, `ErrorCodes`, `ServiceUnavailableException`.
 - **`gatekeeper/` (Module độc lập Spring Cloud Gateway):**
-  - `gatekeeper/pom.xml` (`Spring Boot 3.5.16`, `Spring Cloud 2025.0.0`, `spring-cloud-starter-gateway-server-webflux`, `actuator`, `data-redis-reactive`, đóng gói `gatekeeper.jar`), `gatekeeper/Dockerfile` (non-root `10001:10001`), `GatekeeperApplication`, `GatekeeperProperties` (chỉ nhận `public.pem`, `backendUri`, `maxBodyBytes`; không có `private.pem` hay `DB_*`), `gatekeeper/src/main/resources/application.yml`.
+  - `gatekeeper/pom.xml` (`Spring Boot 3.5.16`, `Spring Cloud 2025.0.0`, `spring-cloud-starter-gateway-server-webflux`, `actuator`, `data-redis-reactive`, `jjwt 0.13.0`, đóng gói `gatekeeper.jar`), `gatekeeper/Dockerfile` (non-root `10001:10001`), `GatekeeperApplication`, `GatekeeperProperties` (`public.pem`, `backendUri`, `maxBodyBytes`, `sharedSecret`, `jwt.*`, `rateLimit.*`; không có `private.pem` hay `DB_*`), `GatekeeperConfiguration`, `PublicKeyJwtVerifier`, `GatewayHmacSigner`, `EdgeRateLimitStore`/`InMemoryEdgeRateLimitStore`/`RedisEdgeRateLimitStore`, chuỗi `GlobalFilter` (`HeaderSanitizationFilter`, `RequestBodySizeLimitFilter`, `EdgeRateLimitFilter`, `EdgeJwtVerificationFilter`, `TrustedForwardingFilter`, `GatekeeperErrorWriter`, `GatekeeperHeaders`), và 3 route non-nested Retry (`series: []`, `502`/`504` chỉ cho `GET` & `POST /api/orders` có `Idempotency-Key`) trong `gatekeeper/src/main/resources/application.yml`.
 
 ---
 
@@ -190,13 +193,18 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 
 ---
 
-## 9. Test Suite (`src/test/java/org/example/` — 25 files + `gatekeeper/src/test/` — 1 file)
+## 9. Test Suite (`src/test/java/org/example/` — 28 files + `gatekeeper/src/test/` — 3 files)
 
 | File Test | Số `@Test` | Phạm vi kiểm thử |
 | :--- | :---: | :--- |
 | `ArchitectureTest.java` | 5 | 5 luật ArchUnit: service không import Web/JPA/JDBC/Redis, không gọi trực tiếp `JpaRepository`, controller qua service, repository/service không phụ thuộc controller |
 | `Phase2ContractsTest.java` | 6 | Hợp đồng Phase 2: `RedisKeys`, `MenuChangedEvent`, `StockChangedEvent`, `ErrorCodes`, `RetryPolicyProperties`, `MenuItemView`, `NoOpMenuCacheAdapter`, ánh xạ `503` |
 | `gatekeeper/.../GatekeeperApplicationTest.java` | 1 | Context Spring Cloud Gateway khởi động độc lập không có DB hay `private.pem` |
+| `gatekeeper/.../GatekeeperE2eTest.java` | 5 | E2E biên Gatekeeper: từ chối JWT rác `401`, chặn body quá lớn `413`, strip/ký lại HMAC IP thực, edge `429` + fail-fast fallback in-memory, non-nested Retry (`502`/`504` chỉ `GET` & `POST /api/orders` có `Idempotency-Key`) |
+| `gatekeeper/.../GatekeeperRedisRateLimitIntegrationTest.java` | 1 | Edge IP quota trên Redis 7 Testcontainers (`byteme:rl:ip:*`) & fail-fast fallback khi Redis dừng |
+| `InternalGatewayFilterTest.java` | 4 | Chặn bypass `403 FORBIDDEN` trên mọi path gồm `/actuator/health`, sai chữ ký/timestamp/method/path, cho qua request ký hợp lệ |
+| `GatewayBypassWebTest.java` | 1 | `SecurityFilterChain` (`publicAuth` & `protectedApi`) chặn bypass `403` và cho qua request ký HMAC hợp lệ |
+| `GatewayBypassIntegrationTest.java` | 1 | E2E Testcontainers MySQL 8.4 bật `enforce-internal-auth=true`: chặn bypass `403`, cho qua `/actuator/health`, `/api/foods`, `/api/auth/token` có chữ ký hợp lệ |
 | `DatabaseDesignTests.java` | 12 | Kiểm tra schema Phase 1/2, constraints/indexes & 2 upgrade scripts trên Testcontainers MySQL 8.4 |
 | `AuthIntegrationTest.java` | 9 | Đăng ký, đăng nhập, kiểm tra DB thật với Testcontainers, và bảo vệ `/actuator/metrics/**` chỉ cho `ADMIN` |
 | `AuthWebAndServiceTest.java` | 10 | AuthController MockMvc, strict JSON (`AuthJsonAdvice`), Login/Register service, ánh xạ `503 AUTH_BUSY` |
@@ -234,7 +242,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 
 ---
 
-## 11. Quick File Index (Chỉ mục đầy đủ 166 file dự án)
+## 11. Quick File Index (Chỉ mục đầy đủ 185 file dự án)
 
 ### 11.1. Cấu hình gốc & Build/Deploy (6 file)
 
@@ -247,7 +255,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | 5 | `.gitignore` | Loại trừ build, `.env`, `.local/`, `.venv/`, `kaggle/dataset/` |
 | 6 | `.dockerignore` | Loại trừ `.git`, `target`, `.env`, `.local`, `.venv` khỏi Docker context |
 
-### 11.2. Mã nguồn chính & Tài nguyên (`src/main/` — 102 file)
+### 11.2. Mã nguồn chính & Tài nguyên (`src/main/` — 103 file)
 
 | STT | Đường dẫn | STT | Đường dẫn |
 | :--- | :--- | :--- | :--- |
@@ -302,8 +310,9 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | 99d | `src/main/java/org/example/platform/security/BulkheadPasswordHasher.java` | 99e | `src/main/java/org/example/platform/security/ClientIpResolver.java` |
 | 99f | `src/main/java/org/example/platform/security/InMemoryRateLimitStore.java` | 99g | `src/main/java/org/example/platform/security/RateLimitStore.java` |
 | 99h | `src/main/java/org/example/platform/security/RedisRateLimitStore.java` | 99i | `src/main/java/org/example/platform/web/LoadSheddingFilter.java` |
+| 99j | `src/main/java/org/example/platform/security/InternalGatewayFilter.java` | | |
 
-### 11.3. Bộ kiểm thử (`src/test/` — 25 file)
+### 11.3. Bộ kiểm thử (`src/test/` — 28 file)
 
 | STT | Đường dẫn | STT | Đường dẫn |
 | :--- | :--- | :--- | :--- |
@@ -321,16 +330,24 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | 114e | `src/test/java/org/example/MenuQueryExplainTest.java` | | |
 | 114f | `src/test/java/org/example/MenuCacheAndQueryTest.java` | 114g | `src/test/java/org/example/BulkheadPasswordHasherTest.java` |
 | 114h | `src/test/java/org/example/LoadSheddingFilterTest.java` | 114i | `src/test/java/org/example/RedisRateLimitStoreTest.java` |
-| 114j | `src/test/java/org/example/RedisRateLimitIntegrationTest.java` | | |
+| 114j | `src/test/java/org/example/RedisRateLimitIntegrationTest.java` | 114k | `src/test/java/org/example/InternalGatewayFilterTest.java` |
+| 114l | `src/test/java/org/example/GatewayBypassWebTest.java` | 114m | `src/test/java/org/example/GatewayBypassIntegrationTest.java` |
 
-### 11.4. Module `gatekeeper/` (7 file)
+### 11.4. Module `gatekeeper/` (22 file)
 
 | STT | Đường dẫn | STT | Đường dẫn |
 | :--- | :--- | :--- | :--- |
 | 115 | `gatekeeper/pom.xml` | 119 | `gatekeeper/src/main/resources/application.yml` |
 | 116 | `gatekeeper/Dockerfile` | 120 | `gatekeeper/src/test/resources/application-test.yml` |
 | 117 | `gatekeeper/src/main/java/org/example/gatekeeper/GatekeeperApplication.java` | 121 | `gatekeeper/src/test/java/org/example/gatekeeper/GatekeeperApplicationTest.java` |
-| 118 | `gatekeeper/src/main/java/org/example/gatekeeper/config/GatekeeperProperties.java` | | |
+| 118 | `gatekeeper/src/main/java/org/example/gatekeeper/config/GatekeeperProperties.java` | 121a | `gatekeeper/src/main/java/org/example/gatekeeper/config/GatekeeperConfiguration.java` |
+| 121b | `gatekeeper/src/main/java/org/example/gatekeeper/security/PublicKeyJwtVerifier.java` | 121c | `gatekeeper/src/main/java/org/example/gatekeeper/security/GatewayHmacSigner.java` |
+| 121d | `gatekeeper/src/main/java/org/example/gatekeeper/ratelimit/EdgeRateLimitStore.java` | 121e | `gatekeeper/src/main/java/org/example/gatekeeper/ratelimit/InMemoryEdgeRateLimitStore.java` |
+| 121f | `gatekeeper/src/main/java/org/example/gatekeeper/ratelimit/RedisEdgeRateLimitStore.java` | 121g | `gatekeeper/src/main/java/org/example/gatekeeper/filter/GatekeeperHeaders.java` |
+| 121h | `gatekeeper/src/main/java/org/example/gatekeeper/filter/GatekeeperErrorWriter.java` | 121i | `gatekeeper/src/main/java/org/example/gatekeeper/filter/HeaderSanitizationFilter.java` |
+| 121j | `gatekeeper/src/main/java/org/example/gatekeeper/filter/RequestBodySizeLimitFilter.java` | 121k | `gatekeeper/src/main/java/org/example/gatekeeper/filter/EdgeRateLimitFilter.java` |
+| 121l | `gatekeeper/src/main/java/org/example/gatekeeper/filter/EdgeJwtVerificationFilter.java` | 121m | `gatekeeper/src/main/java/org/example/gatekeeper/filter/TrustedForwardingFilter.java` |
+| 121n | `gatekeeper/src/test/java/org/example/gatekeeper/GatekeeperE2eTest.java` | 121o | `gatekeeper/src/test/java/org/example/gatekeeper/GatekeeperRedisRateLimitIntegrationTest.java` |
 
 ### 11.5. Tooling, Benchmark, Security Scans & Docs (`scripts/`, `kaggle/`, `zap/`, `docs/` — 25 file)
 
