@@ -2,6 +2,7 @@ package org.example.config;
 import java.util.List;
 import org.springframework.http.HttpMethod;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.*;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -16,11 +17,16 @@ import org.example.shared.api.Role;
 import org.example.shared.api.AuthenticatedUser;
 @Configuration
 public class SecurityConfiguration {
-    @Bean @Order(1) SecurityFilterChain publicAuth(HttpSecurity http,LoginRateLimiter limiter,ObjectMapper json) throws Exception {
+    @Bean @Order(1) SecurityFilterChain publicAuth(
+            HttpSecurity http,
+            LoginRateLimiter limiter,
+            ObjectMapper json,
+            ObjectProvider<ClientIpResolver> ipResolverProvider) throws Exception {
+        ClientIpResolver ipResolver = ipResolverProvider.getIfAvailable(ClientIpResolver::untrusted);
         return http.securityMatcher("/api/auth/register","/api/auth/token")
           .csrf(csrf->csrf.disable()).sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
           .authorizeHttpRequests(auth->auth.anyRequest().permitAll())
-          .addFilterBefore(new LoginIpFilter(limiter,json),UsernamePasswordAuthenticationFilter.class).build();
+          .addFilterBefore(new LoginIpFilter(limiter,json,ipResolver),UsernamePasswordAuthenticationFilter.class).build();
     }
     @Bean @Order(2) SecurityFilterChain protectedApi(HttpSecurity http,ObjectMapper json) throws Exception {
         return http.csrf(csrf->csrf.disable()).sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

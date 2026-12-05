@@ -11,6 +11,7 @@ import org.example.common.ApiError;
 import org.example.common.GlobalErrors;
 import org.example.platform.security.AuthenticationCapacityExceeded;
 import org.example.platform.security.LoginRateLimiter;
+import org.example.shared.api.ErrorCodes;
 
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice(assignableTypes = AuthController.class)
@@ -33,8 +34,11 @@ public class AuthErrors {
 
     @ExceptionHandler(LoginRateLimiter.LimitExceeded.class)
     ResponseEntity<ApiError> quota(LoginRateLimiter.LimitExceeded e, HttpServletRequest r) {
+        String message = ErrorCodes.REGISTER_RATE_LIMITED.equals(e.code())
+                ? "Vượt giới hạn đăng ký."
+                : "Vượt giới hạn đăng nhập.";
         return ResponseEntity.status(429).header("Retry-After", Long.toString(e.retryAfter())).cacheControl(CacheControl.noStore())
-            .body(new ApiError(429, "LOGIN_RATE_LIMITED", "Vượt giới hạn đăng nhập.", r.getRequestURI()));
+            .body(new ApiError(429, e.code(), message, r.getRequestURI()));
     }
 
     @ExceptionHandler(AuthenticationCapacityExceeded.class)
