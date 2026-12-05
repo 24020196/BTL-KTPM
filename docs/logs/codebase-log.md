@@ -198,7 +198,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | `Phase2ContractsTest.java` | 6 | Hợp đồng Phase 2: `RedisKeys`, `MenuChangedEvent`, `StockChangedEvent`, `ErrorCodes`, `RetryPolicyProperties`, `MenuItemView`, `NoOpMenuCacheAdapter`, ánh xạ `503` |
 | `gatekeeper/.../GatekeeperApplicationTest.java` | 1 | Context Spring Cloud Gateway khởi động độc lập không có DB hay `private.pem` |
 | `DatabaseDesignTests.java` | 12 | Kiểm tra schema Phase 1/2, constraints/indexes & 2 upgrade scripts trên Testcontainers MySQL 8.4 |
-| `AuthIntegrationTest.java` | 10 | Đăng ký, đăng nhập, kiểm tra DB thật với Testcontainers, và bảo vệ `/actuator/metrics/**` chỉ cho `ADMIN` |
+| `AuthIntegrationTest.java` | 9 | Đăng ký, đăng nhập, kiểm tra DB thật với Testcontainers, và bảo vệ `/actuator/metrics/**` chỉ cho `ADMIN` |
 | `AuthWebAndServiceTest.java` | 10 | AuthController MockMvc, strict JSON (`AuthJsonAdvice`), Login/Register service, ánh xạ `503 AUTH_BUSY` |
 | `BulkheadPasswordHasherTest.java` | 3 | Giới hạn đồng thời Semaphore, fail-fast `AuthenticationCapacityExceeded`, `0` rò rỉ permit khi lỗi, Micrometer `auth.bcrypt.*` |
 | `LoadSheddingFilterTest.java` | 3 | Cắt bão in-flight auth `503 AUTH_BUSY`, không ảnh hưởng `GET /api/foods` & `POST /api/orders`, bắt lỗi tầng filter, `0` rò rỉ permit |
