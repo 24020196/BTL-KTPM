@@ -13,19 +13,77 @@ spring:
     gateway:
       server:
         webflux:
+          x-forwarded:
+            enabled: false
+          httpclient:
+            connect-timeout: ${GATEKEEPER_CONNECT_TIMEOUT_MS:2000}
+            response-timeout: ${GATEKEEPER_RESPONSE_TIMEOUT:5s}
           routes:
-            - id: byteme-backend-api
+            - id: byteme-backend-get-retryable
               uri: ${BACKEND_URI:http://byteme-backend:8080}
               predicates:
-                - Path=/api/**,/openapi.yaml,/swagger-ui/**,/v3/api-docs/**
+                - Method=GET
+                - Path=/api/**,/openapi.yaml,/swagger-ui.html,/swagger-ui/**,/v3/api-docs/**,/actuator/metrics,/actuator/metrics/**
+              filters:
+                - name: Retry
+                  args:
+                    retries: 1
+                    statuses:
+                      - BAD_GATEWAY
+                      - GATEWAY_TIMEOUT
+                    methods:
+                      - GET
+                    exceptions:
+                      - java.io.IOException
+                      - java.util.concurrent.TimeoutException
+            - id: byteme-backend-checkout-idempotent-retryable
+              uri: ${BACKEND_URI:http://byteme-backend:8080}
+              predicates:
+                - Method=POST
+                - Path=/api/orders
+                - Header=Idempotency-Key, .*\S.*
+              filters:
+                - name: Retry
+                  args:
+                    retries: 1
+                    statuses:
+                      - BAD_GATEWAY
+                      - GATEWAY_TIMEOUT
+                    methods:
+                      - POST
+                    exceptions:
+                      - java.io.IOException
+                      - java.util.concurrent.TimeoutException
+            - id: byteme-backend-non-retryable
+              uri: ${BACKEND_URI:http://byteme-backend:8080}
+              predicates:
+                - Path=/api/**,/openapi.yaml,/swagger-ui.html,/swagger-ui/**,/v3/api-docs/**,/actuator/metrics,/actuator/metrics/**
 
 gatekeeper:
   public-key-file: ${GATEKEEPER_PUBLIC_KEY_FILE:/run/auth/public.pem}
   backend-uri: ${BACKEND_URI:http://byteme-backend:8080}
   max-body-bytes: ${GATEKEEPER_MAX_BODY_BYTES:1048576}
+  shared-secret: ${GATEWAY_SHARED_SECRET:}
+  jwt:
+    enabled: ${GATEKEEPER_JWT_ENABLED:true}
+    issuer: ${GATEKEEPER_JWT_ISSUER:sa-local-dev}
+    audience: ${GATEKEEPER_JWT_AUDIENCE:sa-mock-api}
+  rate-limit:
+    enabled: ${GATEKEEPER_RATE_LIMIT_ENABLED:true}
+    redis-enabled: ${GATEKEEPER_RATE_LIMIT_REDIS_ENABLED:true}
+    redis-timeout-ms: ${GATEKEEPER_RATE_LIMIT_REDIS_TIMEOUT_MS:200}
+    login-ip-limit: ${GATEKEEPER_LOGIN_IP_LIMIT:120}
+    login-window-seconds: ${GATEKEEPER_LOGIN_WINDOW_SECONDS:900}
+    register-ip-limit: ${GATEKEEPER_REGISTER_IP_LIMIT:40}
+    register-window-seconds: ${GATEKEEPER_REGISTER_WINDOW_SECONDS:900}
+    search-ip-limit: ${GATEKEEPER_SEARCH_IP_LIMIT:120}
+    search-window-seconds: ${GATEKEEPER_SEARCH_WINDOW_SECONDS:60}
 
 management:
   endpoints:
     web:
       exposure:
         include: health
+  health:
+    redis:
+      enabled: false

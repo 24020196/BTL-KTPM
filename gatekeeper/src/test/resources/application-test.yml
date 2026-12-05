@@ -1,3 +1,9 @@
+gatekeeper:
+  jwt:
+    enabled: false
+  rate-limit:
+    redis-enabled: false
+
 management:
   health:
     redis:

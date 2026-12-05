@@ -18,6 +18,53 @@ Mỗi tác vụ thực thi phải có một entry theo cấu trúc:
 
 ---
 
+## [LOG-017] Triển khai Bước 2D & `T4.4` (Track TV4) — Gatekeeper Edge Filters, `InternalGatewayFilter`, Compose 4 Container & E2E Tests (`T4.2`–`T4.4`)
+
+- **Timestamp:** 2026-12-05 17:05 (+07:00)
+- **Status:** `IN_PROGRESS`
+- **Baseline Commit:** `574d52a` (nhánh `feat/tv4-gatekeeper-infra`)
+- **Request:** Triển khai Bước 2D (`T4.2`, `T4.3`) cùng `T4.4` (E2E Gatekeeper ↔ Backend) trên nhánh cá nhân `feat/tv4-gatekeeper-infra` (ngang `origin/main` @ `574d52a`), chia 3 commit tuần tự theo từng đầu việc.
+- **Design Decisions:**
+  - **Nhánh & Commit:** Tách nhánh `feat/tv4-gatekeeper-infra` từ `main` (`574d52a`), chia 3 commit tuần tự: Commit 1 (`T4.2`), Commit 2 (`T4.3`), Commit 3 (`T4.4` + đồng bộ log `DONE`).
+  - **Thuật toán ký Gateway (`T4.2` & `T4.3`):** Giữ đúng hợp đồng HMAC-SHA256 `ClientIpResolver.sign` (`timestamp:method:path:clientIp` lowercase hex) với headers `X-Real-Client-Ip`, `X-Forwarded-For`, `X-Gateway-Timestamp`, `X-Gateway-Signature`, `X-Correlation-Id`.
+  - **Edge Rate Limit & Fallback (`T4.2`):** Redis Lua script theo khóa `byteme:rl:ip:{route}:{ip}` với timeout ngắn `200ms`, fail-fast fallback sang bộ đếm in-memory + log `WARN` (không retry loop); `management.health.redis.enabled: false`.
+  - **Chống Bypass tại Backend (`T4.3`):** `InternalGatewayFilter` mặc định `byteme.gateway.enforce-internal-auth=false` ở local/test; khi bật `true` trong `compose.yaml` sẽ kiểm tra chữ ký gateway trên **mọi đường dẫn kể cả `/actuator/health/**`** và trả `403 FORBIDDEN` (`Cache-Control: no-store`) nếu thiếu/sai/hết hạn chữ ký; `byteme-backend` trong `compose.yaml` dùng TCP healthcheck nội bộ.
+- **Planned / Changed Files:**
+  - `[MODIFY]` `docs/logs/changelog.md`
+  - `[MODIFY]` `docs/logs/workload-checklist.md`
+  - `[MODIFY]` `docs/logs/codebase-log.md`
+  - `[MODIFY]` `gatekeeper/pom.xml`
+  - `[MODIFY]` `gatekeeper/src/main/java/org/example/gatekeeper/config/GatekeeperProperties.java`
+  - `[NEW]` `gatekeeper/src/main/java/org/example/gatekeeper/config/GatekeeperConfiguration.java`
+  - `[NEW]` `gatekeeper/src/main/java/org/example/gatekeeper/security/PublicKeyJwtVerifier.java`
+  - `[NEW]` `gatekeeper/src/main/java/org/example/gatekeeper/security/GatewayHmacSigner.java`
+  - `[NEW]` `gatekeeper/src/main/java/org/example/gatekeeper/ratelimit/EdgeRateLimitStore.java`
+  - `[NEW]` `gatekeeper/src/main/java/org/example/gatekeeper/ratelimit/InMemoryEdgeRateLimitStore.java`
+  - `[NEW]` `gatekeeper/src/main/java/org/example/gatekeeper/ratelimit/RedisEdgeRateLimitStore.java`
+  - `[NEW]` `gatekeeper/src/main/java/org/example/gatekeeper/filter/GatekeeperHeaders.java`
+  - `[NEW]` `gatekeeper/src/main/java/org/example/gatekeeper/filter/GatekeeperErrorWriter.java`
+  - `[NEW]` `gatekeeper/src/main/java/org/example/gatekeeper/filter/HeaderSanitizationFilter.java`
+  - `[NEW]` `gatekeeper/src/main/java/org/example/gatekeeper/filter/RequestBodySizeLimitFilter.java`
+  - `[NEW]` `gatekeeper/src/main/java/org/example/gatekeeper/filter/EdgeRateLimitFilter.java`
+  - `[NEW]` `gatekeeper/src/main/java/org/example/gatekeeper/filter/EdgeJwtVerificationFilter.java`
+  - `[NEW]` `gatekeeper/src/main/java/org/example/gatekeeper/filter/TrustedForwardingFilter.java`
+  - `[MODIFY]` `gatekeeper/src/main/resources/application.yml`
+  - `[MODIFY]` `gatekeeper/src/test/resources/application-test.yml`
+  - `[NEW]` `gatekeeper/src/test/java/org/example/gatekeeper/GatekeeperE2eTest.java`
+  - `[NEW]` `gatekeeper/src/test/java/org/example/gatekeeper/GatekeeperRedisRateLimitIntegrationTest.java`
+  - `[MODIFY]` `src/main/java/org/example/platform/security/ClientIpResolver.java`
+  - `[NEW]` `src/main/java/org/example/platform/security/InternalGatewayFilter.java`
+  - `[MODIFY]` `src/main/java/org/example/config/SecurityConfiguration.java`
+  - `[MODIFY]` `src/main/resources/application.yml`
+  - `[MODIFY]` `src/main/resources/application-test.yml`
+  - `[NEW]` `src/test/java/org/example/InternalGatewayFilterTest.java`
+  - `[NEW]` `src/test/java/org/example/GatewayBypassWebTest.java`
+  - `[NEW]` `src/test/java/org/example/GatewayBypassIntegrationTest.java`
+  - `[MODIFY]` `compose.yaml`
+  - `[MODIFY]` `.env.example`
+
+---
+
 ## [LOG-016] Triển khai Bước 2C (Track TV3) — Bulkhead, `503 AUTH_BUSY`, Rate Limiting `/register` + Redis + Trusted IP, Micrometer Metrics & `LoadSheddingFilter` (`T3.1`–`T3.5`)
 
 - **Timestamp:** 2026-12-05 14:35 → 14:47 (+07:00)
