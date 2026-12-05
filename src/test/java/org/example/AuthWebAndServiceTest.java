@@ -18,7 +18,9 @@ import org.example.entity.AccountStatus;
 import org.example.repository.AccountRepository;
 import org.example.service.*;
 import org.example.config.SecurityConfiguration;
+import org.example.platform.security.AuthenticationCapacityExceeded;
 import org.example.platform.security.LoginRateLimiter;
+import org.example.shared.api.ErrorCodes;
 import org.example.shared.api.Role;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -163,5 +165,48 @@ class AuthWebAndServiceTest {
                 .andExpect(jsonPath("$.tokenType").value("Bearer"))
                 .andExpect(jsonPath("$.expiresIn").value(5400))
                 .andExpect(jsonPath("$.user.id").value("1"));
+    }
+
+    @Test
+    void webLoginReturns503AuthBusyWhenBulkheadSaturated() throws Exception {
+        when(loginService.login(any())).thenThrow(new AuthenticationCapacityExceeded(3L));
+
+        http.perform(post("/api/auth/token")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                            "email": "a@example.com",
+                            "password": "Password123!"
+                        }
+                        """))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(header().string("Retry-After", "3"))
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.status").value(503))
+                .andExpect(jsonPath("$.code").value(ErrorCodes.AUTH_BUSY))
+                .andExpect(jsonPath("$.path").value("/api/auth/token"));
+    }
+
+    @Test
+    void webRegisterReturns503AuthBusyWhenBulkheadSaturated() throws Exception {
+        when(registerService.register(any())).thenThrow(new AuthenticationCapacityExceeded(2L));
+
+        http.perform(post("/api/auth/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                            "fullName": "Nguyen Van A",
+                            "email": "a@example.com",
+                            "phone": "0900000001",
+                            "password": "Password123!",
+                            "confirmPassword": "Password123!"
+                        }
+                        """))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(header().string("Retry-After", "2"))
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.status").value(503))
+                .andExpect(jsonPath("$.code").value(ErrorCodes.AUTH_BUSY))
+                .andExpect(jsonPath("$.path").value("/api/auth/register"));
     }
 }
