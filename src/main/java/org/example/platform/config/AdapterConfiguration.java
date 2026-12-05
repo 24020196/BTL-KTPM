@@ -18,7 +18,11 @@ import org.example.platform.security.*;
 @Configuration
 public class AdapterConfiguration {
     @Bean Clock clock() { return Clock.systemUTC(); }
-    @Bean PasswordHasher passwordHasher() { return new BCryptPasswordHasher(); }
+    @Bean PasswordHasher passwordHasher(
+            @Value("${auth.bcrypt.max-concurrent:8}") int maxConcurrent,
+            @Value("${auth.bcrypt.retry-after-seconds:2}") long retryAfterSeconds) {
+        return new BulkheadPasswordHasher(new BCryptPasswordHasher(), maxConcurrent, retryAfterSeconds);
+    }
     @Bean RSAKey rsaKey(@Value("${auth.private-key-file}") String privateFile,@Value("${auth.public-key-file}") String publicFile) throws Exception {
         var factory=KeyFactory.getInstance("RSA");
         var pub=(RSAPublicKey)factory.generatePublic(new X509EncodedKeySpec(pem(publicFile)));
