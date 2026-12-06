@@ -18,6 +18,19 @@ Mỗi tác vụ thực thi phải có một entry theo cấu trúc:
 
 ---
 
+## [LOG-021] Kế hoạch thí nghiệm đối chiếu khóa — phần chuẩn bị của TV2 (`T2.6`)
+
+- **Timestamp:** 2026-12-06
+- **Status:** `DONE`
+- **Baseline Commit:** `73803ad` (nhánh `feat/tv2-comparison-baseline-plan`)
+- **Request:** TV2 chọn phương án A cho phần còn lại của `T2.6`: chỉ chuẩn bị ở phạm vi của mình, không sửa code của TV1.
+- **Design Decisions:** Chỉ viết kế hoạch thí nghiệm (`docs/phase2-comparison-plan.md`) và chạy lại test toàn bộ để có mốc. Không sửa `FoodService`, `OrderService`, entity `Food`/`Order` (thuộc TV1); việc sửa code để dành cho `T1.6` ở Tuần 4 sau khi chốt với TV1.
+- **Planned / Changed Files:** `[NEW]` `docs/phase2-comparison-plan.md`; `[MODIFY]` `docs/logs/changelog.md`, `docs/logs/workload-checklist.md`.
+- **Summary of Changes:** Viết `docs/phase2-comparison-plan.md`: ba chiến lược (khóa bi quan làm mốc, Optimistic `@Version`, Atomic Conditional Update), điều kiện so sánh công bằng, hai tầng kiểm chứng (Testcontainers rồi Kaggle), chỉ số, rủi ro và các việc cần chốt với TV1. Đánh dấu `T2.6` DONE; `T1.6` giữ nguyên TODO.
+- **Verification:** `./mvnw test` (Docker bật) trên `73803ad`: `Tests run: 163, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS` (gồm `ArchitectureTest`). Một lượt chạy trước đó lỗi vì Docker đang tắt (9 lỗi môi trường), không tính. Không sửa code `src/`; chưa đo tải.
+
+---
+
 ## [LOG-020] Bước 3A — Track TV1: Triển khai `TransientRetryExecutor`, `OrderConcurrencyTest` (10 kịch bản) & `k6 Retry Workload` (`T1.5`, `T1.7`)
 
 - **Timestamp:** 2026-12-06 17:31 → 17:50 (+07:00)
