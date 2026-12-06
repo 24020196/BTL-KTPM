@@ -36,9 +36,9 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
 | :--- | :--- | :---: | :---: |
 | **Giai đoạn 1 — Tuần 1: Shared Contracts & Hạ tầng** | `C1`–`C5`, `T2.1`, `T4.1` | `7 / 7` | `100%` |
 | **Giai đoạn 2 — Tuần 2: Triển khai Lõi (`TV1 → TV2 → TV3 → TV4`)** | `T1.1`–`T1.4`, `T2.2`–`T2.5`, `T3.1`–`T3.5`, `T4.2`–`T4.3` | `15 / 15` | `100%` |
-| **Giai đoạn 3 — Tuần 3: Tích hợp, Retry & Kiểm thử (`TV1 → TV2 → TV3 → TV4`)** | `T1.5`, `T1.7`, `T2.6`, `T3.6`, `T4.4` | `4 / 5` | `80%` |
+| **Giai đoạn 3 — Tuần 3: Tích hợp, Retry & Kiểm thử (`TV1 → TV2 → TV3 → TV4`)** | `T1.5`, `T1.7`, `T2.6`, `T3.6`, `T4.4` | `5 / 5` | `100%` |
 | **Giai đoạn 4 — Tuần 4: Đối chiếu, Kaggle k6, ZAP & KPI** | `T1.6`, `T4.5`, `T4.6`, `V1`–`V6` | `0 / 9` | `0%` |
-| **Tổng cộng toàn Phase 2** | **36 hạng mục** | **`26 / 36`** | **`72%`** |
+| **Tổng cộng toàn Phase 2** | **36 hạng mục** | **`27 / 36`** | **`75%`** |
 
 ### Theo Nhóm / Thành viên
 
@@ -47,7 +47,7 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
 | **Shared Contracts Tuần 1** | `C1`–`C5` | `5 / 5` | `100%` |
 | **Track TV1 — Mục 2 & Azure Retry Pattern** | `T1.1`–`T1.7` | `6 / 7` | `86%` |
 | **Track TV2 — Mục 3 & Đối chiếu Tuần 4** | `T2.1`–`T2.6` | `6 / 6` | `100%` |
-| **Track TV3 — Mục 4 & k6 Mixed-Load** | `T3.1`–`T3.6` | `5 / 6` | `83%` |
+| **Track TV3 — Mục 4 & k6 Mixed-Load** | `T3.1`–`T3.6` | `6 / 6` | `100%` |
 | **Track TV4 — Mục 5, Kaggle & ZAP** | `T4.1`–`T4.6` | `4 / 6` | `67%` |
 | **Nghiệm thu & KPI Phase 2** | `V1`–`V6` | `0 / 6` | `0%` |
 
@@ -134,8 +134,8 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
   - **Evidence:** `MenuCacheAndQueryTest` 5/5 (warm hit `0` SQL, rollback không đổi cache, đặt/hủy đơn và admin đổi món thấy ngay, Redis tắt vẫn xem và đặt được). Phần chuẩn bị đối chiếu Tuần 4: `docs/phase2-comparison-plan.md` (kế hoạch, chỉ số, rủi ro, việc cần chốt với TV1); không sửa code của TV1. Full `./mvnw test` trên `73803ad` pass `163/163`. Việc sửa code và đo thật thuộc `T1.6`.
 
 ### Bước 3C — Track TV3: Kiểm thử Auth Resilience & k6 Mixed-Load (`feat/tv3-auth-bulkhead-k6`)
-- [ ] **`T3.6`** *(Owner: TV3 | Depends on: `T3.1`, `T3.2`, `T3.3`, `T3.4`, `T3.5`, `T1.7` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Viết `AuthResilienceTest.java` mô phỏng flood login/register song song với `GET /api/foods`; viết **kịch bản k6 mixed-load** (tích hợp **k6 Retry Workload** của TV1 + đọc thực đơn + tìm kiếm + checkout tranh chấp + duplicate idempotency + auth flood) và **khung báo cáo phân tách `2xx` / `429` / `503` / tỷ lệ retry**.
-  - **Evidence:** —
+- [x] **`T3.6`** *(Owner: TV3 | Depends on: `T3.1`, `T3.2`, `T3.3`, `T3.4`, `T3.5`, `T1.7` | Status: `DONE` | LOG: `LOG-023` | Updated: `2026-12-07`)*: Viết `AuthResilienceTest.java` mô phỏng flood login/register song song với `GET /api/foods`; viết **kịch bản k6 mixed-load** (tích hợp **k6 Retry Workload** của TV1 + đọc thực đơn + tìm kiếm + checkout tranh chấp + duplicate idempotency + auth flood) và **khung báo cáo phân tách `2xx` / `429` / `503` / tỷ lệ retry**.
+  - **Evidence:** Tạo `AuthResilienceTest.java` (`3/3` pass trên Tomcat thật + Testcontainers MySQL `8.4`: `GET /api/foods` `100% 200 OK` trong flood login/register, cắt tải `503 AUTH_BUSY` có `Retry-After` + `no-store`, `0` permit leak trên `/actuator/metrics`, tách rõ `429 LOGIN_RATE_LIMITED`/`REGISTER_RATE_LIMITED`, commit `65b1b7c`); tạo `kaggle/script/k6-mixed-load.js` (tích hợp `k6-retry-workload.js` với 6 scenarios + `buildMixedLoadReport`/`handleSummary` tách `2xx`/`409`/`429`/`503`/`5xx` & retry amplification), `kaggle/script/k6-report-template.md`, cập nhật `kaggle/script/README.md` (`node --input-type=module --check` & dry-run `handleSummary` exit `0`). Full `.\mvnw.cmd test` trên Docker `29.8.0` pass `168/168` (`ArchitectureTest` `5/5`, `DatabaseDesignTests` `12/12`) và `.\mvnw.cmd -f gatekeeper/pom.xml test` pass `7/7`.
 
 ### Bước 3D — Track TV4: Kiểm thử E2E Biên & Chống Bypass (`feat/tv4-gatekeeper-infra`)
 - [x] **`T4.4`** *(Owner: TV4 | Depends on: `T4.2`, `T4.3` | Status: `DONE` | LOG: `LOG-017, LOG-018` | Updated: `2026-12-06`)*: Viết E2E test kiểm tra chặn bypass gateway, từ chối token rác tại biên (`401`), giới hạn body quá lớn (`413`), và chặn giả mạo `X-Forwarded-For`.
