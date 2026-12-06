@@ -4,13 +4,16 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.dto.FoodDto;
 import org.example.dto.FoodRequest;
+import org.example.platform.resilience.TransientRetryExecutor;
 import org.example.service.FoodService;
 import org.example.service.MenuQueryService;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 @RestController
 @RequestMapping("/api/foods")
@@ -19,6 +22,7 @@ public class FoodController {
 
     private final FoodService foodService;
     private final MenuQueryService menuQueryService;
+    private final ObjectProvider<TransientRetryExecutor> retryExecutorProvider;
 
     @GetMapping
     public ResponseEntity<List<FoodDto>> getFoods(@RequestParam(required = false) Long categoryId) {
@@ -44,12 +48,20 @@ public class FoodController {
 
     @PutMapping("/{id}")
     public ResponseEntity<FoodDto> updateFood(@PathVariable Long id, @Valid @RequestBody FoodRequest request) {
-        return ResponseEntity.ok(foodService.updateFood(id, request));
+        return ResponseEntity.ok(withRetry("food.update", () -> foodService.updateFood(id, request)));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteFood(@PathVariable Long id) {
-        foodService.deleteFood(id);
+        withRetry("food.delete", () -> {
+            foodService.deleteFood(id);
+            return null;
+        });
         return ResponseEntity.noContent().build();
+    }
+
+    private <T> T withRetry(String operation, Supplier<T> action) {
+        TransientRetryExecutor executor = retryExecutorProvider.getIfAvailable();
+        return executor != null ? executor.execute(operation, action) : action.get();
     }
 }

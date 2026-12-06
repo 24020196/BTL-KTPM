@@ -18,6 +18,97 @@ Mỗi tác vụ thực thi phải có một entry theo cấu trúc:
 
 ---
 
+## [LOG-020] Bước 3A — Track TV1: Triển khai `TransientRetryExecutor`, `OrderConcurrencyTest` (10 kịch bản) & `k6 Retry Workload` (`T1.5`, `T1.7`)
+
+- **Timestamp:** 2026-12-06 17:31 → 17:50 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `3223568` (nhánh `lam`, trên working tree có sẵn cập nhật `LOG-018`, `LOG-019`)
+- **Request:** Tiến hành Bước 3A (Track TV1): cài đặt `TransientRetryExecutor` chuẩn Azure ngoài `@Transactional` + nối các endpoint ghi có khóa DB, viết `RetryPolicyTest.java`, viết đủ 10 kịch bản đồng thời `OrderConcurrencyTest.java` trên Testcontainers MySQL 8.4 và viết kịch bản `k6 Retry Workload` (`kaggle/script/k6-retry-workload.js`).
+- **Design Decisions:**
+  - `TransientRetryExecutor` đặt tại `org.example.platform.resilience`, tiêm qua `ObjectProvider` vào `OrderController`, `CartController` và `FoodController` (ngoài `@Transactional`) để giữ sạch `ArchitectureTest` và toàn bộ `@WebMvcTest`.
+  - Anti-Nested-Retry Guard bằng `TransactionSynchronizationManager.isActualTransactionActive()` + `ThreadLocal<Boolean>`; Retry Budget dùng cửa sổ trượt (`retryBudgetRatio = 0.20` kết hợp sàn `minRetriesPerWindow = 10` trên cửa sổ `10000ms`), Cancel ngay `4xx` nghiệp vụ, Exponential Backoff + Full Jitter (`50ms..500ms`), Micrometer metrics `byteme.retry.*` (`attempts`, `succeeded`, `exhausted`, `budget_rejected`).
+  - `GlobalErrors` mở rộng handler `409 CONCURRENT_UPDATE` sang `ConcurrencyFailureException` (bao gồm cả Pessimistic lẫn Optimistic khi cạn retry).
+  - `CartService.addToCart` khóa `User → Cart` ngay đầu method (`userRepository.findByIdForUpdate(userId)` trước `cartRepository.findByUserIdForUpdate(userId)`, không đọc non-locking `findByUserId` trước đó) để vừa tránh gap-lock deadlock khi tạo giỏ mới, vừa không cố định snapshot `REPEATABLE READ` cũ cho lần lazy-load `cart.getItems()`.
+  - Viết `OrderConcurrencyTest.java` (10 kịch bản Testcontainers MySQL 8.4), `RetryPolicyTest.java` (8 bài test) và `kaggle/script/k6-retry-workload.js` (ES module export helper tái sử dụng cho TV3 ở `T3.6`).
+- **Planned / Changed Files:**
+  - `[MODIFY]` `docs/logs/changelog.md`
+  - `[MODIFY]` `docs/logs/workload-checklist.md`
+  - `[MODIFY]` `docs/logs/codebase-log.md`
+  - `[MODIFY]` `src/main/java/org/example/platform/resilience/RetryPolicyProperties.java`
+  - `[NEW]` `src/main/java/org/example/platform/resilience/TransientRetryExecutor.java`
+  - `[MODIFY]` `src/main/resources/application.yml`
+  - `[MODIFY]` `src/main/java/org/example/common/GlobalErrors.java`
+  - `[MODIFY]` `src/main/java/org/example/controller/OrderController.java`
+  - `[MODIFY]` `src/main/java/org/example/controller/CartController.java`
+  - `[MODIFY]` `src/main/java/org/example/controller/FoodController.java`
+  - `[MODIFY]` `src/main/java/org/example/service/CartService.java`
+  - `[NEW]` `src/test/java/org/example/RetryPolicyTest.java`
+  - `[NEW]` `src/test/java/org/example/OrderConcurrencyTest.java`
+  - `[NEW]` `kaggle/script/k6-retry-workload.js`
+- **Summary of Changes:**
+  - Cài `TransientRetryExecutor` + mở rộng `RetryPolicyProperties`/`application.yml` (`budget-window-ms: 10000`, `min-retries-per-window: 10`) và gắn vào `OrderController`, `CartController`, `FoodController` ngoài `@Transactional`.
+  - Mở rộng `GlobalErrors` sang `ConcurrencyFailureException` → `409 CONCURRENT_UPDATE` và sửa `CartService.addToCart` giữ lock ordering `User → Cart` không stale snapshot trên `REPEATABLE READ`.
+  - Hoàn thiện `OrderConcurrencyTest.java` (10/10 kịch bản Mục 8.1), `RetryPolicyTest.java` (8/8 bài test unit + MockMvc + Gatekeeper contract `6.5`) và `kaggle/script/k6-retry-workload.js` (export helper + 4 scenario + KPI `V5`).
+- **Verification:**
+  - ES module syntax check (`Get-Content -Raw -Encoding UTF8 kaggle/script/k6-retry-workload.js | node --input-type=module --check` trên Node `v24.21.0`): exit code `0`.
+  - Full backend suite (`.\mvnw.cmd test` trên Docker Engine `29.8.1` Testcontainers): **`Tests run: 163, Failures: 0, Errors: 0, Skipped: 0`** — gồm `OrderConcurrencyTest` (`10/10`), `RetryPolicyTest` (`8/8`), `ArchitectureTest` (`5/5`), `DatabaseDesignTests` (`12/12`), `OrderIntegrationTest` (`17/17`), `OrderWebTest` (`11/11`), `FoodCartSecurityTest` (`10/10`), `AuthIntegrationTest` (`9/9`), `MenuCacheAndQueryTest` (`5/5`), `GatewayBypassIntegrationTest` (`1/1`).
+  - Full gatekeeper suite (`.\mvnw.cmd -f gatekeeper/pom.xml test`): **`Tests run: 7, Failures: 0, Errors: 0, Skipped: 0`**.
+
+---
+
+## [LOG-019] Tái cấu trúc Giai đoạn 3 (`workload-checklist.md`) thành `Bước 3A` → `Bước 3D` theo Track
+
+- **Timestamp:** 2026-12-06 17:23 → 17:24 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `3223568` (nhánh `lam`, trên working tree có sẵn cập nhật `LOG-018`)
+- **Request:** Tách Giai đoạn 3 — Tuần 3 trong `docs/logs/workload-checklist.md` thành các bước phụ (`Bước 3A`–`3D`) đồng bộ cấu trúc với Giai đoạn 2 (`Bước 2A`–`2D`) và cập nhật tiêu đề/nhãn bảng `Progress Summary` tương ứng.
+- **Design Decisions:**
+  - Chia Giai đoạn 3 thành 4 bước theo Track thành viên & thứ tự phụ thuộc `TV1 → TV2 → TV3 → TV4`: `Bước 3A` (TV1: `T1.5`, `T1.7`), `Bước 3B` (TV2: `T2.6`), `Bước 3C` (TV3: `T3.6`), `Bước 3D` (TV4: `T4.4`), giữ nguyên quy ước tên nhánh của Tuần 2.
+  - Đồng bộ tiêu đề mục Giai đoạn 3, khung Gate 3 → 4 và nhãn dòng trong bảng `Progress Summary`.
+  - Giữ nguyên tuyệt đối toàn bộ 36 mã việc, trạng thái (`DONE`/`IN_PROGRESS`/`TODO`), `LOG-xxx`, ngày cập nhật và `Evidence`; không thay đổi mã nguồn/cấu hình và không cần cập nhật `docs/logs/codebase-log.md`.
+- **Planned / Changed Files:**
+  - `[MODIFY]` `docs/logs/changelog.md`
+  - `[MODIFY]` `docs/logs/workload-checklist.md`
+- **Summary of Changes:**
+  - Cập nhật nhãn dòng Giai đoạn 3 trong bảng `Progress Summary` của `docs/logs/workload-checklist.md` thành `Giai đoạn 3 — Tuần 3: Tích hợp, Retry & Kiểm thử (TV1 → TV2 → TV3 → TV4)`, giữ nguyên phạm vi (`T1.5`, `T1.7`, `T2.6`, `T3.6`, `T4.4`) và tiến độ `1 / 5` (`20%`).
+  - Cập nhật tiêu đề mục Giai đoạn 3, khung **Cổng chuyển pha (Gate 3 → 4)** và tổ chức lại 5 mục Tuần 3 thành 4 tiểu mục: `Bước 3A` (TV1: `T1.5`, `T1.7`), `Bước 3B` (TV2: `T2.6`), `Bước 3C` (TV3: `T3.6`), `Bước 3D` (TV4: `T4.4`), giữ nguyên toàn bộ trạng thái và `Evidence`.
+- **Verification:**
+  - Script PowerShell kiểm tra `docs/logs/workload-checklist.md` (bỏ qua khối ví dụ Markdown): `Checkboxes: 36 | Checked: 23 | Unchecked: 13 | Missing: 0 | Duplicates: 0 | Step3Headers: 4 | TopoViolations: 0`.
+  - `git status -u -s`: chỉ có `docs/logs/changelog.md`, `docs/logs/codebase-log.md` (từ `LOG-018`), `docs/logs/workload-checklist.md` và `HELP.md` untracked có sẵn.
+
+---
+
+## [LOG-018] Nghiệm thu `Gate 2 → 3` trên Docker — Full Testcontainers Suite (Backend + Gatekeeper) & Smoke Test Docker Compose 4 Container
+
+- **Timestamp:** 2026-12-06 16:50 → 17:19 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `3223568` (nhánh `lam`)
+- **Request:** Nghiệm thu `Gate 2 → 3` với Docker Engine `29.8.1`: chạy full `.\mvnw.cmd test`, full `.\mvnw.cmd -f gatekeeper/pom.xml test` và smoke test `docker compose up --build` (4 container cô lập `internal-net`) để xác minh nốt 2 bài test Testcontainers của TV4 (`GatewayBypassIntegrationTest`, `GatekeeperRedisRateLimitIntegrationTest`).
+- **Design Decisions:**
+  - Không chỉnh sửa mã nguồn nghiệp vụ; chỉ chạy kiểm chứng toàn phần trên Docker thật và đồng bộ bằng chứng vào log.
+  - Chuẩn bị khóa RSA local trong `.local/` + `.local/docker-keys/` (tạo bằng OpenSSL + `scripts/prepare-docker-keys.py` do Python hệ thống chưa cài `cryptography`; `.local/` được gitignore, tuyệt đối không đọc/in nội dung khóa).
+  - Sau khi `docker compose up -d --build --wait` pass smoke test, dọn sạch stack bằng `docker compose down -v --remove-orphans`.
+  - Đồng bộ mô tả dòng `compose.yaml` trong bảng Quick File Index mục `11.1` của `docs/logs/codebase-log.md`.
+- **Planned / Changed Files:**
+  - `[MODIFY]` `docs/logs/changelog.md`
+  - `[MODIFY]` `docs/logs/workload-checklist.md`
+  - `[MODIFY]` `docs/logs/codebase-log.md`
+- **Summary of Changes:**
+  - Xác minh toàn bộ test Testcontainers còn chờ ở `LOG-017` trên Docker Engine `29.8.1` (`GatewayBypassIntegrationTest`, `GatekeeperRedisRateLimitIntegrationTest`) cùng toàn bộ suite backend & gatekeeper.
+  - Smoke test thành công stack 4 container `compose.yaml` (`mysql`, `redis`, `byteme-backend`, `byteme-gatekeeper`).
+  - Cập nhật bằng chứng `LOG-018` cho `T4.2`, `T4.3`, `T4.4` trong `docs/logs/workload-checklist.md` và đồng bộ dòng `compose.yaml` trong `docs/logs/codebase-log.md`.
+- **Verification:**
+  - Full backend suite (`.\mvnw.cmd test` trên Docker Testcontainers): **`Tests run: 145, Failures: 0, Errors: 0, Skipped: 0`** (`AdaptersTest` 2, `ArchitectureTest` 5, `AuthIntegrationTest` 9, `AuthWebAndServiceTest` 10, `BulkheadPasswordHasherTest` 3, `DatabaseDesignTests` 12, `FoodCartSecurityTest` 10, `FoodServiceTest` 11, `GatewayBypassIntegrationTest` 1, `GatewayBypassWebTest` 1, `InternalGatewayFilterTest` 4, `LoadSheddingFilterTest` 3, `LoginIpFilterTest` 3, `MenuCacheAndQueryTest` 5, `MenuCacheInvalidationTest` 2, `MenuCacheRedisTest` 1, `MenuQueryExplainTest` 1, `MenuQueryServiceTest` 7, `OrderIntegrationTest` 17, `OrderServiceTest` 10, `OrderWebTest` 11, `Phase2ContractsTest` 6, `RateLimiterTest` 4, `RedisCacheConfigurationTest` 4, `RedisRateLimitIntegrationTest` 1, `RedisRateLimitStoreTest` 2).
+  - Full gatekeeper suite (`.\mvnw.cmd -f gatekeeper/pom.xml test` trên Docker Testcontainers): **`Tests run: 7, Failures: 0, Errors: 0, Skipped: 0`** (`GatekeeperApplicationTest` 1, `GatekeeperE2eTest` 5, `GatekeeperRedisRateLimitIntegrationTest` 1).
+  - Smoke test 4 container (`docker compose up -d --build --wait`):
+    - Chỉ `byteme-gatekeeper` mở port `127.0.0.1:8080`; `byteme-backend`, `mysql`, `redis` cô lập nội bộ (`internal-net`).
+    - `/run/auth` trong `byteme-gatekeeper` chỉ chứa `public.pem`; danh sách tên biến môi trường không có `DB_*` hay `AUTH_JWT_PRIVATE_KEY_FILE`.
+    - Qua Gatekeeper (`127.0.0.1:8080`): `GET /actuator/health` → `200`, `GET /api/foods` → `200` (có `X-Correlation-Id`), `GET /api/cart` không token / token rác → `401`.
+    - Gọi thẳng `byteme-backend:8080/api/foods` không chữ ký Gatekeeper → `403 FORBIDDEN` (`InternalGatewayFilter`).
+    - Dọn sạch với `docker compose down -v --remove-orphans` (`docker compose ps -a`: `0` container).
+
+---
+
 ## [LOG-017] Triển khai Bước 2D & `T4.4` (Track TV4) — Gatekeeper Edge Filters, `InternalGatewayFilter`, Compose 4 Container & E2E Tests (`T4.2`–`T4.4`)
 
 - **Timestamp:** 2026-12-05 17:05 → 17:14 (+07:00)

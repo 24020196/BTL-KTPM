@@ -38,6 +38,8 @@ byteme:
     max-delay-ms: 500
     retry-budget-ratio: 0.20
     jitter-enabled: true
+    budget-window-ms: 10000
+    min-retries-per-window: 10
   idempotency:
     required: ${BYTEME_IDEMPOTENCY_REQUIRED:false}
     ttl-hours: ${BYTEME_IDEMPOTENCY_TTL_HOURS:24}
