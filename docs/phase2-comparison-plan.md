@@ -81,3 +81,15 @@ Các dự đoán trên chỉ là giả thuyết, phải đo mới kết luận.
 
 - Hướng chính vẫn là P vì nó đơn giản và đúng. O và C là phép đối chiếu để **giải thích vì sao chọn P**, không phải để thay thế.
 - Kết luận chỉ dựa trên số đo ở Tầng 2 trên Kaggle. Nếu số đo chưa đủ thì nói thẳng là chưa đủ.
+
+## 9. Phụ lục: đo hit ratio cache thực đơn (`V2`)
+
+Không liên quan đến thí nghiệm khóa, để ở đây vì cùng là việc chuẩn bị cho lượt đo Kaggle của Tuần 4.
+
+- **Metric:** `byteme.menu.cache`, tag `kind` (`meta_list`, `meta_detail`, `meta_version`, `stock_all`, `stock_one`) và `result` (`hit`, `miss`, `error`). Chỉ có khi `BYTEME_CACHE_ENABLED=true`.
+- **Hit ratio của `V2`** = `hit / (hit + miss)` cộng gộp `meta_list` và `meta_detail`. Tồn kho (`stock_*`) tính riêng vì chỉ sống 3 giây, nên tỷ lệ thấp hơn là bình thường.
+- **Đọc ở đâu:** `GET /actuator/metrics/byteme.menu.cache?tag=kind:meta_list&tag=result:hit`. Endpoint này **yêu cầu tài khoản ADMIN**.
+- **Counter cộng dồn từ lúc ứng dụng khởi động.** Phải đọc trước và sau lượt chạy k6, lấy hiệu hai lần đọc.
+- **Làm nóng cache trước** khi bắt đầu tính, để lượt đầu không kéo tỷ lệ xuống.
+- `result=error` (Redis lỗi hoặc không đọc được version) cần bằng `0` trong lượt đo; nếu khác `0` thì kết quả không đại diện.
+- Chưa có số đo thật; con số 80% chỉ kiểm chứng được sau khi chạy trên Kaggle.

@@ -18,6 +18,19 @@ Mỗi tác vụ thực thi phải có một entry theo cấu trúc:
 
 ---
 
+## [LOG-022] Đếm hit/miss cache thực đơn bằng Micrometer (phục vụ `V2`)
+
+- **Timestamp:** 2026-12-06
+- **Status:** `DONE`
+- **Baseline Commit:** `6fe7d61` (nhánh `feat/tv2-cache-hit-metrics`)
+- **Request:** TV2 duyệt kế hoạch đếm hit/miss để đo hit ratio `>= 80%` của `V2` trên Kaggle.
+- **Design Decisions:** Counter `byteme.menu.cache` với tag `kind` (`meta_list`, `meta_detail`, `stock_all`, `stock_one`) và `result` (`hit`, `miss`, `error`), đếm trong `RedisMenuCacheAdapter`. `MeterRegistry` tùy chọn, giữ constructor cũ. Không đếm khi cache tắt (`NoOp`). Không sửa `MenuQueryService`, `MenuCachePort`, hợp đồng `C2`.
+- **Planned / Changed Files:** `[MODIFY]` `RedisMenuCacheAdapter.java`, `RedisCacheConfiguration.java`, `MenuCacheAndQueryTest.java`, `RedisCacheConfigurationTest.java`, `docs/logs/changelog.md`, `docs/phase2-comparison-plan.md`.
+- **Summary of Changes:** `RedisMenuCacheAdapter` đếm `byteme.menu.cache{kind,result}`; chỉ tính `hit` sau khi đọc và giải mã thành công, lỗi Redis hoặc không đọc được version tính `error`. `RedisCacheConfiguration` truyền `MeterRegistry` (tùy chọn). Thêm phụ lục cách đo hit ratio vào `docs/phase2-comparison-plan.md`. Không đổi hành vi đọc cache.
+- **Verification:** `./mvnw test` pass `165/165` (163 cũ + 2 test mới ở `RedisCacheConfigurationTest`), gồm `ArchitectureTest` `5/5`; `MenuCacheAndQueryTest` kiểm tra lần đọc đầu có 3 `miss`, lần hai có 3 `hit` và 0 `miss`. Chưa đo trên Kaggle nên chưa có hit ratio thật.
+
+---
+
 ## [LOG-021] Kế hoạch thí nghiệm đối chiếu khóa — phần chuẩn bị của TV2 (`T2.6`)
 
 - **Timestamp:** 2026-12-06
