@@ -75,6 +75,7 @@ class MenuCacheAndQueryTest {
     @Autowired FoodService foods;
     @Autowired TransactionTemplate transactions;
     @Autowired EntityManagerFactory entityManagers;
+    @Autowired io.micrometer.core.instrument.MeterRegistry meters;
     private final ObjectMapper json = new ObjectMapper();
 
     private void freshData() {
@@ -88,6 +89,13 @@ class MenuCacheAndQueryTest {
         });
     }
 
+    /** Tổng lượt tra metadata (danh sách + chi tiết) theo kết quả, cộng dồn từ lúc ứng dụng khởi động. */
+    private double metaCount(String result) {
+        return meters.find("byteme.menu.cache").tag("result", result).counters().stream()
+                .filter(c -> "meta_list".equals(c.getId().getTag("kind")) || "meta_detail".equals(c.getId().getTag("kind")))
+                .mapToDouble(io.micrometer.core.instrument.Counter::count).sum();
+    }
+
     @Test @Order(1) void secondReadRunsNoSqlAndReturnsTheSameJson() throws Exception {
         freshData();
         long category = db.queryForObject("SELECT category_id FROM foods WHERE id = 1", Long.class);
@@ -95,12 +103,20 @@ class MenuCacheAndQueryTest {
         var statistics = entityManagers.unwrap(SessionFactory.class).getStatistics();
 
         statistics.clear();
+        double missBefore = metaCount("miss"), hitBefore = metaCount("hit");
         var cold = List.of(body(urls.get(0)), body(urls.get(1)), body(urls.get(2)));
         assertTrue(statistics.getPrepareStatementCount() > 0, "bộ đếm SQL phải hoạt động");
+        // Lần đầu: 2 danh sách và 1 chi tiết đều không có trong cache.
+        assertEquals(3.0, metaCount("miss") - missBefore);
+        assertEquals(0.0, metaCount("hit") - hitBefore);
         statistics.clear();
+        missBefore = metaCount("miss");
         var warm = List.of(body(urls.get(0)), body(urls.get(1)), body(urls.get(2)));
 
         assertEquals(0, statistics.getPrepareStatementCount());
+        // Lần hai: cả 3 đều trúng cache, không thêm lượt miss nào.
+        assertEquals(3.0, metaCount("hit") - hitBefore);
+        assertEquals(0.0, metaCount("miss") - missBefore);
         assertEquals(cold, warm);
         // Đối chứng cho kịch bản 5: Redis sống thì health là 200.
         assertEquals(200, http.perform(get("/actuator/health")).andReturn().getResponse().getStatus());

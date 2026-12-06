@@ -5,6 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.example.dto.MenuItemView;
 import org.example.service.MenuCachePort;
 import org.example.shared.api.RedisKeys;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -26,10 +28,30 @@ public class RedisMenuCacheAdapter implements MenuCachePort {
 
     private final RedisTemplate<String, Object> redisTemplate;
     private final ObjectMapper objectMapper;
+    private final MeterRegistry meterRegistry;
 
     public RedisMenuCacheAdapter(RedisTemplate<String, Object> redisTemplate, ObjectMapper objectMapper) {
+        this(redisTemplate, objectMapper, null);
+    }
+
+    /** meterRegistry có thể null: khi đó không đếm hit/miss. */
+    public RedisMenuCacheAdapter(RedisTemplate<String, Object> redisTemplate, ObjectMapper objectMapper,
+            MeterRegistry meterRegistry) {
         this.redisTemplate = redisTemplate;
         this.objectMapper = objectMapper;
+        this.meterRegistry = meterRegistry;
+    }
+
+    /**
+     * Đếm lượt tra cache để tính hit ratio: byteme.menu.cache{kind, result}.
+     * kind: meta_list, meta_detail, meta_version, stock_all, stock_one; result: hit, miss, error.
+     * Tag cố định, không gắn foodId để không sinh vô số chuỗi số liệu.
+     */
+    private void count(String kind, String result) {
+        if (meterRegistry != null) {
+            Counter.builder("byteme.menu.cache").tag("kind", kind).tag("result", result)
+                    .register(meterRegistry).increment();
+        }
     }
 
     @Override
@@ -46,6 +68,7 @@ public class RedisMenuCacheAdapter implements MenuCachePort {
         } catch (RuntimeException ex) {
             log.warn("Redis read failed for {}, bypassing metadata cache: {}",
                     RedisKeys.MENU_META_VERSION, ex.getMessage());
+            count("meta_version", "error");
             return -1L;
         }
     }
@@ -72,11 +95,15 @@ public class RedisMenuCacheAdapter implements MenuCachePort {
         try {
             Object raw = redisTemplate.opsForValue().get(key);
             if (raw == null) {
+                count("meta_list", "miss");
                 return Optional.empty();
             }
-            return Optional.of(List.copyOf(objectMapper.convertValue(raw, MENU_LIST_TYPE)));
+            var value = List.copyOf(objectMapper.convertValue(raw, MENU_LIST_TYPE));
+            count("meta_list", "hit");
+            return Optional.of(value);
         } catch (RuntimeException ex) {
             log.warn("Redis read failed for {}, falling back to MySQL: {}", key, ex.getMessage());
+            count("meta_list", "error");
             return Optional.empty();
         }
     }
@@ -105,11 +132,15 @@ public class RedisMenuCacheAdapter implements MenuCachePort {
         try {
             Object raw = redisTemplate.opsForValue().get(key);
             if (raw == null) {
+                count("meta_detail", "miss");
                 return Optional.empty();
             }
-            return Optional.of(objectMapper.convertValue(raw, MenuItemView.class));
+            var value = objectMapper.convertValue(raw, MenuItemView.class);
+            count("meta_detail", "hit");
+            return Optional.of(value);
         } catch (RuntimeException ex) {
             log.warn("Redis read failed for {}, falling back to MySQL: {}", key, ex.getMessage());
+            count("meta_detail", "error");
             return Optional.empty();
         }
     }
@@ -132,12 +163,16 @@ public class RedisMenuCacheAdapter implements MenuCachePort {
         try {
             Object raw = redisTemplate.opsForValue().get(RedisKeys.MENU_STOCK_ALL);
             if (raw == null) {
+                count("stock_all", "miss");
                 return Optional.empty();
             }
             Map<Long, Integer> parsed = objectMapper.convertValue(raw, STOCK_MAP_TYPE);
-            return Optional.of(Map.copyOf(new LinkedHashMap<>(parsed)));
+            var value = Map.copyOf(new LinkedHashMap<>(parsed));
+            count("stock_all", "hit");
+            return Optional.of(value);
         } catch (RuntimeException ex) {
             log.warn("Redis read failed for {}, falling back to MySQL: {}", RedisKeys.MENU_STOCK_ALL, ex.getMessage());
+            count("stock_all", "error");
             return Optional.empty();
         }
     }
@@ -157,14 +192,15 @@ public class RedisMenuCacheAdapter implements MenuCachePort {
         try {
             Object raw = redisTemplate.opsForValue().get(key);
             if (raw == null) {
+                count("stock_one", "miss");
                 return Optional.empty();
             }
-            if (raw instanceof Number number) {
-                return Optional.of(number.intValue());
-            }
-            return Optional.of(Integer.parseInt(raw.toString()));
+            var value = raw instanceof Number number ? number.intValue() : Integer.parseInt(raw.toString());
+            count("stock_one", "hit");
+            return Optional.of(value);
         } catch (RuntimeException ex) {
             log.warn("Redis read failed for {}, falling back to MySQL: {}", key, ex.getMessage());
+            count("stock_one", "error");
             return Optional.empty();
         }
     }

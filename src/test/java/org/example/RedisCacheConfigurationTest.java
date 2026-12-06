@@ -74,4 +74,49 @@ class RedisCacheConfigurationTest {
         cache.putMenuMetaDetail(version, 1, null, Duration.ofSeconds(60));
         verifyNoInteractions(template);
     }
+
+    @SuppressWarnings("unchecked")
+    @Test void cacheLookupsAreCountedAsHitMissAndError() {
+        var registry = new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
+        RedisTemplate<String, Object> template = mock(RedisTemplate.class);
+        ValueOperations<String, Object> values = mock(ValueOperations.class);
+        when(template.opsForValue()).thenReturn(values);
+        when(values.get(RedisKeys.menuMetaAll(3))).thenReturn(null);
+        when(values.get(RedisKeys.menuMetaDetail(3, 1))).thenReturn(null, java.util.Map.of(
+                "id", 1, "categoryId", 2, "name", "Phở", "price", 40000, "status", "ACTIVE"));
+        when(values.get(RedisKeys.menuStock(1))).thenReturn(5);
+        when(values.get(RedisKeys.MENU_STOCK_ALL)).thenThrow(new IllegalStateException("redis down"));
+        var cache = new RedisMenuCacheAdapter(template, new com.fasterxml.jackson.databind.ObjectMapper(), registry);
+
+        cache.getActiveMenuMeta(3, null);
+        cache.getMenuMetaDetail(3, 1);
+        cache.getMenuMetaDetail(3, 1);
+        cache.getFoodStock(1);
+        cache.getAllStock();
+
+        assertEquals(1.0, count(registry, "meta_list", "miss"));
+        assertEquals(1.0, count(registry, "meta_detail", "miss"));
+        assertEquals(1.0, count(registry, "meta_detail", "hit"));
+        assertEquals(1.0, count(registry, "stock_one", "hit"));
+        assertEquals(1.0, count(registry, "stock_all", "error"));
+        assertEquals(0.0, count(registry, "meta_list", "hit"));
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test void unreadableVersionIsCountedAndAdapterWorksWithoutRegistry() {
+        var registry = new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
+        RedisTemplate<String, Object> template = mock(RedisTemplate.class);
+        when(template.opsForValue()).thenThrow(new IllegalStateException("redis down"));
+
+        assertEquals(-1L, new RedisMenuCacheAdapter(template, new com.fasterxml.jackson.databind.ObjectMapper(), registry)
+                .currentMetaVersion());
+        assertEquals(1.0, count(registry, "meta_version", "error"));
+        assertEquals(-1L, new RedisMenuCacheAdapter(template, new com.fasterxml.jackson.databind.ObjectMapper())
+                .currentMetaVersion());
+    }
+
+    private static double count(io.micrometer.core.instrument.MeterRegistry registry, String kind, String result) {
+        var counter = registry.find("byteme.menu.cache").tag("kind", kind).tag("result", result).counter();
+        return counter == null ? 0.0 : counter.count();
+    }
 }
