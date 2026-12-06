@@ -12,6 +12,8 @@ public class RetryPolicyProperties {
     private long maxDelayMs = 500L;
     private double retryBudgetRatio = 0.20d;
     private boolean jitterEnabled = true;
+    private long budgetWindowMs = 10_000L;
+    private int minRetriesPerWindow = 10;
 
     public int getMaxAttempts() {
         return maxAttempts;
@@ -51,5 +53,21 @@ public class RetryPolicyProperties {
 
     public void setJitterEnabled(boolean jitterEnabled) {
         this.jitterEnabled = jitterEnabled;
+    }
+
+    public long getBudgetWindowMs() {
+        return budgetWindowMs;
+    }
+
+    public void setBudgetWindowMs(long budgetWindowMs) {
+        this.budgetWindowMs = budgetWindowMs;
+    }
+
+    public int getMinRetriesPerWindow() {
+        return minRetriesPerWindow;
+    }
+
+    public void setMinRetriesPerWindow(int minRetriesPerWindow) {
+        this.minRetriesPerWindow = minRetriesPerWindow;
     }
 }

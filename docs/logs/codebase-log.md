@@ -34,7 +34,7 @@ Tài liệu này là bản đồ kiến trúc và danh mục chi tiết toàn b�
   - `datasource`: `${DB_URL}`, `${DB_USERNAME}`, `${DB_PASSWORD}`, `hikari.connection-init-sql: SET time_zone = '+00:00'`.
   - `jackson.deserialization`: `fail-on-numbers-for-enums: true`, `accept-float-as-int: false`.
   - `jpa`: `open-in-view: false`, `hibernate.ddl-auto: none`, `hibernate.jdbc.time_zone: UTC`.
-  - `data.redis` & `byteme.*`: `REDIS_HOST`, `REDIS_PORT`, `REDIS_TIMEOUT`; `byteme.cache.enabled` (`false` mặc định khi chưa cấu hình/trong `test`), TTL metadata `60s` + jitter `10s`, stock `3s`; `byteme.retry` (`max-attempts: 3`, `base-delay-ms: 50`, `max-delay-ms: 500`, `retry-budget-ratio: 0.20`, `jitter-enabled: true`); `byteme.idempotency` (`required: false`, `ttl-hours: 24`); `byteme.rate-limit.redis-enabled` (`false` mặc định); `byteme.load-shedding` (`auth-max-in-flight: 16`, `retry-after-seconds: 2`); `byteme.gateway` (`enforce-internal-auth: false`, `trust-forwarded-headers: false`, `shared-secret`, `signature-max-skew-seconds: 60`).
+  - `data.redis` & `byteme.*`: `REDIS_HOST`, `REDIS_PORT`, `REDIS_TIMEOUT`; `byteme.cache.enabled` (`false` mặc định khi chưa cấu hình/trong `test`), TTL metadata `60s` + jitter `10s`, stock `3s`; `byteme.retry` (`max-attempts: 3`, `base-delay-ms: 50`, `max-delay-ms: 500`, `retry-budget-ratio: 0.20`, `jitter-enabled: true`, `budget-window-ms: 10000`, `min-retries-per-window: 10`); `byteme.idempotency` (`required: false`, `ttl-hours: 24`); `byteme.rate-limit.redis-enabled` (`false` mặc định); `byteme.load-shedding` (`auth-max-in-flight: 16`, `retry-after-seconds: 2`); `byteme.gateway` (`enforce-internal-auth: false`, `trust-forwarded-headers: false`, `shared-secret`, `signature-max-skew-seconds: 60`).
   - `auth`: `private-key-file` (`.local/private.pem`), `public-key-file` (`.local/public.pem`), `ttl-seconds: 5400`, `bcrypt.max-concurrent: 8`, `bcrypt.retry-after-seconds: 2`, `login.email-limit: 10`, `login.ip-limit: 100`, `login.window-seconds: 900`, `register.ip-limit: 30`.
   - `server.port`: `${SERVER_PORT:8080}`.
   - `springdoc.swagger-ui.url`: `/openapi.yaml`.
@@ -117,7 +117,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
   - `publicAuth` (`@Order(1)`): áp dụng cho `/api/auth/register`, `/api/auth/token`, gắn `InternalGatewayFilter` → `LoadSheddingFilter` → `LoginIpFilter` (trước `UsernamePasswordAuthenticationFilter`) để chặn bypass (khi bật `enforce-internal-auth`), cắt bão auth ở `503 AUTH_BUSY` và giới hạn quota IP cả login/register.
   - `protectedApi` (`@Order(2)`): Gắn `InternalGatewayFilter` trước `BearerTokenAuthenticationFilter` (chặn bypass trên toàn bộ route gồm `/actuator/health/**` khi bật `enforce-internal-auth`); Stateless OAuth2 Resource Server JWT (`RS256`), public routes (`/error`, `/openapi.yaml`, `/swagger-ui*`, `/v3/api-docs/swagger-config`, `/actuator/health/**`, `GET /api/foods/**`), `/actuator/metrics/**` giới hạn cho `ADMIN`, RBAC theo role, custom JSON `401` (`UNAUTHENTICATED`) & `403` (`FORBIDDEN`).
 - **`platform/config/` (`AdapterConfiguration`, `RedisCacheConfiguration`, `JacksonOrderResponseCodec`):** `AdapterConfiguration` nạp cặp khóa RSA, `Clock`, `PasswordHasher` (bọc `BCryptPasswordHasher` bằng `BulkheadPasswordHasher` + Micrometer), `TokenIssuer`, `JwtDecoder`, `ClientIpResolver`, `RateLimitStore` (`RedisRateLimitStore` khi `byteme.rate-limit.redis-enabled=true` fallback `InMemoryRateLimitStore`), `LoginRateLimiter`; `RedisCacheConfiguration` cấu hình `RedisTemplate<String, Object>` (`StringRedisSerializer` + `GenericJackson2JsonRedisSerializer`, đọc số thập phân thành `BigDecimal`; khi bật cache hoặc Redis rate-limit, Lettuce từ chối lệnh lúc mất kết nối, connect timeout `500ms`), kích hoạt `RetryPolicyProperties` và bean `MenuCachePort` (`RedisMenuCacheAdapter` khi `byteme.cache.enabled=true`, `NoOpMenuCacheAdapter` khi tắt/không đặt; chọn theo property); `JacksonOrderResponseCodec` triển khai `OrderResponseCodec` tuần tự hóa `OrderDto` cho replay idempotency.
-- **`platform/cache/` & `platform/resilience/`:** `RedisMenuCacheAdapter` (fail-fast fallback về MySQL khi Redis lỗi, không chạy retry loop; version `-1` = bỏ qua cache metadata), `NoOpMenuCacheAdapter`, `RetryPolicyProperties` (`byteme.retry.*`). `MenuCacheInvalidationListener` (`AFTER_COMMIT`): `MenuChangedEvent` → tăng version, `StockChangedEvent` → xóa key tồn kho.
+- **`platform/cache/` & `platform/resilience/`:** `RedisMenuCacheAdapter` (fail-fast fallback về MySQL khi Redis lỗi, không chạy retry loop; version `-1` = bỏ qua cache metadata), `NoOpMenuCacheAdapter`, `RetryPolicyProperties` (`byteme.retry.*`), `TransientRetryExecutor` (Azure Retry Pattern ngoài `@Transactional`: guard chống nested retry qua `TransactionSynchronizationManager.isActualTransactionActive()` + `ThreadLocal`, Cancel ngay `4xx` nghiệp vụ, Exponential Backoff + Full Jitter `50ms..500ms`, sliding-window Retry Budget, log `WARN`/`ERROR`, Micrometer `byteme.retry.*`). `MenuCacheInvalidationListener` (`AFTER_COMMIT`): `MenuChangedEvent` → tăng version, `StockChangedEvent` → xóa key tồn kho.
 - **`platform/security/` & `platform/web/`:**
   - `BCryptPasswordHasher`: Giới hạn mật khẩu ≤ 72 byte UTF-8.
   - `BulkheadPasswordHasher` & `AuthenticationCapacityExceeded`: GoF Decorator bọc `PasswordHasher` bằng `Semaphore(maxConcurrent)` non-blocking (`tryAcquire()` / `finally release()`), ném `AuthenticationCapacityExceeded` (`503 AUTH_BUSY`) khi bão hòa, xuất Micrometer `auth.bcrypt.active` & `auth.bcrypt.rejected.503`.
@@ -129,7 +129,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
   - `LoginRateLimiter`: Quota `email`, `ip` (login) và `registerIp` (register) trên `RateLimitStore`, ghi Micrometer counter `auth.rate_limit.429` theo `route`/`dimension`.
   - `platform/web/LoadSheddingFilter`: Giới hạn in-flight auth (`/api/auth/token`, `/api/auth/register`) bằng `Semaphore`, cắt sớm `503 AUTH_BUSY` (và bắt `AuthenticationCapacityExceeded` tầng filter), ghi Micrometer `auth.load_shedding.active` & `auth.load_shedding.rejected.503`, không ảnh hưởng `GET /api/foods` hay `POST /api/orders`.
 - **`common/` & `shared/api/`:**
-  - `ApiError` (record `{status, code, message, path, fieldErrors}`), `BusinessException` (`INVALID` 400, `FORBIDDEN` 403, `NOT_FOUND` 404, `CONFLICT` 409), `CurrentUser` (parse `userId` dương), `GlobalErrors` (`@RestControllerAdvice` ánh xạ `BusinessException`, validation, `DataIntegrityViolationException` → 409 `CONFLICT`, `PessimisticLockingFailureException` → 409 `CONCURRENT_UPDATE`, `ServiceUnavailableException` → 503 `Retry-After` + `no-store`, fallback 500), `AuthenticatedUser`, `Role` (`CUSTOMER`, `EMPLOYEE`, `ADMIN`), `RedisKeys`, `MenuChangedEvent`, `StockChangedEvent`, `ErrorCodes`, `ServiceUnavailableException`.
+  - `ApiError` (record `{status, code, message, path, fieldErrors}`), `BusinessException` (`INVALID` 400, `FORBIDDEN` 403, `NOT_FOUND` 404, `CONFLICT` 409), `CurrentUser` (parse `userId` dương), `GlobalErrors` (`@RestControllerAdvice` ánh xạ `BusinessException`, validation, `DataIntegrityViolationException` → 409 `CONFLICT`, `ConcurrencyFailureException` [Pessimistic/Optimistic] → 409 `CONCURRENT_UPDATE`, `ServiceUnavailableException` → 503 `Retry-After` + `no-store`, fallback 500), `AuthenticatedUser`, `Role` (`CUSTOMER`, `EMPLOYEE`, `ADMIN`), `RedisKeys`, `MenuChangedEvent`, `StockChangedEvent`, `ErrorCodes`, `ServiceUnavailableException`.
 - **`gatekeeper/` (Module độc lập Spring Cloud Gateway):**
   - `gatekeeper/pom.xml` (`Spring Boot 3.5.16`, `Spring Cloud 2025.0.0`, `spring-cloud-starter-gateway-server-webflux`, `actuator`, `data-redis-reactive`, `jjwt 0.13.0`, đóng gói `gatekeeper.jar`), `gatekeeper/Dockerfile` (non-root `10001:10001`), `GatekeeperApplication`, `GatekeeperProperties` (`public.pem`, `backendUri`, `maxBodyBytes`, `sharedSecret`, `jwt.*`, `rateLimit.*`; không có `private.pem` hay `DB_*`), `GatekeeperConfiguration`, `PublicKeyJwtVerifier`, `GatewayHmacSigner`, `EdgeRateLimitStore`/`InMemoryEdgeRateLimitStore`/`RedisEdgeRateLimitStore`, chuỗi `GlobalFilter` (`HeaderSanitizationFilter`, `RequestBodySizeLimitFilter`, `EdgeRateLimitFilter`, `EdgeJwtVerificationFilter`, `TrustedForwardingFilter`, `GatekeeperErrorWriter`, `GatekeeperHeaders`), và 3 route non-nested Retry (`series: []`, `502`/`504` chỉ cho `GET` & `POST /api/orders` có `Idempotency-Key`) trong `gatekeeper/src/main/resources/application.yml`.
 
@@ -157,10 +157,12 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 - **`IdempotencyService`**: Chuẩn hóa `Idempotency-Key` (tùy chọn mặc định `byteme.idempotency.required=false`, TTL `24h`), băm SHA-256 (`CreateOrderRequest` + `cart_revision`), `claimCheckout` (`insertIgnore` + `findForUpdate`), `completeCheckout`, trả `409 IDEMPOTENCY_CONFLICT` / `409 CONCURRENT_UPDATE`.
 - **`MenuQueryService`** (query side, chỉ đọc, Cache-Aside): `getActiveFoods`, `getFoodById`; TTL metadata `60s` + jitter, tồn kho `3s`; version `-1` thì bỏ qua cache. `FoodRepository.findActiveStock` nạp `stock:all`; danh sách dùng `findAllActive` / `findActiveByCategory` (số đo: `docs/phase2-explain.md`).
 - **`FoodService`**: `searchFoods`, `createFood`, `updateFood` (khóa `findByIdForUpdate`), `deleteFood` (`findByIdForUpdate`, soft delete `INACTIVE`), `reserveStock`/`releaseStock` (`findByIdForUpdate`), phát `MenuChangedEvent` & `StockChangedEvent`.
-- **`CartService`**: `getCart`, `addToCart` (khóa `User → Cart` khi tạo mới, tăng `cart_revision`), `updateCartItem`, `removeCartItem` (tăng `cart_revision`), `getItemsForCheckout` (`findByUserIdForUpdate`), `getCartRevision`, `clearCart` (giữ nguyên `cart_revision`).
+- **`CartService`**: `getCart`, `addToCart` (luôn khóa `User → Cart` trước mọi đọc non-locking để tránh gap-lock deadlock và stale `REPEATABLE READ` snapshot khi tạo giỏ mới, tăng `cart_revision`), `updateCartItem`, `removeCartItem` (tăng `cart_revision`), `getItemsForCheckout` (`findByUserIdForUpdate`), `getCartRevision`, `clearCart` (giữ nguyên `cart_revision`).
 - **`OrderService`**:
   - `create(customerId, request, idempotencyKey)` (`@Transactional`): Tuân thủ Lock Ordering **`Idempotency → Cart → Food (id ASC)`**, trừ kho trước khi lưu `Order`/`OrderItems`, dọn giỏ, hoàn tất `IdempotencyKey`, phát `StockChangedEvent`.
   - `list`, `get` (kiểm tra ownership với `CUSTOMER`), `cancel` (`findByIdForUpdate`, hoàn kho theo `foodId` tăng dần + phát `StockChangedEvent`), `confirm`, `updateStatus` (`findByIdForUpdate`).
+
+*(Các endpoint ghi có khóa DB ở `OrderController`, `CartController`, `FoodController` đều bọc `ObjectProvider<TransientRetryExecutor>` ngoài `@Transactional`.)*
 
 ---
 
@@ -193,7 +195,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 
 ---
 
-## 9. Test Suite (`src/test/java/org/example/` — 28 files + `gatekeeper/src/test/` — 3 files)
+## 9. Test Suite (`src/test/java/org/example/` — 30 files + `gatekeeper/src/test/` — 3 files)
 
 | File Test | Số `@Test` | Phạm vi kiểm thử |
 | :--- | :---: | :--- |
@@ -224,6 +226,8 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | `RedisRateLimitIntegrationTest.java` | 1 | Shared quota trên Redis 7 Testcontainers giữa 2 node và fail-fast fallback khi Redis dừng |
 | `AdaptersTest.java` | 2 | `BCryptPasswordHasher` & `LocalRsaTokenIssuer` |
 | `OrderIntegrationTest.java` | 17 | Vòng đời đặt hàng/hủy/xác nhận, `Idempotency-Key` replay/conflict/rollback, `AFTER_COMMIT` events trên Testcontainers MySQL |
+| `OrderConcurrencyTest.java` | 10 | Trọn bộ 10 kịch bản đồng thời (`CyclicBarrier`) trên Testcontainers MySQL `8.4`: mua cuối, đảo thứ tự khóa, idempotency cùng/khác key, race hủy/confirm, admin update/xóa vs checkout, sửa giỏ vs checkout, rollback món 2, timeout replay, race tạo giỏ |
+| `RetryPolicyTest.java` | 8 | Azure Retry Policy: Full Jitter/Backoff, Cancel `4xx`, Budget cửa sổ trượt, chống Nested Retries (`@Transactional` & lồng executor), Controller retry + `409`, đối chiếu Gatekeeper `application.yml` |
 | `OrderServiceTest.java` | 10 | Unit test `OrderService` (`DINE_IN`/`DELIVERY`, Lock Ordering tăng dần, state machine) |
 | `OrderWebTest.java` | 11 | `OrderController` MockMvc, RBAC, BOLA ownership, header `Idempotency-Key` & `409 IDEMPOTENCY_CONFLICT` |
 | `TestAuthKeys.java` | 0 | Helper sinh/nạp khóa RSA cho bộ test |
@@ -234,15 +238,15 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 ## 10. Tooling, Benchmark & Security Reports
 
 - **`scripts/` (4 file):** `generate-keys.py` (sinh `.local/private.pem` & `public.pem`), `prepare-docker-keys.py` (copy vào `.local/docker-keys/`), `issue-local-tokens.sh`, `test-endpoints.py` (black-box test 18 UC).
-- **`kaggle/` (5 file):**
-  - `kaggle/script/byteme_kaggle_benchmark.ipynb`, `kaggle/script/README.md`.
+- **`kaggle/` (6 file):**
+  - `kaggle/script/byteme_kaggle_benchmark.ipynb`, `kaggle/script/k6-retry-workload.js` (module k6 chuẩn Azure Retry Pattern `T1.7`/`V5`, export helper cho `T3.6`), `kaggle/script/README.md`.
   - `kaggle/results/phase1-baseline/` (`README.md`, `k6-summary.txt`, `load_test_report.png`): Benchmark Phase 1 ngày 26/10/2026 trên Kaggle CPU (4 vCPU, 30 GB RAM, k6 50→200→500 VUs): **18.029 requests, 0% lỗi, ~99 RPS (đỉnh 162 RPS), P50 = 1,16s, P95 = 8,56s (không đạt ngưỡng < 500ms), P99 = 10,02s (không đạt ngưỡng < 1200ms)**.
 - **`zap/` (6 file) & `docs/security-report.md`:** 3 đợt kiểm thử `be-anonymous`, `be-authenticated`, `bola-ownership` (72 tổ hợp thao tác-vai trò, không ghi nhận sai lệch quyền BOLA).
 - **`docs/` (10 file):** `2026.md` (đề bài), `Project KTPM.md` (18 UC), `architecture-single-restaurant.md`, `database-design.md`, `design-pattern-research.md` (nghiên cứu Mục 2–5), `security-report.md`, `phase2-improvements.md`, `logs/codebase-log.md`, `logs/changelog.md`, `logs/workload-checklist.md`.
 
 ---
 
-## 11. Quick File Index (Chỉ mục đầy đủ 185 file dự án)
+## 11. Quick File Index (Chỉ mục đầy đủ 189 file dự án)
 
 ### 11.1. Cấu hình gốc & Build/Deploy (6 file)
 
@@ -250,12 +254,12 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | :--- | :--- | :--- |
 | 1 | `pom.xml` | Khai báo Maven, Spring Boot 3.5.16, OAuth2/JJWT, ArchUnit, Testcontainers |
 | 2 | `Dockerfile` | Multi-stage Docker build (Temurin 21 JDK → JRE non-root) |
-| 3 | `compose.yaml` | Docker Compose `mysql:8.4` + `backend` + mount RSA keys |
+| 3 | `compose.yaml` | Docker Compose 4 container (`mysql`, `redis`, `byteme-backend`, `byteme-gatekeeper`) cô lập `internal-net` |
 | 4 | `.env.example` | Mẫu biến môi trường MySQL & server port |
 | 5 | `.gitignore` | Loại trừ build, `.env`, `.local/`, `.venv/`, `kaggle/dataset/` |
 | 6 | `.dockerignore` | Loại trừ `.git`, `target`, `.env`, `.local`, `.venv` khỏi Docker context |
 
-### 11.2. Mã nguồn chính & Tài nguyên (`src/main/` — 103 file)
+### 11.2. Mã nguồn chính & Tài nguyên (`src/main/` — 104 file)
 
 | STT | Đường dẫn | STT | Đường dẫn |
 | :--- | :--- | :--- | :--- |
@@ -310,9 +314,9 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | 99d | `src/main/java/org/example/platform/security/BulkheadPasswordHasher.java` | 99e | `src/main/java/org/example/platform/security/ClientIpResolver.java` |
 | 99f | `src/main/java/org/example/platform/security/InMemoryRateLimitStore.java` | 99g | `src/main/java/org/example/platform/security/RateLimitStore.java` |
 | 99h | `src/main/java/org/example/platform/security/RedisRateLimitStore.java` | 99i | `src/main/java/org/example/platform/web/LoadSheddingFilter.java` |
-| 99j | `src/main/java/org/example/platform/security/InternalGatewayFilter.java` | | |
+| 99j | `src/main/java/org/example/platform/security/InternalGatewayFilter.java` | 99k | `src/main/java/org/example/platform/resilience/TransientRetryExecutor.java` |
 
-### 11.3. Bộ kiểm thử (`src/test/` — 28 file)
+### 11.3. Bộ kiểm thử (`src/test/` — 30 file)
 
 | STT | Đường dẫn | STT | Đường dẫn |
 | :--- | :--- | :--- | :--- |
@@ -332,6 +336,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | 114h | `src/test/java/org/example/LoadSheddingFilterTest.java` | 114i | `src/test/java/org/example/RedisRateLimitStoreTest.java` |
 | 114j | `src/test/java/org/example/RedisRateLimitIntegrationTest.java` | 114k | `src/test/java/org/example/InternalGatewayFilterTest.java` |
 | 114l | `src/test/java/org/example/GatewayBypassWebTest.java` | 114m | `src/test/java/org/example/GatewayBypassIntegrationTest.java` |
+| 114n | `src/test/java/org/example/OrderConcurrencyTest.java` | 114o | `src/test/java/org/example/RetryPolicyTest.java` |
 
 ### 11.4. Module `gatekeeper/` (22 file)
 
@@ -349,7 +354,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | 121l | `gatekeeper/src/main/java/org/example/gatekeeper/filter/EdgeJwtVerificationFilter.java` | 121m | `gatekeeper/src/main/java/org/example/gatekeeper/filter/TrustedForwardingFilter.java` |
 | 121n | `gatekeeper/src/test/java/org/example/gatekeeper/GatekeeperE2eTest.java` | 121o | `gatekeeper/src/test/java/org/example/gatekeeper/GatekeeperRedisRateLimitIntegrationTest.java` |
 
-### 11.5. Tooling, Benchmark, Security Scans & Docs (`scripts/`, `kaggle/`, `zap/`, `docs/` — 25 file)
+### 11.5. Tooling, Benchmark, Security Scans & Docs (`scripts/`, `kaggle/`, `zap/`, `docs/` — 26 file)
 
 | STT | Đường dẫn | STT | Đường dẫn |
 | :--- | :--- | :--- | :--- |
@@ -365,4 +370,4 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | 131 | `zap/be-anonymous/ALERTS.json` | 143 | `docs/logs/codebase-log.md` |
 | 132 | `zap/be-anonymous/RUN.json` | 144 | `docs/phase2-improvements.md` |
 | 133 | `docs/security-report.md` | 145 | `docs/Project KTPM.md` |
-| 146 | `docs/logs/workload-checklist.md` | | |
+| 146 | `docs/logs/workload-checklist.md` | 147 | `kaggle/script/k6-retry-workload.js` |

@@ -9,8 +9,10 @@ import org.example.dto.OrderPage;
 import org.example.dto.StatusRequest;
 import org.example.entity.OrderStatus;
 import org.example.entity.OrderType;
+import org.example.platform.resilience.TransientRetryExecutor;
 import org.example.service.OrderService;
 import org.example.shared.api.AuthenticatedUser;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +20,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
+import java.util.function.Supplier;
 
 @RestController
 @RequestMapping(path = "/api/orders", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -25,15 +28,17 @@ import java.net.URI;
 public class OrderController {
 
     private final OrderService orderService;
+    private final ObjectProvider<TransientRetryExecutor> retryExecutorProvider;
 
     @PostMapping
     public ResponseEntity<OrderDto> create(@AuthenticationPrincipal AuthenticatedUser user,
             @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
             @Valid @RequestBody CreateOrderRequest request) {
-        // Use the authenticated customer's ID.
-        OrderDto order = idempotencyKey == null
-                ? orderService.create(CurrentUser.id(user), request)
-                : orderService.create(CurrentUser.id(user), request, idempotencyKey);
+        long customerId = CurrentUser.id(user);
+        // Use the authenticated customer's ID and retry transient DB lock conflicts outside @Transactional.
+        OrderDto order = withRetry("order.create", () -> idempotencyKey == null
+                ? orderService.create(customerId, request)
+                : orderService.create(customerId, request, idempotencyKey));
         // Return the new order's location.
         return ResponseEntity.created(URI.create("/api/orders/" + order.id()))
                 .cacheControl(CacheControl.noStore()).body(order);
@@ -54,18 +59,27 @@ public class OrderController {
 
     @DeleteMapping("/{orderId}")
     public ResponseEntity<OrderDto> cancel(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable long orderId) {
-        return ok(orderService.cancel(CurrentUser.id(user), orderId));
+        long customerId = CurrentUser.id(user);
+        return ok(withRetry("order.cancel", () -> orderService.cancel(customerId, orderId)));
     }
 
     @PostMapping("/{orderId}/confirm")
     public ResponseEntity<OrderDto> confirm(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable long orderId) {
-        return ok(orderService.confirm(CurrentUser.id(user), orderId));
+        long employeeId = CurrentUser.id(user);
+        return ok(withRetry("order.confirm", () -> orderService.confirm(employeeId, orderId)));
     }
 
     @PutMapping("/{orderId}/status")
     public ResponseEntity<OrderDto> updateStatus(@AuthenticationPrincipal AuthenticatedUser user,
             @PathVariable long orderId, @Valid @RequestBody StatusRequest request) {
-        return ok(orderService.updateStatus(CurrentUser.id(user), orderId, request.status()));
+        long employeeId = CurrentUser.id(user);
+        return ok(withRetry("order.updateStatus",
+                () -> orderService.updateStatus(employeeId, orderId, request.status())));
+    }
+
+    private <T> T withRetry(String operation, Supplier<T> action) {
+        TransientRetryExecutor executor = retryExecutorProvider.getIfAvailable();
+        return executor != null ? executor.execute(operation, action) : action.get();
     }
 
     private static ResponseEntity<OrderDto> ok(OrderDto order) {

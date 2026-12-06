@@ -36,8 +36,10 @@ public class CartService {
 
     @Transactional
     public CartDto addToCart(long userId, AddToCartRequest request) {
+        // Always lock User -> Cart before any non-locking SELECT so REPEATABLE READ sees committed carts/items and avoids gap-lock deadlocks.
+        userRepository.findByIdForUpdate(userId);
         Cart cart = cartRepository.findByUserIdForUpdate(userId)
-                .orElseGet(() -> createCartLocked(userId));
+                .orElseGet(() -> cartRepository.save(Cart.builder().userId(userId).cartRevision(0L).build()));
         FoodDto food = foodService.getAvailableFood(request.foodId());
 
         Optional<CartItem> existingItem = cart.getItems().stream()
@@ -114,13 +116,6 @@ public class CartService {
             cart.getItems().clear();
             cartRepository.saveChanges(cart);
         });
-    }
-
-    private Cart createCartLocked(long userId) {
-        // Lock User before inserting Cart to enforce User -> Cart lock ordering.
-        userRepository.findByIdForUpdate(userId);
-        return cartRepository.findByUserIdForUpdate(userId)
-                .orElseGet(() -> cartRepository.save(Cart.builder().userId(userId).cartRevision(0L).build()));
     }
 
     private CartDto toCartDto(Cart cart) {
