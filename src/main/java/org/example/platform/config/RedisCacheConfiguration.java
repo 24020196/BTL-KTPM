@@ -6,10 +6,12 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import io.lettuce.core.ClientOptions;
 import io.lettuce.core.SocketOptions;
 import io.lettuce.core.TimeoutOptions;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.example.platform.cache.NoOpMenuCacheAdapter;
 import org.example.platform.cache.RedisMenuCacheAdapter;
 import org.example.platform.resilience.RetryPolicyProperties;
 import org.example.service.MenuCachePort;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.AnyNestedCondition;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.data.redis.LettuceClientConfigurationBuilderCustomizer;
@@ -65,10 +67,11 @@ public class RedisCacheConfiguration {
 
     @Bean
     @ConditionalOnProperty(prefix = "byteme.cache", name = "enabled", havingValue = "true")
-    MenuCachePort redisMenuCachePort(RedisTemplate<String, Object> menuRedisTemplate) {
+    MenuCachePort redisMenuCachePort(RedisTemplate<String, Object> menuRedisTemplate,
+            ObjectProvider<MeterRegistry> meterRegistryProvider) {
         ObjectMapper converter = new ObjectMapper();
         converter.registerModule(new JavaTimeModule());
-        return new RedisMenuCacheAdapter(menuRedisTemplate, converter);
+        return new RedisMenuCacheAdapter(menuRedisTemplate, converter, meterRegistryProvider.getIfAvailable());
     }
 
     @Bean

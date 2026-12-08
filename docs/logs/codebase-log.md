@@ -199,7 +199,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 
 ---
 
-## 9. Test Suite (`src/test/java/org/example/` — 30 files + `gatekeeper/src/test/` — 3 files)
+## 9. Test Suite (`src/test/java/org/example/` — 31 files + `gatekeeper/src/test/` — 3 files)
 
 | File Test | Số `@Test` | Phạm vi kiểm thử |
 | :--- | :---: | :--- |
@@ -213,6 +213,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | `GatewayBypassIntegrationTest.java` | 1 | E2E Testcontainers MySQL 8.4 bật `enforce-internal-auth=true`: chặn bypass `403`, cho qua `/actuator/health`, `/api/foods`, `/api/auth/token` có chữ ký hợp lệ |
 | `DatabaseDesignTests.java` | 12 | Kiểm tra schema Phase 1/2, constraints/indexes & 2 upgrade scripts trên Testcontainers MySQL 8.4 |
 | `AuthIntegrationTest.java` | 9 | Đăng ký, đăng nhập, kiểm tra DB thật với Testcontainers, và bảo vệ `/actuator/metrics/**` chỉ cho `ADMIN` |
+| `AuthResilienceTest.java` | 3 | E2E trên Tomcat thật + Testcontainers MySQL `8.4`: flood login/register song song với `GET /api/foods`, cắt tải `503 AUTH_BUSY`, `0` rò rỉ permit qua `/actuator/metrics`, tách biệt `429` và `503` |
 | `AuthWebAndServiceTest.java` | 10 | AuthController MockMvc, strict JSON (`AuthJsonAdvice`), Login/Register service, ánh xạ `503 AUTH_BUSY` |
 | `BulkheadPasswordHasherTest.java` | 3 | Giới hạn đồng thời Semaphore, fail-fast `AuthenticationCapacityExceeded`, `0` rò rỉ permit khi lỗi, Micrometer `auth.bcrypt.*` |
 | `LoadSheddingFilterTest.java` | 3 | Cắt bão in-flight auth `503 AUTH_BUSY`, không ảnh hưởng `GET /api/foods` & `POST /api/orders`, bắt lỗi tầng filter, `0` rò rỉ permit |
@@ -223,7 +224,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | `MenuCacheInvalidationTest.java` | 2 | Evict chỉ sau commit, rollback không đụng cache |
 | `MenuQueryExplainTest.java` | 1 | `EXPLAIN ANALYZE` thực đơn & đơn hàng, ghi `target/phase2-explain.txt` |
 | `MenuCacheAndQueryTest.java` | 5 | Toàn luồng cache với MySQL & Redis thật: 0 SQL khi hit, rollback, đơn hàng, admin đổi món, Redis tắt |
-| `RedisCacheConfigurationTest.java` | 4 | Chọn adapter theo property, giữ scale giá, version lỗi thì bỏ qua cache |
+| `RedisCacheConfigurationTest.java` | 6 | Chọn adapter theo property, giữ scale giá, version lỗi thì bỏ qua cache, đếm `byteme.menu.cache` hit/miss/error |
 | `LoginIpFilterTest.java` | 3 | Rate limit IP `/token` & `/register` (`429`), chống giả mạo và xác thực HMAC `X-Forwarded-For` / `X-Real-Client-Ip` |
 | `RateLimiterTest.java` | 4 | Fixed window quota login/register, `RedisKeys`, đồng thời & Micrometer `auth.rate_limit.429` |
 | `RedisRateLimitStoreTest.java` | 2 | Lua script rate limit và fail-fast fallback sang in-memory khi Redis lỗi |
@@ -242,8 +243,8 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 ## 10. Tooling, Benchmark & Security Reports
 
 - **`scripts/` (4 file):** `generate-keys.py` (sinh `.local/private.pem` & `public.pem`), `prepare-docker-keys.py` (copy vào `.local/docker-keys/`), `issue-local-tokens.sh`, `test-endpoints.py` (black-box test 18 UC).
-- **`kaggle/` (6 file):**
-  - `kaggle/script/byteme_kaggle_benchmark.ipynb`, `kaggle/script/k6-retry-workload.js` (module k6 chuẩn Azure Retry Pattern `T1.7`/`V5`, export helper cho `T3.6`), `kaggle/script/README.md`.
+- **`kaggle/` (8 file):**
+  - `kaggle/script/byteme_kaggle_benchmark.ipynb`, `kaggle/script/k6-retry-workload.js` (module k6 chuẩn Azure Retry Pattern `T1.7`/`V5`, export helper cho `T3.6`), `kaggle/script/k6-mixed-load.js` (kịch bản mixed-load 6 scenarios tích hợp TV1 + báo cáo tách `2xx`/`409`/`429`/`503`/`5xx` & retry `T3.6`/`V1`/`V4`/`V5`), `kaggle/script/k6-report-template.md`, `kaggle/script/README.md`.
   - `kaggle/results/phase1-baseline/` (`README.md`, `k6-summary.txt`, `load_test_report.png`): Benchmark Phase 1 ngày 26/10/2026 trên Kaggle CPU (4 vCPU, 30 GB RAM, k6 50→200→500 VUs): **18.029 requests, 0% lỗi, ~99 RPS (đỉnh 162 RPS), P50 = 1,16s, P95 = 8,56s (không đạt ngưỡng < 500ms), P99 = 10,02s (không đạt ngưỡng < 1200ms)**.
 - **`zap/` (6 file) & `docs/security-report.md`:** 3 đợt kiểm thử `be-anonymous`, `be-authenticated`, `bola-ownership` (72 tổ hợp thao tác-vai trò, không ghi nhận sai lệch quyền BOLA).
 - **`docs/` (22 file):** `2026.md` (đề bài), `Project KTPM.md` (18 UC), `architecture-single-restaurant.md`, `database-design.md`, `design-pattern-research.md` (nghiên cứu Mục 2–5), `security-report.md`, `phase2-improvements.md`, `logs/codebase-log.md`, `logs/changelog.md`, `logs/workload-checklist.md`, và 12 file log riêng theo thành viên `logs/tv1..4/{changelog,workload-checklist,codebase-log}.md`.
@@ -320,7 +321,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | 99h | `src/main/java/org/example/platform/security/RedisRateLimitStore.java` | 99i | `src/main/java/org/example/platform/web/LoadSheddingFilter.java` |
 | 99j | `src/main/java/org/example/platform/security/InternalGatewayFilter.java` | 99k | `src/main/java/org/example/platform/resilience/TransientRetryExecutor.java` |
 
-### 11.3. Bộ kiểm thử (`src/test/` — 30 file)
+### 11.3. Bộ kiểm thử (`src/test/` — 31 file)
 
 | STT | Đường dẫn | STT | Đường dẫn |
 | :--- | :--- | :--- | :--- |
@@ -341,6 +342,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | 114j | `src/test/java/org/example/RedisRateLimitIntegrationTest.java` | 114k | `src/test/java/org/example/InternalGatewayFilterTest.java` |
 | 114l | `src/test/java/org/example/GatewayBypassWebTest.java` | 114m | `src/test/java/org/example/GatewayBypassIntegrationTest.java` |
 | 114n | `src/test/java/org/example/OrderConcurrencyTest.java` | 114o | `src/test/java/org/example/RetryPolicyTest.java` |
+| 114p | `src/test/java/org/example/AuthResilienceTest.java` | | |
 
 ### 11.4. Module `gatekeeper/` (22 file)
 

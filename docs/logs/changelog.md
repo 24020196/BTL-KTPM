@@ -22,7 +22,7 @@ Mỗi tác vụ thực thi phải có một entry theo cấu trúc:
 
 ---
 
-## [LOG-023] Phân vùng Log theo Thành viên (`docs/logs/tv1..4/`) & Cập nhật Rule Chống Xung đột Merge GitHub
+## [LOG-026] Phân vùng Log theo Thành viên (`docs/logs/tv1..4/`) & Cập nhật Rule Chống Xung đột Merge GitHub
 
 - **Timestamp:** 2026-12-08 15:05 → 15:10 (+07:00)
 - **Status:** `DONE`
@@ -55,7 +55,7 @@ Mỗi tác vụ thực thi phải có một entry theo cấu trúc:
 
 ---
 
-## [LOG-022] Chuẩn hóa phân công đơn chủ sở hữu (`1 Bước = 1 TV`, `1 Việc = 1 TV`) cho Giai đoạn 4 (`Bước 4A`–`4D`) & Giai đoạn 5 (`Bước 5A`–`5F`)
+## [LOG-025] Chuẩn hóa phân công đơn chủ sở hữu (`1 Bước = 1 TV`, `1 Việc = 1 TV`) cho Giai đoạn 4 (`Bước 4A`–`4D`) & Giai đoạn 5 (`Bước 5A`–`5F`)
 
 - **Timestamp:** 2026-12-08 14:55 → 14:57 (+07:00)
 - **Status:** `DONE`
@@ -79,7 +79,7 @@ Mỗi tác vụ thực thi phải có một entry theo cấu trúc:
 
 ---
 
-## [LOG-021] Triển khai Phương án B: Chia bước tuần tự Giai đoạn 4 (`Bước 4A`–`4C`) & Bổ sung Giai đoạn 5 Thí nghiệm So sánh Trước/Sau & Ablation (`E1`–`E7`)
+## [LOG-024] Triển khai Phương án B: Chia bước tuần tự Giai đoạn 4 (`Bước 4A`–`4C`) & Bổ sung Giai đoạn 5 Thí nghiệm So sánh Trước/Sau & Ablation (`E1`–`E7`)
 
 - **Timestamp:** 2026-12-08 14:44 → 14:47 (+07:00)
 - **Status:** `DONE`
@@ -104,6 +104,59 @@ Mỗi tác vụ thực thi phải có một entry theo cấu trúc:
   - Script PowerShell kiểm tra `docs/logs/workload-checklist.md` (bỏ khối ví dụ Markdown): `Checkboxes: 43 | Checked: 25 | Unchecked: 18 | Missing: 0 | Duplicates: 0 | Step4Headers: 3 | Step5Headers: 5 | TopoViolations: 0`.
   - Kiểm tra đồng bộ `Select-String` (`E1–E7`, `kaggle/results/comparison/`, `docs/phase2-comparison-report.md`, `25 / 43`): khớp trên cả 3 file `workload-checklist.md`, `phase2-improvements.md`, `AGENTS.md`.
   - `git status -u -s` & `git diff --stat`: chỉ thay đổi đúng 4 file tài liệu (`AGENTS.md`, `docs/logs/changelog.md`, `docs/logs/workload-checklist.md`, `docs/phase2-improvements.md`; `HELP.md` untracked có sẵn không bị đụng vào).
+
+## [LOG-023] Bước 3C — Track TV3: Kiểm thử `AuthResilienceTest`, kịch bản `k6-mixed-load.js` & khung báo cáo tách `2xx`/`429`/`503`/retry (`T3.6`)
+
+- **Timestamp:** 2026-12-07 00:37 → 00:48 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `b6d9de0` (nhánh `feat/tv3-auth-bulkhead-k6`)
+- **Request:** Thực hiện Bước 3C — Track TV3 (`T3.6`) trong `docs/logs/workload-checklist.md`, chia làm 2 commit.
+- **Design Decisions:**
+  - Chia 2 commit: Commit 1 (`65b1b7c`) cho `AuthResilienceTest.java` (verified trên Testcontainers MySQL 8.4 + Tomcat thật `RANDOM_PORT`); Commit 2 cho `kaggle/script/k6-mixed-load.js`, `kaggle/script/k6-report-template.md`, `kaggle/script/README.md` và đồng bộ 3 file log (`LOG-023`).
+  - `AuthResilienceTest` dùng `@SpringBootTest(webEnvironment = RANDOM_PORT)` + `HttpClient` thật + MySQL `8.4` Testcontainers, cấu hình ngưỡng bulkhead nhỏ (`max-concurrent=2`, `auth-max-in-flight=4`) và ký HMAC `X-Real-Client-Ip` để tách rạch ròi kịch bản bão hòa `503 AUTH_BUSY` với kịch bản quota `429` mà không flaky.
+  - `kaggle/script/k6-mixed-load.js` import trực tiếp helper Azure Retry từ `kaggle/script/k6-retry-workload.js` của TV1 (`T1.7`), hỗ trợ `PROFILE=smoke|full` (50→200→500 VUs), xuất báo cáo phân tách `2xx` / `409` / `429` / `503 AUTH_BUSY` / `5xx`, độ trễ `menu_read` / `valid_requests` (`P50`/`P95`/`P99`) và tỷ lệ retry (`V1`, `V4`, `V5`).
+- **Planned / Changed Files:**
+  - `[MODIFY]` `docs/logs/changelog.md`
+  - `[MODIFY]` `docs/logs/workload-checklist.md`
+  - `[MODIFY]` `docs/logs/codebase-log.md`
+  - `[NEW]` `src/test/java/org/example/AuthResilienceTest.java`
+  - `[NEW]` `kaggle/script/k6-mixed-load.js`
+  - `[NEW]` `kaggle/script/k6-report-template.md`
+  - `[MODIFY]` `kaggle/script/README.md`
+- **Summary of Changes:**
+  - **Commit 1 (`65b1b7c`):** Tạo `src/test/java/org/example/AuthResilienceTest.java` (3 bài test E2E trên Tomcat thật + Testcontainers MySQL `8.4`: flood `POST /api/auth/token` & `POST /api/auth/register` song song với `GET /api/foods` chứng minh `GET /api/foods` `100% 200 OK`, auth cắt tải `503 AUTH_BUSY` có `Retry-After` + `no-store`, `0` rò rỉ permit qua `/actuator/metrics/auth.bcrypt.active` & `auth.load_shedding.active`, phục hồi `200 OK` sau flood, và tách biệt `429 LOGIN_RATE_LIMITED`/`REGISTER_RATE_LIMITED` + `auth.rate_limit.429`).
+  - **Commit 2:** Tạo `kaggle/script/k6-mixed-load.js` tích hợp `kaggle/script/k6-retry-workload.js` với 6 scenarios (`menu_read`, `menu_search`, `checkout_contention`, `idempotent_replay`, `auth_flood`, `non_retryable_4xx`) hỗ trợ `PROFILE=smoke|full` và `buildMixedLoadReport`/`handleSummary` xuất bảng Markdown + JSON tách `2xx`/`409`/`429`/`503`/`5xx` & tỷ lệ retry; tạo `kaggle/script/k6-report-template.md` và cập nhật `kaggle/script/README.md`; chốt `T3.6` (`DONE`) và đóng **Gate 3 → 4 (`5 / 5`)**.
+- **Verification:**
+  - ES module syntax check (`Get-Content -Raw -Encoding UTF8 kaggle/script/k6-mixed-load.js | node --input-type=module --check` trên Node `v24.13.0`): `SYNTAX_OK` (exit code `0`).
+  - Dry-run import `k6-mixed-load.js` + `handleSummary` trên Node `v24.13.0`: `REPORT_DRY_RUN_OK` (6 scenarios đầy đủ, tách rõ `2xx`/`409`/`429`/`503`/`5xx` và kiểm tra cờ KPI `V1`/`V4`/`V5`).
+  - Full backend suite (`.\mvnw.cmd test` trên Docker `29.8.0`, Testcontainers MySQL `8.4` & Redis `7-alpine`): **`Tests run: 168, Failures: 0, Errors: 0, Skipped: 0`** — gồm `AuthResilienceTest` (`3/3`), `ArchitectureTest` (`5/5`), `DatabaseDesignTests` (`12/12`), `OrderConcurrencyTest` (`10/10`), `RetryPolicyTest` (`8/8`), `AuthIntegrationTest` (`9/9`), `MenuCacheAndQueryTest` (`5/5`), `GatewayBypassIntegrationTest` (`1/1`), `RedisRateLimitIntegrationTest` (`1/1`).
+  - Full gatekeeper suite (`.\mvnw.cmd -f gatekeeper/pom.xml test`): **`Tests run: 7, Failures: 0, Errors: 0, Skipped: 0`**.
+
+---
+
+## [LOG-022] Đếm hit/miss cache thực đơn bằng Micrometer (phục vụ `V2`)
+
+- **Timestamp:** 2026-12-06
+- **Status:** `DONE`
+- **Baseline Commit:** `6fe7d61` (nhánh `feat/tv2-cache-hit-metrics`)
+- **Request:** TV2 duyệt kế hoạch đếm hit/miss để đo hit ratio `>= 80%` của `V2` trên Kaggle.
+- **Design Decisions:** Counter `byteme.menu.cache` với tag `kind` (`meta_list`, `meta_detail`, `stock_all`, `stock_one`) và `result` (`hit`, `miss`, `error`), đếm trong `RedisMenuCacheAdapter`. `MeterRegistry` tùy chọn, giữ constructor cũ. Không đếm khi cache tắt (`NoOp`). Không sửa `MenuQueryService`, `MenuCachePort`, hợp đồng `C2`.
+- **Planned / Changed Files:** `[MODIFY]` `RedisMenuCacheAdapter.java`, `RedisCacheConfiguration.java`, `MenuCacheAndQueryTest.java`, `RedisCacheConfigurationTest.java`, `docs/logs/changelog.md`, `docs/phase2-comparison-plan.md`.
+- **Summary of Changes:** `RedisMenuCacheAdapter` đếm `byteme.menu.cache{kind,result}`; chỉ tính `hit` sau khi đọc và giải mã thành công, lỗi Redis hoặc không đọc được version tính `error`. `RedisCacheConfiguration` truyền `MeterRegistry` (tùy chọn). Thêm phụ lục cách đo hit ratio vào `docs/phase2-comparison-plan.md`. Không đổi hành vi đọc cache.
+- **Verification:** `./mvnw test` pass `165/165` (163 cũ + 2 test mới ở `RedisCacheConfigurationTest`), gồm `ArchitectureTest` `5/5`; `MenuCacheAndQueryTest` kiểm tra lần đọc đầu có 3 `miss`, lần hai có 3 `hit` và 0 `miss`. Chưa đo trên Kaggle nên chưa có hit ratio thật.
+
+---
+
+## [LOG-021] Kế hoạch thí nghiệm đối chiếu khóa — phần chuẩn bị của TV2 (`T2.6`)
+
+- **Timestamp:** 2026-12-06
+- **Status:** `DONE`
+- **Baseline Commit:** `73803ad` (nhánh `feat/tv2-comparison-baseline-plan`)
+- **Request:** TV2 chọn phương án A cho phần còn lại của `T2.6`: chỉ chuẩn bị ở phạm vi của mình, không sửa code của TV1.
+- **Design Decisions:** Chỉ viết kế hoạch thí nghiệm (`docs/phase2-comparison-plan.md`) và chạy lại test toàn bộ để có mốc. Không sửa `FoodService`, `OrderService`, entity `Food`/`Order` (thuộc TV1); việc sửa code để dành cho `T1.6` ở Tuần 4 sau khi chốt với TV1.
+- **Planned / Changed Files:** `[NEW]` `docs/phase2-comparison-plan.md`; `[MODIFY]` `docs/logs/changelog.md`, `docs/logs/workload-checklist.md`.
+- **Summary of Changes:** Viết `docs/phase2-comparison-plan.md`: ba chiến lược (khóa bi quan làm mốc, Optimistic `@Version`, Atomic Conditional Update), điều kiện so sánh công bằng, hai tầng kiểm chứng (Testcontainers rồi Kaggle), chỉ số, rủi ro và các việc cần chốt với TV1. Đánh dấu `T2.6` DONE; `T1.6` giữ nguyên TODO.
+- **Verification:** `./mvnw test` (Docker bật) trên `73803ad`: `Tests run: 163, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS` (gồm `ArchitectureTest`). Một lượt chạy trước đó lỗi vì Docker đang tắt (9 lỗi môi trường), không tính. Không sửa code `src/`; chưa đo tải.
 
 ---
 
