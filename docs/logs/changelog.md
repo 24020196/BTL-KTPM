@@ -1,6 +1,10 @@
 # Nhật ký Thay đổi (Changelog) — Dự án ByteMe (KTPM)
 
 > [← Quay lại README chính](../../README.md) | [Xem Bản đồ Mã nguồn (`codebase-log.md`)](./codebase-log.md) | [Xem Workload Checklist (`workload-checklist.md`)](./workload-checklist.md)
+> **Log riêng theo thành viên:** [TV1](./tv1/changelog.md) | [TV2](./tv2/changelog.md) | [TV3](./tv3/changelog.md) | [TV4](./tv4/changelog.md)
+
+> [!IMPORTANT]
+> **Đóng băng trên nhánh cá nhân / PR từ sau `LOG-023`:** Để tránh xung đột merge GitHub, các thành viên **KHÔNG** chỉnh sửa file tổng này trên nhánh feature/PR. Hãy ghi entry mới (`LOG-TV{x}-001`, ...) vào `docs/logs/tv{x}/changelog.md` của riêng mình. File tổng chỉ được tổng hợp lại khi chốt giai đoạn trên nhánh chính theo lệnh tường minh.
 
 Tài liệu này ghi nhận mọi thay đổi quan trọng về mã nguồn, cấu hình, schema CSDL, kiểm thử và tài liệu của dự án **ByteMe** (`org.example`) theo quy trình 5 bước bắt buộc trong [`AGENTS.md`](../../AGENTS.md).
 
@@ -15,6 +19,91 @@ Mỗi tác vụ thực thi phải có một entry theo cấu trúc:
 - **Planned / Changed Files**: Danh sách file dự kiến và thực tế thay đổi (`[NEW]`, `[MODIFY]`, `[DELETE]`)
 - **Summary of Changes**: Tóm tắt nội dung thực hiện (cập nhật khi `DONE`)
 - **Verification**: Lệnh kiểm chứng và kết quả thực tế (cập nhật khi `DONE`)
+
+---
+
+## [LOG-023] Phân vùng Log theo Thành viên (`docs/logs/tv1..4/`) & Cập nhật Rule Chống Xung đột Merge GitHub
+
+- **Timestamp:** 2026-12-08 15:05 → 15:10 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `f0264f0` (nhánh `lam`, trên working tree có sẵn cập nhật `LOG-021`, `LOG-022`)
+- **Request:** Sửa quy tắc vận hành để mỗi thành viên (`TV1`–`TV4`) chỉ ghi vào bộ log riêng của mình (`docs/logs/tv{x}/`) nhằm triệt tiêu xung đột merge trên GitHub.
+- **Design Decisions:**
+  - Tách cả 3 loại log vào 4 thư mục riêng (`docs/logs/tv1/`, `docs/logs/tv2/`, `docs/logs/tv3/`, `docs/logs/tv4/`), mỗi thư mục gồm `changelog.md`, `workload-checklist.md`, `codebase-log.md` (dạng delta).
+  - Quy ước mã log chống trùng ID: `LOG-TV1-001`, `LOG-TV2-001`, `LOG-TV3-001`, `LOG-TV4-001`.
+  - Đóng băng 3 file log tổng tại `docs/logs/` làm mốc nền lịch sử từ sau `LOG-023` trên mọi nhánh cá nhân/PR; chỉ tổng hợp lại khi chốt giai đoạn trên nhánh chính theo lệnh tường minh.
+  - Nhận diện `TVx` tự động qua tên nhánh git (`tv1`..`tv4`) hoặc `Owner` mã việc; nếu chưa rõ (ví dụ nhánh tên cá nhân) bắt buộc hỏi xác nhận ở Bước 2 (`Grill-Me`); **CẤM** ghi ngoài `docs/logs/tv{x}/` trên nhánh PR.
+- **Planned / Changed Files:**
+  - `[MODIFY]` `AGENTS.md`
+  - `[MODIFY]` `GEMINI.md`
+  - `[MODIFY]` `docs/phase2-improvements.md`
+  - `[MODIFY]` `docs/logs/changelog.md`
+  - `[MODIFY]` `docs/logs/workload-checklist.md`
+  - `[MODIFY]` `docs/logs/codebase-log.md`
+  - `[NEW]` `docs/logs/tv1/{changelog.md,workload-checklist.md,codebase-log.md}`
+  - `[NEW]` `docs/logs/tv2/{changelog.md,workload-checklist.md,codebase-log.md}`
+  - `[NEW]` `docs/logs/tv3/{changelog.md,workload-checklist.md,codebase-log.md}`
+  - `[NEW]` `docs/logs/tv4/{changelog.md,workload-checklist.md,codebase-log.md}`
+- **Summary of Changes:**
+  - Cập nhật `AGENTS.md`, `GEMINI.md` và `docs/phase2-improvements.md` (Mục `7.3`) với quy tắc phân vùng log `docs/logs/tv{x}/` (`LOG-TV{x}-nnn`), cơ chế nhận diện `TVx` tại Bước 2 và lệnh cấm sửa 3 file log tổng hay thư mục `tv{y}` khác trên nhánh PR.
+  - Gắn banner đóng băng và liên kết điều hướng nhanh trên `docs/logs/{changelog,workload-checklist,codebase-log}.md` (và bổ sung 12 file mới vào Quick File Index Mục `10`/`11`/`11.5` của `codebase-log.md`).
+  - Khởi tạo đủ 12 file trong `docs/logs/tv1..4/`, trích nguyên trạng 38 mã việc đơn chủ sở hữu vào 4 file `workload-checklist.md` riêng.
+- **Verification:**
+  - Script PowerShell kiểm chứng: `MemberFilesCount: 12/12`; `Master: Checkboxes=43 | Checked=25 | Unchecked=18 | TopoViolations=0`; `TotalMemberItems: 38 | Checked: 20 | Unchecked: 18 | MissingFromMaster: 0 | ExtraNotInMaster: 0 | Duplicates: 0 | CrossOwnerViolations: 0`; `PerMemberCounts: TV1=11(6), TV2=10(5), TV3=10(5), TV4=7(4)`.
+  - `Select-String` xác nhận `docs/logs/tv` / `LOG-TV` hiện diện đồng bộ trong `AGENTS.md`, `GEMINI.md` và `docs/phase2-improvements.md`.
+  - `git status -u -s` & `git diff --stat`: chỉ gồm 6 file sửa + 12 file mới dưới `docs/logs/tv1..4/` (`HELP.md` untracked có sẵn giữ nguyên).
+
+---
+
+## [LOG-022] Chuẩn hóa phân công đơn chủ sở hữu (`1 Bước = 1 TV`, `1 Việc = 1 TV`) cho Giai đoạn 4 (`Bước 4A`–`4D`) & Giai đoạn 5 (`Bước 5A`–`5F`)
+
+- **Timestamp:** 2026-12-08 14:55 → 14:57 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `f0264f0` (nhánh `lam`, trên working tree có sẵn cập nhật `LOG-021`)
+- **Request:** Cập nhật phân công để mỗi bước và mỗi phần việc từ Giai đoạn 4–5 chỉ do đúng 1 thành viên phụ trách (`Bước 4A` → `TV2`, `Bước 5F` → `TV1`), giữ nguyên lịch sử 5 mục Shared Contracts `C1`–`C5` đã `DONE`.
+- **Design Decisions:**
+  - Tổ chức Giai đoạn 4 thành 4 bước tuần tự `Bước 4A`–`4D` (`TV2 → TV1 → TV3 → TV4`) và Giai đoạn 5 thành 6 bước tuần tự `Bước 5A`–`5F` (`TV3 → TV1 → TV2 → TV3 → TV4 → TV1`).
+  - Giữ nguyên mã việc gốc `T4.5`, `T4.6` (chuyển `Owner` sang `TV2` tại `Bước 4A` cùng `V2`); chuyển `T1.6`, `V5`, `E7` về `TV1`; chuyển `V1`, `E1` về `TV3`; giữ `V6`, `E5`, `E6` cho `TV4`. Tổng việc còn lại (`18` việc từ GD3–GD5): `TV1: 5`, `TV2: 5`, `TV3: 5`, `TV4: 3`.
+  - Giữ nguyên tuyệt đối trạng thái, `LOG`, ngày cập nhật, `Evidence` và số đếm tổng (`25 / 43`, `58%`); không sửa `AGENTS.md` hay `docs/logs/codebase-log.md`.
+- **Planned / Changed Files:**
+  - `[MODIFY]` `docs/logs/changelog.md`
+  - `[MODIFY]` `docs/logs/workload-checklist.md`
+  - `[MODIFY]` `docs/phase2-improvements.md`
+- **Summary of Changes:**
+  - Cập nhật `docs/logs/workload-checklist.md`: tổ chức Giai đoạn 4 thành `Bước 4A`–`4D` (`TV2 → TV1 → TV3 → TV4`) và Giai đoạn 5 thành `Bước 5A`–`5F` (`TV3 → TV1 → TV2 → TV3 → TV4 → TV1`), bổ sung ghi chú phân công đơn chủ sở hữu dưới bảng *Theo Nhóm / Thành viên*.
+  - Đồng bộ `docs/phase2-improvements.md`: cập nhật đoạn mở đầu và bảng Mục `8.2` khớp `5A`–`5F` và `Owner` đơn (`E1`=`TV3`, `E2`=`TV1`, `E3`=`TV2`, `E4`=`TV3`, `E5`=`TV4`, `E6`=`TV4`, `E7`=`TV1`).
+- **Verification:**
+  - Script PowerShell kiểm tra `docs/logs/workload-checklist.md` (bỏ khối ví dụ Markdown): `Checkboxes: 43 | Checked: 25 | Unchecked: 18 | Missing: 0 | Duplicates: 0 | Step4Headers: 4 | Step5Headers: 6 | TopoViolations: 0 | SingleOwnerChecked: 38 | MultiOwnerViolations: 0 | StepOwnerMismatches: 0 | UnfinishedByOwner: TV1=5, TV2=5, TV3=5, TV4=3`.
+  - `Select-String` trên `docs/phase2-improvements.md` Mục `8.2`: 7/7 dòng `E1`–`E7` khớp chính xác `Bước tuần tự` (`5A`–`5F`) và `Owner`.
+  - `git status -u -s` & `git diff --stat`: chỉ gồm 4 file tài liệu đã sửa từ `LOG-021` + `LOG-022` (`AGENTS.md`, `docs/logs/changelog.md`, `docs/logs/workload-checklist.md`, `docs/phase2-improvements.md`; `HELP.md` untracked có sẵn giữ nguyên).
+
+---
+
+## [LOG-021] Triển khai Phương án B: Chia bước tuần tự Giai đoạn 4 (`Bước 4A`–`4C`) & Bổ sung Giai đoạn 5 Thí nghiệm So sánh Trước/Sau & Ablation (`E1`–`E7`)
+
+- **Timestamp:** 2026-12-08 14:44 → 14:47 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `f0264f0` (nhánh `lam`)
+- **Request:** Thực hiện Phương án B: giữ nguyên 36 hạng mục gốc (`C1`–`C5`, `T1.1`–`T4.6`, `V1`–`V6`), tái cấu trúc Giai đoạn 4 thành các bước tuần tự (`Bước 4A`–`4C`), bổ sung Giai đoạn 5 gồm 7 hạng mục thí nghiệm so sánh Trước/Sau & Ablation (`E1`–`E7`, chia thành `Bước 5A`–`5E`), đồng bộ `docs/phase2-improvements.md` và `AGENTS.md`.
+- **Design Decisions:**
+  - Chỉ cập nhật 4 file tài liệu quy trình/kế hoạch (`docs/logs/changelog.md`, `docs/logs/workload-checklist.md`, `docs/phase2-improvements.md`, `AGENTS.md`); không sửa mã nguồn Java hay cấu hình nên không cần sửa `docs/logs/codebase-log.md`.
+  - Chia tuần tự theo thứ tự phụ thuộc cho cả Giai đoạn 4 (`Bước 4A`: `T1.6` → `Bước 4B`: `T4.5`, `T4.6` → `Bước 4C`: `V1`–`V6`) và Giai đoạn 5 (`Bước 5A`: `E1` → `Bước 5B`: `E2` → `Bước 5C`: `E3`, `E4` → `Bước 5D`: `E5`, `E6` → `Bước 5E`: `E7`), giữ nguyên 100% trạng thái, `LOG`, ngày cập nhật và `Evidence` của 36 hạng mục gốc.
+  - Bộ 7 mã việc `E1`–`E7` nâng tổng số hạng mục toàn Phase 2 từ `36` lên `43` (`25 / 43 = 58%`).
+  - Trong bảng *Theo Nhóm / Thành viên* của `workload-checklist.md`, tách 1 dòng riêng `Thí nghiệm So sánh & Báo cáo (Giai đoạn 5)` (`E1`–`E7`, tương tự `V1`–`V6`), vẫn ghi rõ `Owner` từng thành viên (`TV1`–`TV4`) trên mỗi mục.
+  - Đầu ra của Giai đoạn 5 chuẩn hóa tại `kaggle/results/comparison/` (dữ liệu thô/biểu đồ) và `docs/phase2-comparison-report.md` (báo cáo so sánh tổng hợp).
+- **Planned / Changed Files:**
+  - `[MODIFY]` `docs/logs/changelog.md`
+  - `[MODIFY]` `docs/logs/workload-checklist.md`
+  - `[MODIFY]` `docs/phase2-improvements.md`
+  - `[MODIFY]` `AGENTS.md`
+- **Summary of Changes:**
+  - Cập nhật `docs/logs/workload-checklist.md`: giữ nguyên 36 mã việc gốc, chia Giai đoạn 4 thành `Bước 4A`–`4C`, bổ sung Giai đoạn 5 (`Bước 5A`–`5E`, `E1`–`E7`), cập nhật 2 bảng `Progress Summary` (`25 / 43`, `58%`) và thêm dòng `Thí nghiệm So sánh & Báo cáo (Giai đoạn 5)`.
+  - Đồng bộ `docs/phase2-improvements.md`: cập nhật Mục lục, Phần 7 & Mục `7.3` sang lộ trình 5 Tuần (5 Giai đoạn) kèm node `W5` trong sơ đồ Mermaid; bổ sung Mục `8.2. Ma trận Thí nghiệm So sánh Trước/Sau & Ablation (Giai đoạn 5 — E1–E7)` và đổi `8.2. Quản trị Rủi ro Kỹ thuật` thành `8.3`.
+  - Đồng bộ `AGENTS.md`: thêm `E1–E7` vào danh sách mã việc bắt buộc cập nhật ở Bước 4 (`Pre-Execution Log`).
+- **Verification:**
+  - Script PowerShell kiểm tra `docs/logs/workload-checklist.md` (bỏ khối ví dụ Markdown): `Checkboxes: 43 | Checked: 25 | Unchecked: 18 | Missing: 0 | Duplicates: 0 | Step4Headers: 3 | Step5Headers: 5 | TopoViolations: 0`.
+  - Kiểm tra đồng bộ `Select-String` (`E1–E7`, `kaggle/results/comparison/`, `docs/phase2-comparison-report.md`, `25 / 43`): khớp trên cả 3 file `workload-checklist.md`, `phase2-improvements.md`, `AGENTS.md`.
+  - `git status -u -s` & `git diff --stat`: chỉ thay đổi đúng 4 file tài liệu (`AGENTS.md`, `docs/logs/changelog.md`, `docs/logs/workload-checklist.md`, `docs/phase2-improvements.md`; `HELP.md` untracked có sẵn không bị đụng vào).
 
 ---
 

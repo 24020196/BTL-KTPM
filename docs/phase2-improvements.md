@@ -10,7 +10,7 @@
 - [Phần 4: Mục 4 — Đăng nhập không làm chậm cả web (Bulkhead, Rate Limiting & Load Shedding)](#phần-4-mục-4--đăng-nhập-không-làm-chậm-cả-web-bulkhead-rate-limiting--load-shedding)
 - [Phần 5: Mục 5 — Bảo vệ Server với Gatekeeper Pattern (Container Riêng)](#phần-5-mục-5--bảo-vệ-server-với-gatekeeper-pattern-container-riêng)
 - [Phần 6: Giao ước Kỹ thuật Dùng chung (Shared Contracts & Luật ArchUnit)](#phần-6-giao-ước-kỹ-thuật-dùng-chung-shared-contracts--luật-archunit)
-- [Phần 7: Kế hoạch Phân công Nhóm 4 Thành viên & Lộ trình 4 Tuần](#phần-7-kế-hoạch-phân-công-nhóm-4-thành-viên--lộ-trình-4-tuần)
+- [Phần 7: Kế hoạch Phân công Nhóm 4 Thành viên & Lộ trình 5 Tuần (5 Giai đoạn)](#phần-7-kế-hoạch-phân-công-nhóm-4-thành-viên--lộ-trình-5-tuần-5-giai-đoạn)
 - [Phần 8: Kế hoạch Kiểm chứng Trước/Sau trên Kaggle CPU (k6) & Quản trị Rủi ro](#phần-8-kế-hoạch-kiểm-chứng-trướcsau-trên-kaggle-cpu-k6--quản-trị-rủi-ro)
 
 ---
@@ -274,7 +274,7 @@ Toàn bộ 4 thành viên **bắt buộc chốt 6 hợp đồng sau ở Tuần 1
 
 ---
 
-## Phần 7: Kế hoạch Phân công Nhóm 4 Thành viên & Lộ trình 4 Tuần
+## Phần 7: Kế hoạch Phân công Nhóm 4 Thành viên & Lộ trình 5 Tuần (5 Giai đoạn)
 
 ### 7.1. Bảng Tổng quan Phân công (Tái cân bằng cho 4 Thành viên)
 
@@ -336,17 +336,18 @@ Toàn bộ 4 thành viên **bắt buộc chốt 6 hợp đồng sau ở Tuần 1
 
 ---
 
-### 7.3. Lộ trình 4 Tuần & Thứ tự Merge Git
+### 7.3. Lộ trình 5 Tuần (5 Giai đoạn) & Thứ tự Merge Git
 
 ```mermaid
 flowchart LR
     W1["Tuần 1: Chốt Shared Contracts, Docker + Redis, schema.sql + db/upgrades/"] --> W2["Tuần 2: Triển khai song song 4 Track (TV1-TV4)"]
     W2 --> W3["Tuần 3: Tích hợp Events, Gatekeeper + InternalAuth, Testcontainers"]
-    W3 --> W4["Tuần 4: Nhánh đối chiếu (TV1+TV2), Kịch bản k6 (TV3), Chạy Kaggle & ZAP (TV4)"]
+    W3 --> W4["Tuần 4 (Giai đoạn 4): Nhánh đối chiếu (TV1+TV2), Kaggle k6 & ZAP (TV4), Nghiệm thu V1-V6"]
+    W4 --> W5["Tuần 5 (Giai đoạn 5): Thí nghiệm So sánh Trước/Sau, Ablation & Báo cáo (E1-E7)"]
 ```
 
 - **Thứ tự merge lên `develop` tại Tuần 3:** `TV1` (`01_p2_*` + `schema.sql` + Events) → `TV2` (`02_p2_*` + Cache-Aside `AFTER_COMMIT`) → `TV3` (Bulkhead + RateLimit + `503` + k6 script) → `TV4` (Gatekeeper `gatekeeper.jar` + `compose.yaml` + Kaggle run).
-- **Quy tắc bắt buộc trên mọi PR (theo [`AGENTS.md`](../AGENTS.md)):** Pass `./mvnw test` (gồm `ArchitectureTest` và `DatabaseDesignTests`), cập nhật `docs/logs/changelog.md`, `docs/logs/codebase-log.md` và tick hoàn thành kèm bằng chứng trong `docs/logs/workload-checklist.md`.
+- **Quy tắc bắt buộc trên mọi PR (theo [`AGENTS.md`](../AGENTS.md)):** Pass `./mvnw test` (gồm `ArchitectureTest` và `DatabaseDesignTests`), chỉ cập nhật bộ log riêng của thành viên phụ trách tại **`docs/logs/tv{x}/{changelog,workload-checklist,codebase-log}.md`** (với mã `LOG-TV{x}-nnn`), **tuyệt đối không sửa 3 file log tổng tại `docs/logs/` hay thư mục `tv{y}` khác trên nhánh PR** để tránh xung đột merge trên GitHub.
 
 ---
 
@@ -363,7 +364,23 @@ flowchart LR
 | **Tách biệt quá tải xác thực** | Dùng chung pool không giới hạn | **`429` (quota) & `503 AUTH_BUSY` (overload) tách riêng; luồng thực đơn ổn định** |
 | **k6 Retry Workload (chuẩn Azure)** | Chưa có Retry Policy / Budget | **Tỷ lệ khuếch đại retry (`Retry amplification`) `<= 20%`, `0` đơn trùng sau timeout, không xảy ra Retry Storm** |
 
-### 8.2. Quản trị Rủi ro Kỹ thuật
+### 8.2. Ma trận Thí nghiệm So sánh Trước/Sau & Ablation (Giai đoạn 5 — `E1`–`E7`)
+
+Sau khi ký cổng nghiệm thu `V1`–`V6` của Giai đoạn 4, Giai đoạn 5 thực thi tuần tự 7 hạng mục đối chứng thực nghiệm (`Bước 5A` → `Bước 5F`, mỗi bước và mỗi hạng mục do đúng 1 thành viên phụ trách) nhằm chứng minh định lượng mức cải thiện của từng thành phần Phase 2 so với phiên bản Phase 1 (`ed8be73`). Toàn bộ dữ liệu thô và biểu đồ đối chiếu lưu tại `kaggle/results/comparison/`, báo cáo tổng hợp lưu tại `docs/phase2-comparison-report.md`.
+
+*(Ghi chú phân công đơn chủ sở hữu từ Giai đoạn 4–5: ở Giai đoạn 4, `T4.5` & `T4.6` do `TV2` phụ trách tại `Bước 4A` cùng `V2`; ở Giai đoạn 5, `E7` do `TV1` phụ trách tại `Bước 5F`.)*
+
+| Mã | Bước tuần tự | Owner | Cặp đối chiếu (A vs B) | Chỉ số định lượng cần thu thập |
+| :--- | :---: | :---: | :--- | :--- |
+| **`E1`** | `5A` | TV3 | Harness đối chứng **Phase 1 (`ed8be73`)** vs **Phase 2** (toggle `Cache`, `Bulkhead/LoadShedding`, `Gatekeeper`) | Báo cáo k6 tách riêng từng endpoint & nhóm status (`2xx` / `429` / `503`), snapshot Actuator (`auth.bcrypt.*`, `byteme.retry.*`, Hikari, Tomcat), Redis hits/misses, CPU/RAM |
+| **`E2`** | `5B` | TV1 | **Phase 1 (no-lock / no-idempotency)** vs **Phase 2 (`Pessimistic`, `Optimistic @Version`, `Atomic Conditional` & Azure Retry)** | Số lỗi toàn vẹn bản cũ (`overselling`, `double-restock`, `duplicate order` > 0) vs `0` lỗi ở Phase 2; bảng so sánh latency, conflict rate, `Retry amplification` |
+| **`E3`** | `5C` | TV2 | **Phase 2 Cache OFF** vs **Cache ON** vs **Redis Down (fail-fast fallback)** + ghép `EXPLAIN ANALYZE` (`docs/phase2-explain.md`) | RPS & P95/P99 đọc thực đơn, Redis hit ratio (`>= 80%`), tỷ lệ giảm SQL query, `0%` lỗi `5xx` khi tắt Redis |
+| **`E4`** | `5D` | TV3 | **Tắt Bulkhead/LoadShedding (hoặc Phase 1)** vs **Bật đầy đủ (`b=8`, `maxInFlight=16`, Rate Limit)** dưới flood `constant-arrival-rate` | P95/P99 của `GET /api/foods` & `POST /api/orders` khi bão auth, phân tách `2xx`/`429`/`503 AUTH_BUSY`, `auth.bcrypt.active <= 8`, `0` rò rỉ permit |
+| **`E5`** | `5E` | TV4 | **Apples-to-Apples Phase 1 (`ed8be73`)** vs **Phase 2** trên Kaggle CPU (`4 vCPU / 30 GB RAM`, đúng kịch bản k6 gốc `50→200→500 VUs`) | So sánh P50/P95/P99 theo từng endpoint (`2xx` riêng, `429`/`503` riêng) và RPS trung bình/đỉnh ở cả chế độ tắt & bật rate limit |
+| **`E6`** | `5E` | TV4 | **Direct Backend (Phase 1)** vs **Qua Gatekeeper (Phase 2)** + đối chiếu OWASP ZAP / BOLA (`docs/security-report.md`) | Latency overhead (ms) trên request hợp lệ, tỷ lệ chặn sớm tại biên (`401`, `413`, `429`, `403` bypass), bảng so sánh cảnh báo ZAP / BOLA trước & sau |
+| **`E7`** | `5F` | TV1 | Tổng hợp `E2`–`E6` | Xuất biểu đồ & dữ liệu vào `kaggle/results/comparison/` và hoàn thiện báo cáo so sánh tại `docs/phase2-comparison-report.md` |
+
+### 8.3. Quản trị Rủi ro Kỹ thuật
 
 | Rủi ro | Tác động | Biện pháp phòng ngừa & Fallback |
 | :--- | :--- | :--- |
