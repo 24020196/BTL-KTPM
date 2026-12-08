@@ -1,8 +1,12 @@
 # Codebase Log — Dự án ByteMe (`org.example`)
 
 > [← Quay lại README chính](../../README.md) | [Xem Nhật ký Thay đổi (`changelog.md`)](./changelog.md) | [Xem Workload Checklist (`workload-checklist.md`)](./workload-checklist.md)
+> **Codebase Delta riêng theo thành viên:** [TV1](./tv1/codebase-log.md) | [TV2](./tv2/codebase-log.md) | [TV3](./tv3/codebase-log.md) | [TV4](./tv4/codebase-log.md)
 
-Tài liệu này là bản đồ kiến trúc và danh mục chi tiết toàn bộ mã nguồn, cơ sở dữ liệu, cấu hình, bộ kiểm thử, script vận hành và báo cáo benchmark/bảo mật hiện tại của dự án **ByteMe** (`org.example`, baseline commit `be5eb8a`). Mọi AI Agent phải đọc tài liệu này trước khi phân tích, lập kế hoạch hoặc sửa đổi mã nguồn, và cập nhật đồng bộ sau khi hoàn tất thay đổi.
+> [!IMPORTANT]
+> **Bản đồ nền đóng băng trên nhánh cá nhân / PR từ sau `LOG-023`:** Để tránh xung đột merge GitHub, từng thành viên **KHÔNG** chỉnh sửa file tổng này trên nhánh feature/PR. Mọi thay đổi file/class/endpoint/schema/test mới của `TVx` ghi vào `docs/logs/tv{x}/codebase-log.md`. File tổng chỉ được tổng hợp lại khi chốt giai đoạn trên nhánh chính theo lệnh tường minh.
+
+Tài liệu này là bản đồ kiến trúc và danh mục chi tiết toàn bộ mã nguồn, cơ sở dữ liệu, cấu hình, bộ kiểm thử, script vận hành và báo cáo benchmark/bảo mật hiện tại của dự án **ByteMe** (`org.example`, baseline commit `be5eb8a`). Mọi AI Agent phải đọc tài liệu này (cùng phần delta tại `docs/logs/tv{x}/codebase-log.md`) trước khi phân tích, lập kế hoạch hoặc sửa đổi mã nguồn, và ghi đồng bộ delta vào thư mục riêng của mình sau khi hoàn tất thay đổi.
 
 ---
 
@@ -243,11 +247,11 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
   - `kaggle/script/byteme_kaggle_benchmark.ipynb`, `kaggle/script/k6-retry-workload.js` (module k6 chuẩn Azure Retry Pattern `T1.7`/`V5`, export helper cho `T3.6`), `kaggle/script/k6-mixed-load.js` (kịch bản mixed-load 6 scenarios tích hợp TV1 + báo cáo tách `2xx`/`409`/`429`/`503`/`5xx` & retry `T3.6`/`V1`/`V4`/`V5`), `kaggle/script/k6-report-template.md`, `kaggle/script/README.md`.
   - `kaggle/results/phase1-baseline/` (`README.md`, `k6-summary.txt`, `load_test_report.png`): Benchmark Phase 1 ngày 26/10/2026 trên Kaggle CPU (4 vCPU, 30 GB RAM, k6 50→200→500 VUs): **18.029 requests, 0% lỗi, ~99 RPS (đỉnh 162 RPS), P50 = 1,16s, P95 = 8,56s (không đạt ngưỡng < 500ms), P99 = 10,02s (không đạt ngưỡng < 1200ms)**.
 - **`zap/` (6 file) & `docs/security-report.md`:** 3 đợt kiểm thử `be-anonymous`, `be-authenticated`, `bola-ownership` (72 tổ hợp thao tác-vai trò, không ghi nhận sai lệch quyền BOLA).
-- **`docs/` (10 file):** `2026.md` (đề bài), `Project KTPM.md` (18 UC), `architecture-single-restaurant.md`, `database-design.md`, `design-pattern-research.md` (nghiên cứu Mục 2–5), `security-report.md`, `phase2-improvements.md`, `logs/codebase-log.md`, `logs/changelog.md`, `logs/workload-checklist.md`.
+- **`docs/` (22 file):** `2026.md` (đề bài), `Project KTPM.md` (18 UC), `architecture-single-restaurant.md`, `database-design.md`, `design-pattern-research.md` (nghiên cứu Mục 2–5), `security-report.md`, `phase2-improvements.md`, `logs/codebase-log.md`, `logs/changelog.md`, `logs/workload-checklist.md`, và 12 file log riêng theo thành viên `logs/tv1..4/{changelog,workload-checklist,codebase-log}.md`.
 
 ---
 
-## 11. Quick File Index (Chỉ mục đầy đủ 192 file dự án)
+## 11. Quick File Index (Chỉ mục đầy đủ 201 file dự án)
 
 ### 11.1. Cấu hình gốc & Build/Deploy (6 file)
 
@@ -356,7 +360,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | 121l | `gatekeeper/src/main/java/org/example/gatekeeper/filter/EdgeJwtVerificationFilter.java` | 121m | `gatekeeper/src/main/java/org/example/gatekeeper/filter/TrustedForwardingFilter.java` |
 | 121n | `gatekeeper/src/test/java/org/example/gatekeeper/GatekeeperE2eTest.java` | 121o | `gatekeeper/src/test/java/org/example/gatekeeper/GatekeeperRedisRateLimitIntegrationTest.java` |
 
-### 11.5. Tooling, Benchmark, Security Scans & Docs (`scripts/`, `kaggle/`, `zap/`, `docs/` — 28 file)
+### 11.5. Tooling, Benchmark, Security Scans & Docs (`scripts/`, `kaggle/`, `zap/`, `docs/` — 38 file)
 
 | STT | Đường dẫn | STT | Đường dẫn |
 | :--- | :--- | :--- | :--- |
@@ -373,4 +377,9 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | 132 | `zap/be-anonymous/RUN.json` | 144 | `docs/phase2-improvements.md` |
 | 133 | `docs/security-report.md` | 145 | `docs/Project KTPM.md` |
 | 146 | `docs/logs/workload-checklist.md` | 147 | `kaggle/script/k6-retry-workload.js` |
-| 148 | `kaggle/script/k6-mixed-load.js` | 149 | `kaggle/script/k6-report-template.md` |
+| 148 | `docs/logs/tv1/changelog.md` | 154 | `docs/logs/tv3/changelog.md` |
+| 149 | `docs/logs/tv1/workload-checklist.md` | 155 | `docs/logs/tv3/workload-checklist.md` |
+| 150 | `docs/logs/tv1/codebase-log.md` | 156 | `docs/logs/tv3/codebase-log.md` |
+| 151 | `docs/logs/tv2/changelog.md` | 157 | `docs/logs/tv4/changelog.md` |
+| 152 | `docs/logs/tv2/workload-checklist.md` | 158 | `docs/logs/tv4/workload-checklist.md` |
+| 153 | `docs/logs/tv2/codebase-log.md` | 159 | `docs/logs/tv4/codebase-log.md` |

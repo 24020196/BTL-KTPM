@@ -6,37 +6,51 @@
 
 ## 2. Quy trình 5 bước bắt buộc (Mandatory Workflow)
 
-Mọi tác vụ có chỉnh sửa/thực thi **PHẢI** đi qua đúng 5 bước theo thứ tự sau:
+Mọi tác vụ có chỉnh sửa/thực thi **PHẢI** đi qua đúng 5 bước theo thứ tự sau và tuân thủ **Quy tắc Phân vùng Log theo Thành viên** để triệt tiêu xung đột khi merge qua GitHub:
+
+### Quy tắc Phân vùng Log theo Thành viên (Chống Xung đột Merge GitHub — Bắt buộc)
+- **Thư mục log riêng của từng thành viên (`TV1`–`TV4`):** Mỗi thành viên `TVx` (`x ∈ {1, 2, 3, 4}`) sở hữu duy nhất một thư mục `docs/logs/tv{x}/` gồm 3 file riêng:
+  - `docs/logs/tv{x}/changelog.md` — dùng dải mã **`LOG-TV{x}-001`**, `LOG-TV{x}-002`, ... (không bao giờ trùng ID giữa các nhánh).
+  - `docs/logs/tv{x}/workload-checklist.md` — theo dõi riêng các mã việc có `Owner: TV{x}`.
+  - `docs/logs/tv{x}/codebase-log.md` — ghi phần bổ sung/thay đổi (**delta**) về file, class, endpoint, schema, cấu hình và test do `TVx` thực hiện sau mốc nền tổng.
+- **Quy tắc nhận diện `TVx`:**
+  1. Tự động suy ra từ tên nhánh git hiện tại (`tv1`..`tv4`, ví dụ `feat/tv2-menu-cache-cqrs`) hoặc từ `Owner` của mã việc đang làm (`T1.*`/`T1.6`/`V3`/`V5`/`E2`/`E7` → `TV1`; `T2.*`/`T4.5`/`T4.6`/`V2`/`E3` → `TV2`; `T3.*`/`V1`/`V4`/`E1`/`E4` → `TV3`; `T4.1–T4.4`/`V6`/`E5`/`E6` → `TV4`).
+  2. Nếu không xác định được chắc chắn duy nhất một thành viên (ví dụ đang đứng trên nhánh tên cá nhân hoặc tác vụ không gắn mã việc) → **BẮT BUỘC hỏi xác nhận `TV1`–`TV4` ngay ở Bước 2 (`Grill-Me`) trước khi ghi bất kỳ file log nào**.
+- **Cấm ghi ngoài vùng (Anti-Conflict Guardrail):**
+  - Trên mọi nhánh feature/PR cá nhân, AI Agent **CHỈ được phép chỉnh sửa các file trong `docs/logs/tv{x}/`**.
+  - **TUYỆT ĐỐI CẤM** chỉnh sửa `docs/logs/tv{y}/` của thành viên khác (`y ≠ x`).
+  - **TUYỆT ĐỐI CẤM** chỉnh sửa 3 file log tổng đã đóng băng (`docs/logs/changelog.md`, `docs/logs/workload-checklist.md`, `docs/logs/codebase-log.md`) trên nhánh feature/PR. Việc tổng hợp ngược từ `docs/logs/tv1..4/` về 3 file tổng chỉ thực hiện khi chốt giai đoạn/milestone trên nhánh chính theo yêu cầu tường minh của người dùng.
 
 ### Bước 1: Đọc Log hiện trạng (`Read Log`)
-- Đọc `docs/logs/codebase-log.md` để nắm kiến trúc, file, class, endpoint, schema và cơ chế concurrency hiện có.
-- Đọc các entry gần nhất trong `docs/logs/changelog.md` để nắm bối cảnh thay đổi mới nhất và kiểm tra xem có tác vụ nào đang `IN_PROGRESS` hay không.
-- Đọc `docs/logs/workload-checklist.md` để nắm tiến độ các hạng mục (`TODO`/`IN_PROGRESS`/`DONE`/`BLOCKED`), xác định mã việc liên quan và tránh làm trùng lặp.
+- Đọc `docs/logs/codebase-log.md` (bản đồ nền) kết hợp `docs/logs/tv{x}/codebase-log.md` (và quét nhanh `docs/logs/tv*/codebase-log.md` ở chế độ chỉ đọc để nắm thay đổi mới nhất của các thành viên khác).
+- Đọc các entry gần nhất trong `docs/logs/tv{x}/changelog.md` (và `docs/logs/changelog.md` nếu cần bối cảnh nền) để kiểm tra xem có tác vụ nào đang `IN_PROGRESS` hay không.
+- Đọc `docs/logs/tv{x}/workload-checklist.md` (và `docs/logs/workload-checklist.md` để đối chiếu `Depends on` liên thành viên) nhằm nắm tiến độ (`TODO`/`IN_PROGRESS`/`DONE`/`BLOCKED`), xác định mã việc liên quan và tránh làm trùng lặp.
 
 ### Bước 2: Phản biện & Làm rõ yêu cầu (`Grill-Me`)
-- Tuyệt đối **không đoán mò** rồi sửa code ngay khi yêu cầu còn điểm mơ hồ.
+- Tuyệt đối **không đoán mò** rồi sửa code ngay khi yêu cầu còn điểm mơ hồ hoặc chưa xác định chắc chắn thành viên `TV1`–`TV4`.
+- Nếu chưa nhận diện chắc chắn `TVx` từ nhánh git / mã việc, đặt câu hỏi xác nhận `TV1`–`TV4` ngay tại bước này trước khi đi tiếp.
 - Đặt câu hỏi ngắn gọn, trúng trọng tâm (có phương án lựa chọn kèm khuyến nghị `(Recommended)`) để chốt:
   - Phạm vi (làm gì / không làm gì)
   - Thiết kế kỹ thuật & edge cases
   - Tiêu chí kiểm thử & nghiệm thu (Definition of Done)
-- Nếu yêu cầu đã hoàn toàn rõ ràng và không còn quyết định mở, có thể tóm tắt ngắn gọn các giả định và chuyển sang Bước 3.
+- Nếu yêu cầu đã hoàn toàn rõ ràng (kể cả định danh `TVx`) và không còn quyết định mở, có thể tóm tắt ngắn gọn các giả định và chuyển sang Bước 3.
 
 ### Bước 3: Lập Kế hoạch & Chờ phê duyệt (`Plan & Approval`)
-- Tạo kế hoạch triển khai chi tiết (mục tiêu, quyết định thiết kế, danh sách file tạo/sửa/xóa, lệnh kiểm thử, rủi ro & rollback plan).
+- Tạo kế hoạch triển khai chi tiết (mục tiêu, quyết định thiết kế, danh sách file tạo/sửa/xóa chỉ rõ thư mục log `docs/logs/tv{x}/`, lệnh kiểm thử, rủi ro & rollback plan).
 - Trình bày kế hoạch (ưu tiên Plan Artifact với `RequestFeedback: true`) và **chỉ bắt đầu thực thi sau khi người dùng xác nhận đồng ý**.
 
 ### Bước 4: Ghi Log trước khi thực thi (`Pre-Execution Log`)
 - Ngay sau khi kế hoạch được duyệt và **TRƯỚC KHI** chỉnh sửa mã nguồn hoặc chạy lệnh thay đổi:
-  - Thêm một entry mới vào đầu mục lịch sử trong `docs/logs/changelog.md` với trạng thái `IN_PROGRESS`, ghi rõ ID (`LOG-xxx`), thời gian, tóm tắt yêu cầu, quyết định thiết kế và danh sách file dự kiến thay đổi.
-  - Nếu tác vụ thuộc một hoặc nhiều mã việc trong `docs/logs/workload-checklist.md` (`C1–C5`, `T1.1–T4.6`, `V1–V6`), cập nhật trạng thái các mục đó sang `IN_PROGRESS` kèm `LOG-xxx` và ngày hiện tại.
+  - Thêm một entry mới vào đầu mục lịch sử trong **`docs/logs/tv{x}/changelog.md`** với trạng thái `IN_PROGRESS`, ghi rõ ID **`LOG-TV{x}-nnn`**, thời gian, tóm tắt yêu cầu, quyết định thiết kế và danh sách file dự kiến thay đổi.
+  - Nếu tác vụ thuộc một hoặc nhiều mã việc trong **`docs/logs/tv{x}/workload-checklist.md`** (`C1–C5`, `T1.1–T4.6`, `V1–V6`, `E1–E7` thuộc `TVx`), cập nhật trạng thái các mục đó sang `IN_PROGRESS` kèm `LOG-TV{x}-nnn` và ngày hiện tại. (**Không** sửa file tổng hay file của `TVy` khác.)
 
 ### Bước 5: Thực thi, Kiểm chứng & Cập nhật Log cuối (`Execute, Verify & Post-Execution Log`)
 - Thực hiện đúng theo kế hoạch đã duyệt.
 - Chạy kiểm thử / xác minh phù hợp (ví dụ `./mvnw test` khi thay đổi mã Java/config).
-- Sau khi verify thành công:
-  1. Cập nhật entry tương ứng trong `docs/logs/changelog.md` từ `IN_PROGRESS` sang `DONE` (hoặc `ROLLED_BACK` nếu phải hoàn tác), ghi rõ các file thực tế đã sửa và kết quả kiểm thử.
-  2. Cập nhật `docs/logs/codebase-log.md` đồng bộ cho mọi file, class, method, endpoint, migration, test hoặc cấu hình được thêm, sửa hoặc xóa.
-  3. Cập nhật `docs/logs/workload-checklist.md` cho mọi mã việc đã hoàn thành (hoặc bị chặn/hoàn tác): tick `- [x]`, đổi trạng thái sang `DONE` (hoặc `BLOCKED` / hoàn tác về `TODO` nếu `ROLLED_BACK`), điền `LOG-xxx`, ngày hoàn thành (`YYYY-MM-DD`), ghi rõ bằng chứng kiểm chứng (`Evidence`: tên test pass, kết quả lệnh verify, `EXPLAIN ANALYZE` hoặc số liệu k6) và cập nhật bảng tổng quan tiến độ (`Progress Summary`). **Tuyệt đối không tick `[x]` / `DONE` khi chưa chạy kiểm chứng thực tế.**
+- Sau khi verify thành công (chỉ ghi trong `docs/logs/tv{x}/`):
+  1. Cập nhật entry tương ứng trong **`docs/logs/tv{x}/changelog.md`** từ `IN_PROGRESS` sang `DONE` (hoặc `ROLLED_BACK` nếu phải hoàn tác), ghi rõ các file thực tế đã sửa và kết quả kiểm thử.
+  2. Cập nhật **`docs/logs/tv{x}/codebase-log.md`** (delta) đồng bộ cho mọi file, class, method, endpoint, migration, test hoặc cấu hình được thêm, sửa hoặc xóa.
+  3. Cập nhật **`docs/logs/tv{x}/workload-checklist.md`** cho mọi mã việc của `TVx` đã hoàn thành (hoặc bị chặn/hoàn tác): tick `- [x]`, đổi trạng thái sang `DONE` (hoặc `BLOCKED` / hoàn tác về `TODO` nếu `ROLLED_BACK`), điền `LOG-TV{x}-nnn`, ngày hoàn thành (`YYYY-MM-DD`), ghi rõ bằng chứng kiểm chứng (`Evidence`: tên test pass, kết quả lệnh verify, `EXPLAIN ANALYZE` hoặc số liệu k6) và cập nhật bảng tổng quan tiến độ cá nhân (`Progress Summary`). **Tuyệt đối không tick `[x]` / `DONE` khi chưa chạy kiểm chứng thực tế.**
 
 ## 3. Quy tắc Kỹ thuật & Bảo mật đặc thù dự án ByteMe (`org.example`)
 - **Bảo mật bí mật & Khóa RSA**: Tuyệt đối không đọc, in ra hoặc ghi nội dung `.env`, `.local/private.pem`, `.local/public.pem`, `.local/docker-keys/` vào tài liệu/log. Chỉ tham chiếu tên biến/đường dẫn từ `.env.example`, `compose.yaml`, `application.yml` và `scripts/`.

@@ -1,8 +1,12 @@
 # Workload Checklist — Dự án ByteMe Phase 2 (`org.example`)
 
 > [← Quay lại README chính](../../README.md) | [Xem Bản đồ Mã nguồn (`codebase-log.md`)](./codebase-log.md) | [Xem Nhật ký Thay đổi (`changelog.md`)](./changelog.md) | [Kế hoạch Phase 2 (`phase2-improvements.md`)](../phase2-improvements.md)
+> **Checklist riêng theo thành viên:** [TV1](./tv1/workload-checklist.md) | [TV2](./tv2/workload-checklist.md) | [TV3](./tv3/workload-checklist.md) | [TV4](./tv4/workload-checklist.md)
 
-Tài liệu này theo dõi tiến độ triển khai và nghiệm thu toàn bộ **36 hạng mục Phase 2** của dự án **ByteMe (`org.example`)** được sắp xếp theo **lịch trình tuần tự 4 Giai đoạn / 4 Tuần** (thứ tự phụ thuộc từ trên xuống dưới), đồng bộ với Mục `7.3` của [docs/phase2-improvements.md](../phase2-improvements.md).
+> [!IMPORTANT]
+> **Đóng băng trên nhánh cá nhân / PR từ sau `LOG-023`:** Để tránh xung đột merge GitHub, từng thành viên **KHÔNG** chỉnh sửa file tổng này trên nhánh feature/PR. Hãy cập nhật tiến độ và `Evidence` tại `docs/logs/tv{x}/workload-checklist.md` của riêng mình. File tổng chỉ được tổng hợp lại khi chốt giai đoạn trên nhánh chính theo lệnh tường minh.
+
+Tài liệu này theo dõi tiến độ triển khai và nghiệm thu toàn bộ **43 hạng mục Phase 2** (36 hạng mục triển khai/nghiệm thu Giai đoạn 1–4 + 7 hạng mục Thí nghiệm So sánh Trước/Sau & Ablation Giai đoạn 5) của dự án **ByteMe (`org.example`)** được sắp xếp theo **lịch trình tuần tự 5 Giai đoạn / 5 Tuần** (thứ tự phụ thuộc từ trên xuống dưới), đồng bộ với Mục `7.3` & `8.2` của [docs/phase2-improvements.md](../phase2-improvements.md).
 
 ---
 
@@ -11,7 +15,7 @@ Tài liệu này theo dõi tiến độ triển khai và nghiệm thu toàn bộ
 Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cập nhật checklist gắn với quy trình 5 bước trong [`AGENTS.md`](../../AGENTS.md):
 
 1. **Bước 1 (`Read Log`):** Đọc file này cùng `codebase-log.md` và `changelog.md` trước khi lập kế hoạch để nắm trạng thái hiện tại, kiểm tra các mục tiên quyết trong `Depends on`, tránh xung đột hoặc làm trùng đầu việc.
-2. **Bước 4 (`Pre-Execution Log`):** Nếu tác vụ gắn với một hoặc nhiều mã việc trong checklist (`C1`–`C5`, `T1.1`–`T4.6`, `V1`–`V6`), cập nhật trạng thái các mục đó sang `IN_PROGRESS`, điền `LOG-xxx` và ngày `YYYY-MM-DD` trước khi sửa code/chạy lệnh.
+2. **Bước 4 (`Pre-Execution Log`):** Nếu tác vụ gắn với một hoặc nhiều mã việc trong checklist (`C1`–`C5`, `T1.1`–`T4.6`, `V1`–`V6`, `E1`–`E7`), cập nhật trạng thái các mục đó sang `IN_PROGRESS`, điền `LOG-xxx` và ngày `YYYY-MM-DD` trước khi sửa code/chạy lệnh.
 3. **Bước 5 (`Execute, Verify & Post-Execution Log`):** **Chỉ tick `- [x]` và đổi `Status` sang `DONE` sau khi đã chạy kiểm chứng thực tế thành công**, đồng thời:
    - Điền mã `LOG-xxx` và ngày hoàn thành (`YYYY-MM-DD`).
    - Ghi rõ bằng chứng kiểm chứng ở dòng con `- **Evidence:**` (ví dụ: tên test class pass, kết quả `./mvnw test`, output `EXPLAIN ANALYZE`, số liệu k6/metric).
@@ -36,9 +40,10 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
 | :--- | :--- | :---: | :---: |
 | **Giai đoạn 1 — Tuần 1: Shared Contracts & Hạ tầng** | `C1`–`C5`, `T2.1`, `T4.1` | `7 / 7` | `100%` |
 | **Giai đoạn 2 — Tuần 2: Triển khai Lõi (`TV1 → TV2 → TV3 → TV4`)** | `T1.1`–`T1.4`, `T2.2`–`T2.5`, `T3.1`–`T3.5`, `T4.2`–`T4.3` | `15 / 15` | `100%` |
-| **Giai đoạn 3 — Tuần 3: Tích hợp, Retry & Kiểm thử (`TV1 → TV2 → TV3 → TV4`)** | `T1.5`, `T1.7`, `T2.6`, `T3.6`, `T4.4` | `5 / 5` | `100%` |
-| **Giai đoạn 4 — Tuần 4: Đối chiếu, Kaggle k6, ZAP & KPI** | `T1.6`, `T4.5`, `T4.6`, `V1`–`V6` | `0 / 9` | `0%` |
-| **Tổng cộng toàn Phase 2** | **36 hạng mục** | **`27 / 36`** | **`75%`** |
+| **Giai đoạn 3 — Tuần 3: Tích hợp, Retry & Kiểm thử (`TV1 → TV2 → TV3 → TV4`)** | `T1.5`, `T1.7`, `T2.6`, `T3.6`, `T4.4` | `3 / 5` | `60%` |
+| **Giai đoạn 4 — Tuần 4: Đối chiếu Nội bộ, Kaggle k6, ZAP & KPI (`TV2 → TV1 → TV3 → TV4`)** | `T1.6`, `T4.5`, `T4.6`, `V1`–`V6` | `0 / 9` | `0%` |
+| **Giai đoạn 5 — Tuần 5: Thí nghiệm So sánh Trước/Sau, Ablation & Báo cáo (`TV3 → TV1 → TV2 → TV3 → TV4 → TV1`)** | `E1`–`E7` | `0 / 7` | `0%` |
+| **Tổng cộng toàn Phase 2** | **43 hạng mục** | **`25 / 43`** | **`58%`** |
 
 ### Theo Nhóm / Thành viên
 
@@ -50,6 +55,9 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
 | **Track TV3 — Mục 4 & k6 Mixed-Load** | `T3.1`–`T3.6` | `6 / 6` | `100%` |
 | **Track TV4 — Mục 5, Kaggle & ZAP** | `T4.1`–`T4.6` | `4 / 6` | `67%` |
 | **Nghiệm thu & KPI Phase 2** | `V1`–`V6` | `0 / 6` | `0%` |
+| **Thí nghiệm So sánh & Báo cáo (Giai đoạn 5)** | `E1`–`E7` | `0 / 7` | `0%` |
+
+> *Ghi chú: Bảng trên nhóm theo dải mã Track gốc; từ Giai đoạn 4–5, mỗi bước và mỗi mục chỉ do đúng 1 thành viên phụ trách (`T4.5`, `T4.6` chuyển `Owner` sang `TV2`; `V1`–`V6`, `E1`–`E7` giao đơn chủ sở hữu theo từng bước).*
 
 ---
 
@@ -143,25 +151,64 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
 
 ---
 
-## Giai đoạn 4 — Tuần 4: Đối chiếu Benchmark, Kaggle k6, ZAP & Nghiệm thu KPI (9 mục)
+## Giai đoạn 4 — Tuần 4: Đối chiếu Nội bộ, Kaggle k6, ZAP & Nghiệm thu KPI (9 mục)
 
-> **Cổng hoàn tất Phase 2:** Chạy thí nghiệm đối chiếu, thực thi k6 trên Kaggle CPU 4 vCPU / 30 GB RAM, chạy lại OWASP ZAP / BOLA và ký nghiệm thu đủ 6 tiêu chí `V1`–`V6`.
+> **Cổng chuyển pha (Gate 4 → 5):** Thực hiện tuần tự theo từng thành viên `4A (TV2)` → `4B (TV1)` → `4C (TV3)` → `4D (TV4)` để hoàn tất chạy Kaggle k6, đối chiếu khóa nội bộ, ZAP/BOLA và ký đủ 6 KPI `V1`–`V6` trước khi mở Giai đoạn 5.
 
-- [ ] **`T1.6`** *(Owner: TV1 & TV2 | Depends on: `T1.5`, `T2.6` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Ở Tuần 4, TV1 phối hợp cùng TV2 dựng cấu hình và chạy nhánh thí nghiệm đối chiếu **Optimistic Locking (`@Version`) & Atomic Conditional Update** trên cùng bộ test tranh chấp.
+### Bước 4A — Track TV2: Đóng gói Hạ tầng Kaggle, Chạy k6, ZAP/BOLA & Nghiệm thu Cache/Index
+- [ ] **`T4.5`** *(Owner: TV2 | Depends on: `T1.5`, `T2.6`, `T3.6`, `T4.4` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Cập nhật `kaggle/script/byteme_kaggle_benchmark.ipynb` để cài `redis-server`, đóng gói `kaggle/dataset/` gồm 4 file (`application.jar`, `gatekeeper.jar`, `schema.sql`, `seed.sql`) và khởi chạy song song `gatekeeper.jar` (`:8080`) + `application.jar` (`:8081`).
   - **Evidence:** —
-- [ ] **`T4.5`** *(Owner: TV4 | Depends on: `T1.5`, `T2.6`, `T3.6`, `T4.4` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Cập nhật `kaggle/script/byteme_kaggle_benchmark.ipynb` để cài `redis-server`, đóng gói `kaggle/dataset/` gồm 4 file (`application.jar`, `gatekeeper.jar`, `schema.sql`, `seed.sql`) và khởi chạy song song `gatekeeper.jar` (`:8080`) + `application.jar` (`:8081`).
+- [ ] **`T4.6`** *(Owner: TV2 | Depends on: `T4.5`, `T3.6`, `T1.7` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Chạy thực thi bộ kịch bản k6 (gồm **Retry Workload**) trên Kaggle CPU (4 vCPU / 30 GB RAM), xuất biểu đồ/kết quả `kaggle/results/phase2/` đối chiếu baseline Phase 1 (`P95 8,56 s`, `P99 10,02 s`), và chạy lại kiểm tra OWASP ZAP / BOLA cập nhật `docs/security-report.md`.
   - **Evidence:** —
-- [ ] **`T4.6`** *(Owner: TV4 | Depends on: `T4.5`, `T3.6`, `T1.7` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Chạy thực thi bộ kịch bản k6 (gồm **Retry Workload**) trên Kaggle CPU (4 vCPU / 30 GB RAM), xuất biểu đồ/kết quả `kaggle/results/phase2/` đối chiếu baseline Phase 1 (`P95 8,56 s`, `P99 10,02 s`), và chạy lại kiểm tra OWASP ZAP / BOLA cập nhật `docs/security-report.md`.
+- [ ] **`V2`** *(Owner: TV2 | Depends on: `T2.5`, `T4.6` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Throughput trung bình tăng rõ rệt trên luồng đọc thực đơn (so với baseline `~99 RPS`), Cache-Aside hit ratio `>= 80%`, `EXPLAIN ANALYZE` chứng minh sử dụng đúng composite index.
   - **Evidence:** —
-- [ ] **`V1`** *(Owner: TV4 & TV3 | Depends on: `T4.6` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Độ trễ k6 trên Kaggle CPU (4 vCPU, 30 GB RAM, 50→200→500 VUs) đạt **`P95 < 500 ms`** và **`P99 < 1.200 ms`** trên tập request hợp lệ (so với baseline Phase 1: `P95 = 8,56 s`, `P99 = 10,02 s`).
-  - **Evidence:** —
-- [ ] **`V2`** *(Owner: TV2 & TV4 | Depends on: `T2.5`, `T4.6` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Throughput trung bình tăng rõ rệt trên luồng đọc thực đơn (so với baseline `~99 RPS`), Cache-Aside hit ratio `>= 80%`, `EXPLAIN ANALYZE` chứng minh sử dụng đúng composite index.
+
+### Bước 4B — Track TV1: Đối chiếu Cơ chế Khóa Nội bộ & Nghiệm thu Đặt hàng / Retry
+- [ ] **`T1.6`** *(Owner: TV1 | Depends on: `T1.5`, `T2.6` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Ở Tuần 4, TV1 dựng cấu hình (trên nền baseline từ `T2.6`) và chạy nhánh thí nghiệm đối chiếu **Optimistic Locking (`@Version`) & Atomic Conditional Update** trên cùng bộ test tranh chấp.
   - **Evidence:** —
 - [ ] **`V3`** *(Owner: TV1 | Depends on: `T1.5` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Tính đúng đắn đặt hàng đồng thời — pass **`10 / 10` kịch bản** trên Testcontainers MySQL 8.4 với **`0` overselling, `0` lost update, `0` double-restock, `0` duplicate checkout**.
   - **Evidence:** —
+- [ ] **`V5`** *(Owner: TV1 | Depends on: `T1.7`, `T4.6` | Status: `TODO` | LOG: `—` | Updated: `—`)*: k6 Retry Workload chuẩn Azure — **`Retry amplification <= 20%`**, `0` đơn trùng sau timeout, không xảy ra Nested Retries hay Retry Storm.
+  - **Evidence:** —
+
+### Bước 4C — Track TV3: Nghiệm thu KPI Độ trễ k6 & Cô lập Quá tải Xác thực
+- [ ] **`V1`** *(Owner: TV3 | Depends on: `T4.6` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Độ trễ k6 trên Kaggle CPU (4 vCPU, 30 GB RAM, 50→200→500 VUs) đạt **`P95 < 500 ms`** và **`P99 < 1.200 ms`** trên tập request hợp lệ (so với baseline Phase 1: `P95 = 8,56 s`, `P99 = 10,02 s`).
+  - **Evidence:** —
 - [ ] **`V4`** *(Owner: TV3 | Depends on: `T3.6`, `T4.6` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Tách biệt quá tải xác thực — báo cáo tách rõ `2xx` / `429` (quota) / `503 AUTH_BUSY` (overload), `0` rò rỉ permit `Semaphore`, luồng đọc thực đơn `GET /api/foods` giữ latency ổn định khi flood auth.
   - **Evidence:** —
-- [ ] **`V5`** *(Owner: TV1 & TV3 | Depends on: `T1.7`, `T4.6` | Status: `TODO` | LOG: `—` | Updated: `—`)*: k6 Retry Workload chuẩn Azure — **`Retry amplification <= 20%`**, `0` đơn trùng sau timeout, không xảy ra Nested Retries hay Retry Storm.
+
+### Bước 4D — Track TV4: Ký Cổng Kiểm chứng Cuối Phase 2
+- [ ] **`V6`** *(Owner: TV4 | Depends on: `V1`, `V2`, `V3`, `V4`, `V5` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Cổng kiểm chứng cuối trước merge/nộp — full `./mvnw test` (`ArchitectureTest` + `DatabaseDesignTests` + toàn bộ integration tests) pass, `docker compose up` chạy đủ 4 container cô lập `internal-net`, và chạy lại OWASP ZAP / BOLA không phát sinh lỗ hổng mới.
   - **Evidence:** —
-- [ ] **`V6`** *(Owner: All / TV4 | Depends on: `V1`, `V2`, `V3`, `V4`, `V5` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Cổng kiểm chứng cuối trước merge/nộp — full `./mvnw test` (`ArchitectureTest` + `DatabaseDesignTests` + toàn bộ integration tests) pass, `docker compose up` chạy đủ 4 container cô lập `internal-net`, và chạy lại OWASP ZAP / BOLA không phát sinh lỗ hổng mới.
+
+---
+
+## Giai đoạn 5 — Tuần 5: Thí nghiệm So sánh Trước/Sau, Ablation & Báo cáo Thực nghiệm (7 mục)
+
+> **Cổng hoàn tất Báo cáo Thực nghiệm Phase 2:** Thực thi tuần tự theo từng thành viên `5A (TV3)` → `5B (TV1)` → `5C (TV2)` → `5D (TV3)` → `5E (TV4)` → `5F (TV1)` để hoàn thiện toàn bộ dữ liệu đối chiếu tại `kaggle/results/comparison/` và báo cáo tổng hợp `docs/phase2-comparison-report.md`.
+
+### Bước 5A — Track TV3: Hạ tầng Đối chứng Phase 1 vs Phase 2 & Telemetry
+- [ ] **`E1`** *(Owner: TV3 | Depends on: `V6` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Dựng harness/notebook đối chứng trên Kaggle & local chạy cùng cấu hình phần cứng cho cả **Phase 1 (`ed8be73`)** và **Phase 2** (hỗ trợ cờ bật/tắt `Cache-Aside`, `Bulkhead/LoadShedding`, `Gatekeeper`), tự động xuất báo cáo k6 **tách riêng từng endpoint & nhóm status (`2xx` / `429` / `503`)** và lưu snapshot telemetry nội bộ (`Actuator` `auth.bcrypt.*`, `byteme.retry.*`, Hikari, Tomcat, Redis `keyspace_hits`/`misses`, CPU/RAM).
+  - **Evidence:** —
+
+### Bước 5B — Track TV1: Đối chứng Đặt hàng Đồng thời & Retry Trước/Sau
+- [ ] **`E2`** *(Owner: TV1 | Depends on: `T1.6`, `V3`, `V5` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Chạy thực nghiệm đối chứng **Before (Phase 1 no-lock / no-idempotency)** vs **After (Phase 2 Pessimistic, Optimistic `@Version`, Atomic Conditional Update & Azure Retry)** trên cùng bộ kịch bản tranh chấp `CyclicBarrier` (2 mức tranh chấp cao/thấp) và kịch bản retry sau timeout; định lượng số lỗi toàn vẹn bản cũ (`overselling`, `double-restock`, `duplicate order` > 0) so với `0` lỗi ở Phase 2, kèm bảng so sánh latency/conflict/retry amplification.
+  - **Evidence:** —
+
+### Bước 5C — Track TV2: Ablation Đường đọc Thực đơn & Fallback Redis
+- [ ] **`E3`** *(Owner: TV2 | Depends on: `E1`, `V2` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Chạy thí nghiệm **Ablation Cache-Aside & Fallback** đối chiếu **Phase 2 Cache OFF** vs **Cache ON** vs **Redis Down (fail-fast fallback)** trên workload đọc thực đơn nặng xen kẽ ghi giá/kho; đo RPS, P95/P99 đọc thực đơn, Redis hit ratio (`>= 80%`), tỷ lệ giảm SQL query, `0%` lỗi `5xx` khi Redis tắt và ghép cùng `EXPLAIN ANALYZE` (`docs/phase2-explain.md`).
+  - **Evidence:** —
+
+### Bước 5D — Track TV3: Ablation Cô lập Quá tải Xác thực (Bulkhead & Load Shedding)
+- [ ] **`E4`** *(Owner: TV3 | Depends on: `E1`, `V4` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Chạy thí nghiệm **Ablation Auth Bulkhead & Load Shedding** dùng `constant-arrival-rate` (bão `/api/auth/token` + `/api/auth/register` song song `GET /api/foods` + `POST /api/orders`), đối chiếu **tắt Bulkhead/LoadShedding (hoặc Phase 1)** vs **bật đầy đủ (`b=8`, `maxInFlight=16`, Rate Limit)**; chứng minh `GET /api/foods` giữ latency ổn định dưới SLO cùng số liệu `2xx`/`429`/`503 AUTH_BUSY`, `auth.bcrypt.active <= 8`, `0` rò rỉ permit.
+  - **Evidence:** —
+
+### Bước 5E — Track TV4: Đối chứng Apples-to-Apples k6 & Gatekeeper Overhead
+- [ ] **`E5`** *(Owner: TV4 | Depends on: `E1`, `V1` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Chạy thí nghiệm **Apples-to-Apples Phase 1 (`ed8be73`) vs Phase 2** trên Kaggle CPU (`4 vCPU / 30 GB RAM`) sử dụng **đúng kịch bản k6 gốc của Phase 1** (`50→200→500 VUs`, 4 endpoints) ở 2 chế độ (tắt rate limit so sức chịu tải thuần, và bật bảo vệ đầy đủ), xuất biểu đồ & bảng so sánh P50/P95/P99 theo từng endpoint (`2xx` riêng, `429`/`503` riêng) và RPS.
+  - **Evidence:** —
+- [ ] **`E6`** *(Owner: TV4 | Depends on: `E1`, `V6` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Chạy thí nghiệm **Gatekeeper Overhead & Edge Blocking** đối chiếu **Direct Backend (Phase 1)** vs **Qua Gatekeeper (Phase 2)**: đo latency overhead (ms) trên request hợp lệ, tỷ lệ chặn sớm lưu lượng độc hại tại biên (`401` token rác, `413` body > 1 MB, `429` edge spam, `403` bypass), và lập bảng đối chiếu cảnh báo OWASP ZAP / BOLA trước & sau (`docs/security-report.md`).
+  - **Evidence:** —
+
+### Bước 5F — Track TV1: Tổng hợp Báo cáo So sánh Trước–Sau & Biểu đồ Nghiệm thu
+- [ ] **`E7`** *(Owner: TV1 | Depends on: `E2`, `E3`, `E4`, `E5`, `E6` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Tổng hợp toàn bộ dữ liệu thô, biểu đồ đối chiếu vào `kaggle/results/comparison/` và viết báo cáo thực nghiệm đối chiếu hoàn chỉnh tại **`docs/phase2-comparison-report.md`** chứng minh mức cải thiện định lượng của từng cải tiến (Mục 2–Mục 5 + Retry) so với phiên bản ban đầu.
   - **Evidence:** —
