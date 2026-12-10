@@ -17,7 +17,7 @@
 | **`2xx` Thành công** | `—` | `—%` | Lưu lượng phục vụ thành công thực sự |
 | **`409` Xung đột nghiệp vụ** | `—` | `—%` | `INSUFFICIENT_STOCK` / `CONCURRENT_UPDATE` được xử lý đúng |
 | **`429` Vượt quota (có chủ đích)** | `—` | `—%` | `LOGIN_RATE_LIMITED` / `REGISTER_RATE_LIMITED` / `EDGE_RATE_LIMITED` (kèm `Retry-After`) |
-| **`503` Quá tải (có chủ đích)** | `—` | `—%` | `AUTH_BUSY` từ Bulkhead / `LoadSheddingFilter` (kèm `Retry-After`, `no-store`) |
+| **`503` Quá tải (có chủ đích)** | `—` | `—%` | `AUTH_BUSY` / `SERVICE_OVERLOADED` từ Bulkhead & Load Shedding (kèm `Retry-After`, `no-store`) |
 | **`5xx` Khác (lỗi hệ thống thật)** | `—` | `—%` | **Yêu cầu `= 0`** |
 
 ## 3. Đối chiếu Độ trễ & Throughput Trước / Sau (`V1`, `V2`, `V4`)
@@ -28,6 +28,7 @@
 | **`valid_requests` (`2xx`) P50 / P95 / P99** | `1,16 s` / `8,56 s` / `10,02 s` | `—` / `—` / `—` | `P95 < 500 ms`, `P99 < 1.200 ms` | `—` |
 | **Throughput trung bình (`RPS`)** | `~99 RPS` (đỉnh `162 RPS`) | `— RPS` | Tăng rõ rệt trên luồng đọc | `—` |
 | **Tỷ lệ `GET /api/foods` `200 OK` khi auth flood** | Không cô lập | `—%` | `>= 99%` (`V4`) | `—` |
+| **Ops (`EMPLOYEE`/`ADMIN`) `200 OK` & P95/P99 dưới bão khách** | Không cô lập | `—%` (`—` / `—`) | `>= 99%`, `P95 < 500 ms` | `—` |
 | **Cache-Aside Hit Ratio (`byteme.menu.cache`)** | Chưa có cache | `—%` | `>= 80%` (`V2`) | `—` |
 
 ## 4. Chỉ số Cô lập Xác thực & Micrometer (`/actuator/metrics`, `V4`)
@@ -39,6 +40,9 @@
 | `auth.bcrypt.rejected.503` | `—` | Phản ánh lượt cắt tại BCrypt Bulkhead |
 | `auth.load_shedding.rejected.503` | `—` | Phản ánh lượt cắt sớm tại `LoadSheddingFilter` |
 | `auth.rate_limit.429` | `—` | Tách rõ tag `route` (`login`/`register`) & `dimension` (`ip`/`email`) |
+| `byteme.bulkhead.lane.active` | `0.0` | Theo tag `lane` (`search`, `customer_write`, `ops`) `= 0` sau khi dứt tải |
+| `byteme.bulkhead.lane.rejected.503` | `—` | Lượt cắt tải `503 SERVICE_OVERLOADED` trên làn khách (`search`/`customer_write`) |
+| `hikaricp.connections.active` | `0.0` | Theo tag `pool` (`byteme-public-pool` max `20`, `byteme-ops-pool` max `8`) |
 
 ## 5. Chỉ số Azure Retry Pattern & Chống Retry Storm (`V5`)
 

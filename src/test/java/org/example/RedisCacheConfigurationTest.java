@@ -115,6 +115,49 @@ class RedisCacheConfigurationTest {
                 .currentMetaVersion());
     }
 
+    @SuppressWarnings("unchecked")
+    @Test void notFoundSentinelReturnsNotFoundLookupAndCountsAsHit() {
+        var registry = new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
+        RedisTemplate<String, Object> template = mock(RedisTemplate.class);
+        ValueOperations<String, Object> values = mock(ValueOperations.class);
+        when(template.opsForValue()).thenReturn(values);
+        when(values.get(RedisKeys.menuMetaDetail(3, 999))).thenReturn(RedisMenuCacheAdapter.NOT_FOUND_SENTINEL);
+        when(values.get(RedisKeys.menuMetaByCategory(3, 999))).thenReturn(RedisMenuCacheAdapter.NOT_FOUND_SENTINEL);
+
+        var cache = new RedisMenuCacheAdapter(template, new com.fasterxml.jackson.databind.ObjectMapper(), registry);
+        cache.putMenuMetaDetailNotFound(3, 999, Duration.ofSeconds(15));
+        cache.putActiveMenuMetaNotFound(3, 999, Duration.ofSeconds(15));
+        verify(values).set(RedisKeys.menuMetaDetail(3, 999), RedisMenuCacheAdapter.NOT_FOUND_SENTINEL, Duration.ofSeconds(15));
+        verify(values).set(RedisKeys.menuMetaByCategory(3, 999), RedisMenuCacheAdapter.NOT_FOUND_SENTINEL, Duration.ofSeconds(15));
+
+        var detailLookup = cache.lookupMenuMetaDetail(3, 999);
+        var listLookup = cache.lookupActiveMenuMeta(3, 999L);
+        assertTrue(detailLookup.isNotFound());
+        assertTrue(listLookup.isNotFound());
+        assertTrue(cache.getMenuMetaDetail(3, 999).isEmpty());
+        assertTrue(cache.getActiveMenuMeta(3, 999L).isEmpty());
+        assertEquals(2.0, count(registry, "meta_detail", "hit"));
+        assertEquals(2.0, count(registry, "meta_list", "hit"));
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test void evictStockPreservesStockAllByDefaultAndDeletesWhenConfigured() {
+        RedisTemplate<String, Object> template = mock(RedisTemplate.class);
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+
+        var defaultCache = new RedisMenuCacheAdapter(template, mapper);
+        defaultCache.evictStock(List.of(1L, 2L));
+        verify(template).delete(List.of(RedisKeys.menuStock(1), RedisKeys.menuStock(2)));
+
+        clearInvocations(template);
+        defaultCache.evictStock(List.of());
+        verifyNoInteractions(template);
+
+        var fullEvictCache = new RedisMenuCacheAdapter(template, mapper, null, true);
+        fullEvictCache.evictStock(List.of(1L));
+        verify(template).delete(List.of(RedisKeys.MENU_STOCK_ALL, RedisKeys.menuStock(1)));
+    }
+
     private static double count(io.micrometer.core.instrument.MeterRegistry registry, String kind, String result) {
         var counter = registry.find("byteme.menu.cache").tag("kind", kind).tag("result", result).counter();
         return counter == null ? 0.0 : counter.count();

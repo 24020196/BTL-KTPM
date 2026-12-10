@@ -14,6 +14,7 @@ public class RetryPolicyProperties {
     private boolean jitterEnabled = true;
     private long budgetWindowMs = 10_000L;
     private int minRetriesPerWindow = 10;
+    private int opsMinRetriesPerWindow = 10;
 
     public int getMaxAttempts() {
         return maxAttempts;
@@ -69,5 +70,13 @@ public class RetryPolicyProperties {
 
     public void setMinRetriesPerWindow(int minRetriesPerWindow) {
         this.minRetriesPerWindow = minRetriesPerWindow;
+    }
+
+    public int getOpsMinRetriesPerWindow() {
+        return opsMinRetriesPerWindow;
+    }
+
+    public void setOpsMinRetriesPerWindow(int opsMinRetriesPerWindow) {
+        this.opsMinRetriesPerWindow = opsMinRetriesPerWindow;
     }
 }

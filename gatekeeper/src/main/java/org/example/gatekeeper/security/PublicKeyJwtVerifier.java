@@ -14,6 +14,7 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.Date;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -53,8 +54,15 @@ public final class PublicKeyJwtVerifier {
         if (!enabled) {
             return true;
         }
+        return verifyAndExtractRole(token).isPresent();
+    }
+
+    public Optional<String> verifyAndExtractRole(String token) {
+        if (!enabled) {
+            return Optional.empty();
+        }
         if (token == null || token.isBlank() || publicKey == null) {
-            return false;
+            return Optional.empty();
         }
         try {
             Instant now = clock.instant();
@@ -66,38 +74,41 @@ public final class PublicKeyJwtVerifier {
                     .parseSignedClaims(token);
 
             if (!"RS256".equals(jws.getHeader().getAlgorithm())) {
-                return false;
+                return Optional.empty();
             }
             Claims claims = jws.getPayload();
             Date issuedAt = claims.getIssuedAt();
             Date expiration = claims.getExpiration();
             Date notBefore = claims.getNotBefore();
             if (issuedAt == null || expiration == null) {
-                return false;
+                return Optional.empty();
             }
             Instant issued = issuedAt.toInstant();
             Instant expiry = expiration.toInstant();
             if (issued.isAfter(now) || !expiry.isAfter(issued) || !now.isBefore(expiry)) {
-                return false;
+                return Optional.empty();
             }
             if (notBefore != null && now.isBefore(notBefore.toInstant())) {
-                return false;
+                return Optional.empty();
             }
             String subject = claims.getSubject();
             if (subject == null || subject.isBlank()) {
-                return false;
+                return Optional.empty();
             }
             if (!issuer.equals(claims.getIssuer())) {
-                return false;
+                return Optional.empty();
             }
             Set<String> audiences = claims.getAudience();
             if (audiences == null || !audiences.contains(audience)) {
-                return false;
+                return Optional.empty();
             }
             Object roleClaim = claims.get("role");
-            return roleClaim instanceof String role && ALLOWED_ROLES.contains(role);
+            if (roleClaim instanceof String role && ALLOWED_ROLES.contains(role)) {
+                return Optional.of(role);
+            }
+            return Optional.empty();
         } catch (JwtException | IllegalArgumentException e) {
-            return false;
+            return Optional.empty();
         }
     }
 

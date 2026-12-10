@@ -10,3 +10,5 @@ Mọi tác vụ chỉnh sửa mã nguồn hoặc thực thi lệnh ghi **bắt b
 5. **Execute, Verify & Post-Execution Log**: Thực thi, chạy kiểm chứng, cập nhật `DONE` (`LOG-TV{x}-nnn`) trong `docs/logs/tv{x}/changelog.md`, ghi delta vào `docs/logs/tv{x}/codebase-log.md`, và tick `[x]`/`DONE` kèm bằng chứng trong `docs/logs/tv{x}/workload-checklist.md`.
 
 > **Chống xung đột GitHub:** Trên nhánh cá nhân/PR, **CẤM sửa** 3 file log tổng tại `docs/logs/` và **CẤM sửa** `docs/logs/tv{y}/` của thành viên khác (`y ≠ x`). Chỉ tổng hợp về 3 file tổng khi chốt giai đoạn trên nhánh chính theo lệnh tường minh.
+>
+> **Điều chỉnh phần việc đã chốt `DONE`:** Nếu tác vụ sửa/mở rộng phần việc đã chốt `DONE`, bắt buộc ghi entry `AMD-nnn` vào `docs/logs/amendments-log.md` (kèm Ma trận Bàn giao `TV1`–`TV4`) và bổ sung dòng `- **Amendment (...):**` dưới từng mục chịu tác động trong `docs/logs/workload-checklist.md` (giữ nguyên `- **Evidence:**` gốc). **Không** tạo `AMD-nnn` khi chỉ sửa mô tả, phạm vi hoặc phân công các mục chưa hoàn thành (`TODO`/`IN_PROGRESS`/`BLOCKED`) — chỉ ghi vào `docs/logs/tv{x}/changelog.md`.

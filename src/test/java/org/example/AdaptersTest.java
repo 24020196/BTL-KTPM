@@ -43,4 +43,21 @@ class AdaptersTest {
         timestamp.setClock(Clock.fixed(now.plusSeconds(5401), ZoneOffset.UTC));
         assertThrows(JwtValidationException.class, () -> decoder.decode(token.value()));
     }
+
+    @Test void staffRolesReceiveLongerShiftTtlThanCustomer() throws Exception {
+        var key = new RSAKeyGenerator(2048).generate();
+        Instant now = Instant.parse("2026-10-07T00:00:00Z");
+        var issuer = new LocalRsaTokenIssuer(key, Clock.fixed(now, ZoneOffset.UTC), 5400, 28800);
+
+        var customer = issuer.issue(new AuthenticatedUser("4", Role.CUSTOMER));
+        var employee = issuer.issue(new AuthenticatedUser("2", Role.EMPLOYEE));
+        var admin = issuer.issue(new AuthenticatedUser("1", Role.ADMIN));
+
+        assertEquals(5400L, customer.expiresIn());
+        assertEquals(now.plusSeconds(5400), customer.expiresAt());
+        assertEquals(28800L, employee.expiresIn());
+        assertEquals(now.plusSeconds(28800), employee.expiresAt());
+        assertEquals(28800L, admin.expiresIn());
+        assertEquals(now.plusSeconds(28800), admin.expiresAt());
+    }
 }

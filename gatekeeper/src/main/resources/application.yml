@@ -82,6 +82,12 @@ gatekeeper:
     register-window-seconds: ${GATEKEEPER_REGISTER_WINDOW_SECONDS:900}
     search-ip-limit: ${GATEKEEPER_SEARCH_IP_LIMIT:120}
     search-window-seconds: ${GATEKEEPER_SEARCH_WINDOW_SECONDS:60}
+  bulkhead:
+    enabled: ${GATEKEEPER_BULKHEAD_ENABLED:true}
+    auth-max-in-flight: ${GATEKEEPER_BULKHEAD_AUTH_MAX_IN_FLIGHT:24}
+    search-max-in-flight: ${GATEKEEPER_BULKHEAD_SEARCH_MAX_IN_FLIGHT:20}
+    customer-write-max-in-flight: ${GATEKEEPER_BULKHEAD_CUSTOMER_WRITE_MAX_IN_FLIGHT:50}
+    retry-after-seconds: ${GATEKEEPER_BULKHEAD_RETRY_AFTER_SECONDS:2}
 
 management:
   endpoints:

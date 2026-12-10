@@ -18,6 +18,8 @@ import {
  *  4. idempotent_replay   : Reused from TV1 k6-retry-workload.js (verifies 0 duplicate orders)
  *  5. auth_flood          : Burst POST /api/auth/token & /api/auth/register triggering 429 & 503 AUTH_BUSY
  *  6. non_retryable_4xx   : Reused from TV1 k6-retry-workload.js (verifies 0 retries on 4xx)
+ *  7. employee_ops        : GET /api/orders?status=PENDING (verifies EMPLOYEE headroom under load)
+ *  8. admin_ops           : GET /actuator/metrics/... (verifies ADMIN pool & bulkhead visibility)
  *
  * Environment variables:
  *  - BASE_URL         : Target Gatekeeper/Backend URL (default: http://localhost:8080)
@@ -33,11 +35,14 @@ const MIXED_METRICS = {
   menuReadDuration: new Trend("byteme_menu_read_duration", true),
   menuSearchDuration: new Trend("byteme_menu_search_duration", true),
   checkoutDuration: new Trend("byteme_checkout_duration", true),
+  opsDuration: new Trend("byteme_ops_duration", true),
   validReqDuration: new Trend("byteme_valid_req_duration", true),
   menuReadOk: new Rate("byteme_menu_read_ok"),
+  opsOk: new Rate("byteme_ops_ok"),
   auth2xx: new Counter("byteme_auth_2xx"),
   auth429Limited: new Counter("byteme_auth_429_limited"),
   auth503Busy: new Counter("byteme_auth_503_busy"),
+  bulkhead503Overloaded: new Counter("byteme_bulkhead_503_overloaded"),
   checkout409Business: new Counter("byteme_checkout_409_business"),
   unexpected5xx: new Counter("byteme_unexpected_5xx"),
 };
@@ -85,6 +90,18 @@ function buildScenarios(profile) {
         exec: "nonRetryable4xx",
         vus: 1,
         duration: "15s",
+      },
+      employee_ops: {
+        executor: "constant-vus",
+        exec: "employeeOps",
+        vus: 2,
+        duration: "20s",
+      },
+      admin_ops: {
+        executor: "constant-vus",
+        exec: "adminOps",
+        vus: 1,
+        duration: "20s",
       },
     };
   }
@@ -151,6 +168,18 @@ function buildScenarios(profile) {
       vus: 5,
       duration: "150s",
     },
+    employee_ops: {
+      executor: "constant-vus",
+      exec: "employeeOps",
+      vus: 6,
+      duration: "165s",
+    },
+    admin_ops: {
+      executor: "constant-vus",
+      exec: "adminOps",
+      vus: 2,
+      duration: "165s",
+    },
   };
 }
 
@@ -158,8 +187,10 @@ export const options = {
   scenarios: buildScenarios(PROFILE),
   thresholds: {
     byteme_menu_read_duration: ["p(95)<500", "p(99)<1200"],
+    byteme_ops_duration: ["p(95)<500", "p(99)<1200"],
     byteme_valid_req_duration: ["p(95)<500", "p(99)<1200"],
     byteme_menu_read_ok: ["rate>=0.99"],
+    byteme_ops_ok: ["rate>=0.99"],
     byteme_retry_amplification: ["rate<=0.20"],
     byteme_duplicate_orders: ["count==0"],
     byteme_retry_after_honored: ["rate==1.0"],
@@ -205,6 +236,8 @@ export function setup() {
   const baseUrl = DEFAULT_RETRY_CONFIG.baseUrl;
   const replayToken = loginCustomer(baseUrl, "an.customer@byteme.example");
   const contentionToken = loginCustomer(baseUrl, "chi.customer@byteme.example");
+  const employeeToken = loginCustomer(baseUrl, "huong.employee@byteme.example");
+  const adminToken = loginCustomer(baseUrl, "admin@byteme.example");
 
   let foodIds = FALLBACK_ACTIVE_FOOD_IDS;
   const menuRes = http.get(`${baseUrl}/api/foods`);
@@ -219,6 +252,8 @@ export function setup() {
     baseUrl,
     token: replayToken,
     contentionToken: contentionToken || replayToken,
+    employeeToken,
+    adminToken,
     foodIds,
   };
 }
@@ -268,9 +303,13 @@ export function menuSearch(data) {
       MIXED_METRICS.validReqDuration.add(res.timings.duration);
     }
   }
+  if (res && res.status === 503) {
+    MIXED_METRICS.bulkhead503Overloaded.add(1);
+  }
   recordUnexpected5xx(res);
   check(res, {
-    "menu_search returns 200 or controlled 429": (r) => r && (r.status === 200 || r.status === 429),
+    "menu_search returns 200 or controlled 429/503": (r) =>
+      r && (r.status === 200 || r.status === 429 || r.status === 503),
   });
   sleep(0.1);
 }
@@ -296,6 +335,8 @@ export function checkoutContention(data) {
   if (addRes.status !== 200 && addRes.status !== 201) {
     if (addRes.status === 409) {
       MIXED_METRICS.checkout409Business.add(1);
+    } else if (addRes.status === 503) {
+      MIXED_METRICS.bulkhead503Overloaded.add(1);
     } else {
       recordUnexpected5xx(addRes);
     }
@@ -325,11 +366,13 @@ export function checkoutContention(data) {
   }
   if (res && res.status === 409) {
     MIXED_METRICS.checkout409Business.add(1);
+  } else if (res && res.status === 503) {
+    MIXED_METRICS.bulkhead503Overloaded.add(1);
   }
   recordUnexpected5xx(res);
   check(res, {
-    "checkout returns 201 or controlled 400/409/429": (r) =>
-      r && (r.status === 201 || r.status === 400 || r.status === 409 || r.status === 429),
+    "checkout returns 201 or controlled 400/409/429/503": (r) =>
+      r && (r.status === 201 || r.status === 400 || r.status === 409 || r.status === 429 || r.status === 503),
   });
   sleep(0.15);
 }
@@ -397,6 +440,61 @@ export function nonRetryable4xx(data) {
   nonRetryableCancel(data);
 }
 
+export function employeeOps(data) {
+  const token = data && data.employeeToken;
+  if (!token) {
+    sleep(0.2);
+    return;
+  }
+  const baseUrl = (data && data.baseUrl) || DEFAULT_RETRY_CONFIG.baseUrl;
+  const headers = { Authorization: `Bearer ${token}` };
+  const result = executeWithAzureRetry(
+    () => http.get(`${baseUrl}/api/orders?status=PENDING&page=0&size=20`, { headers }),
+    { idempotent: true }
+  );
+  const res = result.response;
+  const ok = Boolean(res && res.status === 200);
+  MIXED_METRICS.opsOk.add(ok);
+  if (res && res.timings) {
+    MIXED_METRICS.opsDuration.add(res.timings.duration);
+    if (ok) {
+      MIXED_METRICS.validReqDuration.add(res.timings.duration);
+    }
+  }
+  recordUnexpected5xx(res);
+  check(res, { "employee_ops returns 200": (r) => r && r.status === 200 });
+  sleep(0.2);
+}
+
+export function adminOps(data) {
+  const token = data && data.adminToken;
+  if (!token) {
+    sleep(0.2);
+    return;
+  }
+  const baseUrl = (data && data.baseUrl) || DEFAULT_RETRY_CONFIG.baseUrl;
+  const headers = { Authorization: `Bearer ${token}` };
+  const metricName = (__ITER % 2 === 0)
+    ? "hikaricp.connections.active"
+    : "byteme.bulkhead.lane.active";
+  const result = executeWithAzureRetry(
+    () => http.get(`${baseUrl}/actuator/metrics/${metricName}`, { headers }),
+    { idempotent: true }
+  );
+  const res = result.response;
+  const ok = Boolean(res && res.status === 200);
+  MIXED_METRICS.opsOk.add(ok);
+  if (res && res.timings) {
+    MIXED_METRICS.opsDuration.add(res.timings.duration);
+    if (ok) {
+      MIXED_METRICS.validReqDuration.add(res.timings.duration);
+    }
+  }
+  recordUnexpected5xx(res);
+  check(res, { "admin_ops returns 200": (r) => r && r.status === 200 });
+  sleep(0.3);
+}
+
 export default function (data) {
   menuRead(data);
 }
@@ -437,6 +535,12 @@ export function buildMixedLoadReport(data, profile = PROFILE) {
   const auth2xx = metricValue(data, "byteme_auth_2xx", "count");
   const auth429 = metricValue(data, "byteme_auth_429_limited", "count");
   const auth503 = metricValue(data, "byteme_auth_503_busy", "count");
+  const lane503 = metricValue(data, "byteme_bulkhead_503_overloaded", "count");
+
+  const opsP50 = metricValue(data, "byteme_ops_duration", "med");
+  const opsP95 = metricValue(data, "byteme_ops_duration", "p(95)");
+  const opsP99 = metricValue(data, "byteme_ops_duration", "p(99)");
+  const opsOkRate = metricValue(data, "byteme_ops_ok", "rate", 1);
 
   const menuP50 = metricValue(data, "byteme_menu_read_duration", "med");
   const menuP95 = metricValue(data, "byteme_menu_read_duration", "p(95)");
@@ -463,6 +567,7 @@ export function buildMixedLoadReport(data, profile = PROFILE) {
     v1_latency_pass: validP95 < 500 && validP99 < 1200 && menuP95 < 500 && menuP99 < 1200,
     v4_auth_isolation_pass: menuOkRate >= 0.99 && unexpected5xx === 0,
     v5_retry_pass: retryAmpRate <= 0.20 && duplicateOrders === 0 && retryAfterHonored >= 0.999,
+    ops_isolation_pass: opsOkRate >= 0.99 && opsP95 < 500 && opsP99 < 1200 && unexpected5xx === 0,
   };
 
   const jsonReport = {
@@ -482,7 +587,14 @@ export function buildMixedLoadReport(data, profile = PROFILE) {
       auth_2xx: auth2xx,
       auth_429_limited: auth429,
       auth_503_busy: auth503,
+      lane_503_overloaded: lane503,
       menu_read_ok_rate: Number((menuOkRate * 100).toFixed(2)),
+    },
+    ops_isolation: {
+      ops_ok_rate: Number((opsOkRate * 100).toFixed(2)),
+      p50: opsP50,
+      p95: opsP95,
+      p99: opsP99,
     },
     latency_ms: {
       menu_read: { p50: menuP50, p95: menuP95, p99: menuP99 },
@@ -526,6 +638,7 @@ export function buildMixedLoadReport(data, profile = PROFILE) {
     `| **Baseline Phase 1 (26/10/2026)** | 1160.0 ms | 8560.0 ms | 10020.0 ms | Không đạt |`,
     "",
     `- \`menu_search\` P95: **${fmtMs(searchP95)}** | \`checkout\` P95: **${fmtMs(checkoutP95)}** | Tỷ lệ \`GET /api/foods\` thành công khi auth flood: **${(menuOkRate * 100).toFixed(2)}%**`,
+    `- **Ops (\`EMPLOYEE\`/\`ADMIN\`) Isolation:** thành công **${(opsOkRate * 100).toFixed(2)}%**, P50=**${fmtMs(opsP50)}**, P95=**${fmtMs(opsP95)}**, P99=**${fmtMs(opsP99)}** | Làn khách cắt tải \`503 SERVICE_OVERLOADED\`: **${lane503}**`,
     "",
     "## 3. Chỉ số Azure Retry Pattern & Chống Retry Storm (`V5`)",
     "",
@@ -541,6 +654,7 @@ export function buildMixedLoadReport(data, profile = PROFILE) {
     "## 4. Tổng kết Cổng KPI tự động",
     `- **V1 (Latency P95 < 500ms, P99 < 1200ms):** ${kpi.v1_latency_pass ? "PASS" : "CHECK"}`,
     `- **V4 (Auth Isolation & 0 unexpected 5xx):** ${kpi.v4_auth_isolation_pass ? "PASS" : "CHECK"}`,
+    `- **Ops Isolation (EMPLOYEE/ADMIN >= 99% & P95 < 500ms):** ${kpi.ops_isolation_pass ? "PASS" : "CHECK"}`,
     `- **V5 (Retry Amplification <= 20% & 0 Duplicate Orders):** ${kpi.v5_retry_pass ? "PASS" : "CHECK"}`,
     "",
   ].join("\n");

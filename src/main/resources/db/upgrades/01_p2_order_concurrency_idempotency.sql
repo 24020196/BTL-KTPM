@@ -1,17 +1,13 @@
--- ByteMe Phase 2 (TV1): Order concurrency, optimistic version columns, stock check & idempotency_keys.
+-- ByteMe Phase 2 (TV1): Order concurrency, stock check & idempotency_keys.
 -- Target: existing MySQL 8.4 databases created from Phase 1 schema.sql. Times are UTC.
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_as_ci;
 SET time_zone = '+00:00';
 
 ALTER TABLE `foods`
-    ADD COLUMN `version` BIGINT NOT NULL DEFAULT 0 AFTER `status`,
     ADD CONSTRAINT `ck_foods_stock_non_negative` CHECK (`stock_quantity` >= 0);
 
 ALTER TABLE `carts`
     ADD COLUMN `cart_revision` BIGINT NOT NULL DEFAULT 0 AFTER `user_id`;
-
-ALTER TABLE `orders`
-    ADD COLUMN `version` BIGINT NOT NULL DEFAULT 0 AFTER `completed_at`;
 
 CREATE TABLE IF NOT EXISTS `idempotency_keys` (
     `id` BIGINT NOT NULL AUTO_INCREMENT,

@@ -48,20 +48,20 @@ public class FoodController {
 
     @PutMapping("/{id}")
     public ResponseEntity<FoodDto> updateFood(@PathVariable Long id, @Valid @RequestBody FoodRequest request) {
-        return ResponseEntity.ok(withRetry("food.update", () -> foodService.updateFood(id, request)));
+        return ResponseEntity.ok(withOpsRetry("food.update", () -> foodService.updateFood(id, request)));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteFood(@PathVariable Long id) {
-        withRetry("food.delete", () -> {
+        withOpsRetry("food.delete", () -> {
             foodService.deleteFood(id);
             return null;
         });
         return ResponseEntity.noContent().build();
     }
 
-    private <T> T withRetry(String operation, Supplier<T> action) {
+    private <T> T withOpsRetry(String operation, Supplier<T> action) {
         TransientRetryExecutor executor = retryExecutorProvider.getIfAvailable();
-        return executor != null ? executor.execute(operation, action) : action.get();
+        return executor != null ? executor.executeOps(operation, action) : action.get();
     }
 }

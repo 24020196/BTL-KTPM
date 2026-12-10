@@ -148,12 +148,16 @@ class MenuCacheAndQueryTest {
         var order = orders.create(CUSTOMER, dineIn());
         int remaining = db.queryForObject("SELECT stock_quantity FROM foods WHERE id = 1", Integer.class);
         assertTrue(remaining < original);
-        assertEquals(remaining, listed(1).get("stockQuantity").asInt());
+        // Chi tiết món thấy tồn kho mới ngay vì evictStock xóa stock:{foodId}; stock:all được giữ ấm tránh bão xóa.
         assertEquals(remaining, detail(1).get("stockQuantity").asInt());
+        assertTrue(Boolean.TRUE.equals(redis.hasKey(org.example.shared.api.RedisKeys.MENU_STOCK_ALL)));
+        redis.delete(org.example.shared.api.RedisKeys.MENU_STOCK_ALL);
+        assertEquals(remaining, listed(1).get("stockQuantity").asInt());
 
         orders.cancel(CUSTOMER, order.id());
-        assertEquals(original, listed(1).get("stockQuantity").asInt());
         assertEquals(original, detail(1).get("stockQuantity").asInt());
+        redis.delete(org.example.shared.api.RedisKeys.MENU_STOCK_ALL);
+        assertEquals(original, listed(1).get("stockQuantity").asInt());
     }
 
     @Test @Order(4) void adminPriceChangeAndStopSellingAreVisibleImmediately() throws Exception {
@@ -168,6 +172,12 @@ class MenuCacheAndQueryTest {
         foods.deleteFood(1L);
         assertNull(listed(1));
         assertEquals(404, http.perform(get("/api/foods/1")).andReturn().getResponse().getStatus());
+
+        // Penetration protection: lặp lại 404 trúng sentinel ở Redis với 0 SQL.
+        var statistics = entityManagers.unwrap(SessionFactory.class).getStatistics();
+        statistics.clear();
+        assertEquals(404, http.perform(get("/api/foods/1")).andReturn().getResponse().getStatus());
+        assertEquals(0, statistics.getPrepareStatementCount());
     }
 
     /** Chạy cuối vì tắt hẳn Redis. */

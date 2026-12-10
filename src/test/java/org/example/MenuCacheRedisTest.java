@@ -70,6 +70,7 @@ class MenuCacheRedisTest {
                         }
                         // TTL tồn kho thật (3s): xóa key rồi để service ghi lại, đọc TTL thay vì sleep.
                         cache.evictStock(List.of(1L));
+                        keys.delete(RedisKeys.MENU_STOCK_ALL);
                         var shortStock = new MenuQueryService(foods, categories, cache, 60, 10, 3);
                         when(foods.findActiveStock()).thenReturn(List.of(stockRow()));
                         shortStock.getActiveFoods(null);
@@ -79,7 +80,15 @@ class MenuCacheRedisTest {
                             assertTrue(ttl > 0 && ttl <= 3_000, key + " ttl=" + ttl);
                         }
 
-                        // Admin đổi giá: sau khi listener chạy, lần đọc kế tiếp thấy giá mới ngay.
+                        // Sentinel NOT_FOUND cho ID/danh mục không tồn tại có TTL 15s và tự vô hiệu khi đổi meta:version.
+                        assertThrows(org.example.common.BusinessException.class, () -> shortStock.getFoodById(999L));
+                        long nfTtl = keys.getExpire(RedisKeys.menuMetaDetail(0, 999), TimeUnit.MILLISECONDS);
+                        assertTrue(nfTtl > 0 && nfTtl <= 15_000, "not-found ttl=" + nfTtl);
+                        clearInvocations(foods);
+                        assertThrows(org.example.common.BusinessException.class, () -> shortStock.getFoodById(999L));
+                        verifyNoInteractions(foods);
+
+                        // Admin đổi giá: sau khi listener chạy, detail xóa ngay stock:1 còn stock:all giữ nguyên tới khi hết TTL.
                         var listener = new MenuCacheInvalidationListener(cache);
                         food.setPrice(new BigDecimal("45000.00"));
                         food.setStockQuantity(2);
@@ -87,8 +96,9 @@ class MenuCacheRedisTest {
                         listener.onStockChanged(new StockChangedEvent(List.of(1L)));
                         // INCR của Redis phải đọc lại được bằng chính serializer của adapter.
                         assertEquals(1L, cache.currentMetaVersion());
-                        assertFalse(keys.hasKey(RedisKeys.MENU_STOCK_ALL));
+                        assertTrue(Boolean.TRUE.equals(keys.hasKey(RedisKeys.MENU_STOCK_ALL)));
                         assertFalse(keys.hasKey(RedisKeys.menuStock(1)));
+                        keys.delete(RedisKeys.MENU_STOCK_ALL);
                         var expected = List.of(FoodDto.fromEntity(food));
                         assertEquals(expected, service.getActiveFoods(null));
                         assertEquals(expected.get(0), service.getFoodById(1L));
