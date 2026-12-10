@@ -12,6 +12,7 @@ import org.example.platform.cache.RedisMenuCacheAdapter;
 import org.example.platform.resilience.RetryPolicyProperties;
 import org.example.service.MenuCachePort;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.AnyNestedCondition;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.data.redis.LettuceClientConfigurationBuilderCustomizer;
@@ -68,10 +69,12 @@ public class RedisCacheConfiguration {
     @Bean
     @ConditionalOnProperty(prefix = "byteme.cache", name = "enabled", havingValue = "true")
     MenuCachePort redisMenuCachePort(RedisTemplate<String, Object> menuRedisTemplate,
-            ObjectProvider<MeterRegistry> meterRegistryProvider) {
+            ObjectProvider<MeterRegistry> meterRegistryProvider,
+            @Value("${byteme.cache.evict-stock-all-on-change:false}") boolean evictStockAllOnChange) {
         ObjectMapper converter = new ObjectMapper();
         converter.registerModule(new JavaTimeModule());
-        return new RedisMenuCacheAdapter(menuRedisTemplate, converter, meterRegistryProvider.getIfAvailable());
+        return new RedisMenuCacheAdapter(
+                menuRedisTemplate, converter, meterRegistryProvider.getIfAvailable(), evictStockAllOnChange);
     }
 
     @Bean

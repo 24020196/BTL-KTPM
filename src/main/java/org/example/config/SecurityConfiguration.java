@@ -14,8 +14,10 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.example.platform.config.BulkheadProperties;
 import org.example.platform.security.*;
 import org.example.platform.web.LoadSheddingFilter;
+import org.example.platform.web.TrafficLaneBulkheadFilter;
 import org.example.common.ApiError;
 import org.example.shared.api.Role;
 import org.example.shared.api.AuthenticatedUser;
@@ -46,11 +48,22 @@ public class SecurityConfiguration {
             HttpSecurity http,
             ObjectMapper json,
             ObjectProvider<ClientIpResolver> ipResolverProvider,
+            ObjectProvider<BulkheadProperties> bulkheadPropertiesProvider,
+            ObjectProvider<MeterRegistry> meterRegistryProvider,
             @Value("${byteme.gateway.enforce-internal-auth:false}") boolean enforceInternalAuth) throws Exception {
         ClientIpResolver ipResolver = ipResolverProvider.getIfAvailable(ClientIpResolver::untrusted);
         InternalGatewayFilter internalGatewayFilter = new InternalGatewayFilter(enforceInternalAuth, ipResolver, json);
+        BulkheadProperties.Lanes lanes = bulkheadPropertiesProvider.getIfAvailable(BulkheadProperties::new).getLanes();
+        TrafficLaneBulkheadFilter trafficLaneBulkheadFilter = new TrafficLaneBulkheadFilter(
+                lanes.isEnabled(),
+                lanes.getSearchMaxInFlight(),
+                lanes.getCustomerWriteMaxInFlight(),
+                lanes.getRetryAfterSeconds(),
+                json,
+                meterRegistryProvider.getIfAvailable());
         return http.csrf(csrf->csrf.disable()).sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
           .addFilterBefore(internalGatewayFilter, BearerTokenAuthenticationFilter.class)
+          .addFilterAfter(trafficLaneBulkheadFilter, BearerTokenAuthenticationFilter.class)
           .authorizeHttpRequests(auth->auth.requestMatchers("/error", "/openapi.yaml","/swagger-ui.html","/swagger-ui/**", "/v3/api-docs/swagger-config", "/actuator/health", "/actuator/health/**").permitAll()
               .requestMatchers("/actuator/metrics", "/actuator/metrics/**").hasRole("ADMIN")
               .requestMatchers(HttpMethod.GET, "/api/foods", "/api/foods/**").permitAll()

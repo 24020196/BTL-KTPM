@@ -63,7 +63,7 @@ public class GlobalErrors {
         return error(r, 409, "CONFLICT", "Dữ liệu trùng hoặc vi phạm ràng buộc.");
     }
 
-    // Deadlock, optimistic conflict, hoặc hết thời gian chờ khóa của InnoDB: transaction đã rollback, client gửi lại được.
+    // Deadlock hoặc hết thời gian chờ khóa của InnoDB: transaction đã rollback, client gửi lại được.
     @ExceptionHandler(ConcurrencyFailureException.class)
     ResponseEntity<ApiError> lockConflict(ConcurrencyFailureException e, HttpServletRequest r) {
         log.warn("Tranh chấp khóa tại {}: {}", r.getRequestURI(), e.getMostSpecificCause().getMessage());

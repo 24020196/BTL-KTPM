@@ -41,8 +41,12 @@ public class AdapterConfiguration {
     private static byte[] pem(String file) throws Exception {
         return Base64.getDecoder().decode(Files.readString(Path.of(file)).replaceAll("-----[^\\n]+-----","").replaceAll("\\s",""));
     }
-    @Bean TokenIssuer tokenIssuer(RSAKey key,Clock clock,@Value("${auth.ttl-seconds}") long ttl) {
-        return new LocalRsaTokenIssuer(key,clock,ttl);
+    @Bean TokenIssuer tokenIssuer(
+            RSAKey key,
+            Clock clock,
+            @Value("${auth.ttl-seconds}") long ttl,
+            @Value("${auth.staff-ttl-seconds:28800}") long staffTtl) {
+        return new LocalRsaTokenIssuer(key, clock, ttl, staffTtl);
     }
     @Bean JwtDecoder jwtDecoder(RSAKey key,Clock clock) throws Exception {
         var decoder=NimbusJwtDecoder.withPublicKey(key.toRSAPublicKey()).signatureAlgorithm(SignatureAlgorithm.RS256).build();

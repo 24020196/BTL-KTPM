@@ -27,7 +27,7 @@ Dự án **ByteMe** (`org.example:byteme`, Spring Boot `3.5.16`, Java `21`, MySQ
 
 | Mục tiêu Phase 2 | Hiện trạng trong mã nguồn (`be5eb8a`) | Vấn đề khi tải cao / đồng thời | Giải pháp mục tiêu Phase 2 |
 | :--- | :--- | :--- | :--- |
-| **Mục 2: Đặt hàng đúng khi đông người** | `FoodService.reserveStock` đọc `findById` không khóa; `OrderService.create` duyệt map giỏ chưa sort `foodId`; chưa có `Idempotency-Key` | Lost update bán vượt tồn kho; deadlock khi mua ngược thứ tự; hủy/checkout đúp hoàn kho hoặc tạo 2 đơn | **Pessimistic Locking** + **Lock Ordering** + **Unit of Work/Transaction** + **Idempotency Key**, kèm nhánh thí nghiệm đối chiếu **Optimistic Locking** & **Atomic Conditional Update** |
+| **Mục 2: Đặt hàng đúng khi đông người** | `FoodService.reserveStock` đọc `findById` không khóa; `OrderService.create` duyệt map giỏ chưa sort `foodId`; chưa có `Idempotency-Key` | Lost update bán vượt tồn kho; deadlock khi mua ngược thứ tự; hủy/checkout đúp hoàn kho hoặc tạo 2 đơn | **Pessimistic Locking** + **Lock Ordering** + **Unit of Work/Transaction** + **Idempotency Key** + **Azure Retry** (xác minh tính đúng & độ bền, không đối chiếu Optimistic/Atomic Conditional) |
 | **Mục 3: Thực đơn tải nhanh hơn** | `FoodController` → `FoodService` → `FoodRepository.findActive/searchActive` truy vấn thẳng MySQL mỗi lượt; chưa có cache hay composite index | `P95 = 8,56s`; đọc lặp liên tục danh mục & chi tiết món tạo áp lực không cần thiết lên DB | **Cache-Aside** (TTL + jitter + evict `AFTER_COMMIT`) + **Logical CQRS** (`MenuQueryService` giữ sạch `ArchitectureTest`) + **Composite Index MySQL** (`EXPLAIN ANALYZE`) |
 | **Mục 4: Đăng nhập không làm chậm cả web** | `LoginIpFilter` + `LoginRateLimiter` chỉ chặn `/api/auth/token` trong RAM một node; `/api/auth/register` chưa giới hạn; chưa có bulkhead quanh `BCryptPasswordHasher` | Flood đăng nhập/đăng ký tốn CPU BCrypt làm chậm lan sang luồng đọc thực đơn và checkout | **Bulkhead** cài bằng **Decorator GoF (`BulkheadPasswordHasher` + `Semaphore`)** + mở rộng **Rate Limiting** (`/register` + Redis shared quota) + **Load Shedding** (`503 AUTH_BUSY`) |
 | **Mục 5: Bảo vệ server** | `compose.yaml` chỉ có `mysql` + `backend`; `SecurityConfiguration` nằm chung JVM với `DB_PASSWORD` và `.local/private.pem` | Bề mặt tấn công trực diện vào service nắm giữ DB credentials và JWT private key | Tách container **`byteme-gatekeeper`** (Spring Cloud Gateway) ở `public-net`; cô lập `byteme-backend`, `mysql`, `redis` trong `internal-net`; Gatekeeper **chỉ giữ `public.pem`** |
@@ -82,11 +82,9 @@ Mục 2 triển khai đầy đủ toàn bộ các kỹ thuật trong Phần 2 c�
   3. Ghi hoàn tất `idempotency_keys`, tạo `Order`, trừ kho `foods`, dọn giỏ `carts` trong cùng transaction; nếu thất bại/rollback thì giải phóng key thất bại để client gửi lại hợp lệ.
   4. Lưu thêm `cart_revision` trên `carts` để phát hiện giỏ thay đổi giữa các ý định đặt hàng khác nhau.
 
-### 2.5. Nhánh Thí nghiệm Đối chiếu (Tuần 4): Optimistic Locking (`@Version`) & Atomic Conditional Update
+### 2.5. Phạm vi Xác minh Tuần 4 (`T1.6` — Không đối chiếu 2 loại khóa khác)
 
-Phục vụ so sánh thực nghiệm theo Mục `2.3`, `2.4`, `2.8` của `docs/design-pattern-research.md` (**giai đoạn đối chiếu ở Tuần 4 do TV1 + TV2 phối hợp thực hiện**, chỉ chạy sau khi hướng chính Pessimistic Locking đã pass 10/10 kịch bản bất biến trên Testcontainers):
-- **Nhánh Optimistic Locking:** Thêm cột `version BIGINT NOT NULL DEFAULT 0` cho `foods` và `orders` (`@Version`), đánh giá tỷ lệ xung đột & chi phí retry trên món nóng vs cập nhật danh mục ít xung đột.
-- **Nhánh Atomic Conditional Update:** Thực thi `UPDATE foods SET stock_quantity = stock_quantity - :qty WHERE id = :foodId AND status = 'ACTIVE' AND stock_quantity >= :qty` kết hợp đọc snapshot trong cùng transaction đã khóa, và chỉ cộng hoàn kho sau khi giành quyền chuyển `orders.status` sang `CANCELLED`.
+*(Điều chỉnh theo `AMD-003` / `LOG-TV1-004`):* Đã chốt **bỏ nhánh đối chiếu Optimistic Locking (`@Version`) & Atomic Conditional Update** và dọn các cột `version` dư trên `foods`/`orders`. Ở Tuần 4 (`T1.6`), TV1 tập trung xác minh tính đúng đắn và độ bền của cơ chế chính (**Pessimistic Locking + Lock Ordering + Idempotency + Azure Retry**) dưới tải tranh chấp cao lặp nhiều vòng (`0` overselling, `0` lost update, `0` double-restock, `0` duplicate checkout, `0` deadlock lọt qua retry).
 
 ### 2.6. Retry Pattern chuẩn Azure & Chống Nested Retries
 
@@ -108,7 +106,7 @@ flowchart TD
   2. **Retry immediately:** Với lỗi mạng cục bộ bất thường/hi hữu trên thao tác an toàn (`GET` hoặc `POST` có `Idempotency-Key`), có thể thử lại ngay tối đa 1 lần trước khi lùi bước.
   3. **Retry after delay:** Với lỗi tranh chấp khóa DB hoặc quá tải tạm thời, chờ theo **Exponential Backoff + Full Jitter** (`sleep = random(0, min(cap, base * 2^attempt))`) hoặc tôn trọng tuyệt đối header **`Retry-After`** khi nhận `429` / `503`.
 - **Kiến trúc 3 tầng có kiểm soát (Single-Layer Retry Ownership — Chống Nested Retries):**
-  - **Tầng 1 — Backend DB Transient Retry (`TransientRetryExecutor` ở `org.example.platform.*`):** Chỉ bọc **ngoài `@Transactional`** cho `PessimisticLockingFailureException` (InnoDB deadlock, lock wait timeout) và `OptimisticLockingFailureException` (ở nhánh đối chiếu). Các lớp repository/JPA bên dưới **fail-fast**, không tự retry lồng nhau. Tham số chuẩn: `maxAttempts = 3`, `baseDelay = 50ms`, `maxDelay = 500ms`, **Full Jitter** và **Retry Budget** giới hạn tổng tỷ lệ retry nội bộ.
+  - **Tầng 1 — Backend DB Transient Retry (`TransientRetryExecutor` ở `org.example.platform.*`):** Chỉ bọc **ngoài `@Transactional`** cho `ConcurrencyFailureException` / `PessimisticLockingFailureException` (InnoDB deadlock, lock wait timeout) và `QueryTimeoutException`/`TransientDataAccessResourceException`. Các lớp repository/JPA bên dưới **fail-fast**, không tự retry lồng nhau. Tham số chuẩn: `maxAttempts = 3`, `baseDelay = 50ms`, `maxDelay = 500ms`, **Full Jitter** và **Retry Budget** giới hạn tổng tỷ lệ retry nội bộ.
   - **Tầng 2 — Gatekeeper Upstream Retry có điều kiện:** Chỉ retry khi kết nối tới `byteme-backend` gặp lỗi mạng/`502`/`504` (tối đa `1–2` lần) và **chỉ áp dụng cho `GET` (`/api/foods`, `/api/foods/{id}`) hoặc `POST /api/orders` có `Idempotency-Key`**. **Không retry `4xx`, `429`, `503`** tại Gatekeeper.
   - **Tầng 3 — Client / k6 Retry Workload:** Mô phỏng hành vi client thực tế: tôn trọng `Retry-After` với `429`/`503 AUTH_BUSY`, áp dụng `Exponential Backoff + Full Jitter`, `maxAttempts = 3` và **Retry Budget ≤ 20%** tổng lưu lượng để không kích hoạt **Retry Storm**.
   - *(Tầng Redis Cache của TV2 giữ **fail-fast fallback** về MySQL, không chạy retry loop).*
@@ -232,7 +230,7 @@ Toàn bộ 4 thành viên **bắt buộc chốt 6 hợp đồng sau ở Tuần 1
 
 | File SQL nâng cấp | Chủ sở hữu | Thay đổi chính (cập nhật đồng bộ vào `schema.sql`) |
 | :--- | :---: | :--- |
-| **`src/main/resources/db/upgrades/01_p2_order_concurrency_idempotency.sql`** | **TV1** | Bảng `idempotency_keys` (`UNIQUE(user_id, operation, idempotency_key)`), cột `cart_revision BIGINT NOT NULL DEFAULT 0` trên `carts`, cột `version BIGINT NOT NULL DEFAULT 0` trên `foods` & `orders` (cho nhánh đối chiếu Optimistic Tuần 4), và `CHECK (stock_quantity >= 0)` trên `foods` |
+| **`src/main/resources/db/upgrades/01_p2_order_concurrency_idempotency.sql`** | **TV1** | Bảng `idempotency_keys` (`UNIQUE(user_id, operation, idempotency_key)`), cột `cart_revision BIGINT NOT NULL DEFAULT 0` trên `carts`, và `CHECK (stock_quantity >= 0)` trên `foods` |
 | **`src/main/resources/db/upgrades/02_p2_menu_query_indexes.sql`** | **TV2** | `idx_foods_status_category_id`, `idx_foods_status_id`, `idx_orders_status_type_created_id`, `idx_orders_user_created_id` |
 
 *(Lưu ý: khi cập nhật `schema.sql`, luôn chạy lại `DatabaseDesignTests` để bảo đảm dữ liệu mẫu `seed.sql` và toàn bộ ràng buộc CHECK/FK vẫn pass.)*
@@ -280,10 +278,10 @@ Toàn bộ 4 thành viên **bắt buộc chốt 6 hợp đồng sau ở Tuần 1
 
 | Thành viên | Mục phụ trách | Phạm vi chính | Nhánh Git |
 | :--- | :---: | :--- | :--- |
-| **Thành viên 1** | **Mục 2 (Lõi) + Retry Pattern** | Đặt hàng đúng khi đông người (Pessimistic Locking + Lock Ordering + Transaction + Idempotency Key + 10 kịch bản Testcontainers) **+ chủ sở hữu Azure Retry Pattern (`TransientRetryExecutor`, `byteme.retry.*`, Policy chống Nested Retries) & kịch bản k6 Retry Workload** | `feat/tv1-order-concurrency` |
-| **Thành viên 2** | **Mục 3 + Hỗ trợ Mục 2.5** | Thực đơn tải nhanh hơn (Cache-Aside tách `MenuItemView` + `stock`, `AFTER_COMMIT` invalidation, `MenuQueryService` Logical CQRS, Composite Indexes + `EXPLAIN ANALYZE`) **+ phối hợp TV1 dựng nhánh đối chiếu Optimistic/Conditional ở Tuần 4** | `feat/tv2-menu-cache-cqrs` |
+| **Thành viên 1** | **Mục 2 (Lõi) + Retry + Hạ tầng Kaggle** | Đặt hàng đúng khi đông người (Pessimistic Locking + Lock Ordering + Transaction + Idempotency Key + 10 kịch bản Testcontainers) **+ chủ sở hữu Azure Retry Pattern (`TransientRetryExecutor`, `byteme.retry.*`, Policy chống Nested Retries), kịch bản k6 Retry Workload & đóng gói/chạy Kaggle Tuần 4 (`T4.5`, `T4.6`)** | `feat/tv1-order-concurrency` |
+| **Thành viên 2** | **Mục 3 + Tổng hợp Báo cáo** | Thực đơn tải nhanh hơn (Cache-Aside tách `MenuItemView` + `stock`, `AFTER_COMMIT` invalidation, `MenuQueryService` Logical CQRS, Composite Indexes + `EXPLAIN ANALYZE`) **+ tổng hợp báo cáo thực nghiệm đối chiếu cuối (`E7`)** | `feat/tv2-menu-cache-cqrs` |
 | **Thành viên 3** | **Mục 4 + Kịch bản k6** | Đăng nhập không làm chậm cả web (`BulkheadPasswordHasher` Decorator + `Semaphore`, Rate Limiting `/token` & `/register` + Redis, Load Shedding `503 AUTH_BUSY`) **+ viết kịch bản k6 mixed-load (tích hợp Retry Workload của TV1) & khung báo cáo tách `2xx`/`429`/`503`** | `feat/tv3-auth-bulkhead-k6` |
-| **Thành viên 4** | **Mục 5 + Hạ tầng Kaggle & ZAP** | Bảo vệ server (`gatekeeper/` + `gatekeeper.jar`, `compose.yaml` 4 container, `internal-net`, chống bypass, cấu hình Retry `502`/`504` non-nested theo hợp đồng TV1) **+ đóng gói dataset Kaggle 4 file (`redis-server` + `gatekeeper.jar`), chạy benchmark k6 tổng hợp & kiểm chứng ZAP/BOLA** | `feat/tv4-gatekeeper-infra` |
+| **Thành viên 4** | **Mục 5 + Cổng Kiểm chứng & Đối chứng** | Bảo vệ server (`gatekeeper/` + `gatekeeper.jar`, `compose.yaml` 4 container, `internal-net`, chống bypass, cấu hình Retry `502`/`504` non-nested theo hợp đồng TV1) **+ cổng kiểm chứng cuối `V6` & đối chứng Apples-to-Apples / Gatekeeper Overhead (`E5`–`E6`)** | `feat/tv4-gatekeeper-infra` |
 
 ---
 
@@ -297,11 +295,11 @@ Toàn bộ 4 thành viên **bắt buộc chốt 6 hợp đồng sau ở Tuần 1
   - `T1.3`: Triển khai `Idempotency-Key` (`idempotency_keys` + `request_hash` gồm body & `cart_revision`, replay response, `409 IDEMPOTENCY_CONFLICT` khi sai payload).
   - `T1.4`: Phát `MenuChangedEvent` & `StockChangedEvent` tại điểm kết thúc nghiệp vụ ghi (phối hợp TV2).
   - `T1.5`: Viết trọn bộ **10 kịch bản kiểm thử đồng thời** (Mục `8.1` `design-pattern-research.md`) dùng `CountDownLatch` / `CyclicBarrier` trên Testcontainers MySQL 8.4.
-  - `T1.6`: Ở Tuần 4, phối hợp TV2 chạy đối chiếu nhánh Optimistic Locking (`@Version`) & Atomic Conditional Update trên cùng bộ test tranh chấp.
+  - `T1.6`: Ở Tuần 4, xác minh tính đúng đắn & độ bền đặt hàng đồng thời cho cơ chế chính (Pessimistic Locking + Lock Ordering + Idempotency + Azure Retry), không đối chiếu Optimistic Locking hay Atomic Conditional Update.
   - `T1.7`: Cài đặt **`TransientRetryExecutor`** chuẩn Azure ngoài `@Transactional` (`maxAttempts = 3`, `Exponential Backoff + Full Jitter`, `Retry Budget`, `Cancel` lỗi `4xx`, log `WARN`/`ERROR`, metrics `byteme.retry.*`), viết unit/integration test chứng minh không **Nested Retries** và viết **kịch bản k6 Retry Workload** (tôn trọng `Retry-After` với `429`/`503`, `Retry Budget ≤ 20%`, kiểm chứng chống **Retry Storm** & `0` đơn trùng).
 - **DoD:** 10/10 kịch bản concurrency pass với 0 lost update, 0 overselling, 0 double-restock; Retry tuân thủ hợp đồng `6.5` (không Nested Retries, `0` Retry Storm khi test Retry Workload); `DatabaseDesignTests` & `ArchitectureTest` pass.
 
-#### Thành viên 2 — Mục 3 + Nhánh đối chiếu Tuần 4: Thực đơn tải nhanh hơn
+#### Thành viên 2 — Mục 3: Thực đơn tải nhanh hơn & Tổng hợp Báo cáo Cuối (`E7`)
 - **File/Package sở hữu:** `pom.xml` (Redis starter), `platform/cache/`, `service/MenuQueryService.java`, `dto/MenuItemView.java`, `FoodController` (chuyển `GET` sang `MenuQueryService` vẫn trả `FoodDto`), `src/main/resources/db/upgrades/02_p2_menu_query_indexes.sql` + phần index trong `schema.sql`, `src/test/java/org/example/MenuCacheAndQueryTest.java`.
 - **Checklist (`T2.1` – `T2.6`):**
   - `T2.1`: Cấu hình Redis client/serializer ở `platform/config` và interface cache port thuần Java trong `service`.
@@ -309,7 +307,7 @@ Toàn bộ 4 thành viên **bắt buộc chốt 6 hợp đồng sau ở Tuần 1
   - `T2.3`: Triển khai **Cache-Aside** (`getActiveFoods`, `getFoodById`) với TTL `60s` + jitter cho `MenuItemView`, TTL `2–5s` cho `stock`, fallback fail-fast có giới hạn về MySQL khi Redis mất kết nối (không chạy retry loop).
   - `T2.4`: Triển khai listener `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)` xử lý `MenuChangedEvent` (`INCR meta version`) và `StockChangedEvent` (`DEL stock`).
   - `T2.5`: Tách query `FoodRepository` có/không `categoryId`, thêm composite indexes `idx_foods_status_category_id`, `idx_foods_status_id`, `idx_orders_*` và đo `EXPLAIN ANALYZE`.
-  - `T2.6`: Viết integration test chứng minh warm hit (0 SQL query), rollback transaction không làm bẩn cache, `ArchitectureTest` pass; đồng thời **ở Tuần 4 hỗ trợ TV1 dựng cấu hình/benchmark đối chiếu Optimistic Locking (`@Version`) & Atomic Conditional Update**.
+  - `T2.6`: Viết integration test chứng minh warm hit (0 SQL query), rollback transaction không làm bẩn cache, `ArchitectureTest` pass; đồng thời chuẩn bị baseline cấu hình cho Giai đoạn 4.
 - **DoD:** Hit ratio ≥ 80% trên workload đọc thực đơn; rollback transaction ghi không lộ dữ liệu bẩn ra cache; `EXPLAIN ANALYZE` chứng minh sử dụng index đúng thiết kế; không phá test Phase 1.
 
 #### Thành viên 3 — Mục 4 + Kịch bản k6 Mixed-Load: Bảo vệ Đăng nhập & Báo cáo Tải
@@ -323,16 +321,14 @@ Toàn bộ 4 thành viên **bắt buộc chốt 6 hợp đồng sau ở Tuần 1
   - `T3.6`: Viết test mô phỏng flood login/register song song với `GET /api/foods`; **phụ trách viết kịch bản k6 mixed-load** (tích hợp **k6 Retry Workload** của TV1 với đọc thực đơn + tìm kiếm + checkout tranh chấp + duplicate idempotency + auth flood) và **khung báo cáo phân tách `2xx` / `429` / `503` / tỷ lệ retry**.
 - **DoD:** Khi flood auth, permit BCrypt không vượt `b`, không rò rỉ permit khi lỗi, `GET /api/foods` giữ latency ổn định, kịch bản k6 phân tách rõ tỷ lệ `2xx` / `429` / `503` / retry amplification, và `ArchitectureTest` pass.
 
-#### Thành viên 4 — Mục 5 + Hạ tầng Kaggle & Kiểm chứng Tổng hợp
-- **File/Package sở hữu:** Module mới `gatekeeper/` (`pom.xml`, `Dockerfile`, đóng gói `gatekeeper.jar`, `application.yml`, các GlobalFilter), `compose.yaml` (thêm `byteme-gatekeeper`, `redis`, tách `public-net` & `internal-net`), `platform/security/InternalGatewayFilter.java` (chống bypass `byteme-backend`), `kaggle/script/byteme_kaggle_benchmark.ipynb`, `kaggle/script/README.md`, `kaggle/results/phase2/`, `docs/security-report.md` (cập nhật Phase 2).
-- **Checklist (`T4.1` – `T4.6`):**
+#### Thành viên 4 — Mục 5: Bảo vệ Server (Gatekeeper) & Cổng Kiểm chứng Tổng hợp (`V6`, `E5`–`E6`)
+- **File/Package sở hữu:** Module mới `gatekeeper/` (`pom.xml`, `Dockerfile`, đóng gói `gatekeeper.jar`, `application.yml`, các GlobalFilter), `compose.yaml` (thêm `byteme-gatekeeper`, `redis`, tách `public-net` & `internal-net`), `platform/security/InternalGatewayFilter.java` (chống bypass `byteme-backend`), `docs/security-report.md` (đối chiếu Phase 2 tại `V6`/`E6`). *(Lưu ý: `T4.5`, `T4.6` đóng gói và chạy benchmark Kaggle Tuần 4 đã chuyển sang `TV1` ở `Bước 4A`.)*
+- **Checklist (`T4.1` – `T4.4`):**
   - `T4.1`: Khởi tạo service `gatekeeper/` (Spring Cloud Gateway, build ra `gatekeeper.jar`) **chỉ mount `public.pem`**, không có `private.pem` hay `DB_*`.
   - `T4.2`: Cài đặt chuỗi filter biên: body size limit, strip header giả mạo, edge IP rate limit (nối Redis), verify JWT RS256, gắn `X-Correlation-Id` + `X-Gateway-Signature` + trusted `X-Forwarded-For`, và **cấu hình `Retry` GatewayFilter non-nested theo hợp đồng `6.5` của TV1** (`502`/`504` chỉ cho `GET` và `POST /api/orders` có `Idempotency-Key`, không retry `4xx`/`429`/`503`).
   - `T4.3`: Cập nhật `compose.yaml` cô lập `internal-net` (`byteme-backend`, `mysql`, `redis`); gắn `InternalGatewayFilter` tại backend chống truy cập trực tiếp (tắt ở test MockMvc).
   - `T4.4`: Viết E2E test kiểm tra chặn bypass gateway, từ chối token rác tại biên, giới hạn body quá lớn (`413`), và giả mạo `X-Forwarded-For`.
-  - `T4.5`: Cập nhật `kaggle/script/byteme_kaggle_benchmark.ipynb` để cài `redis-server`, đóng gói `kaggle/dataset/` 4 file (`application.jar`, `gatekeeper.jar`, `schema.sql`, `seed.sql`) và khởi chạy song song `gatekeeper.jar` + `application.jar`.
-  - `T4.6`: Chạy thực thi bộ kịch bản k6 (gồm cả **Retry Workload**) trên Kaggle CPU (4 vCPU / 30 GB RAM), xuất biểu đồ đối chiếu với baseline Phase 1 (`P95 8,56s`, `P99 10,02s`), và chạy lại kiểm tra OWASP ZAP/BOLA.
-- **DoD:** `docker compose up` chạy đủ 4 container; `byteme-gatekeeper` không truy cập được MySQL; k6 Phase 2 trên Kaggle chạy qua `gatekeeper.jar` + `redis-server` đạt `P95 < 500ms`, `P99 < 1.200ms` (trên tập request hợp lệ được nhận) và 0% sai lệch tồn kho.
+- **DoD:** `docker compose up` chạy đủ 4 container cô lập `internal-net`; `byteme-gatekeeper` không truy cập được MySQL; toàn bộ bộ test (`./mvnw test`, `./mvnw -f gatekeeper/pom.xml test`) pass, ký cổng `V6` và hoàn tất đối chứng `E5`–`E6` (Apples-to-Apples & Gatekeeper Overhead + ZAP/BOLA).
 
 ---
 
@@ -342,11 +338,11 @@ Toàn bộ 4 thành viên **bắt buộc chốt 6 hợp đồng sau ở Tuần 1
 flowchart LR
     W1["Tuần 1: Chốt Shared Contracts, Docker + Redis, schema.sql + db/upgrades/"] --> W2["Tuần 2: Triển khai song song 4 Track (TV1-TV4)"]
     W2 --> W3["Tuần 3: Tích hợp Events, Gatekeeper + InternalAuth, Testcontainers"]
-    W3 --> W4["Tuần 4 (Giai đoạn 4): Nhánh đối chiếu (TV1+TV2), Kaggle k6 & ZAP (TV4), Nghiệm thu V1-V6"]
+    W3 --> W4["Tuần 4 (Giai đoạn 4): Kaggle k6, ZAP & Xác minh Đồng thời (TV1), Nghiệm thu V1-V6"]
     W4 --> W5["Tuần 5 (Giai đoạn 5): Thí nghiệm So sánh Trước/Sau, Ablation & Báo cáo (E1-E7)"]
 ```
 
-- **Thứ tự merge lên `develop` tại Tuần 3:** `TV1` (`01_p2_*` + `schema.sql` + Events) → `TV2` (`02_p2_*` + Cache-Aside `AFTER_COMMIT`) → `TV3` (Bulkhead + RateLimit + `503` + k6 script) → `TV4` (Gatekeeper `gatekeeper.jar` + `compose.yaml` + Kaggle run).
+- **Thứ tự merge lên `develop` tại Tuần 3:** `TV1` (`01_p2_*` + `schema.sql` + Events) → `TV2` (`02_p2_*` + Cache-Aside `AFTER_COMMIT`) → `TV3` (Bulkhead + RateLimit + `503` + k6 script) → `TV4` (Gatekeeper `gatekeeper.jar` + `compose.yaml` + `InternalAuth`).
 - **Quy tắc bắt buộc trên mọi PR (theo [`AGENTS.md`](../AGENTS.md)):** Pass `./mvnw test` (gồm `ArchitectureTest` và `DatabaseDesignTests`), chỉ cập nhật bộ log riêng của thành viên phụ trách tại **`docs/logs/tv{x}/{changelog,workload-checklist,codebase-log}.md`** (với mã `LOG-TV{x}-nnn`), **tuyệt đối không sửa 3 file log tổng tại `docs/logs/` hay thư mục `tv{y}` khác trên nhánh PR** để tránh xung đột merge trên GitHub.
 
 ---
@@ -368,17 +364,17 @@ flowchart LR
 
 Sau khi ký cổng nghiệm thu `V1`–`V6` của Giai đoạn 4, Giai đoạn 5 thực thi tuần tự 7 hạng mục đối chứng thực nghiệm (`Bước 5A` → `Bước 5F`, mỗi bước và mỗi hạng mục do đúng 1 thành viên phụ trách) nhằm chứng minh định lượng mức cải thiện của từng thành phần Phase 2 so với phiên bản Phase 1 (`ed8be73`). Toàn bộ dữ liệu thô và biểu đồ đối chiếu lưu tại `kaggle/results/comparison/`, báo cáo tổng hợp lưu tại `docs/phase2-comparison-report.md`.
 
-*(Ghi chú phân công đơn chủ sở hữu từ Giai đoạn 4–5: ở Giai đoạn 4, `T4.5` & `T4.6` do `TV2` phụ trách tại `Bước 4A` cùng `V2`; ở Giai đoạn 5, `E7` do `TV1` phụ trách tại `Bước 5F`.)*
+*(Ghi chú phân công đơn chủ sở hữu từ Giai đoạn 4–5: ở Giai đoạn 4, `T4.5` & `T4.6` do `TV1` phụ trách tại `Bước 4A` cùng `T1.6`, `V1`, `V3`, `V5`; ở Giai đoạn 5, `E7` do `TV2` phụ trách tại `Bước 5F`.)*
 
 | Mã | Bước tuần tự | Owner | Cặp đối chiếu (A vs B) | Chỉ số định lượng cần thu thập |
 | :--- | :---: | :---: | :--- | :--- |
-| **`E1`** | `5A` | TV3 | Harness đối chứng **Phase 1 (`ed8be73`)** vs **Phase 2** (toggle `Cache`, `Bulkhead/LoadShedding`, `Gatekeeper`) | Báo cáo k6 tách riêng từng endpoint & nhóm status (`2xx` / `429` / `503`), snapshot Actuator (`auth.bcrypt.*`, `byteme.retry.*`, Hikari, Tomcat), Redis hits/misses, CPU/RAM |
-| **`E2`** | `5B` | TV1 | **Phase 1 (no-lock / no-idempotency)** vs **Phase 2 (`Pessimistic`, `Optimistic @Version`, `Atomic Conditional` & Azure Retry)** | Số lỗi toàn vẹn bản cũ (`overselling`, `double-restock`, `duplicate order` > 0) vs `0` lỗi ở Phase 2; bảng so sánh latency, conflict rate, `Retry amplification` |
-| **`E3`** | `5C` | TV2 | **Phase 2 Cache OFF** vs **Cache ON** vs **Redis Down (fail-fast fallback)** + ghép `EXPLAIN ANALYZE` (`docs/phase2-explain.md`) | RPS & P95/P99 đọc thực đơn, Redis hit ratio (`>= 80%`), tỷ lệ giảm SQL query, `0%` lỗi `5xx` khi tắt Redis |
-| **`E4`** | `5D` | TV3 | **Tắt Bulkhead/LoadShedding (hoặc Phase 1)** vs **Bật đầy đủ (`b=8`, `maxInFlight=16`, Rate Limit)** dưới flood `constant-arrival-rate` | P95/P99 của `GET /api/foods` & `POST /api/orders` khi bão auth, phân tách `2xx`/`429`/`503 AUTH_BUSY`, `auth.bcrypt.active <= 8`, `0` rò rỉ permit |
+| **`E1`** | `5A` | TV3 | Harness đối chứng **Phase 1 (`ed8be73`)** vs **Phase 2** (toggle `Cache`, `Auth Bulkhead/LoadShedding`, `BYTEME_BULKHEAD_LANES_ENABLED`, `BYTEME_BULKHEAD_DUAL_POOL_ENABLED`, `GATEKEEPER_BULKHEAD_ENABLED`, `Gatekeeper`) | Báo cáo k6 tách riêng từng endpoint, nhóm status (`2xx` / `429` / `503 AUTH_BUSY` / `503 SERVICE_OVERLOADED`) & khóa `ops_isolation`; snapshot Actuator (`auth.bcrypt.*`, `byteme.retry.*`, `byteme.bulkhead.lane.*`, `gatekeeper.bulkhead.*`, dual Hikari `byteme-public-pool`/`byteme-ops-pool`), Redis hits/misses, CPU/RAM |
+| **`E2`** | `5B` | TV1 | **Phase 1 (no-lock / no-idempotency)** vs **Phase 2 (`Pessimistic Locking`, `Lock Ordering`, `Idempotency` & Azure Retry)** | Số lỗi toàn vẹn bản cũ (`overselling`, `double-restock`, `duplicate order` > 0) vs `0` lỗi ở Phase 2; bảng so sánh latency, conflict rate, `Retry amplification` |
+| **`E3`** | `5C` | TV2 | **Phase 2 Cache OFF** vs **Cache ON** (Single-Flight, `NOT_FOUND` sentinel `15s`, `BYTEME_CACHE_EVICT_STOCK_ALL_ON_CHANGE=false`) vs **Redis Down (fail-fast fallback)** + ghép `EXPLAIN ANALYZE` (`docs/phase2-explain.md`) | RPS & P95/P99 đọc thực đơn, Redis hit ratio (`>= 80%`), tỷ lệ giảm SQL query, `0%` lỗi `5xx` khi tắt Redis, `0` SQL lặp khi lặp `404` |
+| **`E4`** | `5D` | TV3 | **Tắt Bulkhead/LoadShedding (hoặc Phase 1)** vs **Bật đầy đủ (`Auth Bulkhead b=8/16`, `TrafficLaneBulkheadFilter`, `DualPoolRoutingDataSource`, `EdgeBulkheadFilter`, Rate Limit)** dưới flood `constant-arrival-rate` | P95/P99 của `GET /api/foods`, `POST /api/orders` & `employee_ops`/`admin_ops` (`ops_isolation`) khi bão auth/khách; phân tách `2xx`/`429`/`503 AUTH_BUSY`/`503 SERVICE_OVERLOADED`, `auth.bcrypt.active <= 8`, `0` rò rỉ permit |
 | **`E5`** | `5E` | TV4 | **Apples-to-Apples Phase 1 (`ed8be73`)** vs **Phase 2** trên Kaggle CPU (`4 vCPU / 30 GB RAM`, đúng kịch bản k6 gốc `50→200→500 VUs`) | So sánh P50/P95/P99 theo từng endpoint (`2xx` riêng, `429`/`503` riêng) và RPS trung bình/đỉnh ở cả chế độ tắt & bật rate limit |
 | **`E6`** | `5E` | TV4 | **Direct Backend (Phase 1)** vs **Qua Gatekeeper (Phase 2)** + đối chiếu OWASP ZAP / BOLA (`docs/security-report.md`) | Latency overhead (ms) trên request hợp lệ, tỷ lệ chặn sớm tại biên (`401`, `413`, `429`, `403` bypass), bảng so sánh cảnh báo ZAP / BOLA trước & sau |
-| **`E7`** | `5F` | TV1 | Tổng hợp `E2`–`E6` | Xuất biểu đồ & dữ liệu vào `kaggle/results/comparison/` và hoàn thiện báo cáo so sánh tại `docs/phase2-comparison-report.md` |
+| **`E7`** | `5F` | TV2 | Tổng hợp `E2`–`E6` | Xuất biểu đồ & dữ liệu vào `kaggle/results/comparison/` và hoàn thiện báo cáo so sánh tại `docs/phase2-comparison-report.md` |
 
 ### 8.3. Quản trị Rủi ro Kỹ thuật
 

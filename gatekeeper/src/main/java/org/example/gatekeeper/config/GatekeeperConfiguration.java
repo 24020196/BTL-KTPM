@@ -1,8 +1,10 @@
 package org.example.gatekeeper.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Clock;
 import java.time.Duration;
+import org.example.gatekeeper.filter.EdgeBulkheadFilter;
 import org.example.gatekeeper.filter.EdgeJwtVerificationFilter;
 import org.example.gatekeeper.filter.EdgeRateLimitFilter;
 import org.example.gatekeeper.filter.GatekeeperErrorWriter;
@@ -97,6 +99,17 @@ public class GatekeeperConfiguration {
             PublicKeyJwtVerifier jwtVerifier,
             GatekeeperErrorWriter errorWriter) {
         return new EdgeJwtVerificationFilter(jwtVerifier, errorWriter);
+    }
+
+    @Bean
+    EdgeBulkheadFilter edgeBulkheadFilter(
+            GatekeeperProperties properties,
+            GatekeeperErrorWriter errorWriter,
+            ObjectProvider<MeterRegistry> meterRegistryProvider) {
+        return new EdgeBulkheadFilter(
+                properties.bulkhead(),
+                errorWriter,
+                meterRegistryProvider.getIfAvailable());
     }
 
     @Bean

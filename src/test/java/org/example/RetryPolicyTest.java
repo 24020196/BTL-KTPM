@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import jakarta.persistence.LockTimeoutException;
-import jakarta.persistence.OptimisticLockException;
 import jakarta.persistence.PessimisticLockException;
 import org.example.common.BusinessException;
 import org.example.common.GlobalErrors;
@@ -25,7 +24,6 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.core.MethodParameter;
 import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.dao.QueryTimeoutException;
 import org.springframework.http.MediaType;
@@ -99,7 +97,7 @@ class RetryPolicyTest {
         String result = jitterExecutor.execute("order.create", () -> {
             int n = attempts.incrementAndGet();
             if (n == 1) throw new CannotAcquireLockException("Deadlock");
-            if (n == 2) throw new OptimisticLockingFailureException("Version conflict");
+            if (n == 2) throw new PessimisticLockingFailureException("Lock timeout");
             return "created";
         });
 
@@ -200,7 +198,7 @@ class RetryPolicyTest {
             int n = wrappedCalls.incrementAndGet();
             if (n == 1) throw new RuntimeException("outer", new PessimisticLockException("lock"));
             if (n == 2) throw new RuntimeException("outer", new LockTimeoutException("timeout"));
-            throw new RuntimeException("outer", new OptimisticLockException("opt"));
+            throw new RuntimeException("outer", new PessimisticLockException("lock2"));
         }));
         assertEquals(3, wrappedCalls.get());
     }
@@ -317,7 +315,7 @@ class RetryPolicyTest {
 
         reset(orderService);
         when(orderService.create(eq(4L), any()))
-                .thenThrow(new OptimisticLockingFailureException("always conflicting"));
+                .thenThrow(new PessimisticLockingFailureException("always conflicting"));
         mockMvc.perform(post("/api/orders").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value(ErrorCodes.CONCURRENT_UPDATE));
@@ -346,6 +344,44 @@ class RetryPolicyTest {
         assertFalse(yaml.contains("TOO_MANY_REQUESTS"), "Gatekeeper must NOT retry 429");
         assertFalse(yaml.contains("SERVICE_UNAVAILABLE"), "Gatekeeper must NOT retry 503");
         assertFalse(yaml.contains("CONFLICT"), "Gatekeeper must NOT retry 409");
+    }
+
+    @Test
+    void customerRetryBudgetExhaustionDoesNotBlockOpsRetries() {
+        RetryPolicyProperties props = defaultProps();
+        props.setMinRetriesPerWindow(1);
+        props.setOpsMinRetriesPerWindow(2);
+        props.setRetryBudgetRatio(0.0d);
+
+        SimpleMeterRegistry metrics = new SimpleMeterRegistry();
+        TransientRetryExecutor executor = new TransientRetryExecutor(
+                props,
+                Clock.fixed(Instant.parse("2026-12-10T10:00:00Z"), ZoneOffset.UTC),
+                metrics,
+                ms -> {},
+                bound -> 0L);
+
+        // Exhaust customer retry budget (minRetriesPerWindow = 1).
+        AtomicInteger custAttempts = new AtomicInteger();
+        assertThrows(CannotAcquireLockException.class, () -> executor.execute("order.create", () -> {
+            custAttempts.incrementAndGet();
+            throw new CannotAcquireLockException("Deadlock");
+        }));
+        assertEquals(2, custAttempts.get());
+        assertEquals(1.0d, count(metrics, "byteme.retry.budget_rejected", "order.create"));
+
+        // Ops lane keeps an independent budget so food.update / order.confirm still retry cleanly.
+        AtomicInteger foodAttempts = new AtomicInteger();
+        String updated = executor.executeOps("food.update", () -> {
+            if (foodAttempts.incrementAndGet() < 3) {
+                throw new CannotAcquireLockException("Contention with customer checkout");
+            }
+            return "updated";
+        });
+        assertEquals("updated", updated);
+        assertEquals(3, foodAttempts.get());
+        assertEquals(2.0d, count(metrics, "byteme.retry.attempts", "food.update"));
+        assertEquals(1.0d, count(metrics, "byteme.retry.succeeded", "food.update"));
     }
 
     private static RetryPolicyProperties defaultProps() {

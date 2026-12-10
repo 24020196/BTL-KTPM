@@ -14,6 +14,7 @@ public final class GatekeeperHeaders {
 
     public static final String ATTR_CLIENT_IP = "byteme.gatekeeper.clientIp";
     public static final String ATTR_CORRELATION_ID = "byteme.gatekeeper.correlationId";
+    public static final String ATTR_USER_ROLE = "byteme.gatekeeper.userRole";
 
     private GatekeeperHeaders() {
     }

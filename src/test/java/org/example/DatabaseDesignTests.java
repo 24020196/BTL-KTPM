@@ -196,9 +196,7 @@ class DatabaseDesignTests {
     @Test
     void phase2SchemaConstraintsAndIndexesAreEnforced() {
         rollback(jdbc -> {
-            assertEquals(0L, jdbc.queryForObject("SELECT version FROM foods WHERE id = 1", Long.class));
             assertEquals(0L, jdbc.queryForObject("SELECT cart_revision FROM carts WHERE id = 1", Long.class));
-            assertEquals(0L, jdbc.queryForObject("SELECT version FROM orders WHERE id = 1001", Long.class));
 
             reject(jdbc, "UPDATE foods SET stock_quantity = -1 WHERE id = 1");
 
@@ -367,7 +365,9 @@ class DatabaseDesignTests {
                     FROM information_schema.COLUMNS
                     WHERE TABLE_SCHEMA = ?
                     """, String.class, tempDb));
-            assertTrue(columns.containsAll(Set.of("foods.version", "carts.cart_revision", "orders.version")));
+            assertTrue(columns.contains("carts.cart_revision"));
+            assertFalse(columns.contains("foods.version"));
+            assertFalse(columns.contains("orders.version"));
 
             Integer idempotencyTableCount = upgradeJdbc.queryForObject("""
                     SELECT COUNT(*) FROM information_schema.TABLES

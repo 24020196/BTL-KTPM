@@ -14,15 +14,22 @@ Mọi tác vụ có chỉnh sửa/thực thi **PHẢI** đi qua đúng 5 bước
   - `docs/logs/tv{x}/workload-checklist.md` — theo dõi riêng các mã việc có `Owner: TV{x}`.
   - `docs/logs/tv{x}/codebase-log.md` — ghi phần bổ sung/thay đổi (**delta**) về file, class, endpoint, schema, cấu hình và test do `TVx` thực hiện sau mốc nền tổng.
 - **Quy tắc nhận diện `TVx`:**
-  1. Tự động suy ra từ tên nhánh git hiện tại (`tv1`..`tv4`, ví dụ `feat/tv2-menu-cache-cqrs`) hoặc từ `Owner` của mã việc đang làm (`T1.*`/`T1.6`/`V3`/`V5`/`E2`/`E7` → `TV1`; `T2.*`/`T4.5`/`T4.6`/`V2`/`E3` → `TV2`; `T3.*`/`V1`/`V4`/`E1`/`E4` → `TV3`; `T4.1–T4.4`/`V6`/`E5`/`E6` → `TV4`).
+  1. Tự động suy ra từ tên nhánh git hiện tại (`tv1`..`tv4`, ví dụ `feat/tv2-menu-cache-cqrs`) hoặc từ `Owner` của mã việc đang làm (`T1.*`/`T1.6`/`T4.5`/`T4.6`/`V1`/`V3`/`V5`/`E2` → `TV1`; `T2.*`/`V2`/`E3`/`E7` → `TV2`; `T3.*`/`V4`/`E1`/`E4` → `TV3`; `T4.1–T4.4`/`V6`/`E5`/`E6` → `TV4`).
   2. Nếu không xác định được chắc chắn duy nhất một thành viên (ví dụ đang đứng trên nhánh tên cá nhân hoặc tác vụ không gắn mã việc) → **BẮT BUỘC hỏi xác nhận `TV1`–`TV4` ngay ở Bước 2 (`Grill-Me`) trước khi ghi bất kỳ file log nào**.
 - **Cấm ghi ngoài vùng (Anti-Conflict Guardrail):**
   - Trên mọi nhánh feature/PR cá nhân, AI Agent **CHỈ được phép chỉnh sửa các file trong `docs/logs/tv{x}/`**.
   - **TUYỆT ĐỐI CẤM** chỉnh sửa `docs/logs/tv{y}/` của thành viên khác (`y ≠ x`).
   - **TUYỆT ĐỐI CẤM** chỉnh sửa 3 file log tổng đã đóng băng (`docs/logs/changelog.md`, `docs/logs/workload-checklist.md`, `docs/logs/codebase-log.md`) trên nhánh feature/PR. Việc tổng hợp ngược từ `docs/logs/tv1..4/` về 3 file tổng chỉ thực hiện khi chốt giai đoạn/milestone trên nhánh chính theo yêu cầu tường minh của người dùng.
 
+### Quy tắc Ghi nhận Điều chỉnh Phần việc Đã Chốt (`docs/logs/amendments-log.md` — `AMD-nnn`)
+- Khi thực hiện bất kỳ chỉnh sửa, mở rộng, tối ưu hoặc vá lỗi nào tác động vào **một hoặc nhiều hạng mục/cột mốc đã đánh dấu `DONE`** trong `docs/logs/workload-checklist.md` (đặc biệt các thay đổi hậu chốt giai đoạn hoặc ảnh hưởng liên thành viên), AI Agent **BẮT BUỘC** thực hiện đủ 3 việc sau ở Bước 1 & Bước 5:
+  1. **Đọc ở Bước 1 (`Read Log`):** Đọc `docs/logs/amendments-log.md` cùng bản đồ nền và log riêng `docs/logs/tv{x}/` để nắm mọi điều chỉnh hậu chốt mới nhất.
+  2. **Ghi entry `AMD-nnn` vào `docs/logs/amendments-log.md`:** Bổ sung entry mới lên đầu danh sách ghi rõ mã việc `DONE` bị tác động, tóm tắt kỹ thuật, danh sách file/biến môi trường mới hoặc sửa, **Ma trận Bàn giao (`TV1`–`TV4`)**, và trạng thái kiểm chứng trung thực (`VERIFIED_FULL` / `VERIFIED_NON_DOCKER` / `ROLLED_BACK`).
+  3. **Gắn chú thích `- **Amendment (...)` vào phần đã chốt trong `docs/logs/workload-checklist.md`:** Dưới mỗi mã việc đã `DONE` chịu ảnh hưởng trong `docs/logs/workload-checklist.md`, giữ nguyên dòng `- **Evidence:**` gốc lịch sử và thêm ngay bên dưới dòng `- **Amendment (`AMD-nnn` / `LOG-TV{x}-nnn`, `YYYY-MM-DD`):** <mô tả thay đổi & bằng chứng verify>`. **Tuyệt đối không xóa `Evidence` cũ và không che giấu phạm vi test chưa chạy** (ví dụ thiếu Docker).
+- **Ngoại lệ cho mục chưa hoàn thành (`TODO` / `IN_PROGRESS` / `BLOCKED`):** **KHÔNG** tạo entry `AMD-nnn` và không gắn `- **Amendment (...):**` khi chỉ sửa mô tả, phạm vi hoặc phân công các hạng mục checklist chưa hoàn thành `DONE`; các thay đổi này chỉ ghi nhận trong `docs/logs/tv{x}/changelog.md`.
+
 ### Bước 1: Đọc Log hiện trạng (`Read Log`)
-- Đọc `docs/logs/codebase-log.md` (bản đồ nền) kết hợp `docs/logs/tv{x}/codebase-log.md` (và quét nhanh `docs/logs/tv*/codebase-log.md` ở chế độ chỉ đọc để nắm thay đổi mới nhất của các thành viên khác).
+- Đọc `docs/logs/codebase-log.md` (bản đồ nền), `docs/logs/amendments-log.md` (các điều chỉnh phần việc đã chốt) kết hợp `docs/logs/tv{x}/codebase-log.md` (và quét nhanh `docs/logs/tv*/codebase-log.md` ở chế độ chỉ đọc để nắm thay đổi mới nhất của các thành viên khác).
 - Đọc các entry gần nhất trong `docs/logs/tv{x}/changelog.md` (và `docs/logs/changelog.md` nếu cần bối cảnh nền) để kiểm tra xem có tác vụ nào đang `IN_PROGRESS` hay không.
 - Đọc `docs/logs/tv{x}/workload-checklist.md` (và `docs/logs/workload-checklist.md` để đối chiếu `Depends on` liên thành viên) nhằm nắm tiến độ (`TODO`/`IN_PROGRESS`/`DONE`/`BLOCKED`), xác định mã việc liên quan và tránh làm trùng lặp.
 
@@ -51,6 +58,7 @@ Mọi tác vụ có chỉnh sửa/thực thi **PHẢI** đi qua đúng 5 bước
   1. Cập nhật entry tương ứng trong **`docs/logs/tv{x}/changelog.md`** từ `IN_PROGRESS` sang `DONE` (hoặc `ROLLED_BACK` nếu phải hoàn tác), ghi rõ các file thực tế đã sửa và kết quả kiểm thử.
   2. Cập nhật **`docs/logs/tv{x}/codebase-log.md`** (delta) đồng bộ cho mọi file, class, method, endpoint, migration, test hoặc cấu hình được thêm, sửa hoặc xóa.
   3. Cập nhật **`docs/logs/tv{x}/workload-checklist.md`** cho mọi mã việc của `TVx` đã hoàn thành (hoặc bị chặn/hoàn tác): tick `- [x]`, đổi trạng thái sang `DONE` (hoặc `BLOCKED` / hoàn tác về `TODO` nếu `ROLLED_BACK`), điền `LOG-TV{x}-nnn`, ngày hoàn thành (`YYYY-MM-DD`), ghi rõ bằng chứng kiểm chứng (`Evidence`: tên test pass, kết quả lệnh verify, `EXPLAIN ANALYZE` hoặc số liệu k6) và cập nhật bảng tổng quan tiến độ cá nhân (`Progress Summary`). **Tuyệt đối không tick `[x]` / `DONE` khi chưa chạy kiểm chứng thực tế.**
+  4. Nếu tác vụ có sửa đổi phần việc đã chốt `DONE`, bổ sung đồng bộ entry **`AMD-nnn`** vào **`docs/logs/amendments-log.md`** và dòng **`- **Amendment (`AMD-nnn` / `LOG-TV{x}-nnn`, `YYYY-MM-DD`):**`** dưới các mục liên quan trong **`docs/logs/workload-checklist.md`** theo quy tắc ở trên.
 
 ## 3. Quy tắc Kỹ thuật & Bảo mật đặc thù dự án ByteMe (`org.example`)
 - **Bảo mật bí mật & Khóa RSA**: Tuyệt đối không đọc, in ra hoặc ghi nội dung `.env`, `.local/private.pem`, `.local/public.pem`, `.local/docker-keys/` vào tài liệu/log. Chỉ tham chiếu tên biến/đường dẫn từ `.env.example`, `compose.yaml`, `application.yml` và `scripts/`.

@@ -7,3 +7,7 @@ byteme:
     enabled: false
   gateway:
     enforce-internal-auth: false
+  bulkhead:
+    datasource:
+      public-max-pool-size: 10
+      ops-max-pool-size: 4

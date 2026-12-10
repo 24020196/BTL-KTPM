@@ -21,7 +21,7 @@ kaggle/
 
 ## ⚡ Chạy Kịch bản k6 Mixed-Load (Phase 2 — `T3.6`)
 
-`k6-mixed-load.js` tích hợp trực tiếp các helper chuẩn Azure Retry trong `k6-retry-workload.js` và chạy đồng thời 6 kịch bản (`menu_read`, `menu_search`, `checkout_contention`, `idempotent_replay`, `auth_flood`, `non_retryable_4xx`), đồng thời tự động xuất báo cáo phân tách `2xx` / `409` / `429` / `503 AUTH_BUSY` / `5xx`, độ trễ `menu_read` & `valid_requests` (`P50`/`P95`/`P99`) và `byteme_retry_amplification`.
+`k6-mixed-load.js` tích hợp trực tiếp các helper chuẩn Azure Retry trong `k6-retry-workload.js` và chạy đồng thời 8 kịch bản (`menu_read`, `menu_search`, `checkout_contention`, `idempotent_replay`, `auth_flood`, `non_retryable_4xx`, `employee_ops`, `admin_ops`), đồng thời tự động xuất báo cáo phân tách `2xx` / `409` / `429` / `503 AUTH_BUSY` & `SERVICE_OVERLOADED` / `5xx`, độ trễ `menu_read`, `ops` (`EMPLOYEE`/`ADMIN`) & `valid_requests` (`P50`/`P95`/`P99`) và `byteme_retry_amplification`.
 
 - **Smoke test nhanh (~25s, local Docker Compose):**
   ```sh

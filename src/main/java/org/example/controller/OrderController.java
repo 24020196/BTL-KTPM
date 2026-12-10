@@ -66,20 +66,25 @@ public class OrderController {
     @PostMapping("/{orderId}/confirm")
     public ResponseEntity<OrderDto> confirm(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable long orderId) {
         long employeeId = CurrentUser.id(user);
-        return ok(withRetry("order.confirm", () -> orderService.confirm(employeeId, orderId)));
+        return ok(withOpsRetry("order.confirm", () -> orderService.confirm(employeeId, orderId)));
     }
 
     @PutMapping("/{orderId}/status")
     public ResponseEntity<OrderDto> updateStatus(@AuthenticationPrincipal AuthenticatedUser user,
             @PathVariable long orderId, @Valid @RequestBody StatusRequest request) {
         long employeeId = CurrentUser.id(user);
-        return ok(withRetry("order.updateStatus",
+        return ok(withOpsRetry("order.updateStatus",
                 () -> orderService.updateStatus(employeeId, orderId, request.status())));
     }
 
     private <T> T withRetry(String operation, Supplier<T> action) {
         TransientRetryExecutor executor = retryExecutorProvider.getIfAvailable();
         return executor != null ? executor.execute(operation, action) : action.get();
+    }
+
+    private <T> T withOpsRetry(String operation, Supplier<T> action) {
+        TransientRetryExecutor executor = retryExecutorProvider.getIfAvailable();
+        return executor != null ? executor.executeOps(operation, action) : action.get();
     }
 
     private static ResponseEntity<OrderDto> ok(OrderDto order) {

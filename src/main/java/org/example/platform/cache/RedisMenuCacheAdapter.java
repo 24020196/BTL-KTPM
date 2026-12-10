@@ -22,6 +22,7 @@ import java.util.Optional;
  * Redis implementation of MenuCachePort with fail-fast fallback (never runs retry loops).
  */
 public class RedisMenuCacheAdapter implements MenuCachePort {
+    public static final String NOT_FOUND_SENTINEL = "__NOT_FOUND__";
     private static final Logger log = LoggerFactory.getLogger(RedisMenuCacheAdapter.class);
     private static final TypeReference<List<MenuItemView>> MENU_LIST_TYPE = new TypeReference<>() {};
     private static final TypeReference<Map<Long, Integer>> STOCK_MAP_TYPE = new TypeReference<>() {};
@@ -29,17 +30,24 @@ public class RedisMenuCacheAdapter implements MenuCachePort {
     private final RedisTemplate<String, Object> redisTemplate;
     private final ObjectMapper objectMapper;
     private final MeterRegistry meterRegistry;
+    private final boolean evictStockAllOnChange;
 
     public RedisMenuCacheAdapter(RedisTemplate<String, Object> redisTemplate, ObjectMapper objectMapper) {
-        this(redisTemplate, objectMapper, null);
+        this(redisTemplate, objectMapper, null, false);
     }
 
     /** meterRegistry có thể null: khi đó không đếm hit/miss. */
     public RedisMenuCacheAdapter(RedisTemplate<String, Object> redisTemplate, ObjectMapper objectMapper,
             MeterRegistry meterRegistry) {
+        this(redisTemplate, objectMapper, meterRegistry, false);
+    }
+
+    public RedisMenuCacheAdapter(RedisTemplate<String, Object> redisTemplate, ObjectMapper objectMapper,
+            MeterRegistry meterRegistry, boolean evictStockAllOnChange) {
         this.redisTemplate = redisTemplate;
         this.objectMapper = objectMapper;
         this.meterRegistry = meterRegistry;
+        this.evictStockAllOnChange = evictStockAllOnChange;
     }
 
     /**
@@ -86,8 +94,13 @@ public class RedisMenuCacheAdapter implements MenuCachePort {
 
     @Override
     public Optional<List<MenuItemView>> getActiveMenuMeta(long version, Long categoryId) {
+        return lookupActiveMenuMeta(version, categoryId).valueOptional();
+    }
+
+    @Override
+    public CacheLookup<List<MenuItemView>> lookupActiveMenuMeta(long version, Long categoryId) {
         if (version < 0) {
-            return Optional.empty();
+            return CacheLookup.miss();
         }
         String key = categoryId == null
                 ? RedisKeys.menuMetaAll(version)
@@ -96,15 +109,19 @@ public class RedisMenuCacheAdapter implements MenuCachePort {
             Object raw = redisTemplate.opsForValue().get(key);
             if (raw == null) {
                 count("meta_list", "miss");
-                return Optional.empty();
+                return CacheLookup.miss();
+            }
+            if (NOT_FOUND_SENTINEL.equals(raw)) {
+                count("meta_list", "hit");
+                return CacheLookup.notFound();
             }
             var value = List.copyOf(objectMapper.convertValue(raw, MENU_LIST_TYPE));
             count("meta_list", "hit");
-            return Optional.of(value);
+            return CacheLookup.hit(value);
         } catch (RuntimeException ex) {
             log.warn("Redis read failed for {}, falling back to MySQL: {}", key, ex.getMessage());
             count("meta_list", "error");
-            return Optional.empty();
+            return CacheLookup.miss();
         }
     }
 
@@ -124,24 +141,46 @@ public class RedisMenuCacheAdapter implements MenuCachePort {
     }
 
     @Override
+    public void putActiveMenuMetaNotFound(long version, long categoryId, Duration ttl) {
+        if (version < 0 || ttl == null || ttl.isZero() || ttl.isNegative()) {
+            return;
+        }
+        String key = RedisKeys.menuMetaByCategory(version, categoryId);
+        try {
+            redisTemplate.opsForValue().set(key, NOT_FOUND_SENTINEL, ttl);
+        } catch (RuntimeException ex) {
+            log.warn("Redis negative-cache write failed for {}: {}", key, ex.getMessage());
+        }
+    }
+
+    @Override
     public Optional<MenuItemView> getMenuMetaDetail(long version, long foodId) {
+        return lookupMenuMetaDetail(version, foodId).valueOptional();
+    }
+
+    @Override
+    public CacheLookup<MenuItemView> lookupMenuMetaDetail(long version, long foodId) {
         if (version < 0) {
-            return Optional.empty();
+            return CacheLookup.miss();
         }
         String key = RedisKeys.menuMetaDetail(version, foodId);
         try {
             Object raw = redisTemplate.opsForValue().get(key);
             if (raw == null) {
                 count("meta_detail", "miss");
-                return Optional.empty();
+                return CacheLookup.miss();
+            }
+            if (NOT_FOUND_SENTINEL.equals(raw)) {
+                count("meta_detail", "hit");
+                return CacheLookup.notFound();
             }
             var value = objectMapper.convertValue(raw, MenuItemView.class);
             count("meta_detail", "hit");
-            return Optional.of(value);
+            return CacheLookup.hit(value);
         } catch (RuntimeException ex) {
             log.warn("Redis read failed for {}, falling back to MySQL: {}", key, ex.getMessage());
             count("meta_detail", "error");
-            return Optional.empty();
+            return CacheLookup.miss();
         }
     }
 
@@ -155,6 +194,19 @@ public class RedisMenuCacheAdapter implements MenuCachePort {
             redisTemplate.opsForValue().set(key, item, ttl);
         } catch (RuntimeException ex) {
             log.warn("Redis write failed for {}: {}", key, ex.getMessage());
+        }
+    }
+
+    @Override
+    public void putMenuMetaDetailNotFound(long version, long foodId, Duration ttl) {
+        if (version < 0 || ttl == null || ttl.isZero() || ttl.isNegative()) {
+            return;
+        }
+        String key = RedisKeys.menuMetaDetail(version, foodId);
+        try {
+            redisTemplate.opsForValue().set(key, NOT_FOUND_SENTINEL, ttl);
+        } catch (RuntimeException ex) {
+            log.warn("Redis negative-cache write failed for {}: {}", key, ex.getMessage());
         }
     }
 
@@ -218,13 +270,18 @@ public class RedisMenuCacheAdapter implements MenuCachePort {
     @Override
     public void evictStock(List<Long> foodIds) {
         List<String> keys = new ArrayList<>();
-        keys.add(RedisKeys.MENU_STOCK_ALL);
+        if (evictStockAllOnChange) {
+            keys.add(RedisKeys.MENU_STOCK_ALL);
+        }
         if (foodIds != null) {
             for (Long foodId : foodIds) {
                 if (foodId != null) {
                     keys.add(RedisKeys.menuStock(foodId));
                 }
             }
+        }
+        if (keys.isEmpty()) {
+            return;
         }
         try {
             redisTemplate.delete(keys);
