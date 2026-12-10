@@ -21,6 +21,43 @@ Khi AI Agent hoặc thành viên sửa đổi mã nguồn/cấu hình thuộc ph
 
 ---
 
+## [AMD-004] Kích hoạt thật Dual HikariCP (`BulkheadDataSourceConfiguration`) & Bổ sung `p(99)` cho `k6-mixed-load.js`
+
+- **Timestamp:** 2026-12-10 23:25 → 2026-12-11 00:21 (+07:00)
+- **Author / Branch:** `TV1` (nhánh `lam`)
+- **Related LOG:** `LOG-TV1-012` ([docs/logs/tv1/changelog.md](./tv1/changelog.md))
+- **Affected Finalized Items:** `T3.5`, `T3.6` *(sửa 2 lỗi kỹ thuật phát hiện từ smoke test `T4.5` đối với điều chỉnh `AMD-001` & kịch bản `k6-mixed-load.js`)*
+- **Verification Status:** `VERIFIED_NON_DOCKER` *(đã pass `118/118` non-Docker gồm `ArchitectureTest` `5/5` & `DualPoolRoutingDataSourceTest` `3/3`; đã pass `node --check` trên `k6-mixed-load.js`; đã xác minh sống trên Kaggle CPU: `backend.log` & `/actuator/metrics/hikaricp.connections.max` ghi nhận cả 2 pool `byteme-public-pool=20.0` và `byteme-ops-pool=8.0`, và `p(99)` trong `k6-mixed-load-summary.json` trả giá trị thực > 0 ms; `OpsBulkheadIsolationIntegrationTest` chờ Docker Desktop)*
+
+### 1. Summary of Technical Changes
+1. **Sửa điều kiện kích hoạt Dual HikariCP trong `BulkheadDataSourceConfiguration.java` (`T3.5` / `AMD-001`):**
+   - Trước đây, `@ConditionalOnBean(DataSourceProperties.class)` trên `@Bean dualPoolRegistry(...)` luôn đánh giá `false` vì `BulkheadDataSourceConfiguration` được nạp trước `DataSourceAutoConfiguration`, khiến backend rơi âm thầm về 1 pool mặc định `HikariPool-1` (`max=10`) thay vì 2 pool cô lập `20 + 8`.
+   - Sửa lại bằng `@EnableConfigurationProperties({BulkheadProperties.class, DataSourceProperties.class})`, `@ConditionalOnProperty(name = "byteme.bulkhead.datasource.dual-pool-enabled", havingValue = "true", matchIfMissing = true)` và `@Conditional(BulkheadDataSourceConfiguration.HasResolvedDatasourceUrlCondition.class)` (chỉ kích hoạt khi `spring.datasource.url` resolve thành JDBC URL hợp lệ, giữ an toàn cho `@WebMvcTest`).
+   - Bổ sung 2 test mới (`configurationBacksOffWithoutResolvedUrlOrWhenDisabled`, `datasourceUrlConditionMatchesOnlyResolvedJdbcUrls`) trong `DualPoolRoutingDataSourceTest.java`.
+2. **Bổ sung `p(99)` vào `summaryTrendStats` trong `kaggle/script/k6-mixed-load.js` (`T3.6`):**
+   - Bổ sung `summaryTrendStats: ["avg", "min", "med", "max", "p(90)", "p(95)", "p(99)"]` vào `export const options` để `handleSummary`/`buildMixedLoadReport` xuất đúng giá trị `P99` thực tế thay vì `0.0 ms`.
+
+### 2. Changed Files & Configs
+- **Logs:** `docs/logs/amendments-log.md`, `docs/logs/workload-checklist.md` (chỉ gắn Amendment dưới `T3.5` và `T3.6`), `docs/logs/tv1/{changelog,codebase-log,workload-checklist}.md`
+- **Backend & Tests:** `src/main/java/org/example/platform/config/BulkheadDataSourceConfiguration.java`, `src/test/java/org/example/DualPoolRoutingDataSourceTest.java`
+- **k6 Script:** `kaggle/script/k6-mixed-load.js`
+
+### 3. Handoff Impact Matrix (`TV1`–`TV4`)
+
+| Thành viên | Phần việc liên quan | Điểm thay đổi cần nắm & hành động tiếp theo |
+| :--- | :--- | :--- |
+| **TV1** | `T4.6`, `T1.6`, `V1`, `V3`, `V5`, `E2` | Đã xác minh trên Kaggle CPU cả 2 pool `byteme-public-pool` (`20`) & `byteme-ops-pool` (`8`) và `P99` thực trên `k6-mixed-load.js`; tiếp tục chạy nốt lượt Kaggle hoàn chỉnh (kèm ZAP `-port 8090` + BOLA early-`413`) để đóng `T4.6`, `V1`, `V5`. |
+| **TV2** | `V2`, `E3`, `E7` | Không cần sửa code; số liệu đối chiếu `E7` từ `k6-mixed-load.js` đã có đủ `P50`/`P95`/`P99` thực tế. |
+| **TV3** | `V4`, `E1`, `E4` | Trong các thí nghiệm `E1`/`E4`, cờ `BYTEME_BULKHEAD_DUAL_POOL_ENABLED=true` nay kích hoạt đúng 2 pool `byteme-public-pool` (`20`) & `byteme-ops-pool` (`8`) thay vì `HikariPool-1` (`10`), và `k6-mixed-load.js` đã xuất đủ `P99`. |
+| **TV4** | `V6`, `E5`, `E6` | Khi chạy cổng `V6` trên Docker, `OpsBulkheadIsolationIntegrationTest` và full `./mvnw test` kiểm chứng luôn cấu hình `BulkheadDataSourceConfiguration` đã sửa. |
+
+### 4. Verification Evidence
+- **Backend (non-Docker):** `.\mvnw.cmd test -Dtest="!*IntegrationTest,!DatabaseDesignTests,!AuthResilienceTest,!MenuCacheRedisTest,!MenuQueryExplainTest,!MenuCacheAndQueryTest,!OrderConcurrencyTest"` → **PASS `118/118`** (`ArchitectureTest` `5/5`, `DualPoolRoutingDataSourceTest` `3/3`).
+- **k6 ES Module Check:** `Get-Content kaggle\script\k6-mixed-load.js -Raw | node --input-type=module --check` → **PASS** (exit `0`).
+- **Kaggle CPU Live Verification (`PROFILE=full`):** `backend.log` xác nhận khởi tạo cả `byteme-public-pool` và `byteme-ops-pool` (`LazyConnectionDataSourceProxy`); `/actuator/metrics/hikaricp.connections.max` trả `20.0` và `8.0`; `k6-mixed-load-summary.json` xuất `P99` thật (`menu_read` P99 `570.0 ms`, `valid_requests` P99 `583.1 ms`, `ops_isolation` P99 `682.5 ms`).
+
+---
+
 ## [AMD-003] Chuyển `T1.6` sang chỉ xác minh tính đúng & dọn code/schema đối chiếu thừa
 
 - **Timestamp:** 2026-12-10 19:49 → 19:51 (+07:00)

@@ -23,6 +23,132 @@ Mỗi tác vụ thực thi của TV1 phải chèn một entry mới lên đầu 
 
 > Lịch sử từ `LOG-001` đến `LOG-023` được lưu cố định tại [docs/logs/changelog.md](../changelog.md). TV1 chèn entry `LOG-TV1-001` ngay dưới dòng này khi bắt đầu tác vụ mới.
 
+## [LOG-TV1-012] Vá kích hoạt Dual HikariCP & `p(99)` k6 (`AMD-004`), chạy Kaggle CPU `PROFILE=full`, BOLA 72 tổ hợp + OWASP ZAP & nghiệm thu `T4.6`, `V1`, `V5`
+
+- **Timestamp:** 2026-12-10 23:25 → 2026-12-11 00:21 (+07:00) *(Tạm dừng theo yêu cầu người dùng)*
+- **Status:** `IN_PROGRESS (PAUSED)`
+- **Baseline Commit:** `2651ffd` (nhánh `lam`)
+- **Request:** Thực hiện `T4.6`, `V1`, `V5`: vá 2 lỗi phát hiện từ smoke test (`BulkheadDataSourceConfiguration` để bật thật Dual HikariCP `20+8` và `k6-mixed-load.js` để đo `p(99)` thật), chạy full benchmark (`50→200→500 VUs`) + `k6-retry-workload.js` độc lập + BOLA 72 tổ hợp + OWASP ZAP headless trên Kaggle CPU, xuất `kaggle/results/phase2/` & `zap/phase2/`, cập nhật `docs/security-report.md` và ghi `AMD-004`.
+- **Design Decisions:**
+  - Vá `BulkheadDataSourceConfiguration`: bỏ `@ConditionalOnBean(DataSourceProperties.class)` (luôn `false` trước `DataSourceAutoConfiguration`), dùng `@EnableConfigurationProperties({BulkheadProperties.class, DataSourceProperties.class})` + `HasResolvedDatasourceUrlCondition` kiểm tra `spring.datasource.url` hợp lệ để bảo đảm an toàn cho `@WebMvcTest` và kích hoạt thật `byteme-public-pool` (`20`) + `byteme-ops-pool` (`8`).
+  - Vá `k6-mixed-load.js`: thêm `summaryTrendStats: ["avg", "min", "med", "max", "p(90)", "p(95)", "p(99)"]` để tính `P99` thật.
+  - Tạo `scripts/bola-phase2-check.py` (72 tổ hợp `18 API × 4 vai trò` + 6 cross-owner BOLA + 8 kiểm tra biên Gatekeeper) và mở rộng notebook Kaggle chạy thêm `k6-retry-workload.js` độc lập + `bola-phase2-check.py` + OWASP ZAP headless (`-port 8090`).
+  - Chỉ đánh dấu `DONE` các mục `T4.6`, `V1`, `V5` sau khi phiên chạy Kaggle hoàn chỉnh (kèm ZAP `-port 8090` & BOLA early-`413`) hoàn tất và số đo `PROFILE=full` thực tế đạt đủ ngưỡng KPI.
+- **Planned / Changed Files:**
+  - `[DONE]` `[MODIFY]` `src/main/java/org/example/platform/config/BulkheadDataSourceConfiguration.java`, `src/test/java/org/example/DualPoolRoutingDataSourceTest.java`, `kaggle/script/k6-mixed-load.js`
+  - `[DONE]` `[NEW]` `scripts/bola-phase2-check.py`
+  - `[DONE]` `[MODIFY]` `kaggle/script/byteme_kaggle_benchmark.ipynb`, `kaggle/script/README.md`, `scripts/kaggle-deploy.ps1`
+  - `[DONE]` `[MODIFY]` `docs/logs/amendments-log.md` (`AMD-004`), `docs/logs/workload-checklist.md` (chỉ thêm dòng Amendment dưới `T3.5`, `T3.6`), `docs/logs/tv1/{changelog,workload-checklist,codebase-log}.md`
+  - `[PENDING]` `[NEW]` `kaggle/results/phase2/*`, `zap/phase2/*`; `[MODIFY]` `docs/security-report.md`
+- **Checkpoint (Đã hoàn tất & Kiểm chứng trước khi tạm dừng):**
+  - **Local verify (`PASS`):** `.\mvnw.cmd test -Dtest="!*IntegrationTest,!DatabaseDesignTests,!AuthResilienceTest,!MenuCacheRedisTest,!MenuQueryExplainTest,!MenuCacheAndQueryTest,!OrderConcurrencyTest"` → **`118/118` PASS** (`ArchitectureTest` `5/5`, `DualPoolRoutingDataSourceTest` `3/3`); `node --input-type=module --check` trên `k6-mixed-load.js` → `PASS`; `python -m py_compile scripts\bola-phase2-check.py` → `PASS`; `NB_OK 8 7` & `PS_ERRORS=0`.
+  - **Kaggle CPU live run đã thu được (lưu tạm ở `.local/kaggle-output/` trước khi thêm fix ZAP `-port 8090` & `413` BrokenPipe):**
+    - Dual HikariCP kích hoạt thật trong `backend.log` & `/actuator/metrics/hikaricp.connections.max` (`byteme-public-pool=20.0`, `byteme-ops-pool=8.0`).
+    - `k6-mixed-load.js` (`PROFILE=full`, `50→200→500 VUs`): `141,946` reqs, **`674.17 RPS`**, `0` `unexpected_5xx`, `menu_read` P50 `128.8 ms` / P95 **`409.1 ms`** / P99 **`570.0 ms`**, `valid_requests` (`2xx`) P50 `130.5 ms` / P95 **`415.2 ms`** / P99 **`583.1 ms`**, `byteme.menu.cache` hit ratio **`94.18%`**, `Retry Amplification = 0.36%`, `Duplicate Orders = 0`, `negative_stock_count = 0`, `0` permit leak *(lưu ý `ops_isolation` P95 `509.6 ms` gây k6 exit `99` trên ngưỡng `byteme_ops_duration`, trong khi `V1` & `V5` đạt)*.
+    - `k6-retry-workload.js` độc lập: `exit=0`, `2xx=15,211`, `RetryAmplificationRate=0.01%`, `DuplicateOrders=0`, `negative_stock=0`.
+    - `bola-phase2-check.py`: `matrix=72/72`, `cross_owner=6/6`, `boundary=8/8`, `findings=0`.
+  - Đã dừng sạch tác vụ chạy nền `task-274` (đang upload lại dataset sau khi vá `BrokenPipeError` cho probe `413`) theo yêu cầu tạm dừng của người dùng.
+- **Resume Plan (Kế hoạch tiếp tục thực thi sau):**
+  1. Chạy lại pipeline trọn vẹn trên Kaggle CPU: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\kaggle-deploy.ps1 -Build -UploadDataset -RunNotebook -Profile full -WaitTimeoutSeconds 2400`.
+  2. Kiểm tra đủ 9 artifact tải về trong `.local/kaggle-output/` (`k6-mixed-load-summary.json`, `k6-mixed-load-report.md`, `k6-retry-summary.json`, `telemetry-snapshot.json`, `load_test_report.png`, `bola-phase2-results.json`, `zap-phase2-report.json`, `zap-phase2-report.md`, `backend.log`).
+  3. Lưu kết quả benchmark vào `kaggle/results/phase2/` (kèm `README.md` đối chiếu Phase 1) và kết quả bảo mật vào `zap/phase2/`.
+  4. Cập nhật `docs/security-report.md` (Mục 9: kiểm thử lại Phase 2 qua Gatekeeper — BOLA 72 + OWASP ZAP headless + các giới hạn đo).
+  5. Đánh giá trung thực `T4.6`, `V1`, `V5` theo số đo thực tế và chốt `DONE` trong `docs/logs/tv1/{workload-checklist,changelog,codebase-log}.md`.
+
+---
+
+## [LOG-TV1-011] Thiết lập hạ tầng Kaggle Phase 2 (`T4.5`), đóng gói `kaggle/dataset/`, `scripts/kaggle-deploy.ps1` & chạy smoke test trên Kaggle CPU
+
+- **Timestamp:** 2026-12-10 23:05 → 23:20 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `2651ffd` (nhánh `lam`)
+- **Request:** Thiết lập đầy đủ `T4.5`: cập nhật notebook Kaggle cài `redis-server`, chạy song song 4 tiến trình (`mysql`, `redis-server`, `application.jar :8081`, `gatekeeper.jar :8080`), đóng gói `kaggle/dataset/`, tạo script tự động hóa và chạy smoke test trên Kaggle CPU qua Kaggle CLI.
+- **Design Decisions:**
+  - Đóng gói `kaggle/dataset/` gồm 6 file (4 file lõi `application.jar`, `gatekeeper.jar`, `schema.sql`, `seed.sql` + 2 file k6 Phase 2 `k6-mixed-load.js`, `k6-retry-workload.js`) + `dataset-metadata.json` (git-ignored).
+  - Cập nhật `kaggle/script/byteme_kaggle_benchmark.ipynb` dùng thuần Python `subprocess.run` (7 cell): cài JDK 21, MySQL 8, Redis, k6 (có fallback GitHub release); khởi chạy 2 JVM tách biệt (`application.jar :8081` + `gatekeeper.jar :8080` chỉ cấp `public.pem`); kiểm chứng chặn bypass `:8081` (`403`) và token rác `:8080` (`401`); lấy trước `ADMIN_TOKEN`; chạy `k6-mixed-load.js` (`K6_PROFILE`); snapshot `/actuator/metrics/*`, `redis-cli INFO stats`, kiểm tra MySQL `stock_quantity < 0`; vẽ biểu đồ và tắt sạch 2 JVM.
+  - Tạo `scripts/kaggle-deploy.ps1` tự nhận JDK 21, build 2 JAR, nạp ngầm `KAGGLE_API_TOKEN` từ `.env` (không in secret, không hardcode username cá nhân trong repo), tạo/cập nhật dataset private và chạy/tải output notebook về `.local/kaggle-output/` (tự khớp slug từ URL trả về của `kaggle kernels push` và bọc `$ErrorActionPreference = 'Continue'` quanh lệnh `kaggle` có tqdm stderr).
+- **Planned / Changed Files:**
+  - `[MODIFY]` `kaggle/script/byteme_kaggle_benchmark.ipynb`
+  - `[MODIFY]` `kaggle/script/README.md`
+  - `[NEW]` `scripts/kaggle-deploy.ps1`
+  - `[GENERATED (git-ignored)]` `target/application.jar`, `gatekeeper/target/gatekeeper.jar`, `kaggle/dataset/*`, `.local/kaggle-kernel/*`, `.local/kaggle-output/*`
+  - `[MODIFY]` `docs/logs/tv1/{changelog,workload-checklist,codebase-log}.md`
+- **Summary of Changes:**
+  - Nâng cấp toàn bộ [byteme_kaggle_benchmark.ipynb](../../../kaggle/script/byteme_kaggle_benchmark.ipynb) lên kiến trúc 4 tiến trình Phase 2 + thu thập telemetry Actuator/Redis/MySQL + biểu đồ `load_test_report.png`.
+  - Cập nhật hướng dẫn [kaggle/script/README.md](../../../kaggle/script/README.md) và tạo [scripts/kaggle-deploy.ps1](../../../scripts/kaggle-deploy.ps1) tự động hóa build/upload/run/download qua Kaggle CLI.
+  - Build sạch `application.jar` & `gatekeeper.jar`, đóng gói `kaggle/dataset/`, đẩy dataset private `vnnon123/byteme-dataset` (`ready`), và chạy thành công smoke test sống trên Kaggle CPU (`vnnon123/byteme-phase-2-cpu-benchmark`).
+- **Verification:**
+  - Local validation: `NB_OK 7 6`, `PS_ERRORS=0`, `.\mvnw.cmd -DskipTests package` & `.\mvnw.cmd -f gatekeeper/pom.xml -DskipTests package` → `BUILD SUCCESS`.
+  - Live Kaggle CPU smoke test (`4 vCPU`, `32098 MB RAM`, `MySQL 8.0.46`, `Redis 7.0.15`, `k6 v2.4.0`): `KernelWorkerStatus.COMPLETE`, 2 JVM lên sau `281.1s`; `redis_ping=PONG`, bypass `:8081/api/foods` & `:8081/actuator/health` = `403`, invalid JWT `:8080/api/cart` = `401`, `edge_foods=200` (`17` món, có `X-Correlation-Id`); `k6` (`PROFILE=smoke`, exit `0`): `1983` reqs (`1693` `2xx`, `7` `409`, `8` `429`, `0` `503`, `0` `unexpected_5xx`), `menu_read` P50 `75.1 ms` / P95 `224.2 ms` (`100%`), `ops` P50 `195.3 ms` / P95 `446.6 ms` (`100%`), `byteme.menu.cache` hit ratio `95.36%` (`2632` hit / `128` miss), Redis `hit_ratio_pct=64.9%`, `negative_stock_count=0`, `0` permit leak (`auth.bcrypt.active=0.0`, `auth.load_shedding.active=0.0`, `search=0.0`, `customer_write=0.0`); đã tải đầy đủ output về `.local/kaggle-output/`.
+
+---
+
+## [LOG-TV1-010] Bổ sung biến `KAGGLE_API_TOKEN` vào `.env.example` & tạo `.env` cục bộ chuẩn bị kiểm thử Kaggle CPU
+
+- **Timestamp:** 2026-12-10 22:52 → 22:53 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `2651ffd` (nhánh `lam`)
+- **Request:** Thêm biến chứa Kaggle API token vào `.env.example` và tạo `.env` cục bộ để chuẩn bị chạy kiểm thử Kaggle CPU.
+- **Design Decisions:**
+  - Xác nhận thành viên `TV1`, giữ `T4.5` ở trạng thái `TODO` (mới chuẩn bị môi trường), không tạo `AMD-nnn`, không chỉnh sửa 3 file log tổng hay `docs/logs/tv2..4/`.
+  - Chỉ thêm `KAGGLE_API_TOKEN` (đúng chuẩn Kaggle CLI `2.2.5` đã cài trên máy) vào `.env.example` với giá trị placeholder.
+  - Tạo `.env` cục bộ từ `.env.example` với giá trị placeholder để người dùng tự dán token thật (`.env` đã được chặn bởi `.gitignore` và `.dockerignore`; tuyệt đối không đọc/in nội dung `.env` vào log).
+- **Planned / Changed Files:**
+  - `[MODIFY]` `.env.example`
+  - `[NEW (local, git-ignored)]` `.env`
+  - `[MODIFY]` `docs/logs/tv1/{changelog,codebase-log}.md`
+- **Summary of Changes:**
+  - Thêm chú thích nguồn tạo token (`https://www.kaggle.com/settings/api`) và biến mẫu `KAGGLE_API_TOKEN=replace-with-your-kaggle-api-token` vào `.env.example`.
+  - Tạo `.env` cục bộ sao chép từ `.env.example` (giữ giá trị placeholder, bị loại trừ bởi `.gitignore` và `.dockerignore`).
+- **Verification:**
+  - PowerShell check (không in nội dung `.env`): `ExampleKeyCount=1 EnvExists=True EnvHasKey=True`.
+  - `git check-ignore -v .env` → `.gitignore:8:.env	.env`.
+  - `git status --short`: xác nhận `.env` không xuất hiện trong untracked/staged, không chạm `docs/logs/tv2..4/` hay `docs/logs/amendments-log.md`.
+
+---
+
+## [LOG-TV1-009] Chuẩn hóa mốc Phase 1 (`be5eb8a`), bổ sung phục hồi sau bão `E4`, cân bằng JVM `E1`/`E5` & chốt ngưỡng Đạt/Không đạt `E2`–`E6`
+
+- **Timestamp:** 2026-12-10 22:45 → 22:48 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `2651ffd` (nhánh `lam`)
+- **Request:** Áp dụng các mục `1`, `3`, `4` (bỏ qua mục `2` soak test): sửa tham chiếu commit Phase 1 sai (`ed8be73` → nhánh `phase1-baseline` commit `be5eb8a`), bổ sung đo thời gian phục hồi sau bão cho `E4` + chuẩn hóa cấu hình JVM (`-Xms/-Xmx`) & ghi chú Bulkhead pool/thread cho `E1`/`E5`, và chốt ngưỡng Đạt/Không đạt tường minh cho từng mục `E2`–`E6`.
+- **Design Decisions:**
+  - Mục `E1`–`E7` đang ở trạng thái `TODO` → theo rule `AGENTS.md` **không** tạo `AMD-nnn`; không sửa `docs/logs/tv2..4/`, `docs/design-pattern-research.md`, `kaggle/results/phase1-baseline/README.md` và chưa commit/push.
+  - Chuẩn hóa tham chiếu build/checkout Phase 1 về `nhánh phase1-baseline (commit be5eb8a)` trong `docs/logs/workload-checklist.md` và `docs/phase2-improvements.md`.
+  - Bổ sung phục hồi sau dừng bão cho `E4` (`<= 15s` về `0%` `503`), cân bằng `-Xms/-Xmx` giữa Phase 1 & Phase 2 trong `E1`/`E5` (kèm ghi chú Tomcat `120` & dual Hikari `20+8=28` chủ đích của Bulkhead), và chốt ngưỡng Đạt/Không đạt cho `E2`–`E6`.
+- **Planned / Changed Files:**
+  - `[MODIFY]` `docs/logs/workload-checklist.md`, `docs/phase2-improvements.md`
+  - `[MODIFY]` `docs/logs/tv1/{changelog,codebase-log}.md`
+- **Summary of Changes:**
+  - Thay tham chiếu build/checkout `Phase 1 (ed8be73)` thành `Phase 1 (nhánh phase1-baseline, commit be5eb8a)` tại `E1`, `E5` và Mục `8.1`/`8.2` của `docs/phase2-improvements.md`.
+  - Bổ sung yêu cầu cố định `-Xms/-Xmx` khi chạy A-B-A-B và ghi chú Tomcat `120` + dual Hikari `20+8=28` chủ đích Bulkhead vào `E1`/`E5`; bổ sung đo thời gian phục hồi sau dừng bão (`<= 15s` về `0%` `503`) vào `E4`.
+  - Bổ sung cụm **Ngưỡng Đạt** tường minh cho từng mục `E2`–`E6` trên cả `docs/logs/workload-checklist.md` và Bảng `8.2` của `docs/phase2-improvements.md`.
+- **Verification:**
+  - Script PowerShell: `Master: Total=43 Checked=27 Unchecked=16 TopoViolations=0`; `ed8be73: Master=0 P2BuildRefs=0 | be5eb8a: Master=2 P2=7`; `Thresholds: Master=5 P2=5 | Rec<=15s: Master=True P2=True | Rec<=30s: Master=True P2=True`; `XmsParity: Master=4 P2=3 | HasAMD004=False | OtherTVChanges=0`.
+
+---
+
+## [LOG-TV1-008] Bổ sung Giao thức Đo chung trên Kaggle cho Giai đoạn 5 (`E1`, `E3`, `E5`, `E7`)
+
+- **Timestamp:** 2026-12-10 22:32 → 22:36 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `2651ffd` (nhánh `lam`)
+- **Request:** Bổ sung các yếu tố bắt buộc khi chạy benchmark trên Kaggle Notebook để GĐ5 đủ sức chứng minh thuộc tính phi chức năng so với Phase 1: chạy lặp `n >= 3`, warm-up, reset dữ liệu, xen kẽ A-B-A-B, ghi môi trường, goodput, CPU/RAM theo tiến trình (kể cả k6), thời gian phục hồi Redis, ngưỡng đạt/không đạt.
+- **Design Decisions:**
+  - Giữ nguyên `43` mục (không thêm `E8`); chỉ mở rộng mô tả `E1` (giao thức đo chung), `E3` (thời gian phục hồi sau khi Redis bật lại), `E5` (goodput, CPU/RAM trên mỗi đơn vị goodput, step-load có giới hạn) và `E7` (bảng kết luận đạt/không đạt).
+  - Các mục đều đang `TODO` → **không** tạo `AMD-nnn`; không sửa `docs/logs/tv2..4/` (`E1`, `E3`, `E5`, `E7` thuộc TV2–TV4, các thành viên tự đồng bộ checklist riêng).
+- **Planned / Changed Files:**
+  - `[MODIFY]` `docs/logs/workload-checklist.md`, `docs/phase2-improvements.md`
+  - `[MODIFY]` `docs/logs/tv1/{changelog,codebase-log}.md`
+- **Summary of Changes:**
+  - Thêm khối **Giao thức Đo chung trên Kaggle** (8 yêu cầu) dưới cổng Giai đoạn 5 trong `docs/logs/workload-checklist.md` và sau bảng `8.2` trong `docs/phase2-improvements.md`.
+  - Mở rộng `E1` (hàm benchmark dùng chung, `env.json`, cách chạy Phase 1 cùng seed/chuỗi request), `E3` (thời gian phục hồi sau khi bật lại `redis-server`), `E5` (goodput, CPU/RAM trên mỗi 100 request hợp lệ/giây, step-load có giới hạn), `E7` (bảng kết luận đạt/không đạt, median ± độ lệch, mục Hạn chế của thí nghiệm); đồng bộ các dòng `E1`, `E3`, `E5`, `E7` trong bảng `8.2`.
+- **Verification:**
+  - Script PowerShell: `Master: Total=43 Checked=27 TopoViolations=0`; `ProtocolInChecklist=True ProtocolInP2=True Goodput=3 Recovery=True`; `AMD004=False`; `OtherTV=0` (không sửa `docs/logs/tv2..4/`).
+
+---
+
 ## [LOG-TV1-007] Đồng bộ Ma trận Bàn giao AMD-001..003, mở rộng scope E1/E3/E4 & chuyển E7 sang TV2
 
 - **Timestamp:** 2026-12-10 20:06 → 20:09 (+07:00)

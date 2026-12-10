@@ -7,13 +7,16 @@ import javax.sql.DataSource;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Condition;
+import org.springframework.context.annotation.ConditionContext;
+import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
+import org.springframework.core.type.AnnotatedTypeMetadata;
 import org.springframework.jdbc.datasource.LazyConnectionDataSourceProxy;
 
 /**
@@ -21,15 +24,15 @@ import org.springframework.jdbc.datasource.LazyConnectionDataSourceProxy;
  * so cache hits never borrow JDBC connections and {@code EMPLOYEE}/{@code ADMIN} traffic owns a dedicated pool.
  */
 @Configuration
-@EnableConfigurationProperties(BulkheadProperties.class)
+@EnableConfigurationProperties({BulkheadProperties.class, DataSourceProperties.class})
+@ConditionalOnProperty(
+        name = "byteme.bulkhead.datasource.dual-pool-enabled",
+        havingValue = "true",
+        matchIfMissing = true)
+@Conditional(BulkheadDataSourceConfiguration.HasResolvedDatasourceUrlCondition.class)
 public class BulkheadDataSourceConfiguration {
 
     @Bean
-    @ConditionalOnBean(DataSourceProperties.class)
-    @ConditionalOnProperty(
-            name = "byteme.bulkhead.datasource.dual-pool-enabled",
-            havingValue = "true",
-            matchIfMissing = true)
     DualPoolRegistry dualPoolRegistry(
             DataSourceProperties dataSourceProperties,
             BulkheadProperties bulkheadProperties,
@@ -59,9 +62,24 @@ public class BulkheadDataSourceConfiguration {
 
     @Bean
     @Primary
-    @ConditionalOnBean(DualPoolRegistry.class)
     DataSource dataSource(DualPoolRegistry registry) {
         return new LazyConnectionDataSourceProxy(registry.routingDataSource());
+    }
+
+    /**
+     * Activates dual-pool configuration only when {@code spring.datasource.url} resolves to a non-blank JDBC URL,
+     * keeping WebMvcTest slices free of datasource initialization.
+     */
+    static final class HasResolvedDatasourceUrlCondition implements Condition {
+        @Override
+        public boolean matches(ConditionContext context, AnnotatedTypeMetadata metadata) {
+            try {
+                String url = context.getEnvironment().getProperty("spring.datasource.url");
+                return url != null && !url.isBlank() && !url.contains("${");
+            } catch (IllegalArgumentException ex) {
+                return false;
+            }
+        }
     }
 
     private static HikariDataSource buildPool(

@@ -184,6 +184,7 @@ function buildScenarios(profile) {
 }
 
 export const options = {
+  summaryTrendStats: ["avg", "min", "med", "max", "p(90)", "p(95)", "p(99)"],
   scenarios: buildScenarios(PROFILE),
   thresholds: {
     byteme_menu_read_duration: ["p(95)<500", "p(99)<1200"],
