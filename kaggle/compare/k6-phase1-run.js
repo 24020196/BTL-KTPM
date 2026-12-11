@@ -15,6 +15,12 @@ const URLS = [
 const extra = {};
 for (const status of STATUSES) extra[`http_reqs{status:${status}}`] = ["count>=0"];
 for (const url of URLS) extra[`http_req_duration{url:${url}}`] = ["max>=0"];
+// Độ trễ riêng của request thành công, và số lần bị từ chối theo từng API.
+extra["http_req_duration{expected_response:true}"] = ["max>=0"];
+for (const url of URLS) {
+  extra[`http_req_duration{url:${url},expected_response:true}`] = ["max>=0"];
+  for (const status of [429, 503]) extra[`http_reqs{url:${url},status:${status}}`] = ["count>=0"];
+}
 
 export const options = Object.assign({}, base.options, {
   thresholds: Object.assign({}, base.options.thresholds, extra),

@@ -31,6 +31,7 @@ Với `REPS = 3`, thứ tự chạy là A, B, A, B, A, B. Kết quả lấy **tr
 | `k6-phase1-run.js` | Chạy kịch bản trên, thêm số liệu theo mã trạng thái và theo API |
 | `k6-warmup.js` | Warm-up |
 | `e3.py`, `k6-e3-cache.js` | Thí nghiệm `E3`: cache bật/tắt và Redis sập giữa chừng |
+| `e5.py`, `k6-e5-step.js` | Thí nghiệm `E5`: Phase 1 và Phase 2, kèm tải bậc thang |
 | `deploy.ps1` | Build hai bản, tải lên dataset riêng tư, chạy notebook, tải kết quả |
 
 ## Cách chạy
@@ -67,6 +68,17 @@ powershell -ExecutionPolicy Bypass -File kaggle\compare\deploy.ps1 -Build -Uploa
 2. Chạy `cache-on`, tắt Redis giữa lúc đang tải rồi bật lại.
 
 Ngưỡng đạt (khai báo trong `e3.py` trước khi đo): hit ratio ≥ 80%; cache làm giảm số SQL và P95 đọc thực đơn; hỏi lại 100 lần một món không tồn tại không phát sinh SQL; Redis tắt không gây lỗi 5xx; phục hồi trong 30 giây.
+
+## Thí nghiệm `E5`: Phase 1 và Phase 2
+
+```powershell
+powershell -ExecutionPolicy Bypass -File kaggle\compare\deploy.ps1 -Build -Upload -Run -Experiment e5 -LoadProfile full -Reps 3
+```
+
+1. Kịch bản tải gốc của Phase 1 (`50 → 200 → 500` VU, 4 API) ở hai chế độ: `raw` nới giới hạn tần suất ở cả hai bản; `protected` giữ cấu hình mặc định.
+2. Tải bậc thang ở chế độ `raw` để tìm mức tải cao nhất còn đạt SLO.
+
+Ngưỡng đạt khai báo ở đầu file `e5.py`. Lượt đầy đủ mất khoảng 70 phút.
 
 ## Thêm một thí nghiệm
 

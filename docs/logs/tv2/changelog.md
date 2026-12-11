@@ -23,6 +23,19 @@ Mỗi tác vụ thực thi của TV2 phải chèn một entry mới lên đầu 
 
 > Lịch sử từ `LOG-001` đến `LOG-023` được lưu cố định tại [docs/logs/changelog.md](../changelog.md). TV2 chèn entry `LOG-TV2-001` ngay dưới dòng này khi bắt đầu tác vụ mới.
 
+## [LOG-TV2-008] Thí nghiệm `E5`: Phase 1 và Phase 2 (làm thay TV4)
+
+- **Timestamp:** 2026-12-11 15:36 (+07:00)
+- **Status:** `IN_PROGRESS` (đã viết, chưa chạy trên Kaggle)
+- **Baseline Commit:** `78c4146` (nhánh `feat/tv2-e1-compare-harness`)
+- **Request:** Viết `E5` trong lúc chờ lượt đầy đủ của `E3`.
+- **Design Decisions:**
+  - Dùng đúng kịch bản k6 gốc của Phase 1; chế độ `raw` nới giới hạn đăng nhập ở cả hai bản và tắt giới hạn theo IP ở Gatekeeper.
+  - Tải bậc thang dùng `constant-arrival-rate` để mức tải gửi tới không phụ thuộc tốc độ phản hồi.
+  - Ngưỡng đạt (kể cả định nghĩa "goodput tăng rõ rệt" là gấp ít nhất 1,2 lần) viết trong `e5.py` trước khi có số đo.
+- **Planned / Changed Files:** `[NEW]` `kaggle/compare/{e5.py,k6-e5-step.js}`; `[MODIFY]` `kaggle/compare/{harness.py,k6-phase1-run.js,compare.ipynb,deploy.ps1,README.md}`
+- **Verification:** Phần tính toán và kết luận đạt/không đạt đã thử trên máy với dữ liệu giả lập; chưa chạy thật.
+
 ## [LOG-TV2-007] Thí nghiệm `E3`: ablation Cache-Aside và Redis sập
 
 - **Timestamp:** 2026-12-11 14:26 (+07:00)

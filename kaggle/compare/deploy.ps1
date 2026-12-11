@@ -112,6 +112,8 @@ if ($Build) {
             'kaggle\compare\k6-warmup.js'                    = 'k6-warmup.js'
             'kaggle\compare\e3.py'                           = 'e3.py'
             'kaggle\compare\k6-e3-cache.js'                  = 'k6-e3-cache.js'
+            'kaggle\compare\e5.py'                           = 'e5.py'
+            'kaggle\compare\k6-e5-step.js'                   = 'k6-e5-step.js'
         }
         foreach ($source in $files.Keys) {
             Copy-Item -Path $source -Destination (Join-Path $DatasetDir $files[$source]) -ErrorAction Stop

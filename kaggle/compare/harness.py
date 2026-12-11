@@ -299,6 +299,12 @@ def run_k6(dataset_dir, script, summary_path, log_path, stages=(), k6_env=None):
 
 # ---------------------------------------------------------------- tổng hợp số liệu
 
+def api_key(url):
+    """'http://localhost:8080/api/foods/search?q=x' -> 'foods_search'."""
+    path = url.split("8080", 1)[-1].split("?")[0]
+    return path.strip("/").replace("api/", "").replace("/", "_")
+
+
 def extract_metrics(summary):
     """Rút các số cần so sánh từ báo cáo JSON của k6."""
     metrics = summary["metrics"]
@@ -326,8 +332,15 @@ def extract_metrics(summary):
         "p50_ms": round(value("http_req_duration", "med"), 1),
         "p95_ms": round(value("http_req_duration", "p(95)"), 1),
         "p99_ms": round(value("http_req_duration", "p(99)"), 1),
+        "count_429": statuses.get("429", 0),
+        "count_503": statuses.get("503", 0),
         "statuses": statuses,
     }
+    ok = "http_req_duration{expected_response:true}"
+    if ok in metrics:
+        result["p50_ok_ms"] = round(value(ok, "med"), 1)
+        result["p95_ok_ms"] = round(value(ok, "p(95)"), 1)
+        result["p99_ok_ms"] = round(value(ok, "p(99)"), 1)
     for name, data in metrics.items():
         if name.startswith("http_req_duration{name:"):
             key = name[len("http_req_duration{name:"):-1]
@@ -335,9 +348,12 @@ def extract_metrics(summary):
             result[f"p95_ms_{key}"] = round(data["values"].get("p(95)", 0), 1)
             result[f"p99_ms_{key}"] = round(data["values"].get("p(99)", 0), 1)
         if name.startswith("http_req_duration{url:"):
-            path = name[len("http_req_duration{url:"):-1].split("8080", 1)[-1].split("?")[0]
-            key = path.strip("/").replace("api/", "").replace("/", "_")
-            result[f"p95_ms_{key}"] = round(data["values"].get("p(95)", 0), 1)
+            url, _, only_ok = name[len("http_req_duration{url:"):-1].partition(",")
+            prefix = "p95_ok_ms" if only_ok else "p95_ms"
+            result[f"{prefix}_{api_key(url)}"] = round(data["values"].get("p(95)", 0), 1)
+        if name.startswith("http_reqs{url:"):
+            url, _, status = name[len("http_reqs{url:"):-1].partition(",status:")
+            result[f"count_{status}_{api_key(url)}"] = data["values"].get("count", 0)
     return result
 
 
