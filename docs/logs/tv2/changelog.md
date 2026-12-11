@@ -23,6 +23,24 @@ Mỗi tác vụ thực thi của TV2 phải chèn một entry mới lên đầu 
 
 > Lịch sử từ `LOG-001` đến `LOG-023` được lưu cố định tại [docs/logs/changelog.md](../changelog.md). TV2 chèn entry `LOG-TV2-001` ngay dưới dòng này khi bắt đầu tác vụ mới.
 
+## [LOG-TV2-009] Thí nghiệm `E2`, `E4`, `E6` (làm thay TV1, TV3, TV4)
+
+- **Timestamp:** 2026-12-11 18:35 (+07:00)
+- **Status:** `IN_PROGRESS` (đã viết và chạy thử trên máy, chưa chạy lượt đầy đủ trên Kaggle)
+- **Baseline Commit:** `961b266` (nhánh `feat/tv2-e2-e4-e6-experiments`)
+- **Request:** Viết ba thí nghiệm còn thiếu của Giai đoạn 5.
+- **Design Decisions:**
+  - `E2` gọi API thật bằng 40 thread xuất phát cùng lúc, đếm lỗi toàn vẹn bằng cách đọc thẳng database.
+  - `E4` tắt giới hạn tần suất theo IP ở cả hai bản, để đo đúng tác dụng của bulkhead.
+  - `E6` tính độ trễ Gatekeeper cộng thêm từ hai bản Phase 2 chỉ khác đúng Gatekeeper; kiểm tra request xấu không lọt tới backend bằng metric của backend.
+  - Ngưỡng đạt viết trong từng file trước khi đo.
+- **Planned / Changed Files:** `[NEW]` `kaggle/compare/{e2.py,e4.py,k6-e4-storm.js,e6.py,k6-e6-overhead.js}`; `[MODIFY]` `kaggle/compare/{run.py,deploy.ps1,README.md}`
+- **Verification:** Chạy thử profile `smoke` trong container Ubuntu 24.04 trên máy cá nhân (số liệu chỉ để kiểm tra công cụ, không dùng để kết luận):
+  - `E2`: Phase 1 có 44 đơn vị lệch kho và 15 lỗi 5xx; Phase 2 có 0 lỗi.
+  - `E4`: bản bật bulkhead giữ `auth.bcrypt.active = 8`, phục hồi 6 giây; ngưỡng P95 thực đơn < 500 ms chưa đạt trên máy thử (568 ms và 1028 ms ở hai lần chạy).
+  - `E6`: chặn đủ 100% ở cả bốn trường hợp.
+  - Sửa trong lúc thử: báo cáo `E4` hiện tỷ lệ thành công 0% do kịch bản k6 chưa khai báo đếm theo mã trạng thái.
+
 ## [LOG-TV2-008] Thí nghiệm `E5`: Phase 1 và Phase 2 (làm thay TV4)
 
 - **Timestamp:** 2026-12-11 15:36 (+07:00)

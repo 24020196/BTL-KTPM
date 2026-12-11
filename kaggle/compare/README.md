@@ -31,6 +31,9 @@ Với `REPS = 3`, thứ tự chạy là A, B, A, B, A, B. Kết quả lấy **tr
 | `k6-phase1.js` | Kịch bản tải gốc của Phase 1, chép nguyên từ commit `be5eb8a` |
 | `k6-phase1-run.js` | Chạy kịch bản trên, thêm số liệu theo mã trạng thái và theo API |
 | `k6-warmup.js` | Warm-up |
+| `e2.py` | Thí nghiệm `E2`: đặt hàng đồng thời, đếm lỗi toàn vẹn |
+| `e4.py`, `k6-e4-storm.js` | Thí nghiệm `E4`: bulkhead bật/tắt khi bị dồn tải |
+| `e6.py`, `k6-e6-overhead.js` | Thí nghiệm `E6`: độ trễ Gatekeeper cộng thêm và chặn tại biên |
 | `e3.py`, `k6-e3-cache.js` | Thí nghiệm `E3`: cache bật/tắt và Redis sập giữa chừng |
 | `e5.py`, `k6-e5-step.js` | Thí nghiệm `E5`: Phase 1 và Phase 2, kèm tải bậc thang |
 | `deploy.ps1` | Build hai bản, tải lên dataset riêng tư, chạy notebook, tải kết quả |
@@ -81,18 +84,34 @@ powershell -ExecutionPolicy Bypass -File kaggle\compare\deploy.ps1 -Build -Uploa
 
 Ngưỡng đạt khai báo ở đầu file `e5.py`. Lượt đầy đủ mất khoảng 70 phút.
 
+## Thí nghiệm `E2`: tranh chấp khi đặt hàng
+
+Phase 1 (không khóa, không idempotency) so với Phase 2. 40 khách bấm cùng lúc trong bốn tình huống: giành món sắp hết, mua rải nhiều món, khách và nhân viên cùng hủy một đơn, gửi lại yêu cầu đặt hàng. Sau mỗi vòng đọc thẳng database để đếm bán lố, lệch kho và đơn trùng.
+
+Ngưỡng đạt: Phase 1 có lỗi toàn vẹn, Phase 2 không có; Phase 2 không có lỗi 5xx; số lần server tự thử lại không quá 20% số request.
+
+## Thí nghiệm `E4`: chống quá tải
+
+Tắt và bật bulkhead (cả backend lẫn Gatekeeper). Đọc thực đơn và nghiệp vụ nhân viên chạy suốt; giữa chừng có một đợt dồn đăng nhập, đăng ký, tìm kiếm và ghi giỏ hàng.
+
+Ngưỡng đạt (bản bật): trong đợt dồn tải, P95 thực đơn và nghiệp vụ dưới 500 ms; `auth.bcrypt.active` không quá 8; không còn permit bị giữ; phục hồi trong 15 giây. Giới hạn tần suất theo IP được tắt ở cả hai bản.
+
+## Thí nghiệm `E6`: Gatekeeper
+
+1. Cùng một tải nhẹ trên `phase1`, `phase2-direct` và `phase2-gateway`. Độ trễ Gatekeeper cộng thêm là hiệu giữa hai bản sau.
+2. Gửi token rác, thân request quá 1 MB, spam tìm kiếm và gọi thẳng backend; ngưỡng đạt là chặn đủ 100%.
+
+Chạy bất kỳ thí nghiệm nào: sửa `EXPERIMENT` trong ô đầu của notebook, hoặc dùng `deploy.ps1 -Experiment <tên>`.
+
 ## Thêm một thí nghiệm
 
-Khai báo thêm danh sách biến thể trong `variants` của `run.py`. Ví dụ bật/tắt Gatekeeper:
+Viết một module có hàm `run(dataset_dir, out_dir, profile, reps)`, thêm tên vào `run.py` và thêm file vào danh sách trong `deploy.ps1`. Biến thể tạo bằng `harness.variant`, ví dụ bỏ Gatekeeper:
 
 ```python
-"e6": [
-    harness.variant(harness.PHASE2, "direct", gatekeeper=False),
-    harness.variant(harness.PHASE2, "gatekeeper"),
-],
+harness.variant(harness.PHASE2, "direct", gatekeeper=False)
 ```
 
-Thí nghiệm cần kịch bản tải khác thì thêm file k6 vào danh sách trong `deploy.ps1`, rồi truyền `script=` cho `run_experiment`. File k6 đó phải ghi báo cáo JSON ra `__ENV.SUMMARY_PATH` như `k6-phase1-run.js`.
+Thí nghiệm dùng k6 thì truyền `script=` cho `run_experiment`. File k6 đó phải ghi báo cáo JSON ra `__ENV.SUMMARY_PATH` như `k6-phase1-run.js`.
 
 ## Giới hạn
 
