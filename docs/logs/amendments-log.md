@@ -21,6 +21,33 @@ Khi AI Agent hoặc thành viên sửa đổi mã nguồn/cấu hình thuộc ph
 
 ---
 
+## [AMD-005] Sửa assertion luôn fail trong `OpsBulkheadIsolationIntegrationTest`
+
+- **Timestamp:** 2026-12-11 11:27 (+07:00)
+- **Author / Branch:** `TV2` (làm thay `TV1`, nhánh `fix/tv2-ops-bulkhead-test`)
+- **Related LOG:** `LOG-TV2-002` ([docs/logs/tv2/changelog.md](./tv2/changelog.md))
+- **Affected Finalized Items:** `T3.5` *(test của điều chỉnh `AMD-001`)*
+- **Verification Status:** `VERIFIED_FULL`
+
+### 1. Summary of Technical Changes
+Test đọc gauge `byteme.bulkhead.lane.active{lane=ops}` qua `/actuator/metrics` bằng token `ADMIN`. `TrafficLaneBulkheadFilter` đếm mọi request `ADMIN` vào làn `ops`, nên lúc đọc gauge luôn là `1` và assertion `0.0` luôn fail. Test nay đọc thẳng từ `MeterRegistry`. Filter và cấu hình không đổi. `AMD-001` được kiểm chứng khi chưa chạy bộ test cần Docker nên lỗi chưa lộ ra.
+
+### 2. Changed Files & Configs
+- `src/test/java/org/example/OpsBulkheadIsolationIntegrationTest.java`
+
+### 3. Handoff Impact Matrix (`TV1`–`TV4`)
+
+| Thành viên | Điểm cần nắm |
+| :--- | :--- |
+| **TV1, TV3** | Gauge làn `ops` đọc qua Actuator luôn gồm chính request đang đọc; giá trị `1` trong `telemetry-snapshot.json` không phải rò rỉ permit. |
+| **TV2** | Không cần làm thêm. |
+| **TV4** | Điều kiện "full `./mvnw test` pass" của `V6` đã thỏa tại nhánh này. |
+
+### 4. Verification Evidence
+- `./mvnw test` → `180/180` PASS; `./mvnw -f gatekeeper/pom.xml test` → `8/8` PASS.
+
+---
+
 ## [AMD-004] Kích hoạt thật Dual HikariCP (`BulkheadDataSourceConfiguration`) & Bổ sung `p(99)` cho `k6-mixed-load.js`
 
 - **Timestamp:** 2026-12-10 23:25 → 2026-12-11 00:21 (+07:00)
