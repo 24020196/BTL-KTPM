@@ -33,3 +33,5 @@
 | `LOG-TV2-001` | `zap/phase2/` | `[NEW]` Báo cáo OWASP ZAP của cùng lượt chạy |
 | `LOG-TV2-002` | `src/test/java/org/example/OpsBulkheadIsolationIntegrationTest.java` | `[MODIFY]` Đọc gauge làn `ops` từ `MeterRegistry` thay vì qua HTTP (`AMD-005`) |
 | `LOG-TV2-003` | `docs/phase2-concurrency-verification.md` | `[NEW]` Báo cáo 20 vòng `OrderConcurrencyTest` (`T1.6`, `V3`) |
+| `LOG-TV2-004` | `docs/phase2-acceptance.md` | `[NEW]` Bảng nghiệm thu `T4.6`, `V1`–`V5` |
+| `LOG-TV2-004` | `docs/security-report.md` | `[MODIFY]` Mục 9: kiểm thử lại Phase 2 |
