@@ -22,3 +22,18 @@ Mỗi tác vụ thực thi của TV2 phải chèn một entry mới lên đầu 
 ## Lịch sử Thay đổi (Từ sau `LOG-023`)
 
 > Lịch sử từ `LOG-001` đến `LOG-023` được lưu cố định tại [docs/logs/changelog.md](../changelog.md). TV2 chèn entry `LOG-TV2-001` ngay dưới dòng này khi bắt đầu tác vụ mới.
+
+## [LOG-TV2-001] Đưa kết quả đo Kaggle Phase 2 (`PROFILE=full`) vào repo & ghi bằng chứng `V2`
+
+- **Timestamp:** 2026-12-11 11:06 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `026165e` (nhánh `feat/tv2-phase2-kaggle-results`)
+- **Request:** Lưu kết quả lượt đo Kaggle CPU đầy đủ vào repo một cách gọn gàng, trung thực.
+- **Design Decisions:**
+  - Chỉ lưu file tổng hợp; không lưu log tiến trình và CSV thô. Gỡ `setup_data` (chứa JWT kiểm thử) khỏi `k6-retry-summary.json` trước khi lưu.
+  - Ghi cả hạng mục không đạt (`ops_isolation` P95, cảnh báo ZAP High/Medium) và giới hạn của phép đo.
+  - Chỉ cập nhật log trong `docs/logs/tv2/`; không đổi trạng thái việc của thành viên khác. `V2` giữ `IN_PROGRESS` vì còn phụ thuộc `T4.6`.
+- **Planned / Changed Files:** `[NEW]` `kaggle/results/phase2/*`, `zap/phase2/*`; `[MODIFY]` `docs/logs/tv2/{changelog,workload-checklist,codebase-log}.md`
+- **Summary of Changes:** Thêm kết quả đo và README ghi cả hạng mục không đạt (`ops_isolation` P95 `515 ms`, ZAP 1 High / 1 Medium trên Swagger UI) cùng giới hạn phép đo; cập nhật bằng chứng một phần cho `V2`. Không đổi mã nguồn.
+- **Verification:** Notebook `PROFILE=full` hoàn tất trên Kaggle (k6 exit `99` do ngưỡng `ops_isolation`); số trong README đối chiếu với `k6-mixed-load-summary.json` và `telemetry-snapshot.json`; quét các file mới không thấy token hay khóa. Không chạy `./mvnw test` vì không đổi mã.
+- **Ghi chú:** Trên Windows PowerShell 5.1, `scripts/kaggle-deploy.ps1` dừng ở bước kiểm tra phiên bản Java và ở lần hỏi trạng thái dataset đầu tiên (`403`); lượt này build thủ công rồi chạy `-RunNotebook` riêng. Chưa sửa script.

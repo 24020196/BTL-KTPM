@@ -1,0 +1,793 @@
+{
+  "matrix_total": 72,
+  "matrix_passed": 72,
+  "cross_owner_total": 6,
+  "cross_owner_passed": 6,
+  "boundary_total": 8,
+  "boundary_passed": 8,
+  "findings_count": 0,
+  "passed": true,
+  "findings": [],
+  "matrix_results": [
+    {
+      "name": "UC01 register [anonymous]",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC02 token [anonymous]",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC03 listFoods [anonymous]",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC04 getFood [anonymous]",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC05 searchFoods [anonymous]",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC06 createFood [anonymous]",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC07 updateFood [anonymous]",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC09 getCart [anonymous]",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC10 addCartItem [anonymous]",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC11 updateCartItem [anonymous]",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC14 getOrder [anonymous]",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC18 listOrders [anonymous]",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC01 register [CUSTOMER]",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC02 token [CUSTOMER]",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC03 listFoods [CUSTOMER]",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC04 getFood [CUSTOMER]",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC05 searchFoods [CUSTOMER]",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC06 createFood [CUSTOMER]",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC07 updateFood [CUSTOMER]",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC09 getCart [CUSTOMER]",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC10 addCartItem [CUSTOMER]",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC11 updateCartItem [CUSTOMER]",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC14 getOrder [CUSTOMER]",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC18 listOrders [CUSTOMER]",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC01 register [EMPLOYEE]",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC02 token [EMPLOYEE]",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC03 listFoods [EMPLOYEE]",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC04 getFood [EMPLOYEE]",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC05 searchFoods [EMPLOYEE]",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC06 createFood [EMPLOYEE]",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC07 updateFood [EMPLOYEE]",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC09 getCart [EMPLOYEE]",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC10 addCartItem [EMPLOYEE]",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC11 updateCartItem [EMPLOYEE]",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC14 getOrder [EMPLOYEE]",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC18 listOrders [EMPLOYEE]",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC01 register [ADMIN]",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC02 token [ADMIN]",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC03 listFoods [ADMIN]",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC04 getFood [ADMIN]",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC05 searchFoods [ADMIN]",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC06 createFood [ADMIN]",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC07 updateFood [ADMIN]",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC09 getCart [ADMIN]",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC10 addCartItem [ADMIN]",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC11 updateCartItem [ADMIN]",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC14 getOrder [ADMIN]",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC18 listOrders [ADMIN]",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC08 deleteFood [anonymous]",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC08 deleteFood [CUSTOMER]",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC08 deleteFood [EMPLOYEE]",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC08 deleteFood [ADMIN]",
+      "expected": [
+        204
+      ],
+      "actual": 204,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC12 removeCartItem [anonymous]",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC12 removeCartItem [EMPLOYEE]",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC12 removeCartItem [ADMIN]",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC12 removeCartItem [CUSTOMER]",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC13 createOrder [anonymous]",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC13 createOrder [EMPLOYEE]",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC13 createOrder [ADMIN]",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC13 createOrder [CUSTOMER]",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC15 cancelOrder [anonymous]",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC15 cancelOrder [EMPLOYEE]",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC15 cancelOrder [ADMIN]",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC15 cancelOrder [CUSTOMER]",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC16 confirmOrder [anonymous]",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC16 confirmOrder [CUSTOMER]",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC16 confirmOrder [ADMIN]",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC16 confirmOrder [EMPLOYEE]",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC17 updateOrderStatus [anonymous]",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC17 updateOrderStatus [CUSTOMER]",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC17 updateOrderStatus [ADMIN]",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UC17 updateOrderStatus [EMPLOYEE]",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "cross_owner_results": [
+    {
+      "name": "CrossOwner CUSTOMER_A GET order_1008 (B)",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "CrossOwner CUSTOMER_A DELETE order_1008 (B)",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "CrossOwner CUSTOMER_A PUT cart_item_4 (B)",
+      "expected": [
+        403,
+        404
+      ],
+      "actual": 404,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "CrossOwner CUSTOMER_A DELETE cart_item_4 (B)",
+      "expected": [
+        403,
+        404
+      ],
+      "actual": 404,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "CrossOwner CUSTOMER_B GET order_1001 (A)",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "CrossOwner CUSTOMER_B DELETE order_1001 (A)",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "boundary_results": [
+    {
+      "name": "Direct bypass :8081/api/foods",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Direct bypass :8081/actuator/health",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Edge invalid JWT /api/cart",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Edge oversized body > 1MB",
+      "expected": [
+        413
+      ],
+      "actual": 413,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Actuator metrics RBAC [anonymous]",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Actuator metrics RBAC [CUSTOMER]",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Actuator metrics RBAC [EMPLOYEE]",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Actuator metrics RBAC [ADMIN]",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

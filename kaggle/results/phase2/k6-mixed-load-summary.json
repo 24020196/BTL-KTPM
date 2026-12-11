@@ -1,0 +1,60 @@
+{
+  "profile": "full",
+  "totals": {
+    "http_reqs": 134381,
+    "avg_rps": 638.16,
+    "tracked_status_total": 128185,
+    "http_2xx": 124006,
+    "http_409": 3534,
+    "http_429_quota": 190,
+    "http_503_overload": 455,
+    "http_5xx_other": 0,
+    "unexpected_5xx": 0
+  },
+  "auth_overload": {
+    "auth_2xx": 26,
+    "auth_429_limited": 0,
+    "auth_503_busy": 0,
+    "lane_503_overloaded": 266,
+    "menu_read_ok_rate": 100
+  },
+  "ops_isolation": {
+    "ops_ok_rate": 100,
+    "p50": 231.306969,
+    "p95": 514.5687415499999,
+    "p99": 660.67208612
+  },
+  "latency_ms": {
+    "menu_read": {
+      "p50": 139.022293,
+      "p95": 436.67594239999994,
+      "p99": 598.0362146200002
+    },
+    "valid_requests": {
+      "p50": 140.891365,
+      "p95": 442.41539975,
+      "p99": 612.95537275
+    },
+    "menu_search_p95": 941.783770599999,
+    "checkout_p95": 1386.4693831999998,
+    "phase1_baseline": {
+      "p50": 1160,
+      "p95": 8560,
+      "p99": 10020
+    }
+  },
+  "retry_azure": {
+    "amplification_rate": 0.39,
+    "client_retry_attempts": 583,
+    "budget_rejected": 10,
+    "canceled_4xx": 5765,
+    "retry_after_honored_rate": 100,
+    "duplicate_orders": 0
+  },
+  "kpi": {
+    "v1_latency_pass": true,
+    "v4_auth_isolation_pass": true,
+    "v5_retry_pass": true,
+    "ops_isolation_pass": false
+  }
+}
