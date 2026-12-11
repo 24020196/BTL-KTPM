@@ -1,0 +1,9 @@
+{
+  "p95_before_ms": 21.963035,
+  "p95_during_outage_ms": 10.420469,
+  "p95_after_ms": 4.709969,
+  "requests_during_outage": 24624,
+  "errors_during_outage": 0,
+  "errors_whole_run": 0,
+  "recovery_seconds": 5.9
+}

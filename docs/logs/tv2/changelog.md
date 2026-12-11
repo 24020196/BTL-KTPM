@@ -39,7 +39,7 @@ Mỗi tác vụ thực thi của TV2 phải chèn một entry mới lên đầu 
 ## [LOG-TV2-007] Thí nghiệm `E3`: ablation Cache-Aside và Redis sập
 
 - **Timestamp:** 2026-12-11 14:26 (+07:00)
-- **Status:** `IN_PROGRESS` (đã chạy thử, chờ lượt đầy đủ)
+- **Status:** `DONE`
 - **Baseline Commit:** `16dbd36` (nhánh `feat/tv2-e1-compare-harness`)
 - **Request:** Viết sẵn `E3` trong lúc Kaggle kẹt hàng đợi.
 - **Design Decisions:**
@@ -51,6 +51,8 @@ Mỗi tác vụ thực thi của TV2 phải chèn một entry mới lên đầu 
 - **Chạy thử `smoke` (11/12, phiên tương tác):** chạy hết cả hai phần. Phát hiện và sửa hai lỗi của công cụ đo trước lượt đầy đủ; ngưỡng đạt giữ nguyên:
   - Số SQL bị dư 1 vì client `mysql` tự chạy một câu `SELECT` mỗi lần đọc bộ đếm (kiểm lại trên MySQL cục bộ: đọc 5 lần liên tiếp tăng đều 1).
   - Phần tắt Redis thiếu warm-up, nên P95 "trước sự cố" cao giả (2.344 ms) và làm ngưỡng phục hồi theo P95 mất ý nghĩa.
+- **Lượt đầy đủ (2026-12-11, `n = 3`):** đạt cả 6 ngưỡng. SQL `53.519 → 993`, P95 đọc thực đơn `14,8 → 11,3 ms`, hit ratio `99,05%`, Redis tắt `0` lỗi / `24.624` request, phục hồi `5,9 s`. Kết quả ở `kaggle/results/comparison/e3/`.
+- **Sự cố khi chạy:** kernel của phiên tương tác Kaggle chết hai lần giữa chừng; sửa bằng cách chạy phần đo thành tiến trình riêng (`run.py`).
 
 ## [LOG-TV2-006] Bộ chạy so sánh dùng chung `E1` (làm thay TV3)
 

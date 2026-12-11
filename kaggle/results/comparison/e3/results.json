@@ -1,0 +1,526 @@
+{
+  "experiment": "e3",
+  "profile": "full",
+  "reps": 3,
+  "script": "k6-e3-cache.js",
+  "environment": {
+    "cpus": 4,
+    "memory_mb": 32098,
+    "os": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "mysql": "mysql  Ver 8.0.46-0ubuntu0.24.04.6 for Linux on x86_64 ((Ubuntu))",
+    "redis": "Redis server v=7.0.15 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=9d5b9ad0902a17d6",
+    "k6": "k6 v2.4.0 (commit/dd9395906d, go1.26.11, linux/amd64)",
+    "backend_heap": "-Xms2g -Xmx6g",
+    "gatekeeper_heap": "-Xms512m -Xmx1g",
+    "build": {
+      "phase1_commit": "be5eb8a",
+      "phase2_commit": "16dbd36",
+      "built_at": "2026-12-11 14:35"
+    }
+  },
+  "variants": [
+    {
+      "name": "cache-off",
+      "jar": "app-phase2.jar",
+      "schema": "schema-phase2.sql",
+      "gatekeeper": true,
+      "redis": true,
+      "env": {
+        "BYTEME_CACHE_ENABLED": "false",
+        "BYTEME_RATE_LIMIT_REDIS_ENABLED": "true",
+        "BYTEME_BULKHEAD_LANES_ENABLED": "true",
+        "BYTEME_BULKHEAD_DUAL_POOL_ENABLED": "true"
+      },
+      "gatekeeper_env": {
+        "GATEKEEPER_JWT_ENABLED": "true",
+        "GATEKEEPER_RATE_LIMIT_ENABLED": "false",
+        "GATEKEEPER_RATE_LIMIT_REDIS_ENABLED": "true",
+        "GATEKEEPER_BULKHEAD_ENABLED": "true"
+      }
+    },
+    {
+      "name": "cache-on",
+      "jar": "app-phase2.jar",
+      "schema": "schema-phase2.sql",
+      "gatekeeper": true,
+      "redis": true,
+      "env": {
+        "BYTEME_CACHE_ENABLED": "true",
+        "BYTEME_RATE_LIMIT_REDIS_ENABLED": "true",
+        "BYTEME_BULKHEAD_LANES_ENABLED": "true",
+        "BYTEME_BULKHEAD_DUAL_POOL_ENABLED": "true"
+      },
+      "gatekeeper_env": {
+        "GATEKEEPER_JWT_ENABLED": "true",
+        "GATEKEEPER_RATE_LIMIT_ENABLED": "false",
+        "GATEKEEPER_RATE_LIMIT_REDIS_ENABLED": "true",
+        "GATEKEEPER_BULKHEAD_ENABLED": "true"
+      }
+    }
+  ],
+  "runs": [
+    {
+      "variant": "cache-off",
+      "rep": 1,
+      "k6_exit": 0,
+      "startup_seconds": 23.5,
+      "metrics": {
+        "requests": 49248,
+        "rps": 409.8,
+        "goodput_rps": 393.2,
+        "success_percent": 95.96,
+        "server_error_count": 0,
+        "p50_ms": 3.2,
+        "p95_ms": 13.9,
+        "p99_ms": 41.5,
+        "count_429": 0,
+        "count_503": 0,
+        "statuses": {
+          "404": 1990,
+          "200": 47258
+        },
+        "p50_ok_ms": 3.2,
+        "p95_ok_ms": 13.8,
+        "p99_ok_ms": 41.7,
+        "p50_ms_menu": 3.2,
+        "p95_ms_menu": 13.7,
+        "p99_ms_menu": 40.4,
+        "p50_ms_not_found": 4.0,
+        "p95_ms_not_found": 16.7,
+        "p99_ms_not_found": 43.9,
+        "cpu_avg_percent": 54.4,
+        "memory_max_mb": 4235,
+        "sql_selects": 54140,
+        "sql_for_100_repeated_404": 100
+      }
+    },
+    {
+      "variant": "cache-on",
+      "rep": 1,
+      "k6_exit": 0,
+      "startup_seconds": 24.8,
+      "metrics": {
+        "requests": 49215,
+        "rps": 409.6,
+        "goodput_rps": 392.9,
+        "success_percent": 95.93,
+        "server_error_count": 0,
+        "p50_ms": 2.5,
+        "p95_ms": 11.4,
+        "p99_ms": 32.5,
+        "count_429": 0,
+        "count_503": 0,
+        "statuses": {
+          "404": 2002,
+          "200": 47213
+        },
+        "p50_ok_ms": 2.5,
+        "p95_ok_ms": 11.4,
+        "p99_ok_ms": 32.8,
+        "p50_ms_not_found": 2.7,
+        "p95_ms_not_found": 11.6,
+        "p99_ms_not_found": 39.6,
+        "p50_ms_menu": 2.5,
+        "p95_ms_menu": 11.3,
+        "p99_ms_menu": 31.4,
+        "cpu_avg_percent": 46.0,
+        "memory_max_mb": 4211,
+        "sql_selects": 975,
+        "hit_ratio_percent": 99.06,
+        "meta_hit_ratio_percent": 98.98,
+        "sql_for_100_repeated_404": 0
+      }
+    },
+    {
+      "variant": "cache-off",
+      "rep": 2,
+      "k6_exit": 0,
+      "startup_seconds": 23.5,
+      "metrics": {
+        "requests": 49207,
+        "rps": 409.3,
+        "goodput_rps": 393.0,
+        "success_percent": 96.01,
+        "server_error_count": 0,
+        "p50_ms": 3.5,
+        "p95_ms": 14.9,
+        "p99_ms": 41.0,
+        "count_429": 0,
+        "count_503": 0,
+        "statuses": {
+          "200": 47246,
+          "404": 1961
+        },
+        "p50_ok_ms": 3.5,
+        "p95_ok_ms": 14.9,
+        "p99_ok_ms": 41.0,
+        "p50_ms_not_found": 4.3,
+        "p95_ms_not_found": 18.9,
+        "p99_ms_not_found": 47.5,
+        "p50_ms_menu": 3.5,
+        "p95_ms_menu": 14.8,
+        "p99_ms_menu": 40.3,
+        "cpu_avg_percent": 56.9,
+        "memory_max_mb": 4240,
+        "sql_selects": 53519,
+        "sql_for_100_repeated_404": 100
+      }
+    },
+    {
+      "variant": "cache-on",
+      "rep": 2,
+      "k6_exit": 0,
+      "startup_seconds": 22.4,
+      "metrics": {
+        "requests": 49252,
+        "rps": 409.9,
+        "goodput_rps": 393.2,
+        "success_percent": 95.93,
+        "server_error_count": 0,
+        "p50_ms": 2.7,
+        "p95_ms": 10.5,
+        "p99_ms": 34.5,
+        "count_429": 0,
+        "count_503": 0,
+        "statuses": {
+          "200": 47245,
+          "404": 2007
+        },
+        "p50_ok_ms": 2.7,
+        "p95_ok_ms": 10.5,
+        "p99_ok_ms": 34.4,
+        "p50_ms_not_found": 2.7,
+        "p95_ms_not_found": 10.7,
+        "p99_ms_not_found": 31.6,
+        "p50_ms_menu": 2.7,
+        "p95_ms_menu": 10.4,
+        "p99_ms_menu": 33.8,
+        "cpu_avg_percent": 47.0,
+        "memory_max_mb": 4177,
+        "sql_selects": 1001,
+        "hit_ratio_percent": 99.05,
+        "meta_hit_ratio_percent": 98.93,
+        "sql_for_100_repeated_404": 0
+      }
+    },
+    {
+      "variant": "cache-off",
+      "rep": 3,
+      "k6_exit": 0,
+      "startup_seconds": 23.4,
+      "metrics": {
+        "requests": 49247,
+        "rps": 409.8,
+        "goodput_rps": 393.1,
+        "success_percent": 95.91,
+        "server_error_count": 0,
+        "p50_ms": 3.7,
+        "p95_ms": 17.8,
+        "p99_ms": 69.0,
+        "count_429": 0,
+        "count_503": 0,
+        "statuses": {
+          "200": 47235,
+          "404": 2012
+        },
+        "p50_ok_ms": 3.7,
+        "p95_ok_ms": 17.8,
+        "p99_ok_ms": 69.0,
+        "p50_ms_menu": 3.7,
+        "p95_ms_menu": 17.6,
+        "p99_ms_menu": 67.4,
+        "p50_ms_not_found": 4.6,
+        "p95_ms_not_found": 21.1,
+        "p99_ms_not_found": 72.2,
+        "cpu_avg_percent": 59.0,
+        "memory_max_mb": 4216,
+        "sql_selects": 52961,
+        "sql_for_100_repeated_404": 100
+      }
+    },
+    {
+      "variant": "cache-on",
+      "rep": 3,
+      "k6_exit": 0,
+      "startup_seconds": 24.0,
+      "metrics": {
+        "requests": 49250,
+        "rps": 409.8,
+        "goodput_rps": 393.2,
+        "success_percent": 95.95,
+        "server_error_count": 0,
+        "p50_ms": 3.1,
+        "p95_ms": 13.5,
+        "p99_ms": 46.9,
+        "count_429": 0,
+        "count_503": 0,
+        "statuses": {
+          "404": 1994,
+          "200": 47256
+        },
+        "p50_ok_ms": 3.1,
+        "p95_ok_ms": 13.5,
+        "p99_ok_ms": 46.7,
+        "p50_ms_not_found": 3.1,
+        "p95_ms_not_found": 12.9,
+        "p99_ms_not_found": 40.1,
+        "p50_ms_menu": 3.1,
+        "p95_ms_menu": 13.4,
+        "p99_ms_menu": 44.3,
+        "cpu_avg_percent": 52.0,
+        "memory_max_mb": 4255,
+        "sql_selects": 993,
+        "hit_ratio_percent": 99.04,
+        "meta_hit_ratio_percent": 98.97,
+        "sql_for_100_repeated_404": 0
+      }
+    }
+  ],
+  "summary": {
+    "cache-off": {
+      "requests": {
+        "median": 49247,
+        "min": 49207,
+        "max": 49248
+      },
+      "rps": {
+        "median": 409.8,
+        "min": 409.3,
+        "max": 409.8
+      },
+      "goodput_rps": {
+        "median": 393.1,
+        "min": 393.0,
+        "max": 393.2
+      },
+      "success_percent": {
+        "median": 95.96,
+        "min": 95.91,
+        "max": 96.01
+      },
+      "server_error_count": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "p50_ms": {
+        "median": 3.5,
+        "min": 3.2,
+        "max": 3.7
+      },
+      "p95_ms": {
+        "median": 14.9,
+        "min": 13.9,
+        "max": 17.8
+      },
+      "p99_ms": {
+        "median": 41.5,
+        "min": 41.0,
+        "max": 69.0
+      },
+      "count_429": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "count_503": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "p50_ok_ms": {
+        "median": 3.5,
+        "min": 3.2,
+        "max": 3.7
+      },
+      "p95_ok_ms": {
+        "median": 14.9,
+        "min": 13.8,
+        "max": 17.8
+      },
+      "p99_ok_ms": {
+        "median": 41.7,
+        "min": 41.0,
+        "max": 69.0
+      },
+      "p50_ms_menu": {
+        "median": 3.5,
+        "min": 3.2,
+        "max": 3.7
+      },
+      "p95_ms_menu": {
+        "median": 14.8,
+        "min": 13.7,
+        "max": 17.6
+      },
+      "p99_ms_menu": {
+        "median": 40.4,
+        "min": 40.3,
+        "max": 67.4
+      },
+      "p50_ms_not_found": {
+        "median": 4.3,
+        "min": 4.0,
+        "max": 4.6
+      },
+      "p95_ms_not_found": {
+        "median": 18.9,
+        "min": 16.7,
+        "max": 21.1
+      },
+      "p99_ms_not_found": {
+        "median": 47.5,
+        "min": 43.9,
+        "max": 72.2
+      },
+      "cpu_avg_percent": {
+        "median": 56.9,
+        "min": 54.4,
+        "max": 59.0
+      },
+      "memory_max_mb": {
+        "median": 4235,
+        "min": 4216,
+        "max": 4240
+      },
+      "sql_selects": {
+        "median": 53519,
+        "min": 52961,
+        "max": 54140
+      },
+      "sql_for_100_repeated_404": {
+        "median": 100,
+        "min": 100,
+        "max": 100
+      }
+    },
+    "cache-on": {
+      "requests": {
+        "median": 49250,
+        "min": 49215,
+        "max": 49252
+      },
+      "rps": {
+        "median": 409.8,
+        "min": 409.6,
+        "max": 409.9
+      },
+      "goodput_rps": {
+        "median": 393.2,
+        "min": 392.9,
+        "max": 393.2
+      },
+      "success_percent": {
+        "median": 95.93,
+        "min": 95.93,
+        "max": 95.95
+      },
+      "server_error_count": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "p50_ms": {
+        "median": 2.7,
+        "min": 2.5,
+        "max": 3.1
+      },
+      "p95_ms": {
+        "median": 11.4,
+        "min": 10.5,
+        "max": 13.5
+      },
+      "p99_ms": {
+        "median": 34.5,
+        "min": 32.5,
+        "max": 46.9
+      },
+      "count_429": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "count_503": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "p50_ok_ms": {
+        "median": 2.7,
+        "min": 2.5,
+        "max": 3.1
+      },
+      "p95_ok_ms": {
+        "median": 11.4,
+        "min": 10.5,
+        "max": 13.5
+      },
+      "p99_ok_ms": {
+        "median": 34.4,
+        "min": 32.8,
+        "max": 46.7
+      },
+      "p50_ms_not_found": {
+        "median": 2.7,
+        "min": 2.7,
+        "max": 3.1
+      },
+      "p95_ms_not_found": {
+        "median": 11.6,
+        "min": 10.7,
+        "max": 12.9
+      },
+      "p99_ms_not_found": {
+        "median": 39.6,
+        "min": 31.6,
+        "max": 40.1
+      },
+      "p50_ms_menu": {
+        "median": 2.7,
+        "min": 2.5,
+        "max": 3.1
+      },
+      "p95_ms_menu": {
+        "median": 11.3,
+        "min": 10.4,
+        "max": 13.4
+      },
+      "p99_ms_menu": {
+        "median": 33.8,
+        "min": 31.4,
+        "max": 44.3
+      },
+      "cpu_avg_percent": {
+        "median": 47.0,
+        "min": 46.0,
+        "max": 52.0
+      },
+      "memory_max_mb": {
+        "median": 4211,
+        "min": 4177,
+        "max": 4255
+      },
+      "sql_selects": {
+        "median": 993,
+        "min": 975,
+        "max": 1001
+      },
+      "hit_ratio_percent": {
+        "median": 99.05,
+        "min": 99.04,
+        "max": 99.06
+      },
+      "meta_hit_ratio_percent": {
+        "median": 98.97,
+        "min": 98.93,
+        "max": 98.98
+      },
+      "sql_for_100_repeated_404": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      }
+    }
+  }
+}

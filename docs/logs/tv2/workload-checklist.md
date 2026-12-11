@@ -13,8 +13,8 @@
 | **Giai đoạn 2 — Tuần 2 (`Bước 2B`)** | `T2.2`, `T2.3`, `T2.4`, `T2.5` | `4 / 4` | `100%` |
 | **Giai đoạn 3 — Tuần 3 (`Bước 3B`)** | `T2.6` *(đang `IN_PROGRESS`)* | `0 / 1` | `0%` |
 | **Giai đoạn 4 — Tuần 4 (`Bước 4A`)** | `T4.5`, `T4.6`, `V2` | `1 / 3` | `33%` |
-| **Giai đoạn 5 — Tuần 5 (`Bước 5C`)** | `E3` | `0 / 1` | `0%` |
-| **Tổng cộng của TV2** | **10 hạng mục** | **`6 / 10`** | **`60%`** |
+| **Giai đoạn 5 — Tuần 5 (`Bước 5C`)** | `E3` | `1 / 1` | `100%` |
+| **Tổng cộng của TV2** | **10 hạng mục** | **`7 / 10`** | **`70%`** |
 
 ---
 
@@ -60,5 +60,5 @@
 
 ## Giai đoạn 5 — Tuần 5 (`Bước 5C` — 1 mục)
 
-- [ ] **`E3`** *(Owner: TV2 | Depends on: `E1`, `V2` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Chạy thí nghiệm **Ablation Cache-Aside & Fallback** đối chiếu **Phase 2 Cache OFF** vs **Cache ON** vs **Redis Down (fail-fast fallback)** trên workload đọc thực đơn nặng xen kẽ ghi giá/kho; đo RPS, P95/P99 đọc thực đơn, Redis hit ratio (`>= 80%`), tỷ lệ giảm SQL query, `0%` lỗi `5xx` khi Redis tắt và ghép cùng `EXPLAIN ANALYZE` (`docs/phase2-explain.md`).
-  - **Evidence:** —
+- [x] **`E3`** *(Owner: TV2 | Depends on: `E1`, `V2` | Status: `DONE` | LOG: `LOG-TV2-007` | Updated: `2026-12-11`)*: Chạy thí nghiệm **Ablation Cache-Aside & Fallback** đối chiếu **Phase 2 Cache OFF** vs **Cache ON** vs **Redis Down (fail-fast fallback)** trên workload đọc thực đơn nặng xen kẽ ghi giá/kho; đo RPS, P95/P99 đọc thực đơn, Redis hit ratio (`>= 80%`), tỷ lệ giảm SQL query, `0%` lỗi `5xx` khi Redis tắt và ghép cùng `EXPLAIN ANALYZE` (`docs/phase2-explain.md`).
+  - **Evidence:** Kaggle CPU, `n = 3`: hit ratio `99,05%`; SQL `53.519 → 993`; P95 đọc thực đơn `14,8 → 11,3 ms`; `0` SQL lặp khi hỏi lại `404`; Redis tắt `0` lỗi `5xx` / `24.624` request; phục hồi `5,9 s`. Xem `kaggle/results/comparison/e3/`.

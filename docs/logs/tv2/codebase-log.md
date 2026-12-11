@@ -39,3 +39,4 @@
 | `LOG-TV2-006` | `kaggle/compare/` | `[NEW]` Bộ chạy so sánh dùng chung (`E1`) |
 | `LOG-TV2-007` | `kaggle/compare/e3.py`, `k6-e3-cache.js` | `[NEW]` Thí nghiệm cache `E3` (chưa chạy) |
 | `LOG-TV2-008` | `kaggle/compare/e5.py`, `k6-e5-step.js` | `[NEW]` Thí nghiệm `E5` (chưa chạy) |
+| `LOG-TV2-007` | `kaggle/results/comparison/e3/` | `[NEW]` Kết quả lượt đầy đủ `E3` |
