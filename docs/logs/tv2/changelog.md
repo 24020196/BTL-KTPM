@@ -23,6 +23,19 @@ Mỗi tác vụ thực thi của TV2 phải chèn một entry mới lên đầu 
 
 > Lịch sử từ `LOG-001` đến `LOG-023` được lưu cố định tại [docs/logs/changelog.md](../changelog.md). TV2 chèn entry `LOG-TV2-001` ngay dưới dòng này khi bắt đầu tác vụ mới.
 
+## [LOG-TV2-003] Xác minh đặt hàng đồng thời lặp nhiều vòng (`T1.6`, `V3`, làm thay TV1)
+
+- **Timestamp:** 2026-12-11 11:37 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `b3bbf10` (nhánh `feat/tv2-concurrency-verification`)
+- **Request:** Đợt 2 của Giai đoạn 4: xác minh cơ chế chính (Pessimistic Locking + Lock Ordering + Idempotency + Azure Retry) giữ đúng dữ liệu khi tranh chấp, lặp nhiều vòng.
+- **Design Decisions:**
+  - Dùng nguyên 10 kịch bản của `OrderConcurrencyTest`, chạy 20 vòng độc lập, mỗi vòng một MySQL 8.4 Testcontainers mới. Không sửa mã nguồn hay test.
+  - Đây là kiểm tra tính đúng đắn, không phải đo tải; kết quả không dùng để nói về hiệu năng.
+- **Planned / Changed Files:** `[NEW]` `docs/phase2-concurrency-verification.md`; `[MODIFY]` `docs/logs/tv2/{changelog,codebase-log}.md`
+- **Summary of Changes:** Thêm báo cáo `docs/phase2-concurrency-verification.md`. Đề nghị chốt `T1.6` và `V3` là đạt khi tổng hợp checklist chung (checklist của TV1 và file tổng chưa sửa trên nhánh này).
+- **Verification:** 20 vòng `./mvnw test -Dtest=OrderConcurrencyTest`, `200/200` pass; `148` deadlock MySQL (`1213`) đều được thử lại thành công (`order.create` 88, `cart.add` 60), `0` lần hết lượt; `10` lần phải dùng tới lượt thử thứ 3.
+
 ## [LOG-TV2-002] Sửa assertion luôn fail trong `OpsBulkheadIsolationIntegrationTest` (làm thay TV1)
 
 - **Timestamp:** 2026-12-11 11:20 (+07:00)
