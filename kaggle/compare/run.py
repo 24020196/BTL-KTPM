@@ -20,7 +20,7 @@ def main(experiment, profile, reps):
     data_dir = harness.copy_to_local_disk(DATASET)
     print(harness.environment_info(data_dir))
     try:
-        if experiment in ("e3", "e5"):  # có phần đo riêng nên nằm trong module riêng
+        if experiment in ("e2", "e3", "e4", "e5", "e6"):  # có phần đo riêng nên nằm trong module riêng
             importlib.import_module(experiment).run(data_dir, out_dir, profile=profile, reps=reps)
         else:
             variants = {"e1": [harness.PHASE1, harness.PHASE2]}[experiment]
