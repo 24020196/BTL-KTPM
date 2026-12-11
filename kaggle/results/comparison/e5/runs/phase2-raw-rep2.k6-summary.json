@@ -1,0 +1,696 @@
+{
+  "root_group": {
+    "id": "d41d8cd98f00b204e9800998ecf8427e",
+    "groups": [
+      {
+        "name": "Public Endpoints (Catalog & Search)",
+        "path": "::Public Endpoints (Catalog & Search)",
+        "id": "94e63431df0645cfef0358b36aaa8b9b",
+        "groups": [],
+        "checks": [
+          {
+            "name": "GET /api/foods status is 200",
+            "path": "::Public Endpoints (Catalog & Search)::GET /api/foods status is 200",
+            "id": "5b6e4a514110c8a88cf0c83ca1804431",
+            "passes": 26667,
+            "fails": 0
+          },
+          {
+            "name": "GET /api/foods/search status is 200",
+            "path": "::Public Endpoints (Catalog & Search)::GET /api/foods/search status is 200",
+            "id": "05889abb796d200d0c072fd207da1681",
+            "passes": 14522,
+            "fails": 12145
+          }
+        ]
+      },
+      {
+        "name": "Protected Endpoints (Cart)",
+        "path": "::Protected Endpoints (Cart)",
+        "id": "d4a82defbdb1b6ea4fd78aaf0c4e58a1",
+        "groups": [],
+        "checks": [
+          {
+            "name": "GET /api/cart status is 200",
+            "path": "::Protected Endpoints (Cart)::GET /api/cart status is 200",
+            "id": "7da25ad06a0cbb91f04aef7d5a47432f",
+            "passes": 26667,
+            "fails": 0
+          }
+        ]
+      },
+      {
+        "checks": [
+          {
+            "passes": 1673,
+            "fails": 24994,
+            "name": "POST /api/auth/token status is 200",
+            "path": "::Auth Token Generation::POST /api/auth/token status is 200",
+            "id": "3b1628090b8647e947be9dd78d357c56"
+          }
+        ],
+        "name": "Auth Token Generation",
+        "path": "::Auth Token Generation",
+        "id": "b057d1762ee2653c668a39c4bfad3327",
+        "groups": []
+      }
+    ],
+    "checks": [],
+    "name": "",
+    "path": ""
+  },
+  "options": {
+    "summaryTimeUnit": "",
+    "noColor": false,
+    "summaryTrendStats": [
+      "avg",
+      "med",
+      "p(90)",
+      "p(95)",
+      "p(99)",
+      "max"
+    ]
+  },
+  "state": {
+    "isStdOutTTY": false,
+    "isStdErrTTY": false,
+    "testRunDurationMs": 180622.568457
+  },
+  "metrics": {
+    "http_reqs{status:504}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 0,
+        "rate": 0
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_duration{url:http://localhost:8080/api/foods/search?q=ph%E1%BB%9F}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 219.23923993734005,
+        "med": 169.827414,
+        "p(90)": 455.1573054,
+        "p(95)": 577.4294452999999,
+        "p(99)": 824.7761878400004,
+        "max": 1713.819838
+      },
+      "thresholds": {
+        "max>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_duration{expected_response:true}": {
+      "thresholds": {
+        "max>=0": {
+          "ok": true
+        }
+      },
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(95)": 876.5415123,
+        "p(99)": 1322.3539637700014,
+        "max": 2520.392719,
+        "avg": 387.25039718511624,
+        "med": 330.96912399999997,
+        "p(90)": 719.8557479
+      }
+    },
+    "http_reqs{status:0}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 0,
+        "rate": 0
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_reqs{status:200}": {
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      },
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 69530,
+        "rate": 384.94635855293296
+      }
+    },
+    "http_reqs": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 106669,
+        "rate": 590.5629673591659
+      }
+    },
+    "http_req_blocked": {
+      "contains": "time",
+      "values": {
+        "med": 0.00469,
+        "p(90)": 0.008692,
+        "p(95)": 0.011003799999999973,
+        "p(99)": 0.03943459999999977,
+        "max": 585.484977,
+        "avg": 0.17578641745024554
+      },
+      "type": "trend"
+    },
+    "http_req_failed": {
+      "values": {
+        "rate": 0.3481705087701207,
+        "passes": 37139,
+        "fails": 69530
+      },
+      "thresholds": {
+        "rate<0.01": {
+          "ok": false
+        }
+      },
+      "type": "rate",
+      "contains": "default"
+    },
+    "vus_max": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "min": 500,
+        "max": 500,
+        "value": 500
+      }
+    },
+    "http_req_duration{url:http://localhost:8080/api/auth/token}": {
+      "contains": "time",
+      "values": {
+        "max": 2520.392719,
+        "avg": 262.07310020942657,
+        "med": 166.72485799999998,
+        "p(90)": 552.8789533999998,
+        "p(95)": 1000.158011799999,
+        "p(99)": 1478.8618149999973
+      },
+      "thresholds": {
+        "max>=0": {
+          "ok": true
+        }
+      },
+      "type": "trend"
+    },
+    "checks": {
+      "values": {
+        "fails": 37139,
+        "rate": 0.6518262271721603,
+        "passes": 69529
+      },
+      "type": "rate",
+      "contains": "default"
+    },
+    "http_req_sending": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(99)": 12.526831199999664,
+        "max": 678.425373,
+        "avg": 1.388028541806901,
+        "med": 0.015366,
+        "p(90)": 0.033874,
+        "p(95)": 0.16379999999999956
+      }
+    },
+    "http_reqs{url:http://localhost:8080/api/foods/search?q=ph%E1%BB%9F,status:429}": {
+      "values": {
+        "rate": 0,
+        "count": 0
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      },
+      "type": "counter",
+      "contains": "default"
+    },
+    "http_req_waiting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(90)": 609.913178,
+        "p(95)": 730.295722,
+        "p(99)": 1178.4548100799982,
+        "max": 2338.983992,
+        "avg": 298.4642137577611,
+        "med": 228.727595
+      }
+    },
+    "vus": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "max": 500,
+        "value": 17,
+        "min": 1
+      }
+    },
+    "http_reqs{url:http://localhost:8080/api/auth/token,status:429}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "count": 0
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_receiving": {
+      "values": {
+        "avg": 17.613690649504626,
+        "med": 0.087974,
+        "p(90)": 48.48134599999998,
+        "p(95)": 90.93668119999998,
+        "p(99)": 216.97420523999975,
+        "max": 1174.76941
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "data_received": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "count": 148325498,
+        "rate": 821190.2824054414
+      }
+    },
+    "iterations": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 26667,
+        "rate": 147.63935773811394
+      }
+    },
+    "http_req_duration{url:http://localhost:8080/api/auth/token,expected_response:true}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 1141.4713241003572,
+        "med": 1185.759395,
+        "p(90)": 1567.2400979000001,
+        "p(95)": 1698.4516574499999,
+        "p(99)": 2011.3837385,
+        "max": 2520.392719
+      },
+      "thresholds": {
+        "max>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_reqs{url:http://localhost:8080/api/cart,status:429}": {
+      "contains": "default",
+      "values": {
+        "count": 0,
+        "rate": 0
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      },
+      "type": "counter"
+    },
+    "iteration_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(99)": 3159.64376618,
+        "max": 4571.790515,
+        "avg": 1389.3609422060545,
+        "med": 1315.868665,
+        "p(90)": 2277.3412696000005,
+        "p(95)": 2555.4984501999984
+      }
+    },
+    "http_reqs{url:http://localhost:8080/api/auth/token,status:503}": {
+      "values": {
+        "count": 24994,
+        "rate": 138.37694931212437
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      },
+      "type": "counter",
+      "contains": "default"
+    },
+    "http_reqs{status:429}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "count": 0
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_duration{url:http://localhost:8080/api/foods/search?q=ph%E1%BB%9F,expected_response:true}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(99)": 897.73476294,
+        "max": 1713.819838,
+        "avg": 274.5036335068167,
+        "med": 229.064066,
+        "p(90)": 549.8398579,
+        "p(95)": 661.5724638999999
+      },
+      "thresholds": {
+        "max>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_reqs{status:401}": {
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      },
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 0,
+        "rate": 0
+      }
+    },
+    "http_reqs{status:503}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 37139,
+        "rate": 205.61660880623296
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_reqs{status:400}": {
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      },
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "count": 0
+      }
+    },
+    "http_reqs{status:404}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 0,
+        "rate": 0
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_reqs{status:502}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 0,
+        "rate": 0
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_tls_handshaking": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 0,
+        "med": 0,
+        "p(90)": 0,
+        "p(95)": 0,
+        "p(99)": 0,
+        "max": 0
+      }
+    },
+    "http_reqs{url:http://localhost:8080/api/foods/search?q=ph%E1%BB%9F,status:503}": {
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      },
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 12145,
+        "rate": 67.2396594941086
+      }
+    },
+    "http_reqs{status:201}": {
+      "values": {
+        "count": 0,
+        "rate": 0
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      },
+      "type": "counter",
+      "contains": "default"
+    },
+    "http_reqs{status:403}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 0,
+        "rate": 0
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_duration{url:http://localhost:8080/api/cart}": {
+      "values": {
+        "p(99)": 1139.8071084800001,
+        "max": 1974.169159,
+        "avg": 401.63535512363205,
+        "med": 360.637319,
+        "p(90)": 714.3982762,
+        "p(95)": 823.0075853999989
+      },
+      "thresholds": {
+        "max>=0": {
+          "ok": true
+        }
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "data_sent": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "rate": 146164.09358770167,
+        "count": 26400534
+      }
+    },
+    "group_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 426.51067787305027,
+        "med": 339.961859,
+        "p(90)": 870.153384,
+        "p(95)": 1101.87671,
+        "p(99)": 1504.696643,
+        "max": 2658.218101
+      }
+    },
+    "http_req_duration{url:http://localhost:8080/api/cart,expected_response:true}": {
+      "contains": "time",
+      "values": {
+        "p(90)": 714.3982762,
+        "p(95)": 823.0075853999989,
+        "p(99)": 1139.8071084800001,
+        "max": 1974.169159,
+        "avg": 401.63535512363205,
+        "med": 360.637319
+      },
+      "thresholds": {
+        "max>=0": {
+          "ok": true
+        }
+      },
+      "type": "trend"
+    },
+    "http_req_duration{url:http://localhost:8080/api/foods,expected_response:true}": {
+      "contains": "time",
+      "values": {
+        "p(99)": 1117.47665968,
+        "max": 1831.693376,
+        "avg": 386.91811373116235,
+        "med": 348.26896,
+        "p(90)": 708.9307044000001,
+        "p(95)": 820.7194534999999
+      },
+      "thresholds": {
+        "max>=0": {
+          "ok": true
+        }
+      },
+      "type": "trend"
+    },
+    "http_req_duration{url:http://localhost:8080/api/foods}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 348.26896,
+        "p(90)": 708.9307044000001,
+        "p(95)": 820.7194534999999,
+        "p(99)": 1117.47665968,
+        "max": 1831.693376,
+        "avg": 386.91811373116235
+      },
+      "thresholds": {
+        "max>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_connecting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 0,
+        "p(90)": 0,
+        "p(95)": 0,
+        "p(99)": 0,
+        "max": 583.276285,
+        "avg": 0.09041212138484475
+      }
+    },
+    "http_reqs{url:http://localhost:8080/api/cart,status:503}": {
+      "values": {
+        "count": 0,
+        "rate": 0
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      },
+      "type": "counter",
+      "contains": "default"
+    },
+    "http_reqs{status:500}": {
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      },
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 0,
+        "rate": 0
+      }
+    },
+    "http_reqs{url:http://localhost:8080/api/foods,status:429}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 0,
+        "rate": 0
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_reqs{status:409}": {
+      "values": {
+        "count": 0,
+        "rate": 0
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      },
+      "type": "counter",
+      "contains": "default"
+    },
+    "http_req_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(90)": 652.3141766,
+        "p(95)": 786.4696293999993,
+        "p(99)": 1231.5653771199993,
+        "max": 2520.392719,
+        "avg": 317.4659329490758,
+        "med": 241.407566
+      },
+      "thresholds": {
+        "p(99)<1200": {
+          "ok": false
+        },
+        "p(95)<500": {
+          "ok": false
+        }
+      }
+    },
+    "http_reqs{url:http://localhost:8080/api/foods,status:503}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 0,
+        "rate": 0
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      }
+    }
+  }
+}

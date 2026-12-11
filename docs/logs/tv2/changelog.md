@@ -44,7 +44,7 @@ Mỗi tác vụ thực thi của TV2 phải chèn một entry mới lên đầu 
 ## [LOG-TV2-008] Thí nghiệm `E5`: Phase 1 và Phase 2 (làm thay TV4)
 
 - **Timestamp:** 2026-12-11 15:36 (+07:00)
-- **Status:** `IN_PROGRESS` (đã viết, chưa chạy trên Kaggle)
+- **Status:** `DONE`
 - **Baseline Commit:** `78c4146` (nhánh `feat/tv2-e1-compare-harness`)
 - **Request:** Viết `E5` trong lúc chờ lượt đầy đủ của `E3`.
 - **Design Decisions:**
@@ -52,7 +52,7 @@ Mỗi tác vụ thực thi của TV2 phải chèn một entry mới lên đầu 
   - Tải bậc thang dùng `constant-arrival-rate` để mức tải gửi tới không phụ thuộc tốc độ phản hồi.
   - Ngưỡng đạt (kể cả định nghĩa "goodput tăng rõ rệt" là gấp ít nhất 1,2 lần) viết trong `e5.py` trước khi có số đo.
 - **Planned / Changed Files:** `[NEW]` `kaggle/compare/{e5.py,k6-e5-step.js}`; `[MODIFY]` `kaggle/compare/{harness.py,k6-phase1-run.js,compare.ipynb,deploy.ps1,README.md}`
-- **Verification:** Phần tính toán và kết luận đạt/không đạt đã thử trên máy với dữ liệu giả lập; chưa chạy thật.
+- **Verification:** Phần tính toán và kết luận đạt/không đạt đã thử trên máy với dữ liệu giả lập; sau đó chạy đầy đủ trên Kaggle (`n = 3`, phase2 tại `16dbd36`): đạt `2/5` ngưỡng. `raw` goodput `101,6 → 384,9` request/giây, P95 thành công `6883 → 877 ms` (vẫn trên `500 ms`); `protected` goodput `1060 → 653` do Gatekeeper giới hạn thêm tìm kiếm; mức tải cao nhất đạt SLO bằng nhau (`80`). Kết quả: `kaggle/results/comparison/e5/`; quét không thấy token hay khóa.
 
 ## [LOG-TV2-007] Thí nghiệm `E3`: ablation Cache-Aside và Redis sập
 

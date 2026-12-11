@@ -1,0 +1,132 @@
+{
+  "phase1-raw": [
+    {
+      "iterations_per_s": 10,
+      "offered_rps": 40,
+      "goodput_rps": 40.1,
+      "p95_ok_ms": 117.4,
+      "success_percent": 100.0,
+      "accepted_percent": 100.0,
+      "meets_slo": true
+    },
+    {
+      "iterations_per_s": 20,
+      "offered_rps": 80,
+      "goodput_rps": 80.0,
+      "p95_ok_ms": 141.1,
+      "success_percent": 100.0,
+      "accepted_percent": 100.0,
+      "meets_slo": true
+    },
+    {
+      "iterations_per_s": 40,
+      "offered_rps": 160,
+      "goodput_rps": 123.5,
+      "p95_ok_ms": 4506.2,
+      "success_percent": 100.0,
+      "accepted_percent": 79.8,
+      "meets_slo": false
+    },
+    {
+      "iterations_per_s": 60,
+      "offered_rps": 240,
+      "goodput_rps": 132.1,
+      "p95_ok_ms": 5858.9,
+      "success_percent": 100.0,
+      "accepted_percent": 62.3,
+      "meets_slo": false
+    },
+    {
+      "iterations_per_s": 80,
+      "offered_rps": 320,
+      "goodput_rps": 131.2,
+      "p95_ok_ms": 7447.5,
+      "success_percent": 100.0,
+      "accepted_percent": 49.6,
+      "meets_slo": false
+    },
+    {
+      "iterations_per_s": 120,
+      "offered_rps": 480,
+      "goodput_rps": 120.2,
+      "p95_ok_ms": 8580.1,
+      "success_percent": 100.0,
+      "accepted_percent": 30.8,
+      "meets_slo": false
+    },
+    {
+      "iterations_per_s": 160,
+      "offered_rps": 640,
+      "goodput_rps": 124.4,
+      "p95_ok_ms": 9265.6,
+      "success_percent": 100.0,
+      "accepted_percent": 24.0,
+      "meets_slo": false
+    }
+  ],
+  "phase2-raw": [
+    {
+      "iterations_per_s": 10,
+      "offered_rps": 40,
+      "goodput_rps": 40.1,
+      "p95_ok_ms": 118.9,
+      "success_percent": 100.0,
+      "accepted_percent": 100.0,
+      "meets_slo": true
+    },
+    {
+      "iterations_per_s": 20,
+      "offered_rps": 80,
+      "goodput_rps": 79.9,
+      "p95_ok_ms": 353.3,
+      "success_percent": 99.7,
+      "accepted_percent": 100.0,
+      "meets_slo": true
+    },
+    {
+      "iterations_per_s": 40,
+      "offered_rps": 160,
+      "goodput_rps": 142.0,
+      "p95_ok_ms": 400.6,
+      "success_percent": 88.7,
+      "accepted_percent": 100.0,
+      "meets_slo": false
+    },
+    {
+      "iterations_per_s": 60,
+      "offered_rps": 240,
+      "goodput_rps": 199.7,
+      "p95_ok_ms": 429.5,
+      "success_percent": 83.1,
+      "accepted_percent": 100.0,
+      "meets_slo": false
+    },
+    {
+      "iterations_per_s": 80,
+      "offered_rps": 320,
+      "goodput_rps": 257.7,
+      "p95_ok_ms": 438.3,
+      "success_percent": 80.5,
+      "accepted_percent": 100.0,
+      "meets_slo": false
+    },
+    {
+      "iterations_per_s": 120,
+      "offered_rps": 480,
+      "goodput_rps": 370.9,
+      "p95_ok_ms": 100.7,
+      "success_percent": 77.5,
+      "accepted_percent": 99.6,
+      "meets_slo": false
+    },
+    {
+      "iterations_per_s": 160,
+      "offered_rps": 640,
+      "goodput_rps": 476.3,
+      "p95_ok_ms": 198.6,
+      "success_percent": 76.4,
+      "accepted_percent": 97.4,
+      "meets_slo": false
+    }
+  ]
+}
