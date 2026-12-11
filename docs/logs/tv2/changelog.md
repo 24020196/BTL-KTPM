@@ -26,7 +26,7 @@ Mỗi tác vụ thực thi của TV2 phải chèn một entry mới lên đầu 
 ## [LOG-TV2-007] Thí nghiệm `E3`: ablation Cache-Aside và Redis sập
 
 - **Timestamp:** 2026-12-11 14:26 (+07:00)
-- **Status:** `IN_PROGRESS` (đã viết, chưa chạy trên Kaggle)
+- **Status:** `IN_PROGRESS` (đã chạy thử, chờ lượt đầy đủ)
 - **Baseline Commit:** `16dbd36` (nhánh `feat/tv2-e1-compare-harness`)
 - **Request:** Viết sẵn `E3` trong lúc Kaggle kẹt hàng đợi.
 - **Design Decisions:**
@@ -35,6 +35,9 @@ Mỗi tác vụ thực thi của TV2 phải chèn một entry mới lên đầu 
   - Định nghĩa "phục hồi" và các ngưỡng đạt được viết trong `kaggle/compare/e3.py` trước khi có số đo.
 - **Planned / Changed Files:** `[NEW]` `kaggle/compare/{e3.py,k6-e3-cache.js}`; `[MODIFY]` `kaggle/compare/{harness.py,compare.ipynb,deploy.ps1,README.md}`
 - **Verification:** Phần tính toán và kết luận đạt/không đạt đã thử trên máy với dữ liệu giả lập; chưa chạy thật.
+- **Chạy thử `smoke` (11/12, phiên tương tác):** chạy hết cả hai phần. Phát hiện và sửa hai lỗi của công cụ đo trước lượt đầy đủ; ngưỡng đạt giữ nguyên:
+  - Số SQL bị dư 1 vì client `mysql` tự chạy một câu `SELECT` mỗi lần đọc bộ đếm (kiểm lại trên MySQL cục bộ: đọc 5 lần liên tiếp tăng đều 1).
+  - Phần tắt Redis thiếu warm-up, nên P95 "trước sự cố" cao giả (2.344 ms) và làm ngưỡng phục hồi theo P95 mất ý nghĩa.
 
 ## [LOG-TV2-006] Bộ chạy so sánh dùng chung `E1` (làm thay TV3)
 

@@ -80,6 +80,12 @@ def sql_selects():
     return int(output.split()[1])
 
 
+def selects_since(before):
+    """Số SELECT kể từ lần đọc `before`. Trừ 1 vì client mysql tự chạy một câu SELECT
+    (@@version_comment) mỗi lần kết nối, kể cả lần kết nối để đọc bộ đếm."""
+    return sql_selects() - before - 1
+
+
 def repeated_404_sql():
     """Số SQL phát sinh khi hỏi lại nhiều lần một món không tồn tại (sau lần hỏi đầu)."""
     def ask():
@@ -93,7 +99,7 @@ def repeated_404_sql():
     before = sql_selects()
     for _ in range(NOT_FOUND_REPEATS):
         ask()
-    return sql_selects() - before
+    return selects_since(before)
 
 
 class CacheProbe:
@@ -105,7 +111,7 @@ class CacheProbe:
         self.selects = sql_selects()
 
     def after_load(self):
-        selects = sql_selects() - self.selects
+        selects = selects_since(self.selects)
         after = cache_counters(self.token)
         delta = {key: after[key] - self.counters[key] for key in after}
         result = {"sql_selects": selects}
@@ -179,6 +185,8 @@ def run_outage(dataset_dir, out_dir, profile):
     samples, events, stop = [], {}, threading.Event()
     try:
         harness.wait_until_ready(processes)
+        print("[e3] warm-up...", flush=True)
+        harness.warm_up(dataset_dir, profile)  # để P95 trước sự cố không bị JVM nguội làm cao giả
         token = admin_token()
 
         def sample():

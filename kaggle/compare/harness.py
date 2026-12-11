@@ -382,6 +382,11 @@ def markdown_table(experiment, profile, reps, summary):
 
 # ---------------------------------------------------------------- chạy thí nghiệm
 
+def warm_up(dataset_dir, profile):
+    env = dict(os.environ, WARMUP_DURATION=PROFILES[profile]["warmup"])
+    subprocess.run(["k6", "run", "--quiet", os.path.join(dataset_dir, "k6-warmup.js")],
+                   env=env, capture_output=True, check=True, timeout=600)
+
 def run_experiment(experiment, variants, dataset_dir, out_dir, script="k6-phase1-run.js",
                    profile="full", reps=3, probe=None, k6_env=None, use_stages=True):
     """Chạy các biến thể xen kẽ `reps` vòng và ghi results.json, results.md vào out_dir.
@@ -403,9 +408,7 @@ def run_experiment(experiment, variants, dataset_dir, out_dir, script="k6-phase1
             try:
                 startup = wait_until_ready(processes)
                 print(f"[{experiment}] {label}: sẵn sàng sau {startup}s, warm-up...", flush=True)
-                warmup_env = dict(os.environ, WARMUP_DURATION=PROFILES[profile]["warmup"])
-                subprocess.run(["k6", "run", "--quiet", os.path.join(dataset_dir, "k6-warmup.js")],
-                               env=warmup_env, capture_output=True, check=True, timeout=600)
+                warm_up(dataset_dir, profile)
                 print(f"[{experiment}] {label}: đang đo...", flush=True)
                 summary_path = os.path.join(run_dir, "k6-summary.json")
                 if probe:
