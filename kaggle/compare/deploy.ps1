@@ -107,6 +107,7 @@ if ($Build) {
             'gatekeeper\target\gatekeeper.jar'               = 'gatekeeper.jar'
             'src\main\resources\db\seed.sql'                 = 'seed.sql'
             'kaggle\compare\harness.py'                      = 'harness.py'
+            'kaggle\compare\run.py'                          = 'run.py'
             'kaggle\compare\k6-phase1.js'                    = 'k6-phase1.js'
             'kaggle\compare\k6-phase1-run.js'                = 'k6-phase1-run.js'
             'kaggle\compare\k6-warmup.js'                    = 'k6-warmup.js'

@@ -26,7 +26,8 @@ Với `REPS = 3`, thứ tự chạy là A, B, A, B, A, B. Kết quả lấy **tr
 | File | Vai trò |
 |---|---|
 | `harness.py` | Chuẩn bị máy, chạy từng lượt, tổng hợp số liệu |
-| `compare.ipynb` | Chọn thí nghiệm và gọi `harness.py` |
+| `compare.ipynb` | Chọn thí nghiệm, khởi chạy `run.py` và theo dõi tiến độ |
+| `run.py` | Chạy thí nghiệm thành tiến trình riêng, không phụ thuộc kernel của notebook |
 | `k6-phase1.js` | Kịch bản tải gốc của Phase 1, chép nguyên từ commit `be5eb8a` |
 | `k6-phase1-run.js` | Chạy kịch bản trên, thêm số liệu theo mã trạng thái và theo API |
 | `k6-warmup.js` | Warm-up |
@@ -52,7 +53,7 @@ powershell -ExecutionPolicy Bypass -File kaggle\compare\deploy.ps1 -Run -Experim
 
 Kết quả tải về ở `.local/compare-output/<thí nghiệm>-<profile>/`: `results.md` (bảng so sánh), `results.json` (mọi lượt đo và thông tin môi trường), log từng lượt.
 
-Nếu lượt chạy nền đứng mãi ở trạng thái `QUEUED`, mở notebook `byteme-compare-run` trên web, bấm **Edit** rồi **Run All** (giữ tab mở).
+Nếu lượt chạy nền đứng mãi ở trạng thái `QUEUED`, mở notebook `byteme-compare-run` trên web, bấm **Edit** rồi **Run All** (giữ tab mở). Nếu kernel chết giữa chừng, bấm **Run All** lần nữa để nối lại.
 
 ## Lưu ý khi đọc kết quả
 
@@ -82,7 +83,7 @@ Ngưỡng đạt khai báo ở đầu file `e5.py`. Lượt đầy đủ mất k
 
 ## Thêm một thí nghiệm
 
-Khai báo thêm danh sách biến thể trong `EXPERIMENTS` của `compare.ipynb`. Ví dụ bật/tắt Gatekeeper:
+Khai báo thêm danh sách biến thể trong `variants` của `run.py`. Ví dụ bật/tắt Gatekeeper:
 
 ```python
 "e6": [
