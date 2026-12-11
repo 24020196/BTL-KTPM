@@ -23,6 +23,19 @@ Mỗi tác vụ thực thi của TV2 phải chèn một entry mới lên đầu 
 
 > Lịch sử từ `LOG-001` đến `LOG-023` được lưu cố định tại [docs/logs/changelog.md](../changelog.md). TV2 chèn entry `LOG-TV2-001` ngay dưới dòng này khi bắt đầu tác vụ mới.
 
+## [LOG-TV2-002] Sửa assertion luôn fail trong `OpsBulkheadIsolationIntegrationTest` (làm thay TV1)
+
+- **Timestamp:** 2026-12-11 11:20 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `123fc9f` (nhánh `fix/tv2-ops-bulkhead-test`)
+- **Request:** TV2 được nhóm giao làm toàn bộ Giai đoạn 4–5. Đợt 1: làm `./mvnw test` xanh trở lại (điều kiện của `V6`).
+- **Design Decisions:**
+  - Nguyên nhân: test đọc gauge `byteme.bulkhead.lane.active{lane=ops}` qua `/actuator/metrics` bằng token ADMIN, nên chính request đó được đếm vào làn `ops` và gauge luôn >= 1.
+  - Đọc gauge trực tiếp từ `MeterRegistry` (không tạo request), chờ tối đa vài giây vì bộ đếm giảm sau khi response đã gửi. Giữ nguyên ý nghĩa kiểm tra "không rò rỉ"; không sửa mã sản phẩm.
+- **Planned / Changed Files:** `[MODIFY]` `src/test/java/org/example/OpsBulkheadIsolationIntegrationTest.java`, `docs/logs/amendments-log.md` (`AMD-005`), `docs/logs/workload-checklist.md` (dòng Amendment dưới `T3.5`), `docs/logs/tv2/{changelog,codebase-log}.md`
+- **Summary of Changes:** Assertion làn `ops` đọc gauge qua `MeterRegistry` bằng helper `awaitIdleLane`. Không đổi mã sản phẩm. Ghi `AMD-005`.
+- **Verification:** `./mvnw test` pass `180/180`; `./mvnw -f gatekeeper/pom.xml test` pass `8/8` (có Docker).
+
 ## [LOG-TV2-001] Đưa kết quả đo Kaggle Phase 2 (`PROFILE=full`) vào repo & ghi bằng chứng `V2`
 
 - **Timestamp:** 2026-12-11 11:06 (+07:00)

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -91,6 +92,9 @@ class OpsBulkheadIsolationIntegrationTest {
 
     @Autowired
     DualPoolRegistry dualPoolRegistry;
+
+    @Autowired
+    MeterRegistry meters;
 
     private final HttpClient http = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5))
@@ -252,13 +256,9 @@ class OpsBulkheadIsolationIntegrationTest {
                         "lane:" + TrafficLaneBulkheadFilter.LANE_CUSTOMER_WRITE,
                         adminToken),
                 0.0001);
-        assertEquals(
-                0.0,
-                readMetric(
-                        TrafficLaneBulkheadFilter.METRIC_ACTIVE,
-                        "lane:" + TrafficLaneBulkheadFilter.LANE_OPS,
-                        adminToken),
-                0.0001);
+        // Làn ops phải đọc thẳng từ registry: gọi /actuator/metrics bằng token ADMIN
+        // thì chính request đó đang nằm trong làn ops, gauge sẽ không bao giờ về 0.
+        assertEquals(0.0, awaitIdleLane(TrafficLaneBulkheadFilter.LANE_OPS), 0.0001);
         double totalRejected = readMetric(
                 TrafficLaneBulkheadFilter.METRIC_REJECTED,
                 "lane:" + TrafficLaneBulkheadFilter.LANE_SEARCH,
@@ -300,6 +300,16 @@ class OpsBulkheadIsolationIntegrationTest {
             req.header("Authorization", "Bearer " + bearerToken);
         }
         return http.send(req.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+    }
+
+    /** Chờ tối đa 5 giây vì filter giảm bộ đếm sau khi client đã nhận response. */
+    private double awaitIdleLane(String lane) throws InterruptedException {
+        var gauge = meters.get(TrafficLaneBulkheadFilter.METRIC_ACTIVE).tag("lane", lane).gauge();
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        while (gauge.value() > 0 && System.nanoTime() < deadline) {
+            Thread.sleep(20);
+        }
+        return gauge.value();
     }
 
     private double readMetric(String metricName, String tagFilter, String adminToken) throws Exception {
