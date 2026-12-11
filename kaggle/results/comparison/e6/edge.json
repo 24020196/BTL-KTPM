@@ -1,0 +1,51 @@
+{
+  "cases": [
+    {
+      "case": "Token rác",
+      "expected_status": 401,
+      "sent": 100,
+      "should_block": 100,
+      "blocked": 100,
+      "reached_backend": 0,
+      "statuses": {
+        "401": 100
+      }
+    },
+    {
+      "case": "Thân request > 1 MB",
+      "expected_status": 413,
+      "sent": 20,
+      "should_block": 20,
+      "blocked": 20,
+      "reached_backend": 0,
+      "statuses": {
+        "413": 20
+      }
+    },
+    {
+      "case": "Spam tìm kiếm",
+      "expected_status": 429,
+      "sent": 200,
+      "should_block": 80,
+      "blocked": 80,
+      "reached_backend": 0,
+      "statuses": {
+        "200": 120,
+        "429": 80
+      }
+    },
+    {
+      "case": "Né Gatekeeper, gọi thẳng backend",
+      "expected_status": 403,
+      "sent": 100,
+      "should_block": 100,
+      "blocked": 100,
+      "reached_backend": null,
+      "statuses": {
+        "403": 100
+      }
+    }
+  ],
+  "valid_sent": 20,
+  "valid_ok": 20
+}

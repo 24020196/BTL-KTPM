@@ -39,8 +39,9 @@
 | `LOG-TV2-006` | `kaggle/compare/` | `[NEW]` Bộ chạy so sánh dùng chung (`E1`) |
 | `LOG-TV2-007` | `kaggle/compare/e3.py`, `k6-e3-cache.js` | `[NEW]` Thí nghiệm cache `E3` (chưa chạy) |
 | `LOG-TV2-008` | `kaggle/compare/e5.py`, `k6-e5-step.js` | `[NEW]` Thí nghiệm `E5` |
-| `LOG-TV2-009` | `kaggle/compare/e2.py`, `e4.py`, `e6.py` và kịch bản k6 | `[NEW]` Thí nghiệm `E2`, `E4`, `E6` (chưa chạy trên Kaggle) |
+| `LOG-TV2-009` | `kaggle/compare/e2.py`, `e4.py`, `e6.py` và kịch bản k6 | `[NEW]` Thí nghiệm `E2`, `E4`, `E6`  |
 | `LOG-TV2-007` | `kaggle/results/comparison/e3/` | `[NEW]` Kết quả lượt đầy đủ `E3` |
 | `LOG-TV2-008` | `kaggle/results/comparison/e5/` | `[NEW]` Kết quả lượt đầy đủ `E5` |
 | `LOG-TV2-009` | `kaggle/results/comparison/e2/` | `[NEW]` Kết quả lượt đầy đủ `E2` |
 | `LOG-TV2-009` | `kaggle/results/comparison/e4/` | `[NEW]` Kết quả lượt đầy đủ `E4` |
+| `LOG-TV2-009` | `kaggle/results/comparison/e6/` | `[NEW]` Kết quả lượt đầy đủ `E6` |
