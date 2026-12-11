@@ -200,3 +200,46 @@ Mỗi cặp file có vai trò khác nhau: **ALERTS** chứa cảnh báo và di�
 - BOLA ownership: [ALERTS.json](../zap/bola-ownership/ALERTS.json), [RUN.json](../zap/bola-ownership/RUN.json).
 
 Trong ALERTS, tìm theo `pluginId` của từng mục SEC. Trong RUN, xem `scope`, `coverage`, `operations`, `limitations` và `taskCompletion`. File RUN lớn có thể cần mở bằng Raw/Download trên GitHub.
+
+## 9. Kiểm thử lại Phase 2 (11/12/2026)
+
+Mục 1–8 ở trên là kết quả đợt Phase 1 và được giữ nguyên.
+
+### 9.1. Phạm vi và môi trường
+
+- Commit `026165e`, chạy trên Kaggle CPU. Mọi request đi qua Gatekeeper `:8080`; backend `:8081` chỉ nhận request đã được Gatekeeper ký.
+- Phân quyền: script [`bola-phase2-check.py`](../scripts/bola-phase2-check.py).
+- OWASP ZAP chạy tự động, **chưa đăng nhập**: nạp `openapi.yaml`, spider Swagger UI trong 1 phút, active scan tối đa 3 phút.
+
+### 9.2. Phân quyền và biên Gatekeeper
+
+| Nhóm kiểm tra | Kết quả |
+|---|---|
+| 18 API × 4 vai trò | 72/72 đúng |
+| Truy cập chéo chủ sở hữu | 6/6 bị chặn đúng |
+| Biên Gatekeeper (gọi thẳng backend, JWT sai, body hơn 1 MB, quyền xem metrics) | 8/8 đúng |
+
+Không ghi nhận finding. Chi tiết: [`bola-phase2-results.json`](../kaggle/results/phase2/bola-phase2-results.json).
+
+### 9.3. OWASP ZAP
+
+| Mã ZAP | Mức | Cảnh báo | Vị trí | So với Phase 1 |
+|---|---|---|---|---|
+| 10003 | High (độ tin cậy Medium) | Thư viện JavaScript có lỗ hổng đã biết (DOMPurify 3.3.2) | `swagger-ui-bundle.js` | `SEC-01`, khi đó xếp Medium |
+| 10038 | Medium | Thiếu header Content-Security-Policy | `/swagger-ui/index.html` | `SEC-02` |
+| 10096 | Low | Chuỗi giống timestamp Unix | file JavaScript của Swagger UI | Chưa đối chiếu |
+| 10104, 10109, 10111 | Informational | Thông tin nhận diện của công cụ | Swagger UI, API đăng nhập | Cùng loại với mục 5.1 |
+
+Nguồn: [`zap-phase2-report.md`](../zap/phase2/zap-phase2-report.md).
+
+### 9.4. Kết luận
+
+- Không ghi nhận sai lệch phân quyền trong các trường hợp đã kiểm.
+- Không thấy loại cảnh báo High hoặc Medium nào mới về bản chất: cả hai đều đã có ở Phase 1. Mức của `SEC-01` tăng từ Medium lên High.
+- `SEC-01` và `SEC-02` **chưa được sửa**. Cả hai chỉ nằm ở trang tài liệu Swagger UI. Hướng xử lý: nâng phiên bản gói Swagger UI, hoặc tắt Swagger ở môi trường triển khai thật.
+
+### 9.5. Giới hạn
+
+- Đợt quét này hẹp hơn Phase 1: không quét phiên đăng nhập và thời gian quét ngắn. Việc `SEC-03`–`SEC-05` không xuất hiện **không** chứng minh chúng đã hết.
+- Chưa xác minh khả năng khai thác thực tế của các cảnh báo.
+

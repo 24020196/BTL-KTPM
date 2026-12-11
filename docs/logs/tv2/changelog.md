@@ -23,6 +23,19 @@ Mỗi tác vụ thực thi của TV2 phải chèn một entry mới lên đầu 
 
 > Lịch sử từ `LOG-001` đến `LOG-023` được lưu cố định tại [docs/logs/changelog.md](../changelog.md). TV2 chèn entry `LOG-TV2-001` ngay dưới dòng này khi bắt đầu tác vụ mới.
 
+## [LOG-TV2-004] Nghiệm thu Giai đoạn 4: `T4.6`, `V1`, `V2`, `V4`, `V5` (làm thay TV1, TV3)
+
+- **Timestamp:** 2026-12-11 12:12 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `24ed192` (nhánh `feat/tv2-phase2-acceptance`)
+- **Request:** Đợt 3: đối chiếu số đo với từng tiêu chí và cập nhật báo cáo bảo mật.
+- **Design Decisions:**
+  - Dùng số của lượt Kaggle `PROFILE=full` đã lưu ở `kaggle/results/phase2/`; không chạy thêm.
+  - Mỗi tiêu chí ghi kèm phần bằng chứng còn yếu. Phần dồn đăng nhập của lượt đo chỉ có 133 request nên `V4` phải dựa thêm vào `AuthResilienceTest`.
+- **Planned / Changed Files:** `[NEW]` `docs/phase2-acceptance.md`; `[MODIFY]` `docs/security-report.md` (mục 9), `kaggle/results/phase2/README.md`, `docs/logs/tv2/{changelog,workload-checklist,codebase-log}.md`
+- **Summary of Changes:** Thêm bảng nghiệm thu và mục 9 của báo cáo bảo mật; đánh dấu `V2` đạt. Đề nghị chốt `T4.6`, `V1`, `V4`, `V5` khi tổng hợp checklist chung.
+- **Verification:** Số liệu đối chiếu với `k6-mixed-load-summary.json`, `telemetry-snapshot.json`, `bola-phase2-results.json`, `zap-phase2-report.json`; số request đăng nhập đếm từ `k6_results.csv` của lượt chạy (không lưu trong repo). Chỉ sửa tài liệu.
+
 ## [LOG-TV2-003] Xác minh đặt hàng đồng thời lặp nhiều vòng (`T1.6`, `V3`, làm thay TV1)
 
 - **Timestamp:** 2026-12-11 11:37 (+07:00)

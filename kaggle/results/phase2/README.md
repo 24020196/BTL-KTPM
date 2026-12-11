@@ -50,6 +50,9 @@ Kịch bản retry chạy riêng ([`k6-retry-workload.js`](../../script/k6-retry
 - **Chưa tách được đóng góp của cache.** Cần chạy cùng kịch bản với cache tắt và cache bật.
 - Hit ratio 93,4% gộp mọi loại khóa cache (thông tin món và tồn kho). Redis tự báo 62,1% trên toàn bộ lệnh đọc khóa của nó; hai con số đo hai thứ khác nhau.
 - Chỉ một lượt đo; k6 chạy chung máy với hệ thống được đo.
+- Phần dồn đăng nhập chỉ có 133 request và bị giới hạn tần suất chặn trước, nên lượt này không thử được lớp bảo vệ BCrypt (`503 AUTH_BUSY` = 0).
+
+Đối chiếu từng tiêu chí: [`docs/phase2-acceptance.md`](../../../docs/phase2-acceptance.md).
 
 ## Bảo mật
 
