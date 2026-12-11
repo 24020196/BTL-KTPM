@@ -29,4 +29,5 @@
 
 | Mã LOG | Đường dẫn | Phạm vi & Ghi chú |
 | :--- | :--- | :--- |
-| — | — | *(Chưa có thay đổi)* |
+| `LOG-TV2-001` | `kaggle/results/phase2/` | `[NEW]` Kết quả Kaggle CPU `PROFILE=full` (k6 mixed + retry, telemetry, BOLA, biểu đồ) và `README.md` |
+| `LOG-TV2-001` | `zap/phase2/` | `[NEW]` Báo cáo OWASP ZAP của cùng lượt chạy |

@@ -52,8 +52,9 @@
   - **Evidence:** —
 - [ ] **`T4.6`** *(Owner: TV2 | Depends on: `T4.5`, `T3.6`, `T1.7` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Chạy thực thi bộ kịch bản k6 (gồm **Retry Workload**) trên Kaggle CPU (4 vCPU / 30 GB RAM), xuất biểu đồ/kết quả `kaggle/results/phase2/` đối chiếu baseline Phase 1 (`P95 8,56 s`, `P99 10,02 s`), và chạy lại kiểm tra OWASP ZAP / BOLA cập nhật `docs/security-report.md`.
   - **Evidence:** —
-- [ ] **`V2`** *(Owner: TV2 | Depends on: `T2.5`, `T4.6` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Throughput trung bình tăng rõ rệt trên luồng đọc thực đơn (so với baseline `~99 RPS`), Cache-Aside hit ratio `>= 80%`, `EXPLAIN ANALYZE` chứng minh sử dụng đúng composite index.
-  - **Evidence:** —
+- [ ] **`V2`** *(Owner: TV2 | Depends on: `T2.5`, `T4.6` | Status: `IN_PROGRESS` | LOG: `LOG-TV2-001` | Updated: `2026-12-11`)*: Throughput trung bình tăng rõ rệt trên luồng đọc thực đơn (so với baseline `~99 RPS`), Cache-Aside hit ratio `>= 80%`, `EXPLAIN ANALYZE` chứng minh sử dụng đúng composite index.
+  - **Evidence (một phần):** Kaggle CPU `PROFILE=full`, commit `026165e`, 1 lượt ([`kaggle/results/phase2/`](../../../kaggle/results/phase2/README.md)): hit ratio `93,4%` (gộp mọi loại khóa, `0` lỗi); throughput toàn kịch bản `638 RPS` so với baseline `~99 RPS`; P95 đọc thực đơn `437 ms`. `EXPLAIN ANALYZE` ở `docs/phase2-explain.md`.
+  - **Còn lại:** chờ `T4.6` chốt; throughput chưa so cùng kịch bản với Phase 1; `idx_foods_status_id` chưa được dùng trong lần đo `EXPLAIN` nào.
 
 ---
 

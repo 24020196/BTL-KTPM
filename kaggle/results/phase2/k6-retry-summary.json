@@ -1,0 +1,213 @@
+{
+  "metrics": {
+    "http_req_receiving": {
+      "p(99)": 2.063092,
+      "avg": 0.27328604613879764,
+      "min": 0.019562,
+      "med": 0.124378,
+      "max": 17.160519,
+      "p(90)": 0.609022,
+      "p(95)": 0.966418
+    },
+    "byteme_http_429": {
+      "count": 15,
+      "rate": 0.19971766492890228
+    },
+    "http_req_blocked": {
+      "med": 0.006636,
+      "max": 3.204538,
+      "p(90)": 0.008855,
+      "p(95)": 0.010451,
+      "p(99)": 0.041626,
+      "avg": 0.01114221118417478,
+      "min": 0.002597
+    },
+    "byteme_retry_latency_ms": {
+      "p(90)": 13.3512836,
+      "p(95)": 40.915253399999976,
+      "p(99)": 82.60880556,
+      "avg": 9.284249960795886,
+      "min": 1.874265,
+      "med": 4.591154,
+      "max": 543.255702
+    },
+    "vus": {
+      "value": 15,
+      "min": 15,
+      "max": 74
+    },
+    "byteme_client_4xx_canceled": {
+      "count": 1753,
+      "rate": 23.340337774691047
+    },
+    "iterations": {
+      "count": 16880,
+      "rate": 224.74894559999137
+    },
+    "byteme_retry_after_honored": {
+      "passes": 17,
+      "fails": 0,
+      "thresholds": {
+        "rate==1.0": false
+      },
+      "value": 1
+    },
+    "byteme_retry_amplification": {
+      "passes": 2,
+      "fails": 16935,
+      "thresholds": {
+        "rate<=0.20": false
+      },
+      "value": 0.00011808466670602822
+    },
+    "byteme_http_503": {
+      "count": 2,
+      "rate": 0.026629021990520304
+    },
+    "http_req_duration{expected_response:true}": {
+      "med": 4.616948,
+      "max": 543.255702,
+      "p(90)": 13.985339,
+      "p(95)": 47.8950385,
+      "p(99)": 87.96066130000004,
+      "avg": 9.810859033611903,
+      "min": 1.874265
+    },
+    "byteme_http_409": {
+      "count": 1400,
+      "rate": 18.64031539336421
+    },
+    "data_received": {
+      "count": 18558081,
+      "rate": 247091.77352542852
+    },
+    "vus_max": {
+      "value": 77,
+      "min": 77,
+      "max": 77
+    },
+    "http_req_duration": {
+      "avg": 12.91945807553933,
+      "min": 1.874265,
+      "med": 4.792005,
+      "max": 543.255702,
+      "p(90)": 40.438487,
+      "p(95)": 61.072679,
+      "p(99)": 95.268069
+    },
+    "byteme_client_retry_attempts": {
+      "count": 17,
+      "rate": 0.22634668691942259
+    },
+    "checks": {
+      "passes": 15421,
+      "fails": 36,
+      "value": 0.9976709581419422
+    },
+    "http_req_waiting": {
+      "avg": 12.61365750361392,
+      "min": 1.653441,
+      "med": 4.506649,
+      "max": 541.832341,
+      "p(90)": 40.124192,
+      "p(95)": 60.638756,
+      "p(99)": 94.70933
+    },
+    "byteme_http_2xx": {
+      "count": 15167,
+      "rate": 201.94118826511072
+    },
+    "iteration_duration": {
+      "p(99)": 349.1924830999997,
+      "avg": 125.31282273909947,
+      "min": 102.207502,
+      "med": 105.4468975,
+      "max": 823.804912,
+      "p(90)": 203.8581625,
+      "p(95)": 291.2275883
+    },
+    "data_sent": {
+      "count": 3640926,
+      "rate": 48477.14925992856
+    },
+    "http_req_connecting": {
+      "min": 0,
+      "med": 0,
+      "max": 3.13266,
+      "p(90)": 0,
+      "p(95)": 0,
+      "p(99)": 0,
+      "avg": 0.002628047008314765
+    },
+    "http_req_sending": {
+      "min": 0.006569,
+      "med": 0.020748,
+      "max": 6.025145,
+      "p(90)": 0.040675,
+      "p(95)": 0.063278,
+      "p(99)": 0.222872,
+      "avg": 0.03251452578664198
+    },
+    "http_req_failed": {
+      "passes": 1770,
+      "fails": 16631,
+      "value": 0.0961904244334547
+    },
+    "byteme_duplicate_orders": {
+      "count": 0,
+      "rate": 0,
+      "thresholds": {
+        "count==0": false
+      }
+    },
+    "http_reqs": {
+      "count": 18401,
+      "rate": 245.00031682378207
+    },
+    "http_req_tls_handshaking": {
+      "min": 0,
+      "med": 0,
+      "max": 0,
+      "p(90)": 0,
+      "p(95)": 0,
+      "p(99)": 0,
+      "avg": 0
+    }
+  },
+  "root_group": {
+    "name": "",
+    "path": "",
+    "id": "d41d8cd98f00b204e9800998ecf8427e",
+    "groups": {},
+    "checks": {
+      "4xx error canceled immediately without retry": {
+        "passes": 294,
+        "fails": 0,
+        "name": "4xx error canceled immediately without retry",
+        "path": "::4xx error canceled immediately without retry",
+        "id": "f8adf68b5ded38b6e76f529308035412"
+      },
+      "GET /api/foods returns 200": {
+        "passes": 15115,
+        "fails": 0,
+        "name": "GET /api/foods returns 200",
+        "path": "::GET /api/foods returns 200",
+        "id": "daf0d98110e78bd615feef7007318fb0"
+      },
+      "Auth probe returns controlled status (200/429/503)": {
+        "name": "Auth probe returns controlled status (200/429/503)",
+        "path": "::Auth probe returns controlled status (200/429/503)",
+        "id": "bed4d04331df11b5b2dbaa090801d59d",
+        "passes": 8,
+        "fails": 0
+      },
+      "Idempotent replay returns 201 with same order.id": {
+        "name": "Idempotent replay returns 201 with same order.id",
+        "path": "::Idempotent replay returns 201 with same order.id",
+        "id": "c716dbd385251c8de84fba9e34f0e8c6",
+        "passes": 4,
+        "fails": 36
+      }
+    }
+  }
+}
