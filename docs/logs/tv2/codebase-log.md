@@ -42,3 +42,4 @@
 | `LOG-TV2-009` | `kaggle/compare/e2.py`, `e4.py`, `e6.py` và kịch bản k6 | `[NEW]` Thí nghiệm `E2`, `E4`, `E6` (chưa chạy trên Kaggle) |
 | `LOG-TV2-007` | `kaggle/results/comparison/e3/` | `[NEW]` Kết quả lượt đầy đủ `E3` |
 | `LOG-TV2-008` | `kaggle/results/comparison/e5/` | `[NEW]` Kết quả lượt đầy đủ `E5` |
+| `LOG-TV2-009` | `kaggle/results/comparison/e2/` | `[NEW]` Kết quả lượt đầy đủ `E2` |
