@@ -1,0 +1,645 @@
+{
+  "experiment": "e4",
+  "profile": "full",
+  "reps": 3,
+  "script": "k6-e4-storm.js",
+  "environment": {
+    "cpus": 4,
+    "memory_mb": 32098,
+    "os": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "mysql": "mysql  Ver 8.0.46-0ubuntu0.24.04.6 for Linux on x86_64 ((Ubuntu))",
+    "redis": "Redis server v=7.0.15 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=9d5b9ad0902a17d6",
+    "k6": "k6 v2.4.0 (commit/dd9395906d, go1.26.11, linux/amd64)",
+    "backend_heap": "-Xms2g -Xmx6g",
+    "gatekeeper_heap": "-Xms512m -Xmx1g",
+    "build": {
+      "phase1_commit": "be5eb8a",
+      "phase2_commit": "16dbd36",
+      "built_at": "2026-12-11 14:35"
+    }
+  },
+  "variants": [
+    {
+      "name": "bulkhead-off",
+      "jar": "app-phase2.jar",
+      "schema": "schema-phase2.sql",
+      "gatekeeper": true,
+      "redis": true,
+      "env": {
+        "BYTEME_CACHE_ENABLED": "true",
+        "BYTEME_RATE_LIMIT_REDIS_ENABLED": "true",
+        "BYTEME_BULKHEAD_LANES_ENABLED": "false",
+        "BYTEME_BULKHEAD_DUAL_POOL_ENABLED": "false",
+        "AUTH_LOGIN_IP_LIMIT": "100000000",
+        "AUTH_LOGIN_EMAIL_LIMIT": "100000000",
+        "AUTH_REGISTER_IP_LIMIT": "100000000",
+        "AUTH_BCRYPT_MAX_CONCURRENT": "10000",
+        "AUTH_MAX_IN_FLIGHT": "10000"
+      },
+      "gatekeeper_env": {
+        "GATEKEEPER_JWT_ENABLED": "true",
+        "GATEKEEPER_RATE_LIMIT_ENABLED": "false",
+        "GATEKEEPER_RATE_LIMIT_REDIS_ENABLED": "true",
+        "GATEKEEPER_BULKHEAD_ENABLED": "false"
+      }
+    },
+    {
+      "name": "bulkhead-on",
+      "jar": "app-phase2.jar",
+      "schema": "schema-phase2.sql",
+      "gatekeeper": true,
+      "redis": true,
+      "env": {
+        "BYTEME_CACHE_ENABLED": "true",
+        "BYTEME_RATE_LIMIT_REDIS_ENABLED": "true",
+        "BYTEME_BULKHEAD_LANES_ENABLED": "true",
+        "BYTEME_BULKHEAD_DUAL_POOL_ENABLED": "true",
+        "AUTH_LOGIN_IP_LIMIT": "100000000",
+        "AUTH_LOGIN_EMAIL_LIMIT": "100000000",
+        "AUTH_REGISTER_IP_LIMIT": "100000000"
+      },
+      "gatekeeper_env": {
+        "GATEKEEPER_JWT_ENABLED": "true",
+        "GATEKEEPER_RATE_LIMIT_ENABLED": "false",
+        "GATEKEEPER_RATE_LIMIT_REDIS_ENABLED": "true",
+        "GATEKEEPER_BULKHEAD_ENABLED": "true"
+      }
+    }
+  ],
+  "runs": [
+    {
+      "variant": "bulkhead-off",
+      "rep": 1,
+      "k6_exit": 0,
+      "startup_seconds": 26.5,
+      "metrics": {
+        "requests": 11459,
+        "rps": 78.7,
+        "goodput_rps": 13.4,
+        "success_percent": 17.08,
+        "server_error_count": 9502,
+        "p50_ms": 6123.5,
+        "p95_ms": 11618.1,
+        "p99_ms": 12433.8,
+        "count_429": 0,
+        "count_503": 104,
+        "statuses": {
+          "504": 9398,
+          "503": 104,
+          "201": 7,
+          "200": 1950
+        },
+        "p50_ok_ms": 5.3,
+        "p95_ok_ms": 3612.2,
+        "p99_ok_ms": 5118.6,
+        "cpu_avg_percent": 85.3,
+        "memory_max_mb": 5127,
+        "menu_p95_before_ms": 10.4,
+        "menu_p95_storm_ms": 12325.6,
+        "menu_success_storm_percent": 13.75,
+        "ops_p95_before_ms": 50.0,
+        "ops_p95_storm_ms": 12538.8,
+        "ops_success_storm_percent": 5.37,
+        "storm_requests": 7283,
+        "storm_2xx": 191,
+        "storm_429": 0,
+        "storm_503": 104,
+        "storm_timeout_or_dropped": 6988,
+        "recovery_seconds": 9999,
+        "bcrypt_active_max": 26.0,
+        "bcrypt_samples": 62,
+        "permits_held_after": 0.0
+      }
+    },
+    {
+      "variant": "bulkhead-on",
+      "rep": 1,
+      "k6_exit": 0,
+      "startup_seconds": 26.3,
+      "metrics": {
+        "requests": 22851,
+        "rps": 168.4,
+        "goodput_rps": 75.4,
+        "success_percent": 44.78,
+        "server_error_count": 12619,
+        "p50_ms": 60.3,
+        "p95_ms": 1988.4,
+        "p99_ms": 3227.8,
+        "count_429": 0,
+        "count_503": 12475,
+        "statuses": {
+          "504": 1,
+          "201": 96,
+          "200": 10136,
+          "503": 12475,
+          "500": 143
+        },
+        "p50_ok_ms": 125.3,
+        "p95_ok_ms": 2524.0,
+        "p99_ok_ms": 3480.5,
+        "cpu_avg_percent": 57.6,
+        "memory_max_mb": 4454,
+        "menu_p95_before_ms": 12.5,
+        "menu_p95_storm_ms": 1544.8,
+        "menu_success_storm_percent": 97.79,
+        "ops_p95_before_ms": 58.3,
+        "ops_p95_storm_ms": 816.2,
+        "ops_success_storm_percent": 100.0,
+        "storm_requests": 15523,
+        "storm_2xx": 2968,
+        "storm_429": 0,
+        "storm_503": 12475,
+        "storm_timeout_or_dropped": 1,
+        "recovery_seconds": 7.0,
+        "bcrypt_active_max": 8.0,
+        "bcrypt_samples": 229,
+        "permits_held_after": 0.0
+      }
+    },
+    {
+      "variant": "bulkhead-off",
+      "rep": 2,
+      "k6_exit": 0,
+      "startup_seconds": 26.7,
+      "metrics": {
+        "requests": 11812,
+        "rps": 81.1,
+        "goodput_rps": 13.7,
+        "success_percent": 16.85,
+        "server_error_count": 9822,
+        "p50_ms": 5948.2,
+        "p95_ms": 11284.5,
+        "p99_ms": 12341.0,
+        "count_429": 0,
+        "count_503": 74,
+        "statuses": {
+          "200": 1989,
+          "503": 74,
+          "504": 9748,
+          "201": 1
+        },
+        "p50_ok_ms": 5.1,
+        "p95_ok_ms": 4248.4,
+        "p99_ok_ms": 5301.8,
+        "cpu_avg_percent": 85.1,
+        "memory_max_mb": 5332,
+        "menu_p95_before_ms": 11.4,
+        "menu_p95_storm_ms": 12344.9,
+        "menu_success_storm_percent": 10.51,
+        "ops_p95_before_ms": 63.3,
+        "ops_p95_storm_ms": 12590.3,
+        "ops_success_storm_percent": 5.77,
+        "storm_requests": 7599,
+        "storm_2xx": 225,
+        "storm_429": 0,
+        "storm_503": 74,
+        "storm_timeout_or_dropped": 7300,
+        "recovery_seconds": 9999,
+        "bcrypt_active_max": 33.0,
+        "bcrypt_samples": 61,
+        "permits_held_after": 0.0
+      }
+    },
+    {
+      "variant": "bulkhead-on",
+      "rep": 2,
+      "k6_exit": 0,
+      "startup_seconds": 36.3,
+      "metrics": {
+        "requests": 22746,
+        "rps": 167.6,
+        "goodput_rps": 72.1,
+        "success_percent": 43.05,
+        "server_error_count": 12954,
+        "p50_ms": 93.3,
+        "p95_ms": 2226.2,
+        "p99_ms": 3468.2,
+        "count_429": 0,
+        "count_503": 12839,
+        "statuses": {
+          "500": 111,
+          "503": 12839,
+          "201": 65,
+          "504": 4,
+          "200": 9727
+        },
+        "p50_ok_ms": 181.9,
+        "p95_ok_ms": 2923.6,
+        "p99_ok_ms": 3897.7,
+        "cpu_avg_percent": 59.7,
+        "memory_max_mb": 4368,
+        "menu_p95_before_ms": 14.3,
+        "menu_p95_storm_ms": 1877.0,
+        "menu_success_storm_percent": 100.0,
+        "ops_p95_before_ms": 67.9,
+        "ops_p95_storm_ms": 1127.7,
+        "ops_success_storm_percent": 100.0,
+        "storm_requests": 15441,
+        "storm_2xx": 2487,
+        "storm_429": 0,
+        "storm_503": 12839,
+        "storm_timeout_or_dropped": 4,
+        "recovery_seconds": 6.0,
+        "bcrypt_active_max": 8.0,
+        "bcrypt_samples": 213,
+        "permits_held_after": 0.0
+      }
+    },
+    {
+      "variant": "bulkhead-off",
+      "rep": 3,
+      "k6_exit": 0,
+      "startup_seconds": 33.5,
+      "metrics": {
+        "requests": 11269,
+        "rps": 77.4,
+        "goodput_rps": 14.2,
+        "success_percent": 18.32,
+        "server_error_count": 9205,
+        "p50_ms": 6209.4,
+        "p95_ms": 11912.0,
+        "p99_ms": 12815.0,
+        "count_429": 0,
+        "count_503": 108,
+        "statuses": {
+          "200": 2062,
+          "201": 2,
+          "504": 9097,
+          "503": 108
+        },
+        "p50_ok_ms": 5.6,
+        "p95_ok_ms": 4161.2,
+        "p99_ok_ms": 5269.4,
+        "cpu_avg_percent": 85.8,
+        "memory_max_mb": 5074,
+        "menu_p95_before_ms": 12.2,
+        "menu_p95_storm_ms": 12703.5,
+        "menu_success_storm_percent": 16.42,
+        "ops_p95_before_ms": 55.6,
+        "ops_p95_storm_ms": 13367.1,
+        "ops_success_storm_percent": 8.78,
+        "storm_requests": 7101,
+        "storm_2xx": 256,
+        "storm_429": 0,
+        "storm_503": 108,
+        "storm_timeout_or_dropped": 6737,
+        "recovery_seconds": 9999,
+        "bcrypt_active_max": 37.0,
+        "bcrypt_samples": 62,
+        "permits_held_after": 0.0
+      }
+    },
+    {
+      "variant": "bulkhead-on",
+      "rep": 3,
+      "k6_exit": 0,
+      "startup_seconds": 26.5,
+      "metrics": {
+        "requests": 22527,
+        "rps": 165.6,
+        "goodput_rps": 73.3,
+        "success_percent": 44.28,
+        "server_error_count": 12552,
+        "p50_ms": 80.8,
+        "p95_ms": 2093.7,
+        "p99_ms": 3433.7,
+        "count_429": 0,
+        "count_503": 12387,
+        "statuses": {
+          "201": 82,
+          "200": 9893,
+          "503": 12387,
+          "500": 147,
+          "504": 18
+        },
+        "p50_ok_ms": 127.2,
+        "p95_ok_ms": 2607.5,
+        "p99_ok_ms": 3714.1,
+        "cpu_avg_percent": 57.3,
+        "memory_max_mb": 25596,
+        "menu_p95_before_ms": 15.0,
+        "menu_p95_storm_ms": 1365.8,
+        "menu_success_storm_percent": 97.73,
+        "ops_p95_before_ms": 84.5,
+        "ops_p95_storm_ms": 1164.5,
+        "ops_success_storm_percent": 100.0,
+        "storm_requests": 15263,
+        "storm_2xx": 2775,
+        "storm_429": 0,
+        "storm_503": 12387,
+        "storm_timeout_or_dropped": 18,
+        "recovery_seconds": 6.0,
+        "bcrypt_active_max": 8.0,
+        "bcrypt_samples": 220,
+        "permits_held_after": 0.0
+      }
+    }
+  ],
+  "summary": {
+    "bulkhead-off": {
+      "requests": {
+        "median": 11459,
+        "min": 11269,
+        "max": 11812
+      },
+      "rps": {
+        "median": 78.7,
+        "min": 77.4,
+        "max": 81.1
+      },
+      "goodput_rps": {
+        "median": 13.7,
+        "min": 13.4,
+        "max": 14.2
+      },
+      "success_percent": {
+        "median": 17.08,
+        "min": 16.85,
+        "max": 18.32
+      },
+      "server_error_count": {
+        "median": 9502,
+        "min": 9205,
+        "max": 9822
+      },
+      "p50_ms": {
+        "median": 6123.5,
+        "min": 5948.2,
+        "max": 6209.4
+      },
+      "p95_ms": {
+        "median": 11618.1,
+        "min": 11284.5,
+        "max": 11912.0
+      },
+      "p99_ms": {
+        "median": 12433.8,
+        "min": 12341.0,
+        "max": 12815.0
+      },
+      "count_429": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "count_503": {
+        "median": 104,
+        "min": 74,
+        "max": 108
+      },
+      "p50_ok_ms": {
+        "median": 5.3,
+        "min": 5.1,
+        "max": 5.6
+      },
+      "p95_ok_ms": {
+        "median": 4161.2,
+        "min": 3612.2,
+        "max": 4248.4
+      },
+      "p99_ok_ms": {
+        "median": 5269.4,
+        "min": 5118.6,
+        "max": 5301.8
+      },
+      "cpu_avg_percent": {
+        "median": 85.3,
+        "min": 85.1,
+        "max": 85.8
+      },
+      "memory_max_mb": {
+        "median": 5127,
+        "min": 5074,
+        "max": 5332
+      },
+      "menu_p95_before_ms": {
+        "median": 11.4,
+        "min": 10.4,
+        "max": 12.2
+      },
+      "menu_p95_storm_ms": {
+        "median": 12344.9,
+        "min": 12325.6,
+        "max": 12703.5
+      },
+      "menu_success_storm_percent": {
+        "median": 13.75,
+        "min": 10.51,
+        "max": 16.42
+      },
+      "ops_p95_before_ms": {
+        "median": 55.6,
+        "min": 50.0,
+        "max": 63.3
+      },
+      "ops_p95_storm_ms": {
+        "median": 12590.3,
+        "min": 12538.8,
+        "max": 13367.1
+      },
+      "ops_success_storm_percent": {
+        "median": 5.77,
+        "min": 5.37,
+        "max": 8.78
+      },
+      "storm_requests": {
+        "median": 7283,
+        "min": 7101,
+        "max": 7599
+      },
+      "storm_2xx": {
+        "median": 225,
+        "min": 191,
+        "max": 256
+      },
+      "storm_429": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "storm_503": {
+        "median": 104,
+        "min": 74,
+        "max": 108
+      },
+      "storm_timeout_or_dropped": {
+        "median": 6988,
+        "min": 6737,
+        "max": 7300
+      },
+      "recovery_seconds": {
+        "median": 9999,
+        "min": 9999,
+        "max": 9999
+      },
+      "bcrypt_active_max": {
+        "median": 33.0,
+        "min": 26.0,
+        "max": 37.0
+      },
+      "bcrypt_samples": {
+        "median": 62,
+        "min": 61,
+        "max": 62
+      },
+      "permits_held_after": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      }
+    },
+    "bulkhead-on": {
+      "requests": {
+        "median": 22746,
+        "min": 22527,
+        "max": 22851
+      },
+      "rps": {
+        "median": 167.6,
+        "min": 165.6,
+        "max": 168.4
+      },
+      "goodput_rps": {
+        "median": 73.3,
+        "min": 72.1,
+        "max": 75.4
+      },
+      "success_percent": {
+        "median": 44.28,
+        "min": 43.05,
+        "max": 44.78
+      },
+      "server_error_count": {
+        "median": 12619,
+        "min": 12552,
+        "max": 12954
+      },
+      "p50_ms": {
+        "median": 80.8,
+        "min": 60.3,
+        "max": 93.3
+      },
+      "p95_ms": {
+        "median": 2093.7,
+        "min": 1988.4,
+        "max": 2226.2
+      },
+      "p99_ms": {
+        "median": 3433.7,
+        "min": 3227.8,
+        "max": 3468.2
+      },
+      "count_429": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "count_503": {
+        "median": 12475,
+        "min": 12387,
+        "max": 12839
+      },
+      "p50_ok_ms": {
+        "median": 127.2,
+        "min": 125.3,
+        "max": 181.9
+      },
+      "p95_ok_ms": {
+        "median": 2607.5,
+        "min": 2524.0,
+        "max": 2923.6
+      },
+      "p99_ok_ms": {
+        "median": 3714.1,
+        "min": 3480.5,
+        "max": 3897.7
+      },
+      "cpu_avg_percent": {
+        "median": 57.6,
+        "min": 57.3,
+        "max": 59.7
+      },
+      "memory_max_mb": {
+        "median": 4454,
+        "min": 4368,
+        "max": 25596
+      },
+      "menu_p95_before_ms": {
+        "median": 14.3,
+        "min": 12.5,
+        "max": 15.0
+      },
+      "menu_p95_storm_ms": {
+        "median": 1544.8,
+        "min": 1365.8,
+        "max": 1877.0
+      },
+      "menu_success_storm_percent": {
+        "median": 97.79,
+        "min": 97.73,
+        "max": 100.0
+      },
+      "ops_p95_before_ms": {
+        "median": 67.9,
+        "min": 58.3,
+        "max": 84.5
+      },
+      "ops_p95_storm_ms": {
+        "median": 1127.7,
+        "min": 816.2,
+        "max": 1164.5
+      },
+      "ops_success_storm_percent": {
+        "median": 100.0,
+        "min": 100.0,
+        "max": 100.0
+      },
+      "storm_requests": {
+        "median": 15441,
+        "min": 15263,
+        "max": 15523
+      },
+      "storm_2xx": {
+        "median": 2775,
+        "min": 2487,
+        "max": 2968
+      },
+      "storm_429": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "storm_503": {
+        "median": 12475,
+        "min": 12387,
+        "max": 12839
+      },
+      "storm_timeout_or_dropped": {
+        "median": 4,
+        "min": 1,
+        "max": 18
+      },
+      "recovery_seconds": {
+        "median": 6.0,
+        "min": 6.0,
+        "max": 7.0
+      },
+      "bcrypt_active_max": {
+        "median": 8.0,
+        "min": 8.0,
+        "max": 8.0
+      },
+      "bcrypt_samples": {
+        "median": 220,
+        "min": 213,
+        "max": 229
+      },
+      "permits_held_after": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      }
+    }
+  }
+}
