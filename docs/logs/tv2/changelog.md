@@ -23,6 +23,55 @@ Mỗi tác vụ thực thi của TV2 phải chèn một entry mới lên đầu 
 
 > Lịch sử từ `LOG-001` đến `LOG-023` được lưu cố định tại [docs/logs/changelog.md](../changelog.md). TV2 chèn entry `LOG-TV2-001` ngay dưới dòng này khi bắt đầu tác vụ mới.
 
+## [LOG-TV2-008] Thí nghiệm `E5`: Phase 1 và Phase 2 (làm thay TV4)
+
+- **Timestamp:** 2026-12-11 15:36 (+07:00)
+- **Status:** `IN_PROGRESS` (đã viết, chưa chạy trên Kaggle)
+- **Baseline Commit:** `78c4146` (nhánh `feat/tv2-e1-compare-harness`)
+- **Request:** Viết `E5` trong lúc chờ lượt đầy đủ của `E3`.
+- **Design Decisions:**
+  - Dùng đúng kịch bản k6 gốc của Phase 1; chế độ `raw` nới giới hạn đăng nhập ở cả hai bản và tắt giới hạn theo IP ở Gatekeeper.
+  - Tải bậc thang dùng `constant-arrival-rate` để mức tải gửi tới không phụ thuộc tốc độ phản hồi.
+  - Ngưỡng đạt (kể cả định nghĩa "goodput tăng rõ rệt" là gấp ít nhất 1,2 lần) viết trong `e5.py` trước khi có số đo.
+- **Planned / Changed Files:** `[NEW]` `kaggle/compare/{e5.py,k6-e5-step.js}`; `[MODIFY]` `kaggle/compare/{harness.py,k6-phase1-run.js,compare.ipynb,deploy.ps1,README.md}`
+- **Verification:** Phần tính toán và kết luận đạt/không đạt đã thử trên máy với dữ liệu giả lập; chưa chạy thật.
+
+## [LOG-TV2-007] Thí nghiệm `E3`: ablation Cache-Aside và Redis sập
+
+- **Timestamp:** 2026-12-11 14:26 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `16dbd36` (nhánh `feat/tv2-e1-compare-harness`)
+- **Request:** Viết sẵn `E3` trong lúc Kaggle kẹt hàng đợi.
+- **Design Decisions:**
+  - `cache-off` và `cache-on` nhận cùng tải `constant-arrival-rate` (400 request đọc/giây), tắt giới hạn tần suất ở Gatekeeper.
+  - Số SQL lấy từ `Com_select` của MySQL; hit ratio lấy mức tăng của `byteme.menu.cache`.
+  - Định nghĩa "phục hồi" và các ngưỡng đạt được viết trong `kaggle/compare/e3.py` trước khi có số đo.
+- **Planned / Changed Files:** `[NEW]` `kaggle/compare/{e3.py,k6-e3-cache.js}`; `[MODIFY]` `kaggle/compare/{harness.py,compare.ipynb,deploy.ps1,README.md}`
+- **Verification:** Phần tính toán và kết luận đạt/không đạt đã thử trên máy với dữ liệu giả lập; chưa chạy thật.
+- **Chạy thử `smoke` (11/12, phiên tương tác):** chạy hết cả hai phần. Phát hiện và sửa hai lỗi của công cụ đo trước lượt đầy đủ; ngưỡng đạt giữ nguyên:
+  - Số SQL bị dư 1 vì client `mysql` tự chạy một câu `SELECT` mỗi lần đọc bộ đếm (kiểm lại trên MySQL cục bộ: đọc 5 lần liên tiếp tăng đều 1).
+  - Phần tắt Redis thiếu warm-up, nên P95 "trước sự cố" cao giả (2.344 ms) và làm ngưỡng phục hồi theo P95 mất ý nghĩa.
+- **Lượt đầy đủ (2026-12-11, `n = 3`):** đạt cả 6 ngưỡng. SQL `53.519 → 993`, P95 đọc thực đơn `14,8 → 11,3 ms`, hit ratio `99,05%`, Redis tắt `0` lỗi / `24.624` request, phục hồi `5,9 s`. Kết quả ở `kaggle/results/comparison/e3/`.
+- **Sự cố khi chạy:** kernel của phiên tương tác Kaggle chết hai lần giữa chừng; sửa bằng cách chạy phần đo thành tiến trình riêng (`run.py`).
+
+## [LOG-TV2-006] Bộ chạy so sánh dùng chung `E1` (làm thay TV3)
+
+- **Timestamp:** 2026-12-11 12:36 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `16dbd36` (nhánh `feat/tv2-e1-compare-harness`)
+- **Request:** Dựng công cụ đo đối chiếu Phase 1 (`be5eb8a`) với Phase 2 cho `E2`–`E6`.
+- **Design Decisions:**
+  - Mỗi lượt: nạp lại DB, xóa Redis, khởi động đúng biến thể, warm-up, chạy k6, ghi CPU/RAM. Các biến thể chạy xen kẽ A-B-A-B, lấy trung vị.
+  - Kịch bản k6 gốc của Phase 1 được chép nguyên; phần đếm theo mã trạng thái và theo API nằm ở file bọc ngoài.
+  - Cùng heap backend `-Xms2g -Xmx6g` cho mọi biến thể.
+  - Chỉ chạy trên Kaggle, không đo trên máy cá nhân để tránh nhiễu.
+- **Planned / Changed Files:** `[NEW]` `kaggle/compare/*`; `[MODIFY]` `docs/logs/tv2/{changelog,codebase-log}.md`
+- **Verification:** Chạy thử `smoke` trên Kaggle CPU ngày 11/12 (phiên tương tác): cả Phase 1 (khởi động 14,5 s) và Phase 2 (24 s) đều chạy hết quy trình và ra bảng kết quả. Số của lượt thử không dùng để kết luận.
+- **Ghi chú:**
+  - Lượt đầu thất bại vì Spring Boot chạy jar thẳng từ `/kaggle/input` khởi động quá 300 giây; sửa bằng cách chép dataset sang đĩa trong và tăng giới hạn chờ lên 900 giây.
+  - Chạy nền qua Kaggle CLI bị kẹt `QUEUED` (kể cả một script một dòng), nên lượt thử chạy bằng **Run All** trên web.
+  - Với cấu hình mặc định, giới hạn tần suất theo IP chặn đăng nhập (cả hai bản) và tìm kiếm (Phase 2), nên `E5` cần chế độ tắt giới hạn.
+
 ## [LOG-TV2-005] Cổng kiểm chứng cuối `V6` (làm thay TV4)
 
 - **Timestamp:** 2026-12-11 12:21 (+07:00)
