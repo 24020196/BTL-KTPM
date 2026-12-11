@@ -40,7 +40,7 @@ Mỗi tác vụ thực thi của TV2 phải chèn một entry mới lên đầu 
   - `E4`: bản bật bulkhead giữ `auth.bcrypt.active = 8`, phục hồi 6 giây; ngưỡng P95 thực đơn < 500 ms chưa đạt trên máy thử (568 ms và 1028 ms ở hai lần chạy).
   - `E6`: chặn đủ 100% ở cả bốn trường hợp.
   - Sửa trong lúc thử: báo cáo `E4` hiện tỷ lệ thành công 0% do kịch bản k6 chưa khai báo đếm theo mã trạng thái.
-- **Kết quả `E2` (Kaggle, `n = 3`, 2026-12-12):** đạt `4/4` ngưỡng. Phase 1: `207` đơn vị lệch kho, `2` đơn trùng, `71` lỗi 5xx mỗi lượt (`629` lỗi toàn vẹn qua 3 lượt); Phase 2: `0`. Đổi lại P50 đặt hàng tranh chấp cao `276 → 581 ms`. Ngưỡng thử lại đạt vì chưa có lần thử lại nào, ghi rõ trong README. Kết quả: `kaggle/results/comparison/e2/`. `E4` và `E6` vẫn chưa chạy trên Kaggle.
+- **Kết quả `E2` (Kaggle, `n = 3`, 2026-12-12):** đạt `4/4` ngưỡng. Phase 1: `207` đơn vị lệch kho, `2` đơn trùng, `71` lỗi 5xx mỗi lượt (`629` lỗi toàn vẹn qua 3 lượt); Phase 2: `0`. Đổi lại P50 đặt hàng tranh chấp cao `276 → 581 ms`. Ngưỡng thử lại đạt vì chưa có lần thử lại nào, ghi rõ trong README. Kết quả: `kaggle/results/comparison/e2/`. `E4` (Kaggle, `n = 3`): đạt `3/5` ngưỡng. Lúc có bão, P95 thực đơn `12.345 → 1.545 ms`, thành công `14% → 98%`; nhân viên `6% → 100%`; `auth.bcrypt.active` `33 → 8`; phục hồi `6 s`. Không đạt: P95 thực đơn và nghiệp vụ nhân viên vẫn trên `500 ms` (`1.877` và `1.164 ms` ở lượt xấu nhất). Kết quả: `kaggle/results/comparison/e4/`. `E6` vẫn chưa chạy trên Kaggle.
 
 ## [LOG-TV2-008] Thí nghiệm `E5`: Phase 1 và Phase 2 (làm thay TV4)
 
