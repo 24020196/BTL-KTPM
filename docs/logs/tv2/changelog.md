@@ -23,6 +23,20 @@ Mỗi tác vụ thực thi của TV2 phải chèn một entry mới lên đầu 
 
 > Lịch sử từ `LOG-001` đến `LOG-023` được lưu cố định tại [docs/logs/changelog.md](../changelog.md). TV2 chèn entry `LOG-TV2-001` ngay dưới dòng này khi bắt đầu tác vụ mới.
 
+## [LOG-TV2-005] Cổng kiểm chứng cuối `V6` (làm thay TV4)
+
+- **Timestamp:** 2026-12-11 12:21 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `26000d2` (nhánh `feat/tv2-v6-final-gate`)
+- **Request:** Đợt 4: full test, `docker compose up` đủ 4 container cô lập `internal-net`, và đối chiếu ZAP/BOLA.
+- **Design Decisions:**
+  - Chạy compose bằng tên project riêng `byteme-v6` và cổng `18080` để không đụng container khác trên máy; gỡ stack và volume của project này sau khi kiểm.
+  - Mã sản phẩm và cấu hình triển khai không đổi so với commit đã quét (`026165e`), nên dùng lại kết quả ZAP/BOLA của lượt đó thay vì quét lại.
+- **Planned / Changed Files:** `[MODIFY]` `docs/phase2-acceptance.md`, `docs/logs/tv2/{changelog,codebase-log}.md`
+- **Summary of Changes:** Ghi kết quả `V6` vào `docs/phase2-acceptance.md`. Đề nghị chốt `V6` khi tổng hợp checklist chung.
+- **Verification:** `./mvnw test` `180/180`, gatekeeper `8/8`; `docker compose -p byteme-v6 up --build --wait` đủ 4 container, chỉ Gatekeeper publish cổng, `internal-net` `internal=true`, backend không ra được Internet; đã `down -v` sau khi kiểm.
+- **Ghi chú:** `scripts/prepare-docker-keys.py` copy khóa xong thì lỗi `UnicodeEncodeError` khi in thông báo tiếng Việt trên console Windows (cp1252); khóa vẫn được tạo đúng.
+
 ## [LOG-TV2-004] Nghiệm thu Giai đoạn 4: `T4.6`, `V1`, `V2`, `V4`, `V5` (làm thay TV1, TV3)
 
 - **Timestamp:** 2026-12-11 12:12 (+07:00)
