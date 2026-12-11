@@ -12,8 +12,7 @@ Số đo lấy từ lượt chạy đầy đủ trên Kaggle CPU ngày 11/12/202
 | `V3` | 10/10 kịch bản đặt hàng đồng thời, không sai dữ liệu | 200/200 lượt qua 20 vòng | **Đạt** ([chi tiết](phase2-concurrency-verification.md)) |
 | `V4` | Tách `2xx`/`429`/`503`, không rò rỉ permit, đọc thực đơn ổn định khi dồn đăng nhập | Đọc thực đơn thành công 100%, permit về 0 | **Đạt**, bằng chứng tải còn yếu |
 | `V5` | Retry amplification ≤ 20%, không trùng đơn, không bão retry | 0,39%; 0 đơn trùng | **Đạt** |
-
-`V6` (cổng kiểm chứng cuối) được thực hiện riêng.
+| `V6` | Toàn bộ test pass, compose 4 container cô lập, không phát sinh lỗ hổng mới | 180/180 + 8/8; compose đạt; không có loại lỗ hổng mới | **Đạt** ([chi tiết](#v6-cổng-kiểm-chứng-cuối)) |
 
 ## Lưu ý từng tiêu chí
 
@@ -34,6 +33,27 @@ Số đo lấy từ lượt chạy đầy đủ trên Kaggle CPU ngày 11/12/202
 
 - Kịch bản tổng hợp: amplification 0,39%, 583 lần thử lại, 10 lần bị ngân sách retry từ chối.
 - Kịch bản retry riêng: amplification 0,01%, 0 đơn trùng.
+
+## `V6`: cổng kiểm chứng cuối
+
+Chạy ngày 11/12/2026 tại commit `26000d2`.
+
+**Test:** `./mvnw test` 180/180 (gồm `ArchitectureTest` 5/5, `DatabaseDesignTests` 12/12); gatekeeper 8/8.
+
+**Docker Compose** (`docker compose up --build`, dữ liệu mẫu nạp từ `seed.sql`):
+
+| Kiểm tra | Kết quả |
+|---|---|
+| 4 container `mysql`, `redis`, `byteme-backend`, `byteme-gatekeeper` | Đều chạy |
+| Cổng mở ra máy chủ | Chỉ Gatekeeper |
+| `mysql`, `redis`, backend | Chỉ nằm trong `internal-net` (`internal=true`) |
+| Backend gọi ra Internet | Bị chặn |
+| Gatekeeper đọc được private key | Không có file trong container |
+| `GET /api/foods` qua Gatekeeper | `200`, 17 món; khóa cache xuất hiện trong Redis |
+| JWT sai hoặc thiếu | `401` |
+| Đăng nhập rồi xem giỏ hàng | `200` |
+
+**Bảo mật:** mã sản phẩm, `compose.yaml`, Dockerfile và `pom.xml` không đổi so với commit `026165e` đã quét, nên kết quả ở [mục 9 báo cáo bảo mật](security-report.md) vẫn áp dụng, không quét lại. Phân quyền đúng toàn bộ; ZAP không có loại cảnh báo High/Medium mới so với Phase 1, nhưng `SEC-01` và `SEC-02` chưa được sửa.
 
 ## Chỗ chưa đạt, ngoài các tiêu chí trên
 

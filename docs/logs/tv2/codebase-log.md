@@ -35,3 +35,4 @@
 | `LOG-TV2-003` | `docs/phase2-concurrency-verification.md` | `[NEW]` Báo cáo 20 vòng `OrderConcurrencyTest` (`T1.6`, `V3`) |
 | `LOG-TV2-004` | `docs/phase2-acceptance.md` | `[NEW]` Bảng nghiệm thu `T4.6`, `V1`–`V5` |
 | `LOG-TV2-004` | `docs/security-report.md` | `[MODIFY]` Mục 9: kiểm thử lại Phase 2 |
+| `LOG-TV2-005` | `docs/phase2-acceptance.md` | `[MODIFY]` Kết quả cổng `V6` |
