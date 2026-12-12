@@ -1,7 +1,6 @@
 package org.example.gatekeeper.filter;
 
 import java.util.Objects;
-import java.util.Optional;
 import org.example.gatekeeper.security.PublicKeyJwtVerifier;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
@@ -47,11 +46,9 @@ public final class EdgeJwtVerificationFilter implements GlobalFilter, Ordered {
             return unauthorized(exchange);
         }
         String token = authHeader.substring(BEARER_PREFIX.length()).trim();
-        Optional<String> role = jwtVerifier.verifyAndExtractRole(token);
-        if (role.isEmpty()) {
+        if (!jwtVerifier.verify(token)) {
             return unauthorized(exchange);
         }
-        exchange.getAttributes().put(GatekeeperHeaders.ATTR_USER_ROLE, role.get());
         return chain.filter(exchange);
     }
 
