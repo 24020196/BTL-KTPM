@@ -18,6 +18,20 @@ Mỗi tác vụ thực thi phải có một entry theo cấu trúc:
 
 ---
 
+## [LOG-024] Thí nghiệm index trên Kaggle: từ Phase 1, đề xuất và nghiệm thu bằng cùng bài đo (`T2.5`)
+
+- **Timestamp:** 2026-12-13 01:40 (+07:00)
+- **Status:** `IN_PROGRESS`
+- **Baseline Commit:** `a9eba5c` (nhánh `feat/tv2-index-experiment`)
+- **Request:** Nhóm yêu cầu làm lại thí nghiệm index theo ba bước: đo Phase 1 để chứng minh vấn đề, đề xuất index kèm lý do, nghiệm thu bằng đúng bài đo đó. Lưu ở `kaggle/index/`.
+- **Design Decisions:**
+  - Dùng schema Phase 1 thật (`be5eb8a`), giữ index MySQL tự tạo cho khóa ngoại; bài đo cũ (`MenuQueryExplainTest`) tắt index trên schema Phase 2 nên mất cả index này, so sánh chưa công bằng.
+  - Câu SQL giống câu app Phase 1 sinh ra (giá trị điền thẳng, giá trị trạng thái đúng enum). Nghiệm thu bằng file nâng cấp thật `02_p2_menu_query_indexes.sql` trên cùng database, chạy lại y hệt bài đo và so kết quả trả về.
+  - MySQL 8.4 bản chính thức, ghim phiên bản; ba cỡ 10.000 / 100.000 / 1.000.000 đơn; dữ liệu riêng, không đụng `seed.sql`; ngưỡng đặt trước trong `run_index.py`.
+- **Planned / Changed Files:** `[NEW]` `kaggle/index/{README.md,index_experiment.ipynb,run_index.py,data.sql,setup_mysql.sh}`, `kaggle/index/results/` (sau khi chạy); `[MODIFY]` `docs/phase2-explain.md` (ghi chú trỏ sang kết quả mới), `docs/logs/{changelog,codebase-log,workload-checklist}.md`. Không sửa mã sản phẩm.
+
+---
+
 ## [LOG-023] Bước 3C — Track TV3: Kiểm thử `AuthResilienceTest`, kịch bản `k6-mixed-load.js` & khung báo cáo tách `2xx`/`429`/`503`/retry (`T3.6`)
 
 - **Timestamp:** 2026-12-07 00:37 → 00:48 (+07:00)

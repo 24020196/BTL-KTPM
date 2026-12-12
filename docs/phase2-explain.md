@@ -1,5 +1,7 @@
 # `EXPLAIN ANALYZE`: query thực đơn và danh sách đơn (`T2.5`)
 
+> **Đã có thí nghiệm thay thế:** [`kaggle/index/`](../kaggle/index/README.md) đo lại trên Kaggle, xuất phát từ schema Phase 1 thật. Bài dưới đây lấy mốc "không index" bằng cách tắt index trên schema Phase 2, nên mất cả index MySQL tự tạo cho khóa ngoại (ví dụ `orders.user_id`) mà Phase 1 có; mốc "trước" vì vậy tệ hơn thực tế. Vài tên trạng thái đơn trong bài cũng không có trong app.
+
 Sinh bởi `MenuQueryExplainTest` (MySQL 8.4 Testcontainers, bảng tạo từ `schema.sql`, dữ liệu tổng hợp). "Không index" là cùng query kèm `IGNORE INDEX`. Đo trên laptop, 2 lần chạy; **thời gian dao động rất mạnh** (cùng một query theo danh mục: 10 ms và 94 ms), nên chỉ kết luận theo kiểu truy cập và số dòng đọc. Đây không phải đo tải.
 
 ## Kết luận
