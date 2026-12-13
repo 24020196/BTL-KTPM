@@ -2,7 +2,7 @@ package org.example.repository;
 
 import java.util.Optional;
 import org.example.dto.AccountCredential;
-import org.example.dto.AccountRecord;
+import org.example.dto.response.AccountRecord;
 import org.example.dto.NewCustomer;
 
 public interface AccountRepository {

@@ -1,32 +1,28 @@
 import http from "k6/http";
 import { check, sleep } from "k6";
 import { Counter, Rate, Trend } from "k6/metrics";
-import {
-  DEFAULT_RETRY_CONFIG,
-  executeWithAzureRetry,
-  idempotentCheckoutReplay,
-  nonRetryableCancel,
-} from "./k6-retry-workload.js";
 
 /**
- * ByteMe Phase 2 — Mixed-Load k6 Suite & Segregated Reporting Framework (T3.6 / V1 / V4 / V5)
+ * ByteMe Phase 2 — Mixed-Load k6 Suite & Segregated Reporting Framework (T3.6 / V1 / V4)
  *
- * Integrates TV1's Azure Retry Workload helpers (k6-retry-workload.js) with:
+ * Client & Gatekeeper perform ZERO HTTP retries; transient DB retries run exclusively
+ * in Backend (`TransientRetryExecutor` outside @Transactional).
+ *
+ * Scenarios:
  *  1. menu_read           : GET /api/foods, /api/foods?categoryId=, /api/foods/{id} (primary read path)
  *  2. menu_search         : GET /api/foods/search?q=...
- *  3. checkout_contention : POST /api/cart/items -> POST /api/orders with Idempotency-Key + contention
- *  4. idempotent_replay   : Reused from TV1 k6-retry-workload.js (verifies 0 duplicate orders)
- *  5. auth_flood          : Burst POST /api/auth/token & /api/auth/register triggering 429 & 503 AUTH_BUSY
- *  6. non_retryable_4xx   : Reused from TV1 k6-retry-workload.js (verifies 0 retries on 4xx)
+ *  3. checkout_contention : POST /api/cart/items -> POST /api/orders (pessimistic lock contention)
+ *  4. auth_flood          : Burst POST /api/auth/token & /api/auth/register triggering 429 & 503 AUTH_BUSY
  *
  * Environment variables:
  *  - BASE_URL         : Target Gatekeeper/Backend URL (default: http://localhost:8080)
- *  - PROFILE          : "full" (default, 50->200->500 VUs matching Phase 1) or "smoke" (fast ~25s check)
+ *  - PROFILE          : "full" (default, 50->200->500 VUs matching Phase 1) or "smoke" (fast ~20s check)
  *  - WRITE_REPORT     : "true" to also write Markdown & JSON summary files
  *  - REPORT_MD_PATH   : Custom path for Markdown report (default: k6-mixed-load-report.md)
  *  - REPORT_JSON_PATH : Custom path for JSON report (default: k6-mixed-load-summary.json)
  */
 
+const BASE_URL = __ENV.BASE_URL || "http://localhost:8080";
 const PROFILE = (__ENV.PROFILE || "full").toLowerCase();
 
 const MIXED_METRICS = {
@@ -35,6 +31,11 @@ const MIXED_METRICS = {
   checkoutDuration: new Trend("byteme_checkout_duration", true),
   validReqDuration: new Trend("byteme_valid_req_duration", true),
   menuReadOk: new Rate("byteme_menu_read_ok"),
+  http2xx: new Counter("byteme_http_2xx"),
+  http409: new Counter("byteme_http_409"),
+  http429: new Counter("byteme_http_429"),
+  http503: new Counter("byteme_http_503"),
+  http5xx: new Counter("byteme_http_5xx"),
   auth2xx: new Counter("byteme_auth_2xx"),
   auth429Limited: new Counter("byteme_auth_429_limited"),
   auth503Busy: new Counter("byteme_auth_503_busy"),
@@ -65,13 +66,7 @@ function buildScenarios(profile) {
       checkout_contention: {
         executor: "constant-vus",
         exec: "checkoutContention",
-        vus: 4,
-        duration: "20s",
-      },
-      idempotent_replay: {
-        executor: "constant-vus",
-        exec: "idempotentReplay",
-        vus: 2,
+        vus: 5,
         duration: "20s",
       },
       auth_flood: {
@@ -79,12 +74,6 @@ function buildScenarios(profile) {
         exec: "authFlood",
         vus: 5,
         duration: "20s",
-      },
-      non_retryable_4xx: {
-        executor: "constant-vus",
-        exec: "nonRetryable4xx",
-        vus: 1,
-        duration: "15s",
       },
     };
   }
@@ -98,8 +87,8 @@ function buildScenarios(profile) {
       stages: [
         { duration: "30s", target: 30 },
         { duration: "45s", target: 120 },
-        { duration: "60s", target: 300 },
-        { duration: "30s", target: 300 },
+        { duration: "60s", target: 320 },
+        { duration: "30s", target: 320 },
         { duration: "15s", target: 0 },
       ],
     },
@@ -122,21 +111,15 @@ function buildScenarios(profile) {
       stages: [
         { duration: "30s", target: 5 },
         { duration: "45s", target: 20 },
-        { duration: "60s", target: 50 },
-        { duration: "30s", target: 50 },
+        { duration: "60s", target: 55 },
+        { duration: "30s", target: 55 },
         { duration: "15s", target: 0 },
       ],
-    },
-    idempotent_replay: {
-      executor: "constant-vus",
-      exec: "idempotentReplay",
-      vus: 20,
-      duration: "165s",
     },
     auth_flood: {
       executor: "ramping-vus",
       exec: "authFlood",
-      startVUs: 5,
+      startVUs: 10,
       stages: [
         { duration: "30s", target: 10 },
         { duration: "45s", target: 40 },
@@ -144,12 +127,6 @@ function buildScenarios(profile) {
         { duration: "30s", target: 75 },
         { duration: "15s", target: 0 },
       ],
-    },
-    non_retryable_4xx: {
-      executor: "constant-vus",
-      exec: "nonRetryable4xx",
-      vus: 5,
-      duration: "150s",
     },
   };
 }
@@ -160,9 +137,6 @@ export const options = {
     byteme_menu_read_duration: ["p(95)<500", "p(99)<1200"],
     byteme_valid_req_duration: ["p(95)<500", "p(99)<1200"],
     byteme_menu_read_ok: ["rate>=0.99"],
-    byteme_retry_amplification: ["rate<=0.20"],
-    byteme_duplicate_orders: ["count==0"],
-    byteme_retry_after_honored: ["rate==1.0"],
     byteme_unexpected_5xx: ["count==0"],
   },
 };
@@ -191,23 +165,34 @@ function loginCustomer(baseUrl, email) {
   return body ? body.accessToken : null;
 }
 
-function recordUnexpected5xx(response) {
+function recordStatusMetrics(response) {
   if (!response) {
+    MIXED_METRICS.http5xx.add(1);
     MIXED_METRICS.unexpected5xx.add(1);
     return;
   }
-  if (response.status === 0 || (response.status >= 500 && response.status !== 503)) {
+  const s = response.status;
+  if (s >= 200 && s < 300) {
+    MIXED_METRICS.http2xx.add(1);
+  } else if (s === 409) {
+    MIXED_METRICS.http409.add(1);
+  } else if (s === 429) {
+    MIXED_METRICS.http429.add(1);
+  } else if (s === 503) {
+    MIXED_METRICS.http503.add(1);
+  } else if (s >= 500 || s === 0) {
+    MIXED_METRICS.http5xx.add(1);
     MIXED_METRICS.unexpected5xx.add(1);
   }
 }
 
 export function setup() {
-  const baseUrl = DEFAULT_RETRY_CONFIG.baseUrl;
-  const replayToken = loginCustomer(baseUrl, "an.customer@byteme.example");
-  const contentionToken = loginCustomer(baseUrl, "chi.customer@byteme.example");
+  const contentionToken =
+    loginCustomer(BASE_URL, "chi.customer@byteme.example") ||
+    loginCustomer(BASE_URL, "an.customer@byteme.example");
 
   let foodIds = FALLBACK_ACTIVE_FOOD_IDS;
-  const menuRes = http.get(`${baseUrl}/api/foods`);
+  const menuRes = http.get(`${BASE_URL}/api/foods`);
   if (menuRes.status === 200) {
     const parsed = safeJson(menuRes);
     if (Array.isArray(parsed) && parsed.length > 0) {
@@ -216,15 +201,14 @@ export function setup() {
   }
 
   return {
-    baseUrl,
-    token: replayToken,
-    contentionToken: contentionToken || replayToken,
+    baseUrl: BASE_URL,
+    contentionToken,
     foodIds,
   };
 }
 
 export function menuRead(data) {
-  const baseUrl = (data && data.baseUrl) || DEFAULT_RETRY_CONFIG.baseUrl;
+  const baseUrl = (data && data.baseUrl) || BASE_URL;
   const foodIds = (data && data.foodIds && data.foodIds.length > 0) ? data.foodIds : FALLBACK_ACTIVE_FOOD_IDS;
 
   const choice = (__VU + __ITER) % 3;
@@ -239,8 +223,8 @@ export function menuRead(data) {
     url = `${baseUrl}/api/foods/${foodId}`;
   }
 
-  const result = executeWithAzureRetry(() => http.get(url), { idempotent: true });
-  const res = result.response;
+  const res = http.get(url);
+  recordStatusMetrics(res);
   const ok = Boolean(res && res.status === 200);
   MIXED_METRICS.menuReadOk.add(ok);
   if (res && res.timings) {
@@ -249,26 +233,21 @@ export function menuRead(data) {
       MIXED_METRICS.validReqDuration.add(res.timings.duration);
     }
   }
-  recordUnexpected5xx(res);
   check(res, { "menu_read returns 200": (r) => r && r.status === 200 });
   sleep(0.05);
 }
 
 export function menuSearch(data) {
-  const baseUrl = (data && data.baseUrl) || DEFAULT_RETRY_CONFIG.baseUrl;
+  const baseUrl = (data && data.baseUrl) || BASE_URL;
   const term = SEARCH_TERMS[(__VU + __ITER) % SEARCH_TERMS.length];
-  const result = executeWithAzureRetry(
-    () => http.get(`${baseUrl}/api/foods/search?q=${encodeURIComponent(term)}`),
-    { idempotent: true }
-  );
-  const res = result.response;
+  const res = http.get(`${baseUrl}/api/foods/search?q=${encodeURIComponent(term)}`);
+  recordStatusMetrics(res);
   if (res && res.timings) {
     MIXED_METRICS.menuSearchDuration.add(res.timings.duration);
     if (res.status === 200) {
       MIXED_METRICS.validReqDuration.add(res.timings.duration);
     }
   }
-  recordUnexpected5xx(res);
   check(res, {
     "menu_search returns 200 or controlled 429": (r) => r && (r.status === 200 || r.status === 429),
   });
@@ -293,18 +272,15 @@ export function checkoutContention(data) {
     JSON.stringify({ foodId, quantity: 1 }),
     { headers }
   );
+  recordStatusMetrics(addRes);
   if (addRes.status !== 200 && addRes.status !== 201) {
     if (addRes.status === 409) {
       MIXED_METRICS.checkout409Business.add(1);
-    } else {
-      recordUnexpected5xx(addRes);
     }
     sleep(0.15);
     return;
   }
 
-  const idemKey = `k6-mixed-${__VU}-${__ITER}`;
-  const checkoutHeaders = Object.assign({}, headers, { "Idempotency-Key": idemKey });
   const payload = JSON.stringify({
     orderType: "DINE_IN",
     tableNumber: `B${String((__VU % 9) + 1).padStart(2, "0")}`,
@@ -312,11 +288,8 @@ export function checkoutContention(data) {
     note: "k6 mixed-load contention checkout",
   });
 
-  const result = executeWithAzureRetry(
-    () => http.post(`${baseUrl}/api/orders`, payload, { headers: checkoutHeaders }),
-    { idempotent: true }
-  );
-  const res = result.response;
+  const res = http.post(`${baseUrl}/api/orders`, payload, { headers });
+  recordStatusMetrics(res);
   if (res && res.timings) {
     MIXED_METRICS.checkoutDuration.add(res.timings.duration);
     if (res.status === 201) {
@@ -326,7 +299,6 @@ export function checkoutContention(data) {
   if (res && res.status === 409) {
     MIXED_METRICS.checkout409Business.add(1);
   }
-  recordUnexpected5xx(res);
   check(res, {
     "checkout returns 201 or controlled 400/409/429": (r) =>
       r && (r.status === 201 || r.status === 400 || r.status === 409 || r.status === 429),
@@ -334,15 +306,11 @@ export function checkoutContention(data) {
   sleep(0.15);
 }
 
-export function idempotentReplay(data) {
-  idempotentCheckoutReplay(data);
-}
-
 export function authFlood(data) {
-  const baseUrl = (data && data.baseUrl) || DEFAULT_RETRY_CONFIG.baseUrl;
+  const baseUrl = (data && data.baseUrl) || BASE_URL;
   const isRegister = (__VU + __ITER) % 4 === 0;
 
-  let result;
+  let res;
   if (isRegister) {
     const uniqueSuffix = `${__VU}-${__ITER}-${Date.now()}`;
     const phoneDigits = String((10000000 + ((__VU * 9973 + __ITER * 37) % 89999999))).padStart(8, "0");
@@ -353,10 +321,7 @@ export function authFlood(data) {
       password: "FloodPassword123!",
       confirmPassword: "FloodPassword123!",
     });
-    result = executeWithAzureRetry(
-      () => http.post(`${baseUrl}/api/auth/register`, payload, { headers: { "Content-Type": "application/json" } }),
-      { idempotent: false }
-    );
+    res = http.post(`${baseUrl}/api/auth/register`, payload, { headers: { "Content-Type": "application/json" } });
   } else {
     const email = (__ITER % 2 === 0)
       ? "binh.customer@byteme.example"
@@ -365,13 +330,10 @@ export function authFlood(data) {
       email,
       password: "Wrong-Flood-Password",
     });
-    result = executeWithAzureRetry(
-      () => http.post(`${baseUrl}/api/auth/token`, payload, { headers: { "Content-Type": "application/json" } }),
-      { idempotent: true }
-    );
+    res = http.post(`${baseUrl}/api/auth/token`, payload, { headers: { "Content-Type": "application/json" } });
   }
 
-  const res = result.response;
+  recordStatusMetrics(res);
   if (res) {
     if (res.status >= 200 && res.status < 300) {
       MIXED_METRICS.auth2xx.add(1);
@@ -384,17 +346,12 @@ export function authFlood(data) {
       MIXED_METRICS.auth503Busy.add(1);
     }
   }
-  recordUnexpected5xx(res);
 
   check(res, {
     "auth_flood returns controlled status (200/201/401/409/429/503)": (r) =>
       r && (r.status === 200 || r.status === 201 || r.status === 401 || r.status === 409 || r.status === 429 || r.status === 503),
   });
   sleep(0.05);
-}
-
-export function nonRetryable4xx(data) {
-  nonRetryableCancel(data);
 }
 
 export default function (data) {
@@ -423,7 +380,7 @@ function fmtMs(value) {
 /**
  * Pure report builder (exported for offline validation & Kaggle post-processing).
  * Separates 2xx, 409, intentional 429 quota, intentional 503 AUTH_BUSY overload,
- * unexpected 5xx, read/valid latency vs Phase 1 baseline, and Azure Retry amplification.
+ * unexpected 5xx, and read/valid latency vs Phase 1 baseline.
  */
 export function buildMixedLoadReport(data, profile = PROFILE) {
   const c2xx = metricValue(data, "byteme_http_2xx", "count");
@@ -450,23 +407,17 @@ export function buildMixedLoadReport(data, profile = PROFILE) {
   const searchP95 = metricValue(data, "byteme_menu_search_duration", "p(95)");
   const checkoutP95 = metricValue(data, "byteme_checkout_duration", "p(95)");
 
-  const retryAmpRate = metricValue(data, "byteme_retry_amplification", "rate");
-  const retryAttempts = metricValue(data, "byteme_client_retry_attempts", "count");
-  const retryBudgetRejected = metricValue(data, "byteme_client_retry_budget_rejected", "count");
-  const canceled4xx = metricValue(data, "byteme_client_4xx_canceled", "count");
-  const retryAfterHonored = metricValue(data, "byteme_retry_after_honored", "rate", 1);
-  const duplicateOrders = metricValue(data, "byteme_duplicate_orders", "count");
   const totalHttpReqs = metricValue(data, "http_reqs", "count");
   const avgRps = metricValue(data, "http_reqs", "rate");
 
   const kpi = {
     v1_latency_pass: validP95 < 500 && validP99 < 1200 && menuP95 < 500 && menuP99 < 1200,
     v4_auth_isolation_pass: menuOkRate >= 0.99 && unexpected5xx === 0,
-    v5_retry_pass: retryAmpRate <= 0.20 && duplicateOrders === 0 && retryAfterHonored >= 0.999,
   };
 
   const jsonReport = {
     profile,
+    retry_scope: "backend-db-only",
     totals: {
       http_reqs: totalHttpReqs,
       avg_rps: Number(avgRps.toFixed(2)),
@@ -491,19 +442,13 @@ export function buildMixedLoadReport(data, profile = PROFILE) {
       checkout_p95: checkoutP95,
       phase1_baseline: { p50: 1160, p95: 8560, p99: 10020 },
     },
-    retry_azure: {
-      amplification_rate: Number((retryAmpRate * 100).toFixed(2)),
-      client_retry_attempts: retryAttempts,
-      budget_rejected: retryBudgetRejected,
-      canceled_4xx: canceled4xx,
-      retry_after_honored_rate: Number((retryAfterHonored * 100).toFixed(2)),
-      duplicate_orders: duplicateOrders,
-    },
     kpi,
   };
 
   const markdown = [
     `# ByteMe Phase 2 — Mixed-Load k6 Report (profile: \`${profile}\`)`,
+    "",
+    "> Chính sách Retry: **0 HTTP retry** ở Client/k6 và Gatekeeper; chỉ chạy `TransientRetryExecutor` tại Backend DB.",
     "",
     "## 1. Phân tách phản hồi HTTP (`2xx` / `409` / `429` / `503` / `5xx`)",
     "",
@@ -527,21 +472,9 @@ export function buildMixedLoadReport(data, profile = PROFILE) {
     "",
     `- \`menu_search\` P95: **${fmtMs(searchP95)}** | \`checkout\` P95: **${fmtMs(checkoutP95)}** | Tỷ lệ \`GET /api/foods\` thành công khi auth flood: **${(menuOkRate * 100).toFixed(2)}%**`,
     "",
-    "## 3. Chỉ số Azure Retry Pattern & Chống Retry Storm (`V5`)",
-    "",
-    "| Chỉ số Retry | Giá trị | Ngưỡng KPI `V5` |",
-    "| :--- | ---: | :--- |",
-    `| **Retry Amplification Rate** | ${(retryAmpRate * 100).toFixed(2)}% | <= 20.00% |`,
-    `| **Client Retry Attempts** | ${retryAttempts} | Hữu hạn theo maxAttempts & budget |`,
-    `| **Retry Budget Rejected** | ${retryBudgetRejected} | Ngăn Retry Storm khi quá ngưỡng 20% |`,
-    `| **Non-Retryable 4xx Canceled** | ${canceled4xx} | 0 retry cho lỗi 4xx nghiệp vụ |`,
-    `| **Retry-After Honored Rate** | ${(retryAfterHonored * 100).toFixed(2)}% | = 100% với 429/503 |`,
-    `| **Duplicate Orders (Idempotency)** | ${duplicateOrders} | = 0 |`,
-    "",
-    "## 4. Tổng kết Cổng KPI tự động",
+    "## 3. Tổng kết Cổng KPI tự động",
     `- **V1 (Latency P95 < 500ms, P99 < 1200ms):** ${kpi.v1_latency_pass ? "PASS" : "CHECK"}`,
     `- **V4 (Auth Isolation & 0 unexpected 5xx):** ${kpi.v4_auth_isolation_pass ? "PASS" : "CHECK"}`,
-    `- **V5 (Retry Amplification <= 20% & 0 Duplicate Orders):** ${kpi.v5_retry_pass ? "PASS" : "CHECK"}`,
     "",
   ].join("\n");
 

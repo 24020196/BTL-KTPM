@@ -1,7 +1,7 @@
 package org.example.service;
 
 import org.example.common.BusinessException;
-import org.example.dto.FoodDto;
+import org.example.dto.response.FoodDto;
 import org.example.dto.MenuItemView;
 import org.example.entity.Food;
 import org.example.repository.CategoryRepository;

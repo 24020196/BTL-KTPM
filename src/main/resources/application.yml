@@ -40,9 +40,6 @@ byteme:
     jitter-enabled: true
     budget-window-ms: 10000
     min-retries-per-window: 10
-  idempotency:
-    required: ${BYTEME_IDEMPOTENCY_REQUIRED:false}
-    ttl-hours: ${BYTEME_IDEMPOTENCY_TTL_HOURS:24}
   rate-limit:
     redis-enabled: ${BYTEME_RATE_LIMIT_REDIS_ENABLED:false}
   load-shedding:

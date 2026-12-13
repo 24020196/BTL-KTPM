@@ -1,8 +1,14 @@
 # Codebase Log — Dự án ByteMe (`org.example`)
 
-> [← Quay lại README chính](../../README.md) | [Xem Nhật ký Thay đổi (`changelog.md`)](./changelog.md) | [Xem Workload Checklist (`workload-checklist.md`)](./workload-checklist.md)
+> [← Quay lại README chính](../../README.md) | [Xem Nhật ký Thay đổi (`changelog.md`)](./changelog.md) | [Xem Workload Checklist (`workload-checklist.md`)](./workload-checklist.md) | Delta: [TV1](./tv1/codebase-log.md) · [TV2](./tv2/codebase-log.md) · [TV3](./tv3/codebase-log.md) · [TV4](./tv4/codebase-log.md)
 
-Tài liệu này là bản đồ kiến trúc và danh mục chi tiết toàn bộ mã nguồn, cơ sở dữ liệu, cấu hình, bộ kiểm thử, script vận hành và báo cáo benchmark/bảo mật hiện tại của dự án **ByteMe** (`org.example`, baseline commit `be5eb8a`). Mọi AI Agent phải đọc tài liệu này trước khi phân tích, lập kế hoạch hoặc sửa đổi mã nguồn, và cập nhật đồng bộ sau khi hoàn tất thay đổi.
+Tài liệu này là bản đồ kiến trúc và danh mục chi tiết toàn bộ mã nguồn, cơ sở dữ liệu, cấu hình, bộ kiểm thử, script vận hành và báo cáo benchmark/bảo mật hiện tại của dự án **ByteMe** (`org.example`, baseline commit `be5eb8a`). Mọi AI Agent phải đọc tài liệu này trước khi phân tích, lập kế hoạch hoặc sửa đổi mã nguồn.
+
+> [!CAUTION]
+> **FROZEN — ĐÓNG BĂNG LÀM MỐC NỀN LỊCH SỬ TRÊN MỌI NHÁNH CÁ NHÂN / PR**
+> - File bản đồ tổng này được đóng băng ở mốc nền sau `LOG-023` (nghiệp vụ) / `LOG-024` (chốt mốc quản trị phân vùng log). Phần bổ sung `kaggle/index/` của TV2 đã chuyển sang [`docs/logs/tv2/codebase-log.md`](./tv2/codebase-log.md) (`LOG-TV2-001`).
+> - **CẤM tuyệt đối** sửa file này trên mọi nhánh cá nhân / PR. Mọi thay đổi mới về file, class, method, endpoint, schema hoặc test phải ghi dạng delta vào `docs/logs/tv{x}/codebase-log.md`.
+> - Chỉ hợp nhất lại vào file tổng này khi chốt giai đoạn trên nhánh chính (`main`) theo lệnh tường minh của người dùng.
 
 ---
 
@@ -241,14 +247,13 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 - **`scripts/` (4 file):** `generate-keys.py` (sinh `.local/private.pem` & `public.pem`), `prepare-docker-keys.py` (copy vào `.local/docker-keys/`), `issue-local-tokens.sh`, `test-endpoints.py` (black-box test 18 UC).
 - **`kaggle/` (8 file):**
   - `kaggle/script/byteme_kaggle_benchmark.ipynb`, `kaggle/script/k6-retry-workload.js` (module k6 chuẩn Azure Retry Pattern `T1.7`/`V5`, export helper cho `T3.6`), `kaggle/script/k6-mixed-load.js` (kịch bản mixed-load 6 scenarios tích hợp TV1 + báo cáo tách `2xx`/`409`/`429`/`503`/`5xx` & retry `T3.6`/`V1`/`V4`/`V5`), `kaggle/script/k6-report-template.md`, `kaggle/script/README.md`.
-  - `kaggle/index/` (`LOG-024`): thí nghiệm index trên Kaggle. `setup_mysql.sh` (MySQL 8.4.10 chính thức, kiểm SHA-256), `data.sql` (sinh 10.000 / 100.000 / 1.000.000 đơn, không dùng `seed.sql`), `run_index.py` (đo câu truy vấn Phase 1 trên schema `be5eb8a`, chạy `02_p2_menu_query_indexes.sql`, đo lại và so kết quả; ngưỡng đặt trước), `index_experiment.ipynb`, `README.md`, `results/`.
   - `kaggle/results/phase1-baseline/` (`README.md`, `k6-summary.txt`, `load_test_report.png`): Benchmark Phase 1 ngày 26/10/2026 trên Kaggle CPU (4 vCPU, 30 GB RAM, k6 50→200→500 VUs): **18.029 requests, 0% lỗi, ~99 RPS (đỉnh 162 RPS), P50 = 1,16s, P95 = 8,56s (không đạt ngưỡng < 500ms), P99 = 10,02s (không đạt ngưỡng < 1200ms)**.
 - **`zap/` (6 file) & `docs/security-report.md`:** 3 đợt kiểm thử `be-anonymous`, `be-authenticated`, `bola-ownership` (72 tổ hợp thao tác-vai trò, không ghi nhận sai lệch quyền BOLA).
-- **`docs/` (10 file):** `2026.md` (đề bài), `Project KTPM.md` (18 UC), `architecture-single-restaurant.md`, `database-design.md`, `design-pattern-research.md` (nghiên cứu Mục 2–5), `security-report.md`, `phase2-improvements.md`, `logs/codebase-log.md`, `logs/changelog.md`, `logs/workload-checklist.md`.
+- **`docs/` (18 file):** `2026.md` (đề bài), `Project KTPM.md` (18 UC), `architecture-single-restaurant.md`, `database-design.md`, `design-pattern-research.md` (nghiên cứu Mục 2–5), `security-report.md`, `phase2-improvements.md`, `logs/codebase-log.md`, `logs/changelog.md`, `logs/workload-checklist.md`, và 8 file log phân vùng tại `logs/tv{1..4}/{changelog.md,codebase-log.md}`.
 
 ---
 
-## 11. Quick File Index (Chỉ mục đầy đủ 192 file dự án)
+## 11. Quick File Index (Chỉ mục đầy đủ 200 file dự án)
 
 ### 11.1. Cấu hình gốc & Build/Deploy (6 file)
 
@@ -357,7 +362,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | 121l | `gatekeeper/src/main/java/org/example/gatekeeper/filter/EdgeJwtVerificationFilter.java` | 121m | `gatekeeper/src/main/java/org/example/gatekeeper/filter/TrustedForwardingFilter.java` |
 | 121n | `gatekeeper/src/test/java/org/example/gatekeeper/GatekeeperE2eTest.java` | 121o | `gatekeeper/src/test/java/org/example/gatekeeper/GatekeeperRedisRateLimitIntegrationTest.java` |
 
-### 11.5. Tooling, Benchmark, Security Scans & Docs (`scripts/`, `kaggle/`, `zap/`, `docs/` — 28 file)
+### 11.5. Tooling, Benchmark, Security Scans & Docs (`scripts/`, `kaggle/`, `zap/`, `docs/` — 36 file)
 
 | STT | Đường dẫn | STT | Đường dẫn |
 | :--- | :--- | :--- | :--- |
@@ -375,3 +380,7 @@ Cung cấp danh mục món ăn mẫu và các tài khoản demo (mật khẩu ch
 | 133 | `docs/security-report.md` | 145 | `docs/Project KTPM.md` |
 | 146 | `docs/logs/workload-checklist.md` | 147 | `kaggle/script/k6-retry-workload.js` |
 | 148 | `kaggle/script/k6-mixed-load.js` | 149 | `kaggle/script/k6-report-template.md` |
+| 150 | `docs/logs/tv1/changelog.md` | 154 | `docs/logs/tv3/changelog.md` |
+| 151 | `docs/logs/tv1/codebase-log.md` | 155 | `docs/logs/tv3/codebase-log.md` |
+| 152 | `docs/logs/tv2/changelog.md` | 156 | `docs/logs/tv4/changelog.md` |
+| 153 | `docs/logs/tv2/codebase-log.md` | 157 | `docs/logs/tv4/codebase-log.md` |

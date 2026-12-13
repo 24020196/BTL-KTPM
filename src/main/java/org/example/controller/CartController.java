@@ -2,9 +2,9 @@ package org.example.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.example.dto.AddToCartRequest;
-import org.example.dto.CartDto;
-import org.example.dto.UpdateCartItemRequest;
+import org.example.dto.request.AddToCartRequest;
+import org.example.dto.response.CartDto;
+import org.example.dto.request.UpdateCartItemRequest;
 import org.example.platform.resilience.TransientRetryExecutor;
 import org.example.service.CartService;
 import org.example.common.CurrentUser;

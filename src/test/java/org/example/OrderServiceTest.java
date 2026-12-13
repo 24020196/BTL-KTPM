@@ -12,12 +12,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.example.service.CartService;
 import org.example.common.BusinessException;
-import org.example.dto.FoodDto;
+import org.example.dto.response.FoodDto;
 import org.example.service.FoodService;
-import org.example.dto.*;
+import org.example.dto.request.CreateOrderRequest;
+import org.example.dto.response.FoodDto;
+import org.example.dto.response.OrderItemDto;
 import org.example.entity.*;
 import org.example.repository.OrderRepository;
-import org.example.service.IdempotencyService;
 import org.example.service.OrderService;
 import org.example.shared.api.Role;
 import org.example.shared.api.StockChangedEvent;
@@ -33,7 +34,6 @@ class OrderServiceTest {
     OrderRepository orders;
     CartService carts;
     FoodService foods;
-    IdempotencyService idempotency;
     ApplicationEventPublisher events;
     OrderService service;
 
@@ -41,9 +41,8 @@ class OrderServiceTest {
         orders = mock(OrderRepository.class);
         carts = mock(CartService.class);
         foods = mock(FoodService.class);
-        idempotency = mock(IdempotencyService.class);
         events = mock(ApplicationEventPublisher.class);
-        service = new OrderService(orders, carts, foods, Clock.fixed(NOW, ZoneOffset.UTC), idempotency, events);
+        service = new OrderService(orders, carts, foods, Clock.fixed(NOW, ZoneOffset.UTC), events);
     }
 
     static CreateOrderRequest dineIn() {

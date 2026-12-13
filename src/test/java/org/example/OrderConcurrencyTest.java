@@ -1,10 +1,10 @@
 package org.example;
 
 import org.example.common.BusinessException;
-import org.example.dto.AddToCartRequest;
-import org.example.dto.FoodRequest;
-import org.example.dto.OrderDto;
-import org.example.dto.OrderItemDto;
+import org.example.dto.request.AddToCartRequest;
+import org.example.dto.request.FoodRequest;
+import org.example.dto.response.OrderDto;
+import org.example.dto.response.OrderItemDto;
 import org.example.entity.OrderStatus;
 import org.example.entity.OrderType;
 import org.example.platform.resilience.TransientRetryExecutor;
@@ -71,7 +71,7 @@ class OrderConcurrencyTest {
     @BeforeEach
     void seed() {
         for (String table : List.of(
-                "idempotency_keys", "order_items", "orders", "cart_items", "carts", "foods", "categories", "users")) {
+                "order_items", "orders", "cart_items", "carts", "foods", "categories", "users")) {
             db.update("DELETE FROM " + table);
         }
         new ResourceDatabasePopulator(new ClassPathResource("db/seed.sql"))
@@ -148,51 +148,26 @@ class OrderConcurrencyTest {
     }
 
     @Test
-    void scenario03_concurrentCheckoutsSameCartWithSameAndDifferentKeys() throws Exception {
-        // 3A: Same customer, same cart, SAME Idempotency-Key -> exactly 1 order, replayed to all callers.
+    void scenario03_concurrentCheckoutsSameCartCreateSingleOrder() throws Exception {
         int stock1Before = stock(1);
         int stock2Before = stock(2);
         int stock14Before = stock(14);
         int ordersBefore = countOrders();
 
-        List<Callable<OrderDto>> sameKeyTasks = new ArrayList<>();
+        List<Callable<OrderDto>> checkoutTasks = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
-            sameKeyTasks.add(() -> retryExecutor.execute("order.create",
-                    () -> orderService.create(CUSTOMER, dineIn(), "idem-concurrent-3a")));
+            checkoutTasks.add(() -> retryExecutor.execute("order.create",
+                    () -> orderService.create(CUSTOMER, dineIn())));
         }
-        List<Outcome<OrderDto>> sameKeyOutcomes = runConcurrently(sameKeyTasks);
+        List<Outcome<OrderDto>> outcomes = runConcurrently(checkoutTasks);
 
-        assertUnexpectedFailuresZero(sameKeyOutcomes);
-        List<OrderDto> replayedOrders = sameKeyOutcomes.stream()
-                .filter(Outcome::isSuccess)
-                .map(Outcome::value)
-                .toList();
-        assertEquals(4, replayedOrders.size());
-        assertEquals(1, replayedOrders.stream().map(OrderDto::id).distinct().count());
+        assertUnexpectedFailuresZero(outcomes);
+        assertEquals(1, outcomes.stream().filter(Outcome::isSuccess).count());
+        assertEquals(3, outcomes.stream().filter(o -> o.hasBusinessCode("EMPTY_CART")).count());
         assertEquals(ordersBefore + 1, countOrders());
         assertEquals(stock1Before - 2, stock(1));
         assertEquals(stock2Before - 1, stock(2));
         assertEquals(stock14Before - 2, stock(14));
-
-        // 3B: Same customer (user 5), same cart, DIFFERENT Idempotency-Keys -> exactly 1 order, 3 EMPTY_CART.
-        int stock7Before = stock(7);
-        int stock10Before = stock(10);
-        int stock11Before = stock(11);
-        List<Callable<OrderDto>> diffKeyTasks = new ArrayList<>();
-        for (int i = 0; i < 4; i++) {
-            final String key = "idem-diff-3b-" + i;
-            diffKeyTasks.add(() -> retryExecutor.execute("order.create",
-                    () -> orderService.create(5L, dineIn(), key)));
-        }
-        List<Outcome<OrderDto>> diffKeyOutcomes = runConcurrently(diffKeyTasks);
-
-        assertUnexpectedFailuresZero(diffKeyOutcomes);
-        assertEquals(1, diffKeyOutcomes.stream().filter(Outcome::isSuccess).count());
-        assertEquals(3, diffKeyOutcomes.stream().filter(o -> o.hasBusinessCode("EMPTY_CART")).count());
-        assertEquals(ordersBefore + 2, countOrders());
-        assertEquals(stock7Before - 1, stock(7));
-        assertEquals(stock11Before - 2, stock(11));
-        assertEquals(stock10Before - 1, stock(10));
     }
 
     @Test
@@ -371,41 +346,6 @@ class OrderConcurrencyTest {
     }
 
     @Test
-    void scenario09_timeoutAfterCommitReplaysOrderWithoutDuplicateStockDeduction() throws Exception {
-        int stock1Before = stock(1);
-        int stock2Before = stock(2);
-        int stock14Before = stock(14);
-        int ordersBefore = countOrders();
-
-        OrderDto committed = orderService.create(CUSTOMER, dineIn(), "idem-timeout-9");
-        // Client timed out reading response and sends sequential + concurrent retries with the same key.
-        OrderDto sequentialRetry = retryExecutor.execute("order.create",
-                () -> orderService.create(CUSTOMER, dineIn(), "idem-timeout-9"));
-
-        List<Callable<OrderDto>> retryWave = new ArrayList<>();
-        for (int i = 0; i < 4; i++) {
-            retryWave.add(() -> retryExecutor.execute("order.create",
-                    () -> orderService.create(CUSTOMER, dineIn(), "idem-timeout-9")));
-        }
-        List<Outcome<OrderDto>> outcomes = runConcurrently(retryWave);
-
-        assertUnexpectedFailuresZero(outcomes);
-        assertEquals(committed.id(), sequentialRetry.id());
-        assertEquals(0, committed.totalAmount().compareTo(sequentialRetry.totalAmount()));
-        for (Outcome<OrderDto> outcome : outcomes) {
-            assertTrue(outcome.isSuccess());
-            assertEquals(committed.id(), outcome.value().id());
-            assertEquals(0, committed.totalAmount().compareTo(outcome.value().totalAmount()));
-            assertSameOrderItems(committed.items(), outcome.value().items());
-        }
-        assertSameOrderItems(committed.items(), sequentialRetry.items());
-        assertEquals(ordersBefore + 1, countOrders());
-        assertEquals(stock1Before - 2, stock(1));
-        assertEquals(stock2Before - 1, stock(2));
-        assertEquals(stock14Before - 2, stock(14));
-    }
-
-    @Test
     void scenario10_concurrentCartCreationForNewUserCreatesSingleCart() throws Exception {
         db.update("DELETE FROM carts WHERE user_id = 6");
         int stock5Before = stock(5);
@@ -421,7 +361,6 @@ class OrderConcurrencyTest {
         assertEquals(6, outcomes.stream().filter(Outcome::isSuccess).count());
 
         assertEquals(1, db.queryForObject("SELECT COUNT(*) FROM carts WHERE user_id = 6", Integer.class));
-        assertEquals(6L, db.queryForObject("SELECT cart_revision FROM carts WHERE user_id = 6", Long.class));
         var cart = cartService.getCart(6L);
         assertEquals(1, cart.items().size());
         assertEquals(6, cart.items().getFirst().quantity());

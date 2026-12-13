@@ -2,8 +2,8 @@ package org.example.service;
 
 import lombok.RequiredArgsConstructor;
 import org.example.common.BusinessException;
-import org.example.dto.FoodDto;
-import org.example.dto.FoodRequest;
+import org.example.dto.response.FoodDto;
+import org.example.dto.request.FoodRequest;
 import org.example.entity.Food;
 import org.example.repository.CategoryRepository;
 import org.example.repository.FoodRepository;

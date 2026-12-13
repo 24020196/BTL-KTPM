@@ -1,6 +1,6 @@
 # Workload Checklist — Dự án ByteMe Phase 2 (`org.example`)
 
-> [← Quay lại README chính](../../README.md) | [Xem Bản đồ Mã nguồn (`codebase-log.md`)](./codebase-log.md) | [Xem Nhật ký Thay đổi (`changelog.md`)](./changelog.md) | [Kế hoạch Phase 2 (`phase2-improvements.md`)](../phase2-improvements.md)
+> [← Quay lại README chính](../../README.md) | [Xem Bản đồ Mã nguồn (`codebase-log.md`)](./codebase-log.md) | [Xem Nhật ký Thay đổi (`changelog.md`)](./changelog.md) | [Kế hoạch Phase 2 (`phase2-improvements.md`)](../phase2-improvements.md) | TV1–TV4: [TV1](./tv1/changelog.md) · [TV2](./tv2/changelog.md) · [TV3](./tv3/changelog.md) · [TV4](./tv4/changelog.md)
 
 Tài liệu này theo dõi tiến độ triển khai và nghiệm thu toàn bộ **36 hạng mục Phase 2** của dự án **ByteMe (`org.example`)** được sắp xếp theo **lịch trình tuần tự 4 Giai đoạn / 4 Tuần** (thứ tự phụ thuộc từ trên xuống dưới), đồng bộ với Mục `7.3` của [docs/phase2-improvements.md](../phase2-improvements.md).
 
@@ -10,17 +10,18 @@ Tài liệu này theo dõi tiến độ triển khai và nghiệm thu toàn bộ
 
 Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cập nhật checklist gắn với quy trình 5 bước trong [`AGENTS.md`](../../AGENTS.md):
 
-1. **Bước 1 (`Read Log`):** Đọc file này cùng `codebase-log.md` và `changelog.md` trước khi lập kế hoạch để nắm trạng thái hiện tại, kiểm tra các mục tiên quyết trong `Depends on`, tránh xung đột hoặc làm trùng đầu việc.
-2. **Bước 4 (`Pre-Execution Log`):** Nếu tác vụ gắn với một hoặc nhiều mã việc trong checklist (`C1`–`C5`, `T1.1`–`T4.6`, `V1`–`V6`), cập nhật trạng thái các mục đó sang `IN_PROGRESS`, điền `LOG-xxx` và ngày `YYYY-MM-DD` trước khi sửa code/chạy lệnh.
+1. **Bước 1 (`Read Log`):** Đọc file này cùng 2 file mốc nền [`codebase-log.md`](./codebase-log.md), [`changelog.md`](./changelog.md) và các file log phân vùng trong `docs/logs/tv1..4/` để nắm trạng thái hiện tại, kiểm tra các mục tiên quyết trong `Depends on`, tránh xung đột hoặc làm trùng đầu việc.
+2. **Bước 4 (`Pre-Execution Log`):** Ghi `IN_PROGRESS` vào `docs/logs/tv{x}/changelog.md` với mã `LOG-TV{x}-xxx`. Nếu tác vụ gắn với một hoặc nhiều mã việc thuộc sở hữu (`Owner`) của mình trong checklist (`C1`–`C5`, `T1.1`–`T4.6`, `V1`–`V6`), **chỉ cập nhật duy nhất dòng mã việc đó** sang `IN_PROGRESS`, điền `LOG-TV{x}-xxx` và ngày `YYYY-MM-DD` trước khi sửa code/chạy lệnh. **CẤM sửa 2 bảng `Progress Summary` trên nhánh cá nhân/PR.**
 3. **Bước 5 (`Execute, Verify & Post-Execution Log`):** **Chỉ tick `- [x]` và đổi `Status` sang `DONE` sau khi đã chạy kiểm chứng thực tế thành công**, đồng thời:
-   - Điền mã `LOG-xxx` và ngày hoàn thành (`YYYY-MM-DD`).
+   - Chỉ cập nhật dòng mã việc thuộc sở hữu (`Owner`) của mình (không sửa dòng của thành viên khác).
+   - Điền mã `LOG-TV{x}-xxx` và ngày hoàn thành (`YYYY-MM-DD`).
    - Ghi rõ bằng chứng kiểm chứng ở dòng con `- **Evidence:**` (ví dụ: tên test class pass, kết quả `./mvnw test`, output `EXPLAIN ANALYZE`, số liệu k6/metric).
-   - Cập nhật lại số đếm hoàn thành trong cả 2 bảng **Tổng quan Tiến độ (`Progress Summary`)**.
+   - **CẤM sửa 2 bảng `Progress Summary` trên nhánh cá nhân/PR** để tránh xung đột merge; 2 bảng tổng quan chỉ được tính toán và cập nhật khi chốt giai đoạn trên nhánh chính (`main`) theo lệnh tường minh của người dùng.
    - Nếu tác vụ bị chặn, đặt `Status: BLOCKED` và nêu rõ nguyên nhân ở `Evidence`; nếu phải hoàn tác (`ROLLED_BACK`), trả về `- [ ]` và `Status: TODO`.
 
 **Cấu trúc chuẩn mỗi mục:**
 ```markdown
-- [ ] **`T1.1`** *(Owner: TV1 | Depends on: `C1`, `C4` | Status: `TODO` | LOG: `—` | Updated: `—`)*: <Mô tả đầu việc>
+- [ ] **`T1.1`** *(Owner: TV1 | Depends on: `C1`, `C4` | Status: `TODO` | LOG: `LOG-TV1-001` | Updated: `—`)*: <Mô tả đầu việc>
   - **Evidence:** —
 ```
 
@@ -29,6 +30,9 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
 ---
 
 ## Tổng quan Tiến độ (Progress Summary)
+
+> [!IMPORTANT]
+> **Quy tắc chống xung đột merge:** Trên mọi nhánh cá nhân / PR, **CẤM sửa** 2 bảng `Progress Summary` dưới đây. Chỉ cập nhật số đếm tổng quan khi chốt giai đoạn trên nhánh chính (`main`) theo lệnh tường minh của người dùng.
 
 ### Theo Giai đoạn / Tuần (Lịch trình tuần tự)
 
@@ -84,8 +88,8 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
   - **Evidence:** Thêm `findByIdForUpdate` & `findAllByIdInForUpdateOrderByIdAsc` (`FoodRepository`), `findByUserIdForUpdate` (`CartRepository`), `findByIdForUpdate` (`OrderRepository`, `UserRepository`); nối vào `FoodService`, `CartService`, `OrderService`. Full `.\mvnw.cmd test` pass `102/102` (gồm `ArchitectureTest` `5/5`, `FoodServiceTest` `11/11`, `OrderServiceTest` `10/10`, `OrderIntegrationTest` `17/17`).
 - [x] **`T1.2`** *(Owner: TV1 | Depends on: `T1.1` | Status: `DONE` | LOG: `LOG-008` | Updated: `2026-12-03`)*: Chuẩn hóa **Lock Ordering** (`Idempotency → User → Cart → Order → Food` theo `id` tăng dần) và lấy X-lock `Food` trước khi insert `order_items` để chống deadlock InnoDB FK.
   - **Evidence:** `CartService` khóa `User → Cart` khi tạo giỏ; `OrderService` khóa `Idempotency → Cart → Food (id ASC)` trước `orders.save(order)` và hoàn kho theo `foodId` tăng dần khi hủy đơn; `OrderServiceTest` (`checkoutUsesServerPricesInAscendingFoodIdOrderAndClearsCartLast`, `customerCanOnlyCancelPendingAndStockIsRestoredOnceInAscendingFoodIdOrder`) & `OrderIntegrationTest` `17/17` pass.
-- [x] **`T1.3`** *(Owner: TV1 | Depends on: `C1`, `T1.2` | Status: `DONE` | LOG: `LOG-008` | Updated: `2026-12-03`)*: Triển khai `Idempotency-Key` (`idempotency_keys` với `UNIQUE(user_id, operation, idempotency_key)` + `request_hash` gồm payload & `cart_revision`, replay response khi trùng hợp lệ, trả `409 IDEMPOTENCY_CONFLICT` khi sai payload).
-  - **Evidence:** Tạo `IdempotencyKey`, `IdempotencyKeyRepository` (`insertIgnore` + `findForUpdate`), `OrderResponseCodec`/`JacksonOrderResponseCodec`, `IdempotencyService`, nhận `Idempotency-Key` ở `OrderController.create`; `OrderWebTest` `11/11`, `OrderIntegrationTest` (`idempotencyKeyReplaysCompletedCheckoutEvenAfterCartClearedAndRejectsConflicts`, `failedCheckoutRollsBackIdempotencyKeySoRetrySucceeds`) & `ArchitectureTest` `5/5` pass.
+- [x] **`T1.3`** *(Owner: TV1 | Depends on: `C1`, `T1.2` | Status: `DONE` | LOG: `LOG-008, LOG-TV1-002` | Updated: `2026-12-13`)*: Triển khai `Idempotency-Key` (`idempotency_keys` với `UNIQUE(user_id, operation, idempotency_key)` + `request_hash` gồm payload & `cart_revision`, replay response khi trùng hợp lệ, trả `409 IDEMPOTENCY_CONFLICT` khi sai payload).
+  - **Evidence:** Đã triển khai ở `LOG-008`; đến `LOG-TV1-002` (2026-12-13) đã **gỡ bỏ hoàn toàn** `idempotency_keys`/`Idempotency-Key`/`cart_revision` theo quyết định tinh giản (chỉ giữ Pessimistic Locking + `TransientRetryExecutor` tại Backend DB, tắt retry `POST /api/orders` ở Gatekeeper & k6).
 - [x] **`T1.4`** *(Owner: TV1 | Depends on: `C3`, `T1.1` | Status: `DONE` | LOG: `LOG-008` | Updated: `2026-12-03`)*: Phát Domain Events `MenuChangedEvent` & `StockChangedEvent` tại điểm kết thúc nghiệp vụ ghi trong `FoodService` / `OrderService` (phối hợp TV2).
   - **Evidence:** Phát `MenuChangedEvent` & `StockChangedEvent` trong `FoodService` và `OrderService`; `FoodServiceTest` `11/11`, `OrderServiceTest` `10/10`, và `OrderIntegrationTest.domainEventsArePublishedAfterCommitOnlyForFoodAndOrderWrites` (xác minh `@TransactionalEventListener(AFTER_COMMIT)` chỉ bắn sau commit, không bắn khi rollback) pass.
 
@@ -97,7 +101,7 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
 - [x] **`T2.4`** *(Owner: TV2 | Depends on: `C3`, `T1.4`, `T2.3` | Status: `DONE` | LOG: `LOG-011` | Updated: `2026-12-04`)*: Triển khai listener `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)` xử lý `MenuChangedEvent` (`INCR meta version`) và `StockChangedEvent` (`DEL stock`).
   - **Evidence:** `MenuCacheInvalidationListener`; `./mvnw test` pass `116/116` (`MenuCacheInvalidationTest` 2: chỉ evict sau commit, rollback giữ nguyên cache; `MenuCacheRedisTest`: đổi giá thấy ngay sau khi listener chạy).
 - [x] **`T2.5`** *(Owner: TV2 | Depends on: `C1`, `T2.2` | Status: `DONE` | LOG: `LOG-012` | Updated: `2026-12-04`)*: Tách query `FoodRepository` có/không `categoryId`, thêm composite indexes `idx_foods_status_category_id`, `idx_foods_status_id`, `idx_orders_status_type_created_id`, `idx_orders_user_created_id` (`02_p2_menu_query_indexes.sql` + `schema.sql`) và đo `EXPLAIN ANALYZE`.
-  - **Evidence:** Tách `findAllActive`/`findActiveByCategory`; `EXPLAIN ANALYZE` trong `docs/phase2-explain.md` (`MenuQueryExplainTest`): index danh mục và đơn hàng được dùng, list toàn bộ món không hưởng lợi, `idx_foods_status_id` không được dùng; `./mvnw test` pass `117/117`. Đo lại từ schema Phase 1 ở `kaggle/index/` (`LOG-024`): index đơn hàng sửa được hàng đợi, không sửa được lọc đơn đã hoàn tất; hai index thực đơn không đo được lợi ích.
+  - **Evidence:** Tách `findAllActive`/`findActiveByCategory`; `EXPLAIN ANALYZE` trong `docs/phase2-explain.md` (`MenuQueryExplainTest`): index danh mục và đơn hàng được dùng, list toàn bộ món không hưởng lợi, `idx_foods_status_id` không được dùng; `./mvnw test` pass `117/117`. Đo lại từ schema Phase 1 ở `kaggle/index/` (`LOG-TV2-001`): index đơn hàng sửa được hàng đợi, không sửa được lọc đơn đã hoàn tất; hai index thực đơn không đo được lợi ích.
 
 ### Bước 2C — Track TV3: Bulkhead, Rate Limiting & Load Shedding (`feat/tv3-auth-bulkhead-k6`)
 - [x] **`T3.1`** *(Owner: TV3 | Depends on: `C4` | Status: `DONE` | LOG: `LOG-016` | Updated: `2026-12-05`)*: Cài đặt GoF Decorator **`BulkheadPasswordHasher`** dùng `Semaphore` (`tryAcquire()` non-blocking, `finally release()`), nối vào `AdapterConfiguration.passwordHasher(...)` với `${AUTH_BCRYPT_MAX_CONCURRENT:8}`.
@@ -124,10 +128,10 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
 > **Cổng chuyển pha (Gate 3 → 4):** Thực hiện theo đúng thứ tự phụ thuộc `TV1` (concurrency tests & retry policy/k6) → `TV2` (cache/query tests & baseline Tuần 4) → `TV3` (auth resilience & k6 mixed-load) → `TV4` (E2E biên — đã hoàn tất); hoàn tất `TransientRetryExecutor` + `k6 Retry Workload`, tích hợp đầy đủ 4 track trên Testcontainers / Docker Compose 4 container và pass toàn bộ integration/resilience/E2E tests trước khi lên Kaggle.
 
 ### Bước 3A — Track TV1: Kiểm thử Đồng thời & Azure Retry Policy (`feat/tv1-order-concurrency`)
-- [x] **`T1.5`** *(Owner: TV1 | Depends on: `T1.1`, `T1.2`, `T1.3` | Status: `DONE` | LOG: `LOG-020` | Updated: `2026-12-06`)*: Viết trọn bộ **10 kịch bản kiểm thử đồng thời** (`OrderConcurrencyTest.java`) dùng `CountDownLatch` / `CyclicBarrier` trên Testcontainers MySQL 8.4.
-  - **Evidence:** Tạo `src/test/java/org/example/OrderConcurrencyTest.java` (10 kịch bản `CyclicBarrier` trên MySQL `8.4` Testcontainers: mua món cuối `10` khách, mua ngược thứ tự `1→2`/`2→1`, checkout đồng thời cùng & khác `Idempotency-Key`, hủy đơn đồng thời, race hủy vs confirm, admin sửa món/ngừng bán vs checkout, thêm giỏ vs checkout, lỗi món 2 rollback món 1, timeout replay sau commit, race tạo giỏ user mới + sửa `CartService.addToCart` khóa `User → Cart` tránh stale snapshot `REPEATABLE READ`); `OrderConcurrencyTest` pass `10/10` trong lượt full `.\mvnw.cmd test` `163/163` (`0` failures/errors/skipped).
-- [x] **`T1.7`** *(Owner: TV1 | Depends on: `C5`, `T1.2`, `T1.3` | Status: `DONE` | LOG: `LOG-020` | Updated: `2026-12-06`)*: Cài đặt **`TransientRetryExecutor`** chuẩn Azure ngoài `@Transactional` (`maxAttempts = 3`, `Exponential Backoff + Full Jitter`, `Retry Budget`, `Cancel` lỗi `4xx`, log `WARN`/`ERROR`, Micrometer metrics `byteme.retry.*`), viết `RetryPolicyTest.java` chứng minh không Nested Retries và viết **kịch bản k6 Retry Workload** (`kaggle/script/`, tôn trọng `Retry-After` với `429`/`503`, `Retry Budget <= 20%`, kiểm chứng chống Retry Storm & `0` đơn trùng).
-  - **Evidence:** Tạo `TransientRetryExecutor` + mở rộng `RetryPolicyProperties`/`application.yml` (`budget-window-ms: 10000`, `min-retries-per-window: 10`) + nối `ObjectProvider<TransientRetryExecutor>` ngoài `@Transactional` vào `OrderController`, `CartController`, `FoodController` + mở rộng `GlobalErrors` sang `ConcurrencyFailureException`; viết `RetryPolicyTest.java` (`8/8` pass) + `kaggle/script/k6-retry-workload.js` (validate ES module `node --check` exit `0`). Full `.\mvnw.cmd test` pass `163/163` (gồm `ArchitectureTest` `5/5`, `DatabaseDesignTests` `12/12`) và `.\mvnw.cmd -f gatekeeper/pom.xml test` pass `7/7`.
+- [x] **`T1.5`** *(Owner: TV1 | Depends on: `T1.1`, `T1.2`, `T1.3` | Status: `DONE` | LOG: `LOG-020, LOG-TV1-002` | Updated: `2026-12-13`)*: Viết trọn bộ **10 kịch bản kiểm thử đồng thời** (`OrderConcurrencyTest.java`) dùng `CountDownLatch` / `CyclicBarrier` trên Testcontainers MySQL 8.4.
+  - **Evidence:** Tạo `src/test/java/org/example/OrderConcurrencyTest.java` (10 kịch bản `CyclicBarrier` ở `LOG-020`, pass `10/10` trong lượt full `163/163`); từ `LOG-TV1-002` (2026-12-13) rút gọn còn **9 kịch bản** Pessimistic Locking (sửa `scenario03` không dùng `Idempotency-Key`, bỏ `scenario09`).
+- [x] **`T1.7`** *(Owner: TV1 | Depends on: `C5`, `T1.2`, `T1.3` | Status: `DONE` | LOG: `LOG-020, LOG-TV1-002` | Updated: `2026-12-13`)*: Cài đặt **`TransientRetryExecutor`** chuẩn Azure ngoài `@Transactional` (`maxAttempts = 3`, `Exponential Backoff + Full Jitter`, `Retry Budget`, `Cancel` lỗi `4xx`, log `WARN`/`ERROR`, Micrometer metrics `byteme.retry.*`), viết `RetryPolicyTest.java` chứng minh không Nested Retries và viết **kịch bản k6 Retry Workload** (`kaggle/script/`, tôn trọng `Retry-After` với `429`/`503`, `Retry Budget <= 20%`, kiểm chứng chống Retry Storm & `0` đơn trùng).
+  - **Evidence:** Tạo `TransientRetryExecutor` + `RetryPolicyTest.java` (`8/8` pass ở `LOG-020`); từ `LOG-TV1-002` (2026-12-13) giới hạn Retry **chỉ dừng ở Backend DB `TransientRetryExecutor`** (thu hẹp về `PessimisticLockingFailureException`), tắt Retry ở Gatekeeper & xóa `k6-retry-workload.js`.
 
 ### Bước 3B — Track TV2: Kiểm thử Cache-Aside & Baseline Đối chiếu (`feat/tv2-menu-cache-cqrs`)
 - [x] **`T2.6`** *(Owner: TV2 | Depends on: `T2.2`, `T2.3`, `T2.4`, `T2.5` | Status: `DONE` | LOG: `LOG-013, LOG-021` | Updated: `2026-12-06`)*: Viết `MenuCacheAndQueryTest.java` chứng minh warm hit (`0` SQL query), rollback transaction không làm bẩn cache, `ArchitectureTest` pass; và chuẩn bị cấu hình nền cho đối chiếu Tuần 4 cùng TV1.
@@ -147,8 +151,8 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
 
 > **Cổng hoàn tất Phase 2:** Chạy thí nghiệm đối chiếu, thực thi k6 trên Kaggle CPU 4 vCPU / 30 GB RAM, chạy lại OWASP ZAP / BOLA và ký nghiệm thu đủ 6 tiêu chí `V1`–`V6`.
 
-- [ ] **`T1.6`** *(Owner: TV1 & TV2 | Depends on: `T1.5`, `T2.6` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Ở Tuần 4, TV1 phối hợp cùng TV2 dựng cấu hình và chạy nhánh thí nghiệm đối chiếu **Optimistic Locking (`@Version`) & Atomic Conditional Update** trên cùng bộ test tranh chấp.
-  - **Evidence:** —
+- [ ] **`T1.6`** *(Owner: TV1 & TV2 | Depends on: `T1.5`, `T2.6` | Status: `TODO` | LOG: `LOG-TV1-002` | Updated: `2026-12-13`)*: Ở Tuần 4, TV1 phối hợp cùng TV2 dựng cấu hình và chạy nhánh thí nghiệm đối chiếu **Optimistic Locking (`@Version`) & Atomic Conditional Update** trên cùng bộ test tranh chấp.
+  - **Evidence:** *(Ghi chú `LOG-TV1-002`: phía TV1 đã bỏ cột `version`, nhánh `OptimisticLockException` và xóa `docs/phase2-comparison-plan.md` theo yêu cầu tinh giản; chờ chốt đóng/skip `T1.6` khi tổng hợp trên `main`.)*
 - [ ] **`T4.5`** *(Owner: TV4 | Depends on: `T1.5`, `T2.6`, `T3.6`, `T4.4` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Cập nhật `kaggle/script/byteme_kaggle_benchmark.ipynb` để cài `redis-server`, đóng gói `kaggle/dataset/` gồm 4 file (`application.jar`, `gatekeeper.jar`, `schema.sql`, `seed.sql`) và khởi chạy song song `gatekeeper.jar` (`:8080`) + `application.jar` (`:8081`).
   - **Evidence:** —
 - [ ] **`T4.6`** *(Owner: TV4 | Depends on: `T4.5`, `T3.6`, `T1.7` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Chạy thực thi bộ kịch bản k6 (gồm **Retry Workload**) trên Kaggle CPU (4 vCPU / 30 GB RAM), xuất biểu đồ/kết quả `kaggle/results/phase2/` đối chiếu baseline Phase 1 (`P95 8,56 s`, `P99 10,02 s`), và chạy lại kiểm tra OWASP ZAP / BOLA cập nhật `docs/security-report.md`.
@@ -157,7 +161,7 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
   - **Evidence:** —
 - [ ] **`V2`** *(Owner: TV2 & TV4 | Depends on: `T2.5`, `T4.6` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Throughput trung bình tăng rõ rệt trên luồng đọc thực đơn (so với baseline `~99 RPS`), Cache-Aside hit ratio `>= 80%`, `EXPLAIN ANALYZE` chứng minh sử dụng đúng composite index.
   - **Evidence:** —
-- [ ] **`V3`** *(Owner: TV1 | Depends on: `T1.5` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Tính đúng đắn đặt hàng đồng thời — pass **`10 / 10` kịch bản** trên Testcontainers MySQL 8.4 với **`0` overselling, `0` lost update, `0` double-restock, `0` duplicate checkout**.
+- [ ] **`V3`** *(Owner: TV1 | Depends on: `T1.5` | Status: `TODO` | LOG: `LOG-TV1-002` | Updated: `2026-12-13`)*: Tính đúng đắn đặt hàng đồng thời — pass **`9 / 9` kịch bản** (đã bỏ `scenario09` idempotent replay ở `LOG-TV1-002`) trên Testcontainers MySQL 8.4 với **`0` overselling, `0` lost update, `0` double-restock, `0` duplicate checkout**.
   - **Evidence:** —
 - [ ] **`V4`** *(Owner: TV3 | Depends on: `T3.6`, `T4.6` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Tách biệt quá tải xác thực — báo cáo tách rõ `2xx` / `429` (quota) / `503 AUTH_BUSY` (overload), `0` rò rỉ permit `Semaphore`, luồng đọc thực đơn `GET /api/foods` giữ latency ổn định khi flood auth.
   - **Evidence:** —

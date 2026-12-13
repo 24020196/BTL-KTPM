@@ -9,7 +9,7 @@ import jakarta.persistence.PessimisticLockException;
 import org.example.common.BusinessException;
 import org.example.common.GlobalErrors;
 import org.example.controller.OrderController;
-import org.example.dto.OrderDto;
+import org.example.dto.response.OrderDto;
 import org.example.entity.OrderStatus;
 import org.example.entity.OrderType;
 import org.example.platform.resilience.RetryPolicyProperties;
@@ -99,7 +99,7 @@ class RetryPolicyTest {
         String result = jitterExecutor.execute("order.create", () -> {
             int n = attempts.incrementAndGet();
             if (n == 1) throw new CannotAcquireLockException("Deadlock");
-            if (n == 2) throw new OptimisticLockingFailureException("Version conflict");
+            if (n == 2) throw new PessimisticLockingFailureException("Lock wait timeout");
             return "created";
         });
 
@@ -152,7 +152,8 @@ class RetryPolicyTest {
                 BusinessException.notFound("ORDER_NOT_FOUND", "missing"),
                 BusinessException.conflict(ErrorCodes.INSUFFICIENT_STOCK, "no stock"),
                 BusinessException.conflict(ErrorCodes.FOOD_UNAVAILABLE, "inactive"),
-                BusinessException.conflict(ErrorCodes.IDEMPOTENCY_CONFLICT, "conflict"),
+                new OptimisticLockingFailureException("optimistic lock removed"),
+                new RuntimeException("outer", new OptimisticLockException("optimistic lock removed")),
                 new DataIntegrityViolationException("duplicate"),
                 new ServiceUnavailableException(ErrorCodes.AUTH_BUSY, 2, "busy"),
                 new AuthenticationCapacityExceeded());
@@ -194,13 +195,13 @@ class RetryPolicyTest {
         assertEquals(1.0d, count(metrics, "byteme.retry.exhausted", "order.cancel"));
         assertEquals(0.0d, count(metrics, "byteme.retry.succeeded", "order.cancel"));
 
-        // Verify wrapped JPA lock exceptions are also treated as transient.
+        // Verify wrapped JPA pessimistic lock exceptions are also treated as transient.
         AtomicInteger wrappedCalls = new AtomicInteger();
         assertThrows(RuntimeException.class, () -> executor.execute("jpa.wrap", () -> {
             int n = wrappedCalls.incrementAndGet();
             if (n == 1) throw new RuntimeException("outer", new PessimisticLockException("lock"));
             if (n == 2) throw new RuntimeException("outer", new LockTimeoutException("timeout"));
-            throw new RuntimeException("outer", new OptimisticLockException("opt"));
+            throw new RuntimeException("outer", new QueryTimeoutException("query timeout"));
         }));
         assertEquals(3, wrappedCalls.get());
     }
@@ -317,7 +318,7 @@ class RetryPolicyTest {
 
         reset(orderService);
         when(orderService.create(eq(4L), any()))
-                .thenThrow(new OptimisticLockingFailureException("always conflicting"));
+                .thenThrow(new PessimisticLockingFailureException("always conflicting"));
         mockMvc.perform(post("/api/orders").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value(ErrorCodes.CONCURRENT_UPDATE));
@@ -333,16 +334,14 @@ class RetryPolicyTest {
     }
 
     @Test
-    void gatekeeperRoutesHonorContract65NonNestedRetryPolicy() throws Exception {
+    void gatekeeperConfigDisablesEdgeRetriesSoOnlyBackendDbRetries() throws Exception {
         String yaml = Files.readString(Path.of("gatekeeper/src/main/resources/application.yml"));
 
-        assertTrue(yaml.contains("retries: 1"), "Gatekeeper must limit retries to 1");
-        assertTrue(yaml.contains("series: []"), "Gatekeeper must disable broad 5xx series retries");
-        assertTrue(yaml.contains("BAD_GATEWAY"), "Gatekeeper must retry 502 BAD_GATEWAY");
-        assertTrue(yaml.contains("GATEWAY_TIMEOUT"), "Gatekeeper must retry 504 GATEWAY_TIMEOUT");
-        assertTrue(yaml.contains("Header=Idempotency-Key"),
-                "Gatekeeper POST /api/orders retry must require Idempotency-Key");
-
+        assertFalse(yaml.contains("name: Retry"), "Gatekeeper must NOT configure Retry filter");
+        assertFalse(yaml.contains("retries:"), "Gatekeeper must NOT configure edge retries");
+        assertFalse(yaml.contains("Header=Idempotency-Key"), "Gatekeeper must NOT match Idempotency-Key");
+        assertFalse(yaml.contains("BAD_GATEWAY"), "Gatekeeper must NOT retry 502");
+        assertFalse(yaml.contains("GATEWAY_TIMEOUT"), "Gatekeeper must NOT retry 504");
         assertFalse(yaml.contains("TOO_MANY_REQUESTS"), "Gatekeeper must NOT retry 429");
         assertFalse(yaml.contains("SERVICE_UNAVAILABLE"), "Gatekeeper must NOT retry 503");
         assertFalse(yaml.contains("CONFLICT"), "Gatekeeper must NOT retry 409");

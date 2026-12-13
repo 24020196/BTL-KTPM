@@ -1,16 +1,16 @@
 package org.example.service;
 
 import lombok.RequiredArgsConstructor;
-import org.example.dto.AddToCartRequest;
-import org.example.dto.CartDto;
-import org.example.dto.CartItemDto;
-import org.example.dto.UpdateCartItemRequest;
+import org.example.dto.request.AddToCartRequest;
+import org.example.dto.response.CartDto;
+import org.example.dto.response.CartItemDto;
+import org.example.dto.request.UpdateCartItemRequest;
 import org.example.entity.Cart;
 import org.example.entity.CartItem;
 import org.example.repository.CartRepository;
 import org.example.repository.UserRepository;
 import org.example.common.BusinessException;
-import org.example.dto.FoodDto;
+import org.example.dto.response.FoodDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,10 +36,11 @@ public class CartService {
 
     @Transactional
     public CartDto addToCart(long userId, AddToCartRequest request) {
-        // Always lock User -> Cart before any non-locking SELECT so REPEATABLE READ sees committed carts/items and avoids gap-lock deadlocks.
+        // Khóa User trước để đảm bảo tại một thời điểm mỗi user chỉ có 1 request
+        // addToCart được xử lý, tạm chặn các request addToCart khác.
         userRepository.findByIdForUpdate(userId);
         Cart cart = cartRepository.findByUserIdForUpdate(userId)
-                .orElseGet(() -> cartRepository.save(Cart.builder().userId(userId).cartRevision(0L).build()));
+                .orElseGet(() -> cartRepository.save(Cart.builder().userId(userId).build()));
         FoodDto food = foodService.getAvailableFood(request.foodId());
 
         Optional<CartItem> existingItem = cart.getItems().stream()
@@ -62,7 +63,6 @@ public class CartService {
             cart.getItems().add(newItem);
         }
 
-        cart.incrementRevision();
         cartRepository.saveChanges(cart);
         return toCartDto(cart);
     }
@@ -77,7 +77,6 @@ public class CartService {
                 .orElseThrow(CartService::cartItemNotFound);
 
         cartItem.setQuantity(request.quantity());
-        cart.incrementRevision();
         cartRepository.saveChanges(cart);
         return toCartDto(cart);
     }
@@ -91,23 +90,16 @@ public class CartService {
             throw cartItemNotFound();
         }
 
-        cart.incrementRevision();
         cartRepository.saveChanges(cart);
         return toCartDto(cart);
     }
 
-
     @Transactional
     public Map<Long, Integer> getItemsForCheckout(long userId) {
         Map<Long, Integer> items = new LinkedHashMap<>();
-        cartRepository.findByUserIdForUpdate(userId).ifPresent(cart ->
-                cart.getItems().forEach(item -> items.put(item.getFoodId(), item.getQuantity())));
+        cartRepository.findByUserIdForUpdate(userId)
+                .ifPresent(cart -> cart.getItems().forEach(item -> items.put(item.getFoodId(), item.getQuantity())));
         return items;
-    }
-
-    @Transactional(readOnly = true)
-    public long getCartRevision(long userId) {
-        return cartRepository.findByUserId(userId).map(Cart::getCartRevision).orElse(0L);
     }
 
     @Transactional

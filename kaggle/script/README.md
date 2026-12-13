@@ -11,8 +11,7 @@ kaggle/
 │
 └── script/              <--- Các kịch bản test & notebook
     ├── byteme_kaggle_benchmark.ipynb  (Notebook: cài MySQL/Java/k6, chạy server, chạy k6, vẽ biểu đồ)
-    ├── k6-retry-workload.js           (Module Azure Retry Pattern & kịch bản retry của TV1 — T1.7/V5)
-    ├── k6-mixed-load.js               (Kịch bản k6 mixed-load tích hợp TV1 + báo cáo tách 2xx/429/503 — T3.6/V1/V4/V5)
+    ├── k6-mixed-load.js               (Kịch bản k6 mixed-load 4 scenarios + báo cáo tách 2xx/429/503 — T3.6/V1/V4)
     ├── k6-report-template.md          (Khung báo cáo chuẩn hóa kết quả Phase 2 cho kaggle/results/phase2/)
     └── README.md                      (File hướng dẫn này)
 ```
@@ -21,7 +20,7 @@ kaggle/
 
 ## ⚡ Chạy Kịch bản k6 Mixed-Load (Phase 2 — `T3.6`)
 
-`k6-mixed-load.js` tích hợp trực tiếp các helper chuẩn Azure Retry trong `k6-retry-workload.js` và chạy đồng thời 6 kịch bản (`menu_read`, `menu_search`, `checkout_contention`, `idempotent_replay`, `auth_flood`, `non_retryable_4xx`), đồng thời tự động xuất báo cáo phân tách `2xx` / `409` / `429` / `503 AUTH_BUSY` / `5xx`, độ trễ `menu_read` & `valid_requests` (`P50`/`P95`/`P99`) và `byteme_retry_amplification`.
+`k6-mixed-load.js` chạy đồng thời 4 kịch bản gọi HTTP trực tiếp (0 client/gateway retry; retry chỉ chạy ở tầng Backend DB `TransientRetryExecutor`): `menu_read`, `menu_search`, `checkout_contention`, `auth_flood`, đồng thời tự động xuất báo cáo phân tách `2xx` / `409` / `429` / `503 AUTH_BUSY` / `5xx` và độ trễ `menu_read` & `valid_requests` (`P50`/`P95`/`P99`).
 
 - **Smoke test nhanh (~25s, local Docker Compose):**
   ```sh

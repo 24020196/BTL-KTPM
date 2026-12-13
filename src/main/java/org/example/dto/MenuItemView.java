@@ -1,5 +1,7 @@
 package org.example.dto;
 
+import org.example.dto.response.FoodDto;
+
 import org.example.entity.Food;
 
 import java.math.BigDecimal;

@@ -8,7 +8,6 @@ public final class ErrorCodes {
     public static final String INSUFFICIENT_STOCK = "INSUFFICIENT_STOCK";
     public static final String FOOD_UNAVAILABLE = "FOOD_UNAVAILABLE";
     public static final String CONCURRENT_UPDATE = "CONCURRENT_UPDATE";
-    public static final String IDEMPOTENCY_CONFLICT = "IDEMPOTENCY_CONFLICT";
 
     // 429 Too Many Requests
     public static final String LOGIN_RATE_LIMITED = "LOGIN_RATE_LIMITED";
