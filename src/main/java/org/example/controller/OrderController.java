@@ -3,10 +3,10 @@ package org.example.controller;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.common.CurrentUser;
-import org.example.dto.CreateOrderRequest;
-import org.example.dto.OrderDto;
-import org.example.dto.OrderPage;
-import org.example.dto.StatusRequest;
+import org.example.dto.request.CreateOrderRequest;
+import org.example.dto.response.OrderDto;
+import org.example.dto.response.OrderPage;
+import org.example.dto.request.StatusRequest;
 import org.example.entity.OrderStatus;
 import org.example.entity.OrderType;
 import org.example.platform.resilience.TransientRetryExecutor;
@@ -32,13 +32,10 @@ public class OrderController {
 
     @PostMapping
     public ResponseEntity<OrderDto> create(@AuthenticationPrincipal AuthenticatedUser user,
-            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
             @Valid @RequestBody CreateOrderRequest request) {
         long customerId = CurrentUser.id(user);
         // Use the authenticated customer's ID and retry transient DB lock conflicts outside @Transactional.
-        OrderDto order = withRetry("order.create", () -> idempotencyKey == null
-                ? orderService.create(customerId, request)
-                : orderService.create(customerId, request, idempotencyKey));
+        OrderDto order = withRetry("order.create", () -> orderService.create(customerId, request));
         // Return the new order's location.
         return ResponseEntity.created(URI.create("/api/orders/" + order.id()))
                 .cacheControl(CacheControl.noStore()).body(order);

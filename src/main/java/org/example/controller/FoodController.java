@@ -2,8 +2,8 @@ package org.example.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.example.dto.FoodDto;
-import org.example.dto.FoodRequest;
+import org.example.dto.response.FoodDto;
+import org.example.dto.request.FoodRequest;
 import org.example.platform.resilience.TransientRetryExecutor;
 import org.example.service.FoodService;
 import org.example.service.MenuQueryService;

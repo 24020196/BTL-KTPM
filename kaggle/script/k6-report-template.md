@@ -1,6 +1,6 @@
-# Báo cáo Kiểm thử Tải Mixed-Load Phase 2 — ByteMe (`T3.6` / `V1` / `V4` / `V5`)
+# Báo cáo Kiểm thử Tải Mixed-Load Phase 2 — ByteMe (`T3.6` / `V1` / `V4`)
 
-> Mẫu báo cáo chuẩn dùng để tổng hợp kết quả chạy [`k6-mixed-load.js`](./k6-mixed-load.js) (tích hợp [`k6-retry-workload.js`](./k6-retry-workload.js)) trên Kaggle CPU (4 vCPU, 30 GB RAM, `gatekeeper.jar :8080` → `application.jar :8081` → `MySQL 8.4` + `Redis 7`).
+> Mẫu báo cáo chuẩn dùng để tổng hợp kết quả chạy [`k6-mixed-load.js`](./k6-mixed-load.js) (0 HTTP retry ở Client/Gatekeeper; chỉ dùng `TransientRetryExecutor` tại Backend DB) trên Kaggle CPU (4 vCPU, 30 GB RAM, `gatekeeper.jar :8080` → `application.jar :8081` → `MySQL 8.4` + `Redis 7`).
 
 ## 1. Thông tin Môi trường Chạy
 - **Ngày chạy:** `YYYY-MM-DD`
@@ -40,13 +40,12 @@
 | `auth.load_shedding.rejected.503` | `—` | Phản ánh lượt cắt sớm tại `LoadSheddingFilter` |
 | `auth.rate_limit.429` | `—` | Tách rõ tag `route` (`login`/`register`) & `dimension` (`ip`/`email`) |
 
-## 5. Chỉ số Azure Retry Pattern & Chống Retry Storm (`V5`)
+## 5. Chỉ số Retry nội bộ Backend DB (`/actuator/metrics`, `byteme.retry.*`)
 
-| Chỉ số | Giá trị đo được | Ngưỡng KPI `V5` | Đánh giá |
-| :--- | ---: | :--- | :---: |
-| **Retry Amplification (`byteme_retry_amplification`)** | `—%` | `<= 20%` | `—` |
-| **Client Retry Attempts / Budget Rejected** | `—` / `—` | Không kích hoạt Retry Storm | `—` |
-| **Non-Retryable `4xx` Canceled** | `—` | `0` retry với lỗi `4xx` nghiệp vụ | `—` |
-| **`Retry-After` Honored Rate** | `—%` | `= 100%` với `429`/`503` | `—` |
-| **Duplicate Orders (`byteme_duplicate_orders`)** | `—` | `= 0` | `—` |
-| **Kiểm tra tồn kho cuối cùng (MySQL `foods.stock_quantity >= 0`)** | `—` | `0` overselling / `0` đơn trùng | `—` |
+| Metric (`/actuator/metrics/{name}`, role `ADMIN`) | Giá trị sau tải | Ý nghĩa |
+| :--- | ---: | :--- |
+| `byteme.retry.attempts` | `—` | Số lượt retry DB tạm thời (Pessimistic lock / timeout) tại Backend |
+| `byteme.retry.succeeded` | `—` | Số giao dịch thành công sau khi retry DB |
+| `byteme.retry.exhausted` | `—` | Số giao dịch cạn `maxAttempts` trả `409 CONCURRENT_UPDATE` |
+| `byteme.retry.budget_rejected` | `—` | Số lượt bị chặn bởi Retry Budget (<= 20%) |
+| **Kiểm tra tồn kho cuối cùng (MySQL `foods.stock_quantity >= 0`)** | `—` | `0` overselling |

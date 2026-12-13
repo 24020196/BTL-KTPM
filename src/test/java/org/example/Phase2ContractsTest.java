@@ -1,7 +1,7 @@
 package org.example;
 
 import org.example.common.GlobalErrors;
-import org.example.dto.FoodDto;
+import org.example.dto.response.FoodDto;
 import org.example.dto.MenuItemView;
 import org.example.entity.Food;
 import org.example.platform.cache.NoOpMenuCacheAdapter;
@@ -59,7 +59,6 @@ class Phase2ContractsTest {
         assertEquals("INSUFFICIENT_STOCK", ErrorCodes.INSUFFICIENT_STOCK);
         assertEquals("FOOD_UNAVAILABLE", ErrorCodes.FOOD_UNAVAILABLE);
         assertEquals("CONCURRENT_UPDATE", ErrorCodes.CONCURRENT_UPDATE);
-        assertEquals("IDEMPOTENCY_CONFLICT", ErrorCodes.IDEMPOTENCY_CONFLICT);
         assertEquals("LOGIN_RATE_LIMITED", ErrorCodes.LOGIN_RATE_LIMITED);
         assertEquals("REGISTER_RATE_LIMITED", ErrorCodes.REGISTER_RATE_LIMITED);
         assertEquals("EDGE_RATE_LIMITED", ErrorCodes.EDGE_RATE_LIMITED);

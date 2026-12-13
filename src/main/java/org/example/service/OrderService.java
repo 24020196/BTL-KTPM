@@ -2,13 +2,12 @@ package org.example.service;
 
 import lombok.RequiredArgsConstructor;
 import org.example.common.BusinessException;
-import org.example.dto.FoodDto;
-import org.example.dto.CreateOrderRequest;
-import org.example.dto.OrderDto;
-import org.example.dto.OrderPage;
+import org.example.dto.response.FoodDto;
+import org.example.dto.request.CreateOrderRequest;
+import org.example.dto.response.OrderDto;
+import org.example.dto.response.OrderPage;
 import org.example.entity.*;
 import org.example.repository.OrderRepository;
-import org.example.shared.api.ErrorCodes;
 import org.example.shared.api.Role;
 import org.example.shared.api.StockChangedEvent;
 import org.springframework.context.ApplicationEventPublisher;
@@ -33,39 +32,15 @@ public class OrderService {
     private final CartService cartService;
     private final FoodService foodService;
     private final Clock clock;
-    private final IdempotencyService idempotencyService;
     private final ApplicationEventPublisher events;
 
     // Checkout runs atomically.
     @Transactional
     public OrderDto create(long customerId, CreateOrderRequest request) {
-        return create(customerId, request, null);
-    }
-
-    @Transactional
-    public OrderDto create(long customerId, CreateOrderRequest request, String idempotencyKey) {
         CreateOrderRequest input = applyOrderTypeRules(request);
-        String normalizedKey = idempotencyService.normalizeKey(idempotencyKey);
-
-        IdempotencyKey claimedKey = null;
-        if (normalizedKey != null) {
-            var claim = idempotencyService.claimCheckout(
-                    customerId, normalizedKey, idempotencyService.computeCheckoutHash(input, 0L));
-            if (claim instanceof IdempotencyService.ClaimResult.CompletedExisting existing) {
-                long currentRevision = cartService.getCartRevision(customerId);
-                String expectedHash = idempotencyService.computeCheckoutHash(input, currentRevision);
-                if (!existing.storedRequestHash().equals(expectedHash)) {
-                    throw BusinessException.conflict(ErrorCodes.IDEMPOTENCY_CONFLICT,
-                            "Idempotency-Key đã được sử dụng với nội dung hoặc giỏ hàng khác.");
-                }
-                return existing.order();
-            }
-            claimedKey = ((IdempotencyService.ClaimResult.Claimed) claim).record();
-        }
 
         Map<Long, Integer> cart = cartService.getItemsForCheckout(customerId);
         if (cart.isEmpty()) throw BusinessException.invalid("EMPTY_CART", "Giỏ hàng đang rỗng.");
-        long cartRevision = cartService.getCartRevision(customerId);
 
         Instant now = now();
         Order order = Order.builder()
@@ -97,14 +72,9 @@ public class OrderService {
         }
 
         Order saved = orders.save(order);
-        // Clear the cart after saving while preserving cartRevision for idempotent replay verification.
         cartService.clearCart(customerId);
 
         OrderDto result = OrderDto.fromEntity(saved);
-        if (claimedKey != null) {
-            String finalHash = idempotencyService.computeCheckoutHash(input, cartRevision);
-            idempotencyService.completeCheckout(claimedKey, finalHash, result);
-        }
         events.publishEvent(new StockChangedEvent(sortedFoodIds));
         return result;
     }

@@ -2,6 +2,7 @@ package org.example.service;
 
 import java.util.UUID;
 import org.example.dto.*;
+import org.example.dto.response.AccountRecord;
 import org.example.entity.AccountStatus;
 import org.example.repository.AccountRepository;
 import org.example.shared.api.AuthenticatedUser;

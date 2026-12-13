@@ -26,13 +26,13 @@ import org.springframework.test.util.AopTestUtils;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.transaction.support.TransactionTemplate;
-import org.example.dto.AddToCartRequest;
-import org.example.dto.FoodRequest;
-import org.example.dto.UpdateCartItemRequest;
+import org.example.dto.request.AddToCartRequest;
+import org.example.dto.request.FoodRequest;
+import org.example.dto.request.UpdateCartItemRequest;
 import org.example.service.CartService;
 import org.example.service.FoodService;
 import org.example.common.BusinessException;
-import org.example.dto.CreateOrderRequest;
+import org.example.dto.request.CreateOrderRequest;
 import org.example.entity.*;
 import org.example.service.OrderService;
 import org.example.shared.api.MenuChangedEvent;
@@ -72,7 +72,7 @@ class OrderIntegrationTest {
     @MockitoSpyBean CartService carts;
 
     @BeforeEach void seed() {
-        for (String table : List.of("idempotency_keys", "order_items", "orders", "cart_items", "carts", "foods", "categories", "users"))
+        for (String table : List.of("order_items", "orders", "cart_items", "carts", "foods", "categories", "users"))
             db.update("DELETE FROM " + table);
         new ResourceDatabasePopulator(new ClassPathResource("db/seed.sql"))
                 .execute(Objects.requireNonNull(db.getDataSource()));
@@ -290,42 +290,6 @@ class OrderIntegrationTest {
         assertEquals(before, stock(5));
         assertEquals(3, carts.getCart(4L).items().size());
         assertEquals(8, db.queryForObject("SELECT COUNT(*) FROM orders", Integer.class));
-    }
-
-    @Test void idempotencyKeyReplaysCompletedCheckoutEvenAfterCartClearedAndRejectsConflicts() {
-        int stock1Before = stock(1);
-        var first = service.create(CUSTOMER, dineIn(), "idem-ok-1");
-        assertEquals(stock1Before - 2, stock(1));
-        assertEquals(0, db.queryForObject("SELECT COUNT(*) FROM cart_items WHERE cart_id = 1", Integer.class));
-        assertEquals(1, db.queryForObject("SELECT COUNT(*) FROM idempotency_keys WHERE idempotency_key = 'idem-ok-1'", Integer.class));
-
-        // Retry after cart cleared returns exact same order without creating a second order or deducting stock again.
-        var replayed = service.create(CUSTOMER, dineIn(), "idem-ok-1");
-        assertEquals(first.id(), replayed.id());
-        assertEquals(0, first.totalAmount().compareTo(replayed.totalAmount()));
-        assertEquals(first.items().size(), replayed.items().size());
-        assertEquals(stock1Before - 2, stock(1));
-        assertEquals(9, db.queryForObject("SELECT COUNT(*) FROM orders", Integer.class));
-
-        // Reusing the same key with a different payload returns 409 IDEMPOTENCY_CONFLICT.
-        var differentTable = new CreateOrderRequest(OrderType.DINE_IN, "B99", null, null, null, PaymentMethod.CASH, null);
-        assertCode("IDEMPOTENCY_CONFLICT", () -> service.create(CUSTOMER, differentTable, "idem-ok-1"));
-
-        // Modifying the cart increments cart_revision; reusing the old key now returns 409 IDEMPOTENCY_CONFLICT.
-        carts.addToCart(CUSTOMER, add(5, 1));
-        assertCode("IDEMPOTENCY_CONFLICT", () -> service.create(CUSTOMER, dineIn(), "idem-ok-1"));
-        assertEquals(9, db.queryForObject("SELECT COUNT(*) FROM orders", Integer.class));
-    }
-
-    @Test void failedCheckoutRollsBackIdempotencyKeySoRetrySucceeds() {
-        db.update("UPDATE foods SET status = 'INACTIVE' WHERE id = 14");
-        assertCode("FOOD_UNAVAILABLE", () -> service.create(CUSTOMER, dineIn(), "idem-retry-1"));
-        assertEquals(0, db.queryForObject("SELECT COUNT(*) FROM idempotency_keys WHERE idempotency_key = 'idem-retry-1'", Integer.class));
-
-        db.update("UPDATE foods SET status = 'ACTIVE' WHERE id = 14");
-        var order = service.create(CUSTOMER, dineIn(), "idem-retry-1");
-        assertNotNull(order.id());
-        assertEquals(1, db.queryForObject("SELECT COUNT(*) FROM idempotency_keys WHERE idempotency_key = 'idem-retry-1' AND status = 'COMPLETED'", Integer.class));
     }
 
     @Test void domainEventsArePublishedAfterCommitOnlyForFoodAndOrderWrites() {

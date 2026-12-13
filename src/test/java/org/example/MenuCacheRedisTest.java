@@ -8,7 +8,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
-import org.example.dto.FoodDto;
+import org.example.dto.response.FoodDto;
 import org.example.entity.Food;
 import org.example.platform.cache.MenuCacheInvalidationListener;
 import org.example.platform.config.RedisCacheConfiguration;

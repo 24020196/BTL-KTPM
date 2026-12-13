@@ -3,7 +3,6 @@ package org.example.platform.resilience;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.persistence.LockTimeoutException;
-import jakarta.persistence.OptimisticLockException;
 import jakarta.persistence.PessimisticLockException;
 import org.example.common.BusinessException;
 import org.example.platform.security.AuthenticationCapacityExceeded;
@@ -12,8 +11,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.dao.QueryTimeoutException;
 import org.springframework.dao.TransientDataAccessResourceException;
 import org.springframework.stereotype.Component;
@@ -174,12 +173,11 @@ public class TransientRetryExecutor {
             if (isNonRetryable(current)) {
                 return false;
             }
-            if (current instanceof ConcurrencyFailureException
+            if (current instanceof PessimisticLockingFailureException
                     || current instanceof QueryTimeoutException
                     || current instanceof TransientDataAccessResourceException
                     || current instanceof PessimisticLockException
-                    || current instanceof LockTimeoutException
-                    || current instanceof OptimisticLockException) {
+                    || current instanceof LockTimeoutException) {
                 return true;
             }
             current = current.getCause();

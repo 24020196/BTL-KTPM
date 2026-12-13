@@ -14,7 +14,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
-import org.example.dto.FoodRequest;
+import org.example.dto.request.FoodRequest;
 import org.example.service.FoodService;
 import org.example.service.OrderService;
 import org.hibernate.SessionFactory;
@@ -79,7 +79,7 @@ class MenuCacheAndQueryTest {
     private final ObjectMapper json = new ObjectMapper();
 
     private void freshData() {
-        for (String table : List.of("idempotency_keys", "order_items", "orders", "cart_items", "carts", "foods", "categories", "users"))
+        for (String table : List.of("order_items", "orders", "cart_items", "carts", "foods", "categories", "users"))
             db.update("DELETE FROM " + table);
         new ResourceDatabasePopulator(new ClassPathResource("db/seed.sql"))
                 .execute(Objects.requireNonNull(db.getDataSource()));

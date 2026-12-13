@@ -18,7 +18,7 @@ import reactor.core.publisher.Mono;
 
 /**
  * Enforces {@code gatekeeper.max-body-bytes} on both Content-Length and chunked streams,
- * and caches bounded bodies so idempotent retries can safely replay payloads.
+ * buffering bounded request bodies before forwarding upstream.
  */
 public final class RequestBodySizeLimitFilter implements GlobalFilter, Ordered {
     public static final int ORDER = -400;

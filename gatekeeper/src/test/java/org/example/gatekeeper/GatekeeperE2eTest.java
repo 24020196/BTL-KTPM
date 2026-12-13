@@ -237,47 +237,35 @@ class GatekeeperE2eTest {
     }
 
     @Test
-    void retriesOnlyGetAndIdempotentCheckoutOn502Or504AndNeverRetries4xxOr429Or503() throws Exception {
+    void neverRetriesUpstreamErrorsAtEdgeAndPreservesResponseHeaders() throws Exception {
         Instant now = Instant.now();
         String customerJwt = signJwt(privateKey, "9", "CUSTOMER", ISSUER, AUDIENCE, now.minusSeconds(5), now.plusSeconds(600));
-
-        // 1) GET /api/foods: 502 -> retry -> 200
-        scriptedResponses.add(new ScriptedResponse(502, "{\"error\":\"bad gw\"}", null));
-        scriptedResponses.add(new ScriptedResponse(200, "[{\"id\":1}]", null));
-        HttpResponse<String> getRes = send("GET", "/api/foods", null, null, null);
-        assertEquals(200, getRes.statusCode());
-        assertEquals(2, upstreamCalls.get());
-
-        // 2) POST /api/orders WITH Idempotency-Key: 504 -> retry -> 201 and full body preserved!
-        resetRecorder();
         String orderBody = "{\"orderType\":\"DINE_IN\",\"tableNumber\":\"B02\",\"paymentMethod\":\"CASH\"}";
-        scriptedResponses.add(new ScriptedResponse(504, "{\"error\":\"timeout\"}", null));
-        scriptedResponses.add(new ScriptedResponse(201, "{\"id\":77}", null));
-        HttpResponse<String> idempotentOrder = send("POST", "/api/orders", customerJwt, orderBody, "idem-key-123");
-        assertEquals(201, idempotentOrder.statusCode());
-        assertEquals(2, upstreamCalls.get());
-        RecordedRequest attempt1 = recordedRequests.poll();
-        RecordedRequest attempt2 = recordedRequests.poll();
-        assertNotNull(attempt1);
-        assertNotNull(attempt2);
-        assertEquals(orderBody, attempt1.body());
-        assertEquals(orderBody, attempt2.body());
 
-        // 3) POST /api/orders WITHOUT Idempotency-Key: 502 -> NOT retried
-        resetRecorder();
+        // 1) GET /api/foods: 502 -> NOT retried at edge
         scriptedResponses.add(new ScriptedResponse(502, "{\"error\":\"bad gw\"}", null));
-        HttpResponse<String> nonIdempotentOrder = send("POST", "/api/orders", customerJwt, orderBody, null);
-        assertEquals(502, nonIdempotentOrder.statusCode());
+        HttpResponse<String> getRes = send("GET", "/api/foods", null, null, null);
+        assertEquals(502, getRes.statusCode());
         assertEquals(1, upstreamCalls.get());
 
-        // 4) POST /api/auth/token: 502 -> NOT retried
+        // 2) POST /api/orders: 504 -> NOT retried at edge and body preserved
+        resetRecorder();
+        scriptedResponses.add(new ScriptedResponse(504, "{\"error\":\"timeout\"}", null));
+        HttpResponse<String> orderRes = send("POST", "/api/orders", customerJwt, orderBody, null);
+        assertEquals(504, orderRes.statusCode());
+        assertEquals(1, upstreamCalls.get());
+        RecordedRequest recordedOrder = recordedRequests.poll();
+        assertNotNull(recordedOrder);
+        assertEquals(orderBody, recordedOrder.body());
+
+        // 3) POST /api/auth/token: 502 -> NOT retried
         resetRecorder();
         scriptedResponses.add(new ScriptedResponse(502, "{\"error\":\"bad gw\"}", null));
         HttpResponse<String> login502 = send("POST", "/api/auth/token", null, "{\"email\":\"a@b.c\",\"password\":\"12345678\"}", null);
         assertEquals(502, login502.statusCode());
         assertEquals(1, upstreamCalls.get());
 
-        // 5) GET /api/foods returning 429 or 503 or 400 -> NEVER retried; Retry-After preserved
+        // 4) GET /api/foods returning 429 or 503 or 400 -> NEVER retried; Retry-After preserved
         resetRecorder();
         scriptedResponses.add(new ScriptedResponse(429, "{\"code\":\"LOGIN_RATE_LIMITED\"}", "7"));
         HttpResponse<String> pass429 = send("GET", "/api/foods", null, null, null);

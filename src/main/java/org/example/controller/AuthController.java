@@ -3,6 +3,10 @@ package org.example.controller;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.example.dto.*;
+import org.example.dto.request.LoginRequest;
+import org.example.dto.request.RegisterRequest;
+import org.example.dto.response.AccountRecord;
+import org.example.dto.response.TokenResponse;
 import org.example.service.*;
 import org.example.platform.security.LoginRateLimiter;
 

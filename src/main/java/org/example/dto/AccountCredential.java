@@ -1,5 +1,7 @@
 package org.example.dto;
 
+import org.example.dto.response.AccountRecord;
+
 import java.util.Objects;
 
 public record AccountCredential(AccountRecord account, String passwordHash) {

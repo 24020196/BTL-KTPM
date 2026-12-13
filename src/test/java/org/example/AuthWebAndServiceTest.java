@@ -14,6 +14,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.example.controller.AuthController;
 import org.example.dto.*;
+import org.example.dto.response.AccountRecord;
 import org.example.entity.AccountStatus;
 import org.example.repository.AccountRepository;
 import org.example.service.*;

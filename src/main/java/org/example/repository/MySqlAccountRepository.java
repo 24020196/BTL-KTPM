@@ -5,6 +5,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.example.dto.*;
+import org.example.dto.response.AccountRecord;
 import org.example.entity.AccountStatus;
 import org.example.entity.User;
 import org.example.service.AccountPersistenceException;
