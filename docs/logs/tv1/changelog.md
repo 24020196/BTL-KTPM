@@ -18,6 +18,165 @@ Tài liệu này ghi nhận các tác vụ của **TV1** sau mốc đóng băng 
 
 ---
 
+## [LOG-TV1-012] Kiểm thử xác minh, đồng bộ thay đổi và push nhánh `lam`
+
+- **Timestamp:** 2026-12-14 00:09 → 00:11 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `95a36b8` (nhánh `lam`)
+- **Request:** Kiểm thử xác minh các thay đổi hiện có trên working tree (`OrderRepository.java`, `CartService.java`, `docs/phase2-improvements.md`, `docs/ThiNghiem/*`), commit toàn bộ và push lên `origin/lam`.
+- **Design Decisions:**
+  - Thực hiện dưới vai trò **TV1** (`docs/logs/tv1/`), không sửa file `FROZEN`, `workload-checklist.md` hay `docs/logs/tv2..4/`.
+  - Chạy `.\mvnw.cmd test '-Dtest=!*IntegrationTest,!DatabaseDesignTests,!AuthResilienceTest,!MenuCacheAndQueryTest,!MenuCacheRedisTest,!OrderConcurrencyTest'` với JDK 21 (`temurin-21.0.12.1`) do Docker Desktop chưa chạy.
+- **Planned / Changed Files:**
+  - `[MODIFY]` `src/main/java/org/example/repository/OrderRepository.java`
+  - `[MODIFY]` `src/main/java/org/example/service/CartService.java`
+  - `[MODIFY]` `docs/phase2-improvements.md`
+  - `[NEW]` `docs/ThiNghiem/*` (`LOG-TV1-006..011`)
+  - `[MODIFY]` `docs/logs/tv1/{changelog,codebase-log}.md`
+- **Summary of Changes:**
+  - Xác minh toàn bộ unit tests & `ArchitectureTest`, ghi nhận delta `[LOG-TV1-012]` vào `docs/logs/tv1/codebase-log.md`, commit toàn bộ thay đổi trên `lam` và push lên `origin/lam`.
+- **Verification:**
+  - `.\mvnw.cmd test '-Dtest=!*IntegrationTest,!DatabaseDesignTests,!AuthResilienceTest,!MenuCacheAndQueryTest,!MenuCacheRedisTest,!OrderConcurrencyTest'` (JDK 21): `Tests run: 107, Failures: 0, Errors: 0, Skipped: 0` (`BUILD SUCCESS`, gồm `ArchitectureTest` 5/5, `AdaptersTest` 2/2, `AuthWebAndServiceTest` 10/10, `RetryPolicyTest` 8/8). 4 bài Testcontainers (`AuthResilienceTest`, `MenuCacheAndQueryTest`, `MenuCacheRedisTest`, `OrderConcurrencyTest`) không chạy được do Docker Desktop chưa bật.
+
+---
+
+## [LOG-TV1-011] Tinh chỉnh 4 chi tiết kỹ thuật trong kịch bản TN1 sau kiểm chứng mã nguồn
+
+- **Timestamp:** 2026-12-14 00:03 → 00:05 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `95a36b8` (nhánh `lam`)
+- **Request:** Cập nhật 4 tinh chỉnh kỹ thuật vào `docs/ThiNghiem/tn1-concurrency-retry-spec.md` sau kiểm chứng `/k6-describe` và mã nguồn thật.
+- **Design Decisions:**
+  - Giữ cố định cấu hình DB chuẩn cho cả 4 vòng; tách lượt hạ `innodb_lock_wait_timeout` (`1–2s`) thành lượt tiêm lỗi phụ riêng cho cặp đối chứng `Vòng 2 vs Vòng 3`.
+  - Làm rõ biên khóa `User ↔ Cart` giữa `CartService.addToCart` (`User → Cart`) và `OrderService.create` (`Cart → INSERT orders → S-lock User` qua `fk_orders_user`), tập trung bắn chồng `PUT`/`DELETE /api/cart/items/{cartItemId}` với `POST /api/orders` khi kiểm chứng `lock_deadlocks == 0`.
+  - Sửa điều kiện chuyển `PROCESSING` trên `PUT /api/orders/{orderId}/status` chỉ gọi sau khi `confirm` trả `200` (đúng `OrderService.canMove`), còn `CANCELLED` gọi từ `PENDING` hoặc `CONFIRMED`.
+  - Bổ sung đối chiếu `TransientRetryExecutor` vào ghi chú quy ước `503` + `Retry-After` của build thí nghiệm Vòng 3.
+- **Planned / Changed Files:**
+  - `[MODIFY]` `docs/ThiNghiem/tn1-concurrency-retry-spec.md`
+  - `[MODIFY]` `docs/logs/tv1/{changelog,codebase-log}.md`
+- **Summary of Changes:**
+  - Cập nhật 5 vị trí tại `docs/ThiNghiem/tn1-concurrency-retry-spec.md` (giữ nguyên `110` dòng): chuẩn hóa cấu hình `innodb_lock_wait_timeout` cố định + nhãn lượt tiêm lỗi phụ `V2 vs V3`, làm rõ biên khóa `User ↔ Cart` (`fk_orders_user`), ràng buộc `PENDING → CONFIRMED → PROCESSING` theo `OrderService.canMove`, và bổ sung đối chiếu `TransientRetryExecutor` cho quy ước `503` + `Retry-After`.
+  - Cập nhật delta `[LOG-TV1-011]` vào `docs/logs/tv1/codebase-log.md`.
+- **Verification:**
+  - Script PowerShell kiểm chứng `docs/ThiNghiem/tn1-concurrency-retry-spec.md`: `LineCount: 110`, `MissingRequired: 0`, `FoundForbidden: 0`, `CheckedLinks: 24 | BrokenLinks: 0 | OutOfRangeLines: 0`.
+  - `git status -s docs/logs/ docs/ThiNghiem/`: chỉ chạm `docs/logs/tv1/{changelog,codebase-log}.md` và `docs/ThiNghiem/`; không đụng `FROZEN`, `workload-checklist.md`, `docs/logs/tv2..4/` hay mã nguồn Java. Không chạy `./mvnw test` vì thay đổi thuần tài liệu.
+
+---
+
+## [LOG-TV1-010] Tạo 3 tài liệu mô tả kịch bản TN2, TN3, TN4 (Mục 3, 4, 5)
+
+- **Timestamp:** 2026-12-13 23:54 → 23:57 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `95a36b8` (nhánh `lam`)
+- **Request:** Tạo 3 file mô tả kịch bản thí nghiệm `.md` ngắn gọn theo chuẩn `k6-describe` trong `docs/ThiNghiem/` cho `TN2` (Mục `3.1`–`3.2`), `TN3` (Mục `4.1`–`4.3`), `TN4` (Mục `5.1`–`5.3`).
+- **Design Decisions:**
+  - Thực hiện dưới vai trò **TV1** (`docs/logs/tv1/`), không sửa file `FROZEN`, `workload-checklist.md`, `docs/logs/tv2..4/` hay mã nguồn Java/k6/Python.
+  - Chuẩn `k6-describe` (~80–130 dòng/file, đúng 4 khối chuẩn): `flowchart LR`, bộ kịch bản cố định phủ 100% endpoint bị ảnh hưởng, 1 luồng hành vi thống nhất (không chia nhóm VU), bảng quy ước mã HTTP không trùng lặp giữa các vòng, diễn biến từng vòng kèm giải thích edge-case mã nguồn, và bảng tóm tắt tiến hóa qua các vòng.
+- **Planned / Changed Files:**
+  - `[NEW]` `docs/ThiNghiem/tn2-cache-cqrs-spec.md`
+  - `[NEW]` `docs/ThiNghiem/tn3-auth-resilience-spec.md`
+  - `[NEW]` `docs/ThiNghiem/tn4-gatekeeper-parity-spec.md`
+  - `[MODIFY]` `docs/logs/tv1/{changelog,codebase-log}.md`
+- **Summary of Changes:**
+  - Tạo `docs/ThiNghiem/tn2-cache-cqrs-spec.md` (91 dòng, 3 vòng `Base → +3.1 → +3.2`, phủ 10/10 endpoint đọc/ghi thực đơn & đơn hàng, tách mã HTTP `504 → 503 → 502`, giải thích `currentMetaVersion()` đọc trước DB, `stock:all` chỉ ghi khi `categoryId == null`, `AFTER_COMMIT` không chạy khi rollback, và tách `MenuQueryService` không `@Transactional`).
+  - Tạo `docs/ThiNghiem/tn3-auth-resilience-spec.md` (96 dòng, 4 vòng `Base → +4.1 → +4.2 → +4.3`, phủ 6/6 endpoint auth + thực đơn/đơn hàng + `/actuator/metrics`, tách mã HTTP `504 → 423 → 429/500 → 503`, giải thích `dummyHash` dưới Decorator `BulkheadPasswordHasher`, `ClientIpResolver` chống giả `X-Forwarded-For`, và thứ tự `LoadSheddingFilter(16)` trước `LoginIpFilter`).
+  - Tạo `docs/ThiNghiem/tn4-gatekeeper-parity-spec.md` (92 dòng, 4 vòng `Base → +5.1 → +5.2 → +5.3`, phủ 6/6 nhóm route trên bề mặt Gatekeeper + mũi dò bypass, tách mã HTTP `500 → 502/504 → 413/429/401/403 → 503`, giải thích Heap buffer `RequestBodySizeLimitFilter`, verify RS256 trên Netty, strip 6 header + `0` edge retry và kỷ luật đồng vị 5 tiến trình trên 4 vCPU Kaggle).
+  - Ghi nhận 3 delta `[NEW]` vào `docs/logs/tv1/codebase-log.md`.
+- **Verification:**
+  - Script PowerShell kiểm tra đồng loạt 3 file: `tn2-cache-cqrs-spec.md` (`91` dòng, `20` links, `0` lỗi), `tn3-auth-resilience-spec.md` (`96` dòng, `18` links, `0` lỗi), `tn4-gatekeeper-parity-spec.md` (`92` dòng, `18` links, `0` lỗi); tất cả đạt `MissingRequired: 0`, `FoundForbidden: 0`, `HasFileScheme: False`, `BrokenLinks: 0`.
+  - `git status -s docs/logs/ docs/ThiNghiem/`: chỉ cập nhật `docs/logs/tv1/{changelog,codebase-log}.md` và thư mục `docs/ThiNghiem/`; không sửa `FROZEN`, `workload-checklist.md`, `docs/logs/tv2..4/` hay mã nguồn Java. Không chạy `./mvnw test` theo phạm vi tài liệu thuần túy.
+
+---
+
+## [LOG-TV1-009] Tách mã HTTP không trùng giữa 4 vòng & phủ đủ 9 endpoint trong kịch bản TN1
+
+- **Timestamp:** 2026-12-13 23:40 → 23:41 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `95a36b8` (nhánh `lam`)
+- **Request:** Sửa các HTTP code được sử dụng trong `docs/ThiNghiem/tn1-concurrency-retry-spec.md` để giữa các vòng không bị trùng gây khó xác định lỗi đã được xử lý chưa, đồng thời bổ sung toàn bộ endpoint bị ảnh hưởng bởi các mục `2.1` → `2.3` (`9/9` endpoint từ `CartController`, `OrderController`, `FoodController`).
+- **Design Decisions:**
+  - Thực hiện dưới vai trò **TV1** (`docs/logs/tv1/`), không sửa file `FROZEN`, `workload-checklist.md`, `docs/logs/tv2..4/` hay mã nguồn Java.
+  - Tách rạch ròi mã HTTP giữa 4 vòng: thành công (`200`/`201`/`204`), từ chối nghiệp vụ hợp lệ (`400 EMPTY_CART`, `404 CART_ITEM_NOT_FOUND`, `422 INSUFFICIENT_STOCK`/`FOOD_UNAVAILABLE`/`INVALID_ORDER_TRANSITION`), Vòng 0 `Base` (`409 CART_DUPLICATE_CONFLICT`), Vòng 1 `+2.1` (`500 DB_DEADLOCK`), Vòng 2 `+2.2` (`504 DB_LOCK_TIMEOUT`), Vòng 3 `+2.3` (`503 CONCURRENT_UPDATE`/`RETRY_BUDGET_EXCEEDED`).
+  - Phủ đủ 9/9 endpoint bị tác động (`POST/PUT/DELETE /api/cart/items...`, `POST/DELETE /api/orders...`, `POST /api/orders/{orderId}/confirm`, `PUT /api/orders/{orderId}/status`, `PUT/DELETE /api/foods/{id}`) trong cùng 1 luồng thống nhất, giữ nguyên dạng mô tả kịch bản ngắn gọn (không chia nhóm VU, không kế hoạch triển khai code).
+- **Planned / Changed Files:**
+  - `[MODIFY]` `docs/ThiNghiem/tn1-concurrency-retry-spec.md`
+  - `[MODIFY]` `docs/logs/tv1/{changelog,codebase-log}.md`
+- **Summary of Changes:**
+  - Cập nhật `docs/ThiNghiem/tn1-concurrency-retry-spec.md` (110 dòng): bổ sung bảng 9/9 endpoint bị ảnh hưởng bởi `2.1`–`2.3`, mở rộng 1 luồng thống nhất phủ đủ 9 endpoint (bao gồm sửa/xóa giỏ, nhân viên `confirm` & `updateStatus`, admin `PUT`/`DELETE` món phụ `4`), và chuẩn hóa bảng quy ước mã HTTP không trùng lặp qua 4 vòng (`409` → `500` → `504` → `503`, tách nghiệp vụ sang `400`/`404`/`422`).
+  - Ghi nhận delta `[MODIFY] docs/ThiNghiem/tn1-concurrency-retry-spec.md` trong `docs/logs/tv1/codebase-log.md`.
+- **Verification:**
+  - Script PowerShell kiểm tra `docs/ThiNghiem/tn1-concurrency-retry-spec.md`: `LineCount: 110`, `MissingEndpoints: 0`, `MissingRequired: 0`, `FoundForbidden: 0`, `HasFileScheme: False`, `CheckedLinks: 13 | BrokenLinks: 0`.
+  - `git status -s docs/logs/ docs/ThiNghiem/`: chỉ cập nhật `docs/ThiNghiem/tn1-concurrency-retry-spec.md` và `docs/logs/tv1/{changelog,codebase-log}.md`; không sửa file `FROZEN`, `workload-checklist.md`, `docs/logs/tv2..4/` hay mã nguồn Java. Không chạy `./mvnw test` theo phạm vi tài liệu thuần túy.
+
+---
+
+## [LOG-TV1-008] Viết lại ngắn gọn kịch bản TN1 theo quy trình lặp 4 vòng (`Base → 2.1 → 2.2 → 2.3`)
+
+- **Timestamp:** 2026-12-13 23:30 → 23:30 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `95a36b8` (nhánh `lam`)
+- **Request:** Viết lại `docs/ThiNghiem/tn1-concurrency-retry-spec.md` ngắn gọn theo đúng dạng mô tả kịch bản thí nghiệm lặp 4 vòng (`Base → +2.1 → +2.2 → +2.3`: chạy → chẩn đoán → cải tiến → chạy lại), lược bỏ phần kế hoạch triển khai code.
+- **Design Decisions:**
+  - Thực hiện dưới vai trò **TV1** (`docs/logs/tv1/`), không sửa file `FROZEN`, `workload-checklist.md` hay `docs/logs/tv2..4/`.
+  - Rút gọn thành 4 phần ngắn (88 dòng): (1) Quy trình lặp 4 vòng (`flowchart LR`), (2) Bộ kịch bản TN1 cố định (1 luồng hỗn hợp thống nhất `10 → 30 → 55 VUs` gọi trực tiếp `:8080`, không chia nhóm VU), (3) Diễn biến 4 vòng `Base → +2.1 → +2.2 → +2.3` (giữ giải thích & tình huống `UserRepository.findByIdForUpdate(userId)` trước `cartRepository` khi khách chưa có giỏ), (4) Bảng tóm tắt tiến hóa 4 vòng.
+  - Bỏ toàn bộ JSON schema, đoạn code SQL chi tiết, cấu trúc file `.py`/`.js` và cờ CLI/cell Kaggle.
+- **Planned / Changed Files:**
+  - `[MODIFY]` `docs/ThiNghiem/tn1-concurrency-retry-spec.md`
+  - `[MODIFY]` `docs/logs/tv1/{changelog,codebase-log}.md`
+- **Summary of Changes:**
+  - Viết lại cô đọng `docs/ThiNghiem/tn1-concurrency-retry-spec.md` (88 dòng) theo quy trình thí nghiệm lặp 4 vòng (`Vòng 0: Base` → `Vòng 1: +2.1` → `Vòng 2: +2.2` → `Vòng 3: +2.3`), giữ nguyên bộ kịch bản hỗn hợp thống nhất, giải thích `User → Cart` (Gap-Lock Deadlock & Stale Snapshot `REPEATABLE READ`), và bảng tóm tắt tiến hóa 4 vòng.
+  - Ghi nhận delta `[MODIFY] docs/ThiNghiem/tn1-concurrency-retry-spec.md` trong `docs/logs/tv1/codebase-log.md`.
+- **Verification:**
+  - Script PowerShell kiểm tra `docs/ThiNghiem/tn1-concurrency-retry-spec.md`: `LineCount: 88`, `MissingKeywords: 0`, `FoundForbidden: 0`, `HasFileScheme: False`, `CheckedLinks: 11 | BrokenLinks: 0`.
+  - `git status -s docs/logs/ docs/ThiNghiem/`: chỉ cập nhật `docs/ThiNghiem/tn1-concurrency-retry-spec.md` và `docs/logs/tv1/{changelog,codebase-log}.md`. Không sửa file `FROZEN`, `workload-checklist.md`, `docs/logs/tv2..4/` hay mã nguồn; không chạy `./mvnw test` theo phạm vi tài liệu thuần túy.
+
+---
+
+## [LOG-TV1-007] Tạo đặc tả kịch bản kiểm thử TN1 (chứng minh mục `2.1` → `2.3`)
+
+- **Timestamp:** 2026-12-13 23:19 → 23:20 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `95a36b8` (nhánh `lam`)
+- **Request:** Tạo 1 file `.md` đặc tả kịch bản kiểm thử TN1 (theo `/k6-create`, lưu trong `docs/ThiNghiem/`) chứng minh mục `2.1` → `2.3` của `docs/ThiNghiem/phase2-benchmark-metrics-report.md`, không chia nhóm VU, bổ sung kịch bản và giải thích cơ chế `CartService.addToCart` khóa `UserRepository.findByIdForUpdate(userId)` trước `cartRepository` khi khách chưa có giỏ (chưa sinh mã `.py`/`.js` và chưa chạy xác thực bằng code hiện tại).
+- **Design Decisions:**
+  - Thực hiện dưới vai trò **TV1** (`docs/logs/tv1/`), không sửa file `FROZEN`, `workload-checklist.md` hay `docs/logs/tv2..4/`.
+  - 1 kịch bản hỗn hợp duy nhất (`Concurrency Stress`, Closed model `ramping-vus` `10 → 30 → 55 VUs`, 3 phút, `dropped_iterations == 0`), không chia nhóm VU.
+  - Điểm vào gọi trực tiếp Backend `http://localhost:8080` (bỏ qua Gatekeeper) với 4 endpoint ghi: `POST /api/cart/items`, `POST /api/orders`, `DELETE /api/orders/{orderId}`, `PUT /api/foods/{id}`.
+  - Bổ sung phân tích chuyên sâu & kịch bản kiểm chứng lý do `CartService.addToCart` khóa `UserRepository.findByIdForUpdate(userId)` trước `cartRepository.findByUserIdForUpdate(userId)` khi khách chưa có giỏ (chống Gap-Lock Deadlock `InnoDB Error 1213` trên `uq_carts_user` và Stale Snapshot dưới `REPEATABLE READ` / `Duplicate Key` `Error 1062`).
+  - Thiết kế đầy đủ White-box 3 pha (`kaggle/script/tn1/runner_tn1.py` + `k6_tn1.js`), poll Actuator/OS/MySQL, cờ `--skip-db-verify`, artifact `/kaggle/working/artifacts/tn1/` và khung đối chiếu Baseline vs Phase 2.
+- **Planned / Changed Files:**
+  - `[NEW]` `docs/ThiNghiem/tn1-concurrency-retry-spec.md`
+  - `[MODIFY]` `docs/logs/tv1/{changelog,codebase-log}.md`
+- **Summary of Changes:**
+  - Tạo `docs/ThiNghiem/tn1-concurrency-retry-spec.md` với đầy đủ 7 mục: ma trận ánh xạ `2.1`–`2.3`, thiết kế 1 luồng hỗn hợp thống nhất trên `ramping-vus` `10→30→55 VUs`, giải thích chuyên sâu + `sequenceDiagram` + kịch bản kiểm chứng `User → Cart` khi khách chưa có giỏ, hợp đồng HTTP & ngưỡng SLA từng endpoint, điều phối hộp trắng 3 pha + 6 bất biến SQL/Runtime, khung đối chiếu Baseline vs Phase 2, và giao diện tích hợp Kaggle Notebook.
+  - Ghi nhận delta `[NEW] docs/ThiNghiem/tn1-concurrency-retry-spec.md` trong `docs/logs/tv1/codebase-log.md`.
+- **Verification:**
+  - Script PowerShell kiểm tra `docs/ThiNghiem/tn1-concurrency-retry-spec.md`: `MissingKeywords: 0`, `FoundForbiddenGroups: 0`, `HasFileScheme: False`, `CheckedLinks: 23 | BrokenLinks: 0`.
+  - `git status -s docs/logs/ docs/ThiNghiem/`: chỉ tạo `docs/ThiNghiem/tn1-concurrency-retry-spec.md` và cập nhật `docs/logs/tv1/{changelog,codebase-log}.md`; không chỉnh sửa file `FROZEN`, `workload-checklist.md`, `docs/logs/tv2..4/` hay mã nguồn. Không chạy `./mvnw test` theo đúng phạm vi yêu cầu (chỉ tạo tài liệu đặc tả `.md`).
+
+---
+
+## [LOG-TV1-006] Tạo báo cáo phân tích thông số benchmark Phase 2 (`2.1` → `5.3`)
+
+- **Timestamp:** 2026-12-13 22:49 → 22:51 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `95a36b8` (nhánh `lam`)
+- **Request:** Tạo báo cáo phân tích thông số benchmark (`code-to-benchmark-metrics-analyzer`) cho mục `2.1` → `5.3` của `docs/phase2-improvements.md` trong `docs/logs/`.
+- **Design Decisions:**
+  - Thực hiện dưới vai trò **TV1** (`docs/logs/tv1/`).
+  - Tạo độc lập `docs/logs/phase2-benchmark-metrics-report.md` (không sửa các file docs khác, không sửa 2 file tổng `FROZEN`, `workload-checklist.md` hay `docs/logs/tv2..4/`).
+- **Planned / Changed Files:**
+  - `[NEW]` `docs/logs/phase2-benchmark-metrics-report.md`
+  - `[MODIFY]` `docs/logs/tv1/{changelog,codebase-log}.md`
+- **Summary of Changes:**
+  - Tạo `docs/logs/phase2-benchmark-metrics-report.md` phân tích trọn bộ 11 mục (`2.1` → `5.3`) bám sát mã nguồn thực tế tại commit `95a36b8` (bao gồm ma trận 3 vai trò × 3 tầng, tổ hợp chẩn đoán Chấp nhận/Bác bỏ, điều kiện hợp lệ `dropped_iterations == 0` & `%iowait`, checklist thu thập tối thiểu và tổng hợp 4 điểm nóng từ code).
+  - Ghi nhận delta `[NEW] docs/logs/phase2-benchmark-metrics-report.md` vào `docs/logs/tv1/codebase-log.md`.
+- **Verification:**
+  - Script PowerShell kiểm tra `docs/logs/phase2-benchmark-metrics-report.md`: `MissingSections: 0`, `RoleCounts: Primary=23 | Mechanism=21 | Guardrail=12 | DroppedZero=25`, `HasFileScheme: False`, `CheckedLinks: 64 | BrokenLinks: 0`.
+  - Không sửa mã Java/cấu hình nên không chạy `./mvnw test`. Không chỉnh sửa `docs/logs/changelog.md`, `docs/logs/codebase-log.md`, `docs/logs/workload-checklist.md` hay `docs/logs/tv2..4/`.
+
+---
+
 ## [LOG-TV1-005] Đồng bộ `docs/phase2-improvements.md` & `README.md` theo hiện trạng sau `LOG-TV1-001`..`004`
 
 - **Timestamp:** 2026-12-13 18:06 → 18:10 (+07:00)

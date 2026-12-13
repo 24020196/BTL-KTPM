@@ -36,7 +36,8 @@ public class CartService {
 
     @Transactional
     public CartDto addToCart(long userId, AddToCartRequest request) {
-        // Always lock User -> Cart before any non-locking SELECT so REPEATABLE READ sees committed carts/items and avoids gap-lock deadlocks.
+        // Khóa User trước để đảm bảo tại một thời điểm mỗi user chỉ có 1 request
+        // addToCart được xử lý, tạm chặn các request addToCart khác.
         userRepository.findByIdForUpdate(userId);
         Cart cart = cartRepository.findByUserIdForUpdate(userId)
                 .orElseGet(() -> cartRepository.save(Cart.builder().userId(userId).build()));
@@ -93,12 +94,11 @@ public class CartService {
         return toCartDto(cart);
     }
 
-
     @Transactional
     public Map<Long, Integer> getItemsForCheckout(long userId) {
         Map<Long, Integer> items = new LinkedHashMap<>();
-        cartRepository.findByUserIdForUpdate(userId).ifPresent(cart ->
-                cart.getItems().forEach(item -> items.put(item.getFoodId(), item.getQuantity())));
+        cartRepository.findByUserIdForUpdate(userId)
+                .ifPresent(cart -> cart.getItems().forEach(item -> items.put(item.getFoodId(), item.getQuantity())));
         return items;
     }
 

@@ -66,13 +66,8 @@ Mục 2 triển khai đầy đủ các kỹ thuật lõi trong Phần 2 của [d
 - Trước khi gọi `reserveStock` khi tạo đơn hoặc `releaseStock` khi hủy đơn, toàn bộ danh sách `foodId` được lọc trùng và sắp xếp tăng dần (`distinct().sorted()`).
 - **Lưu ý InnoDB FK:** Khóa ghi (`X-lock`) các hàng `foods` phải được lấy **trước** khi insert `order_items` có khóa ngoại trỏ sang `foods`, tránh hai transaction giữ `S-lock` rồi cùng nâng cấp lên `X-lock` gây deadlock.
 
-### 2.3. Unit of Work & Transaction Boundary
 
-- Giữ nguyên ranh giới `@Transactional` ở điểm vào ngoài cùng của `OrderService` (`create`, `cancel`, `confirm`, `updateStatus`), `CartService` và `FoodService`.
-- **Tuyệt đối không dùng `REQUIRES_NEW`** cho `reserveStock` hay `clearCart` (phá vỡ tính nguyên tử All-or-Nothing).
-- Khi xảy ra deadlock hoặc lock wait timeout (`PessimisticLockingFailureException` / `PessimisticLockException` / `LockTimeoutException`), transaction tự rollback và lớp `TransientRetryExecutor` bọc **bên ngoài** `@Transactional` thực hiện thử lại hữu hạn (chi tiết tại Mục `2.4`); nếu vẫn vượt ngưỡng mới để `GlobalErrors` trả `409 CONCURRENT_UPDATE`.
-
-### 2.4. Retry Pattern chuẩn Azure (Single-Layer tại Backend DB)
+### 2.3. Retry Pattern chuẩn Azure (Single-Layer tại Backend DB)
 
 Áp dụng mô hình [Microsoft Azure Architecture — Retry Pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/retry) có kiểm soát nghiêm ngặt để xử lý xung đột khóa tạm thời ở DB mà không gây bão thử lại (**Retry Storm**) hay thử lại lồng nhau (**Nested Retries**):
 

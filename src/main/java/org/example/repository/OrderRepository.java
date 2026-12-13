@@ -15,24 +15,25 @@ import java.util.List;
 import java.util.Optional;
 
 public interface OrderRepository extends JpaRepository<Order, Long> {
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select o from Order o where o.id = :id")
-    Optional<Order> findByIdForUpdate(Long id);
-    // Null owner or type disables that filter.
-    String FILTER = """
-            from Order o
-            where (:userId is null or o.userId = :userId)
-              and (:type is null or o.orderType = :type)
-              and o.status in :statuses
-            """;
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  @Query("select o from Order o where o.id = :id")
+  Optional<Order> findByIdForUpdate(Long id);
 
-    @Query("select o " + FILTER + " order by o.createdAt desc, o.id desc")
-    List<Order> search(Long userId, Collection<OrderStatus> statuses, OrderType type, Pageable pageable);
+  // Null owner or type disables that filter.
+  String FILTER = """
+      from Order o
+      where (:userId is null or o.userId = :userId)
+        and (:type is null or o.orderType = :type)
+        and o.status in :statuses
+      """;
 
-    @Query("select count(o) " + FILTER)
-    long countMatching(Long userId, Collection<OrderStatus> statuses, OrderType type);
+  @Query("select o " + FILTER + " order by o.createdAt desc, o.id desc")
+  List<Order> search(Long userId, Collection<OrderStatus> statuses, OrderType type, Pageable pageable);
 
-    default List<Order> findPage(Long userId, Collection<OrderStatus> statuses, OrderType type, int page, int size) {
-        return search(userId, statuses, type, PageRequest.of(page, size));
-    }
+  @Query("select count(o) " + FILTER)
+  long countMatching(Long userId, Collection<OrderStatus> statuses, OrderType type);
+
+  default List<Order> findPage(Long userId, Collection<OrderStatus> statuses, OrderType type, int page, int size) {
+    return search(userId, statuses, type, PageRequest.of(page, size));
+  }
 }

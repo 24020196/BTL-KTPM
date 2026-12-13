@@ -18,6 +18,52 @@ Mỗi đợt thay đổi dùng tiêu đề `## [LOG-TV1-xxx] <Tóm tắt ngắn>
 
 ---
 
+## [LOG-TV1-012] Kiểm thử xác minh, đồng bộ thay đổi và push nhánh `lam`
+
+| Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
+| :--- | :--- | :--- |
+| `[MODIFY]` | `src/main/java/org/example/repository/OrderRepository.java` | Chuẩn hóa thụt lề 2 space cho `findByIdForUpdate`, `FILTER`, `search`, `countMatching`, `findPage`. |
+| `[MODIFY]` | `src/main/java/org/example/service/CartService.java` | Cập nhật comment giải thích khóa `User` tại `addToCart` và định dạng lại `getItemsForCheckout`. |
+| `[MODIFY]` | `docs/phase2-improvements.md` | Gộp mục `2.3. Unit of Work & Transaction Boundary` và đánh số lại `2.3. Retry Pattern chuẩn Azure`. |
+
+## [LOG-TV1-011] Tinh chỉnh 4 chi tiết kỹ thuật trong kịch bản TN1 sau kiểm chứng mã nguồn
+
+| Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
+| :--- | :--- | :--- |
+| `[MODIFY]` | `docs/ThiNghiem/tn1-concurrency-retry-spec.md` | Giữ nguyên `110` dòng, tinh chỉnh 4 chi tiết sau đối chiếu code thật: tách rõ cấu hình `innodb_lock_wait_timeout` cố định vs lượt tiêm lỗi phụ `V2 vs V3`, làm rõ biên khóa chéo `User ↔ Cart` (`fk_orders_user`), ràng buộc chuyển `PROCESSING` sau `confirm 200` (`OrderService.canMove`), và đối chiếu `TransientRetryExecutor` với quy ước `503` + `Retry-After`. |
+
+## [LOG-TV1-010] Tạo 3 tài liệu mô tả kịch bản TN2, TN3, TN4 (Mục 3, 4, 5)
+
+| Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
+| :--- | :--- | :--- |
+| `[NEW]` | `docs/ThiNghiem/tn2-cache-cqrs-spec.md` | Mô tả kịch bản thí nghiệm **TN2** (`91` dòng, 3 vòng `Base → +3.1 → +3.2`, phủ `10/10` endpoint, `1` luồng thống nhất, tách mã HTTP `504 → 503 → 502`, giải thích `currentMetaVersion()` trước DB, `stock:all`, `AFTER_COMMIT` và bỏ `@Transactional`). |
+| `[NEW]` | `docs/ThiNghiem/tn3-auth-resilience-spec.md` | Mô tả kịch bản thí nghiệm **TN3** (`96` dòng, 4 vòng `Base → +4.1 → +4.2 → +4.3`, phủ `6/6` endpoint, `1` luồng thống nhất, tách mã HTTP `504 → 423 → 429/500 → 503`, giải thích `dummyHash`, HMAC `ClientIpResolver` và thứ tự `LoadSheddingFilter(16)` trước `LoginIpFilter`). |
+| `[NEW]` | `docs/ThiNghiem/tn4-gatekeeper-parity-spec.md` | Mô tả kịch bản thí nghiệm **TN4** (`92` dòng, 4 vòng `Base → +5.1 → +5.2 → +5.3`, phủ `6/6` nhóm route Gatekeeper + mũi dò bypass, `1` luồng thống nhất, tách mã HTTP `500 → 502/504 → 413/429/401/403 → 503`, giải thích Heap buffer `RequestBodySizeLimitFilter`, RS256 trên Netty, `0` edge retry và kỷ luật `5` tiến trình trên `4 vCPU`). |
+
+## [LOG-TV1-009] Tách mã HTTP không trùng giữa 4 vòng & phủ đủ 9 endpoint trong kịch bản TN1
+
+| Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
+| :--- | :--- | :--- |
+| `[MODIFY]` | `docs/ThiNghiem/tn1-concurrency-retry-spec.md` | Cập nhật lên 110 dòng: bổ sung đủ `9/9` endpoint bị ảnh hưởng bởi `2.1`–`2.3` (`CartController` 3, `OrderController` 4, `FoodController` 2) vào cùng 1 luồng thống nhất và tách mã HTTP không trùng lặp qua 4 vòng (`400`/`404`/`422` nghiệp vụ, `409` Vòng 0, `500` Vòng 1 Deadlock, `504` Vòng 2 Lock Timeout, `503` Vòng 3 van xả Retry Budget). |
+
+## [LOG-TV1-008] Viết lại ngắn gọn kịch bản TN1 theo quy trình lặp 4 vòng (`Base → 2.1 → 2.2 → 2.3`)
+
+| Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
+| :--- | :--- | :--- |
+| `[MODIFY]` | `docs/ThiNghiem/tn1-concurrency-retry-spec.md` | Rút gọn còn 88 dòng theo dạng mô tả kịch bản thí nghiệm lặp 4 vòng (`Vòng 0: Base` → `Vòng 1: +2.1` → `Vòng 2: +2.2` → `Vòng 3: +2.3`), lược bỏ kế hoạch triển khai code, giữ 1 luồng hỗn hợp thống nhất (không chia nhóm VU), phân tích `UserRepository.findByIdForUpdate(userId)` trước `cartRepository` khi khách chưa có giỏ và bảng tiến hóa 4 vòng. |
+
+## [LOG-TV1-007] Tạo đặc tả kịch bản kiểm thử TN1 (`2.1` → `2.3`)
+
+| Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
+| :--- | :--- | :--- |
+| `[NEW]` | `docs/ThiNghiem/tn1-concurrency-retry-spec.md` | Tài liệu đặc tả Test Spec **TN1** (`/k6-create`) chứng minh mục `2.1` → `2.3`: 1 luồng hỗn hợp thống nhất (`ramping-vus` `10→30→55 VUs`, không chia nhóm VU) gọi trực tiếp Backend `:8080`, bổ sung phân tích & kịch bản kiểm chứng khóa `UserRepository.findByIdForUpdate(userId)` trước `cartRepository` khi khách chưa có giỏ (chống Gap-Lock Deadlock & Stale Snapshot `REPEATABLE READ`), hợp đồng HTTP & `thresholds`, điều phối hộp trắng 3 pha (`runner_tn1.py`), khung đối chiếu Baseline vs Phase 2 và giao diện Kaggle Notebook. |
+
+## [LOG-TV1-006] Tạo báo cáo phân tích thông số benchmark Phase 2 (`2.1` → `5.3`)
+
+| Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
+| :--- | :--- | :--- |
+| `[NEW]` | `docs/logs/phase2-benchmark-metrics-report.md` | Báo cáo phân tích thông số benchmark (`code-to-benchmark-metrics-analyzer`) cho 11 mục `2.1` → `5.3` của `docs/phase2-improvements.md` tại mốc `95a36b8`: ma trận 3 vai trò × 3 tầng, tiêu chí Chấp nhận/Bác bỏ, instrumentation checklist và 4 điểm nóng từ mã nguồn. |
+
 ## [LOG-TV1-005] Đồng bộ `docs/phase2-improvements.md` & `README.md` theo hiện trạng sau `LOG-TV1-001`..`004`
 
 | Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
