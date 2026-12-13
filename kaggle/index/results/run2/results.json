@@ -1,0 +1,3873 @@
+{
+ "environment": {
+  "mysql": "8.4.10",
+  "buffer_pool_mb": 4096,
+  "cpus": 4,
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "repo_commit": "a59b4c3",
+  "phase1_commit": "be5eb8a",
+  "upgrade_sha256": "0a340c2c173496af18c5c6db38e1c4ffdbb03d661fc5d219df97775af048f787",
+  "started_at": "2026-12-13T04:16:37+00:00",
+  "finished_at": "2026-12-13T04:24:03+00:00"
+ },
+ "settings": {
+  "customers": 2000,
+  "active_queue": 200,
+  "customer_id": 7,
+  "category_id": 3,
+  "page_size": 20,
+  "warmup": 3,
+  "reps": 15,
+  "write_rows": 2000,
+  "write_reps": 5,
+  "problem_factor": 100,
+  "judge_size": 100000,
+  "rows_cut_percent": 80,
+  "time_cut_percent": 50
+ },
+ "results": {
+  "10000": {
+   "orders": 10000,
+   "load_seconds": 11.8,
+   "upgrade_seconds": 0.5,
+   "before": {
+    "indexes": [
+     {
+      "table": "foods",
+      "index": "fk_foods_category",
+      "columns": "category_id"
+     },
+     {
+      "table": "foods",
+      "index": "PRIMARY",
+      "columns": "id"
+     },
+     {
+      "table": "foods",
+      "index": "uq_foods_name",
+      "columns": "name"
+     },
+     {
+      "table": "orders",
+      "index": "fk_orders_confirmed_by",
+      "columns": "confirmed_by"
+     },
+     {
+      "table": "orders",
+      "index": "fk_orders_user",
+      "columns": "user_id"
+     },
+     {
+      "table": "orders",
+      "index": "PRIMARY",
+      "columns": "id"
+     }
+    ],
+    "tables": {
+     "foods": {
+      "rows_estimate": 36,
+      "data_mb": 0.02,
+      "secondary_index_mb": 0.03
+     },
+     "orders": {
+      "rows_estimate": 9999,
+      "data_mb": 1.52,
+      "secondary_index_mb": 0.45
+     }
+    },
+    "requests": {
+     "customer_orders": {
+      "queries": {
+       "list": {
+        "sql": "select o1_0.* from orders o1_0 where (7 is null or o1_0.user_id=7) and (null is null or o1_0.order_type=null) and o1_0.status in ('PENDING','CONFIRMED','PROCESSING','SHIPPING','COMPLETED','CANCELLED') order by o1_0.created_at desc,o1_0.id desc limit 20",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ref",
+          "possible_keys": "fk_orders_user",
+          "key": "fk_orders_user",
+          "rows": 5,
+          "Extra": "Using where; Using filesort"
+         }
+        ],
+        "explain_analyze": "-> Limit: 20 row(s)  (cost=1.5 rows=5) (actual time=0.0687..0.0703 rows=5 loops=1)\n    -> Sort: o1_0.created_at DESC, o1_0.id DESC, limit input to 20 row(s) per chunk  (cost=1.5 rows=5) (actual time=0.0632..0.0644 rows=5 loops=1)\n        -> Filter: (o1_0.`status` in ('PENDING','CONFIRMED','PROCESSING','SHIPPING','COMPLETED','CANCELLED'))  (cost=1.5 rows=5) (actual time=0.0355..0.0451 rows=5 loops=1)\n            -> Index lookup on o1_0 using fk_orders_user (user_id=7)  (cost=1.5 rows=5) (actual time=0.0325..0.0379 rows=5 loops=1)\n",
+        "rows_returned": 5,
+        "result": [
+         8858,
+         6858,
+         4858,
+         2858,
+         858
+        ],
+        "rows_read": 6,
+        "rows_sorted": 5,
+        "times_ms": [
+         0.7321,
+         0.7267,
+         0.7223,
+         0.7085,
+         0.6797,
+         0.7227,
+         0.6828,
+         0.7209,
+         0.7103,
+         0.6942,
+         0.6976,
+         0.719,
+         0.7098,
+         0.6902,
+         0.7278
+        ],
+        "median_ms": 0.7103,
+        "key": "fk_orders_user"
+       },
+       "count": {
+        "sql": "select count(o1_0.id) from orders o1_0 where (7 is null or o1_0.user_id=7) and (null is null or o1_0.order_type=null) and o1_0.status in ('PENDING','CONFIRMED','PROCESSING','SHIPPING','COMPLETED','CANCELLED')",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ref",
+          "possible_keys": "fk_orders_user",
+          "key": "fk_orders_user",
+          "rows": 5,
+          "Extra": "Using where"
+         }
+        ],
+        "explain_analyze": "-> Aggregate: count(o1_0.id)  (cost=1.75 rows=1) (actual time=0.0305..0.0306 rows=1 loops=1)\n    -> Filter: (o1_0.`status` in ('PENDING','CONFIRMED','PROCESSING','SHIPPING','COMPLETED','CANCELLED'))  (cost=1.5 rows=2.5) (actual time=0.0211..0.0275 rows=5 loops=1)\n        -> Index lookup on o1_0 using fk_orders_user (user_id=7)  (cost=1.5 rows=5) (actual time=0.0189..0.0212 rows=5 loops=1)\n",
+        "rows_returned": 1,
+        "result": [
+         5
+        ],
+        "rows_read": 6,
+        "rows_sorted": 0,
+        "times_ms": [
+         0.3029,
+         0.326,
+         0.3086,
+         0.3052,
+         0.3048,
+         0.3255,
+         0.4479,
+         0.4379,
+         0.5226,
+         0.5344,
+         0.421,
+         0.4776,
+         0.2738,
+         0.2808,
+         0.3135
+        ],
+        "median_ms": 0.3255,
+        "key": "fk_orders_user"
+       }
+      },
+      "rows_read": 12,
+      "rows_sorted": 5,
+      "rows_returned": 5,
+      "median_ms": 1.0358,
+      "key": "fk_orders_user / fk_orders_user"
+     },
+     "employee_queue": {
+      "queries": {
+       "list": {
+        "sql": "select o1_0.* from orders o1_0 where (null is null or o1_0.user_id=null) and (null is null or o1_0.order_type=null) and o1_0.status in ('PENDING','CONFIRMED','PROCESSING','SHIPPING') order by o1_0.created_at desc,o1_0.id desc limit 20",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ALL",
+          "possible_keys": null,
+          "key": null,
+          "rows": 9999,
+          "Extra": "Using where; Using filesort"
+         }
+        ],
+        "explain_analyze": "-> Limit: 20 row(s)  (cost=1024 rows=20) (actual time=21.6..21.6 rows=20 loops=1)\n    -> Sort: o1_0.created_at DESC, o1_0.id DESC, limit input to 20 row(s) per chunk  (cost=1024 rows=9999) (actual time=21.6..21.6 rows=20 loops=1)\n        -> Filter: (o1_0.`status` in ('PENDING','CONFIRMED','PROCESSING','SHIPPING'))  (cost=1024 rows=9999) (actual time=21..21.5 rows=200 loops=1)\n            -> Table scan on o1_0  (cost=1024 rows=9999) (actual time=0.0493..17.9 rows=10000 loops=1)\n",
+        "rows_returned": 20,
+        "result": [
+         10000,
+         9999,
+         9998,
+         9997,
+         9996,
+         9995,
+         9994,
+         9993,
+         9992,
+         9991,
+         9990,
+         9989,
+         9988,
+         9987,
+         9986,
+         9985,
+         9984,
+         9983,
+         9982,
+         9981
+        ],
+        "rows_read": 10003,
+        "rows_sorted": 20,
+        "times_ms": [
+         21.8892,
+         22.0107,
+         22.2892,
+         22.3212,
+         21.9312,
+         22.0601,
+         22.6567,
+         22.6415,
+         22.2457,
+         22.0657,
+         21.9731,
+         22.2881,
+         22.0876,
+         22.3422,
+         22.3122
+        ],
+        "median_ms": 22.2457,
+        "key": "(không)"
+       },
+       "count": {
+        "sql": "select count(o1_0.id) from orders o1_0 where (null is null or o1_0.user_id=null) and (null is null or o1_0.order_type=null) and o1_0.status in ('PENDING','CONFIRMED','PROCESSING','SHIPPING')",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ALL",
+          "possible_keys": null,
+          "key": null,
+          "rows": 9999,
+          "Extra": "Using where"
+         }
+        ],
+        "explain_analyze": "-> Aggregate: count(o1_0.id)  (cost=1424 rows=1) (actual time=8.71..8.71 rows=1 loops=1)\n    -> Filter: (o1_0.`status` in ('PENDING','CONFIRMED','PROCESSING','SHIPPING'))  (cost=1024 rows=4000) (actual time=8.44..8.69 rows=200 loops=1)\n        -> Table scan on o1_0  (cost=1024 rows=9999) (actual time=0.225..5.24 rows=10000 loops=1)\n",
+        "rows_returned": 1,
+        "result": [
+         200
+        ],
+        "rows_read": 10003,
+        "rows_sorted": 0,
+        "times_ms": [
+         8.916,
+         8.5731,
+         8.5919,
+         8.5322,
+         8.8044,
+         8.78,
+         8.5926,
+         8.7985,
+         8.4503,
+         8.3878,
+         8.7096,
+         8.8718,
+         9.5329,
+         9.1462,
+         9.2167
+        ],
+        "median_ms": 8.78,
+        "key": "(không)"
+       }
+      },
+      "rows_read": 20006,
+      "rows_sorted": 20,
+      "rows_returned": 20,
+      "median_ms": 31.0257,
+      "key": "(không) / (không)"
+     },
+     "pending_dine_in": {
+      "queries": {
+       "list": {
+        "sql": "select o1_0.* from orders o1_0 where (null is null or o1_0.user_id=null) and ('DINE_IN' is null or o1_0.order_type='DINE_IN') and o1_0.status in ('PENDING') order by o1_0.created_at desc,o1_0.id desc limit 20",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ALL",
+          "possible_keys": null,
+          "key": null,
+          "rows": 9999,
+          "Extra": "Using where; Using filesort"
+         }
+        ],
+        "explain_analyze": "-> Limit: 20 row(s)  (cost=1024 rows=20) (actual time=19.7..19.7 rows=20 loops=1)\n    -> Sort: o1_0.created_at DESC, o1_0.id DESC, limit input to 20 row(s) per chunk  (cost=1024 rows=9999) (actual time=19.7..19.7 rows=20 loops=1)\n        -> Filter: ((o1_0.`status` = 'PENDING') and (o1_0.order_type = 'DINE_IN'))  (cost=1024 rows=9999) (actual time=19.3..19.7 rows=30 loops=1)\n            -> Table scan on o1_0  (cost=1024 rows=9999) (actual time=0.0547..18.1 rows=10000 loops=1)\n",
+        "rows_returned": 20,
+        "result": [
+         10000,
+         9996,
+         9992,
+         9980,
+         9976,
+         9972,
+         9960,
+         9956,
+         9952,
+         9940,
+         9936,
+         9932,
+         9920,
+         9916,
+         9912,
+         9900,
+         9896,
+         9892,
+         9880,
+         9876
+        ],
+        "rows_read": 10003,
+        "rows_sorted": 20,
+        "times_ms": [
+         19.6495,
+         19.6569,
+         19.711,
+         20.2114,
+         19.6861,
+         20.3128,
+         19.9265,
+         19.6409,
+         19.503,
+         20.4927,
+         20.2101,
+         19.8292,
+         19.8312,
+         19.7991,
+         20.0978
+        ],
+        "median_ms": 19.8292,
+        "key": "(không)"
+       },
+       "count": {
+        "sql": "select count(o1_0.id) from orders o1_0 where (null is null or o1_0.user_id=null) and ('DINE_IN' is null or o1_0.order_type='DINE_IN') and o1_0.status in ('PENDING')",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ALL",
+          "possible_keys": null,
+          "key": null,
+          "rows": 9999,
+          "Extra": "Using where"
+         }
+        ],
+        "explain_analyze": "-> Aggregate: count(o1_0.id)  (cost=1034 rows=1) (actual time=6.89..6.89 rows=1 loops=1)\n    -> Filter: ((o1_0.`status` = 'PENDING') and (o1_0.order_type = 'DINE_IN'))  (cost=1024 rows=100) (actual time=6.77..6.88 rows=30 loops=1)\n        -> Table scan on o1_0  (cost=1024 rows=9999) (actual time=0.197..5.54 rows=10000 loops=1)\n",
+        "rows_returned": 1,
+        "result": [
+         30
+        ],
+        "rows_read": 10003,
+        "rows_sorted": 0,
+        "times_ms": [
+         6.4706,
+         6.5234,
+         6.4869,
+         6.4051,
+         6.5053,
+         6.5262,
+         6.3891,
+         6.6333,
+         6.5538,
+         6.713,
+         6.2936,
+         6.7803,
+         6.6935,
+         6.4337,
+         6.5399
+        ],
+        "median_ms": 6.5234,
+        "key": "(không)"
+       }
+      },
+      "rows_read": 20006,
+      "rows_sorted": 20,
+      "rows_returned": 20,
+      "median_ms": 26.3526,
+      "key": "(không) / (không)"
+     },
+     "completed": {
+      "queries": {
+       "list": {
+        "sql": "select o1_0.* from orders o1_0 where (null is null or o1_0.user_id=null) and (null is null or o1_0.order_type=null) and o1_0.status in ('COMPLETED') order by o1_0.created_at desc,o1_0.id desc limit 20",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ALL",
+          "possible_keys": null,
+          "key": null,
+          "rows": 9999,
+          "Extra": "Using where; Using filesort"
+         }
+        ],
+        "explain_analyze": "-> Limit: 20 row(s)  (cost=1024 rows=20) (actual time=26.3..26.3 rows=20 loops=1)\n    -> Sort: o1_0.created_at DESC, o1_0.id DESC, limit input to 20 row(s) per chunk  (cost=1024 rows=9999) (actual time=26.3..26.3 rows=20 loops=1)\n        -> Filter: (o1_0.`status` = 'COMPLETED')  (cost=1024 rows=9999) (actual time=0.0643..22.7 rows=9310 loops=1)\n            -> Table scan on o1_0  (cost=1024 rows=9999) (actual time=0.0615..17.7 rows=10000 loops=1)\n",
+        "rows_returned": 20,
+        "result": [
+         9799,
+         9798,
+         9797,
+         9796,
+         9795,
+         9794,
+         9793,
+         9792,
+         9791,
+         9790,
+         9789,
+         9788,
+         9787,
+         9786,
+         9785,
+         9784,
+         9783,
+         9782,
+         9781,
+         9779
+        ],
+        "rows_read": 10003,
+        "rows_sorted": 20,
+        "times_ms": [
+         26.0643,
+         25.9855,
+         26.3945,
+         26.5888,
+         26.3104,
+         26.0508,
+         27.1203,
+         26.2814,
+         27.0591,
+         26.7627,
+         27.3284,
+         26.7811,
+         27.2375,
+         26.7304,
+         26.4209
+        ],
+        "median_ms": 26.5888,
+        "key": "(không)"
+       },
+       "count": {
+        "sql": "select count(o1_0.id) from orders o1_0 where (null is null or o1_0.user_id=null) and (null is null or o1_0.order_type=null) and o1_0.status in ('COMPLETED')",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ALL",
+          "possible_keys": null,
+          "key": null,
+          "rows": 9999,
+          "Extra": "Using where"
+         }
+        ],
+        "explain_analyze": "-> Aggregate: count(o1_0.id)  (cost=1124 rows=1) (actual time=10.6..10.6 rows=1 loops=1)\n    -> Filter: (o1_0.`status` = 'COMPLETED')  (cost=1024 rows=1000) (actual time=0.211..10.1 rows=9310 loops=1)\n        -> Table scan on o1_0  (cost=1024 rows=9999) (actual time=0.207..5.32 rows=10000 loops=1)\n",
+        "rows_returned": 1,
+        "result": [
+         9310
+        ],
+        "rows_read": 10003,
+        "rows_sorted": 0,
+        "times_ms": [
+         9.9516,
+         9.607,
+         9.9392,
+         9.9148,
+         9.5643,
+         9.6259,
+         9.5062,
+         9.4438,
+         9.3438,
+         9.7284,
+         10.568,
+         9.5928,
+         9.6093,
+         9.589,
+         9.5945
+        ],
+        "median_ms": 9.607,
+        "key": "(không)"
+       }
+      },
+      "rows_read": 20006,
+      "rows_sorted": 20,
+      "rows_returned": 20,
+      "median_ms": 36.1958,
+      "key": "(không) / (không)"
+     },
+     "menu_all": {
+      "queries": {
+       "list": {
+        "sql": "select f1_0.* from foods f1_0 where f1_0.status='ACTIVE' and (null is null or f1_0.category_id=null) order by f1_0.id",
+        "explain": [
+         {
+          "table": "f1_0",
+          "type": "index",
+          "possible_keys": null,
+          "key": "PRIMARY",
+          "rows": 36,
+          "Extra": "Using where"
+         }
+        ],
+        "explain_analyze": "-> Filter: (f1_0.`status` = 'ACTIVE')  (cost=3.85 rows=3.6) (actual time=0.0313..0.0945 rows=33 loops=1)\n    -> Index scan on f1_0 using PRIMARY  (cost=3.85 rows=36) (actual time=0.0159..0.06 rows=36 loops=1)\n",
+        "rows_returned": 33,
+        "result": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         11,
+         12,
+         13,
+         14,
+         15,
+         16,
+         17,
+         18,
+         19,
+         21,
+         22,
+         23,
+         24,
+         25,
+         26,
+         27,
+         28,
+         29,
+         31,
+         32,
+         33,
+         34,
+         35,
+         36
+        ],
+        "rows_read": 38,
+        "rows_sorted": 0,
+        "times_ms": [
+         1.642,
+         1.5129,
+         1.4528,
+         1.2904,
+         1.3584,
+         1.2028,
+         1.2116,
+         1.2671,
+         1.4241,
+         1.2956,
+         1.2717,
+         1.3385,
+         1.3106,
+         1.2245,
+         1.3402
+        ],
+        "median_ms": 1.3106,
+        "key": "PRIMARY"
+       }
+      },
+      "rows_read": 38,
+      "rows_sorted": 0,
+      "rows_returned": 33,
+      "median_ms": 1.3106,
+      "key": "PRIMARY"
+     },
+     "menu_category": {
+      "queries": {
+       "list": {
+        "sql": "select f1_0.* from foods f1_0 where f1_0.status='ACTIVE' and (3 is null or f1_0.category_id=3) order by f1_0.id",
+        "explain": [
+         {
+          "table": "f1_0",
+          "type": "ref",
+          "possible_keys": "fk_foods_category",
+          "key": "fk_foods_category",
+          "rows": 6,
+          "Extra": "Using where"
+         }
+        ],
+        "explain_analyze": "-> Filter: (f1_0.`status` = 'ACTIVE')  (cost=0.81 rows=0.6) (actual time=0.0155..0.0732 rows=5 loops=1)\n    -> Index lookup on f1_0 using fk_foods_category (category_id=3)  (cost=0.81 rows=6) (actual time=0.0134..0.0668 rows=6 loops=1)\n",
+        "rows_returned": 5,
+        "result": [
+         2,
+         8,
+         14,
+         26,
+         32
+        ],
+        "rows_read": 7,
+        "rows_sorted": 0,
+        "times_ms": [
+         0.608,
+         0.5685,
+         0.5677,
+         0.5723,
+         0.6257,
+         0.5721,
+         0.5732,
+         0.9203,
+         0.7601,
+         0.7869,
+         0.632,
+         0.6479,
+         0.7395,
+         0.7707,
+         0.6084
+        ],
+        "median_ms": 0.6257,
+        "key": "fk_foods_category"
+       }
+      },
+      "rows_read": 7,
+      "rows_sorted": 0,
+      "rows_returned": 5,
+      "median_ms": 0.6257,
+      "key": "fk_foods_category"
+     }
+    },
+    "write": {
+     "rows": 2000,
+     "times_ms": [
+      61.8,
+      65.17,
+      63.43,
+      61.45,
+      62.83
+     ],
+     "median_ms": 62.83
+    }
+   },
+   "after": {
+    "indexes": [
+     {
+      "table": "foods",
+      "index": "fk_foods_category",
+      "columns": "category_id"
+     },
+     {
+      "table": "foods",
+      "index": "idx_foods_status_category_id",
+      "columns": "status,category_id,id"
+     },
+     {
+      "table": "foods",
+      "index": "idx_foods_status_id",
+      "columns": "status,id"
+     },
+     {
+      "table": "foods",
+      "index": "PRIMARY",
+      "columns": "id"
+     },
+     {
+      "table": "foods",
+      "index": "uq_foods_name",
+      "columns": "name"
+     },
+     {
+      "table": "orders",
+      "index": "fk_orders_confirmed_by",
+      "columns": "confirmed_by"
+     },
+     {
+      "table": "orders",
+      "index": "idx_orders_status_type_created_id",
+      "columns": "status,order_type,created_at,id"
+     },
+     {
+      "table": "orders",
+      "index": "idx_orders_user_created_id",
+      "columns": "user_id,created_at,id"
+     },
+     {
+      "table": "orders",
+      "index": "PRIMARY",
+      "columns": "id"
+     }
+    ],
+    "tables": {
+     "foods": {
+      "rows_estimate": 36,
+      "data_mb": 0.02,
+      "secondary_index_mb": 0.06
+     },
+     "orders": {
+      "rows_estimate": 9747,
+      "data_mb": 1.52,
+      "secondary_index_mb": 0.89
+     }
+    },
+    "requests": {
+     "customer_orders": {
+      "queries": {
+       "list": {
+        "sql": "select o1_0.* from orders o1_0 where (7 is null or o1_0.user_id=7) and (null is null or o1_0.order_type=null) and o1_0.status in ('PENDING','CONFIRMED','PROCESSING','SHIPPING','COMPLETED','CANCELLED') order by o1_0.created_at desc,o1_0.id desc limit 20",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ref",
+          "possible_keys": "idx_orders_status_type_created_id,idx_orders_user_created_id",
+          "key": "idx_orders_user_created_id",
+          "rows": 5,
+          "Extra": "Using where; Backward index scan"
+         }
+        ],
+        "explain_analyze": "-> Limit: 20 row(s)  (cost=1.54 rows=2.85) (actual time=0.0228..0.0868 rows=5 loops=1)\n    -> Filter: (o1_0.`status` in ('PENDING','CONFIRMED','PROCESSING','SHIPPING','COMPLETED','CANCELLED'))  (cost=1.54 rows=2.85) (actual time=0.022..0.0856 rows=5 loops=1)\n        -> Index lookup on o1_0 using idx_orders_user_created_id (user_id=7) (reverse)  (cost=1.54 rows=5) (actual time=0.0196..0.0786 rows=5 loops=1)\n",
+        "rows_returned": 5,
+        "result": [
+         8858,
+         6858,
+         4858,
+         2858,
+         858
+        ],
+        "rows_read": 6,
+        "rows_sorted": 0,
+        "times_ms": [
+         0.8751,
+         0.9905,
+         1.1493,
+         0.9649,
+         1.0773,
+         1.0731,
+         0.8644,
+         0.8822,
+         1.0294,
+         1.1207,
+         0.9719,
+         0.9051,
+         0.8403,
+         1.1383,
+         0.9025
+        ],
+        "median_ms": 0.9719,
+        "key": "idx_orders_user_created_id"
+       },
+       "count": {
+        "sql": "select count(o1_0.id) from orders o1_0 where (7 is null or o1_0.user_id=7) and (null is null or o1_0.order_type=null) and o1_0.status in ('PENDING','CONFIRMED','PROCESSING','SHIPPING','COMPLETED','CANCELLED')",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ref",
+          "possible_keys": "idx_orders_status_type_created_id,idx_orders_user_created_id",
+          "key": "idx_orders_user_created_id",
+          "rows": 5,
+          "Extra": "Using where"
+         }
+        ],
+        "explain_analyze": "-> Aggregate: count(o1_0.id)  (cost=1.82 rows=1) (actual time=0.033..0.0331 rows=1 loops=1)\n    -> Filter: (o1_0.`status` in ('PENDING','CONFIRMED','PROCESSING','SHIPPING','COMPLETED','CANCELLED'))  (cost=1.54 rows=2.85) (actual time=0.023..0.03 rows=5 loops=1)\n        -> Index lookup on o1_0 using idx_orders_user_created_id (user_id=7)  (cost=1.54 rows=5) (actual time=0.0211..0.024 rows=5 loops=1)\n",
+        "rows_returned": 1,
+        "result": [
+         5
+        ],
+        "rows_read": 6,
+        "rows_sorted": 0,
+        "times_ms": [
+         0.6919,
+         0.4421,
+         0.5821,
+         0.5853,
+         0.5721,
+         0.6404,
+         0.5267,
+         0.6179,
+         0.4354,
+         0.4397,
+         0.3352,
+         0.3395,
+         0.3038,
+         0.3016,
+         0.5347
+        ],
+        "median_ms": 0.5267,
+        "key": "idx_orders_user_created_id"
+       }
+      },
+      "rows_read": 12,
+      "rows_sorted": 0,
+      "rows_returned": 5,
+      "median_ms": 1.4986,
+      "key": "idx_orders_user_created_id / idx_orders_user_created_id"
+     },
+     "employee_queue": {
+      "queries": {
+       "list": {
+        "sql": "select o1_0.* from orders o1_0 where (null is null or o1_0.user_id=null) and (null is null or o1_0.order_type=null) and o1_0.status in ('PENDING','CONFIRMED','PROCESSING','SHIPPING') order by o1_0.created_at desc,o1_0.id desc limit 20",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "range",
+          "possible_keys": "idx_orders_status_type_created_id",
+          "key": "idx_orders_status_type_created_id",
+          "rows": 200,
+          "Extra": "Using index condition; Using filesort"
+         }
+        ],
+        "explain_analyze": "-> Limit: 20 row(s)  (cost=91 rows=20) (actual time=1.26..1.26 rows=20 loops=1)\n    -> Sort: o1_0.created_at DESC, o1_0.id DESC, limit input to 20 row(s) per chunk  (cost=91 rows=200) (actual time=1.26..1.26 rows=20 loops=1)\n        -> Index range scan on o1_0 using idx_orders_status_type_created_id over (status = 'CONFIRMED') OR (status = 'PENDING') OR (2 more), with index condition: (o1_0.`status` in ('PENDING','CONFIRMED','PROCESSING','SHIPPING'))  (cost=91 rows=200) (actual time=0.124..1.18 rows=200 loops=1)\n",
+        "rows_returned": 20,
+        "result": [
+         10000,
+         9999,
+         9998,
+         9997,
+         9996,
+         9995,
+         9994,
+         9993,
+         9992,
+         9991,
+         9990,
+         9989,
+         9988,
+         9987,
+         9986,
+         9985,
+         9984,
+         9983,
+         9982,
+         9981
+        ],
+        "rows_read": 204,
+        "rows_sorted": 20,
+        "times_ms": [
+         2.574,
+         2.8229,
+         2.4934,
+         2.3127,
+         2.3328,
+         2.2815,
+         2.274,
+         2.2694,
+         2.3636,
+         2.2531,
+         2.254,
+         2.2709,
+         2.2409,
+         2.2809,
+         2.2366
+        ],
+        "median_ms": 2.2809,
+        "key": "idx_orders_status_type_created_id"
+       },
+       "count": {
+        "sql": "select count(o1_0.id) from orders o1_0 where (null is null or o1_0.user_id=null) and (null is null or o1_0.order_type=null) and o1_0.status in ('PENDING','CONFIRMED','PROCESSING','SHIPPING')",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "range",
+          "possible_keys": "idx_orders_status_type_created_id",
+          "key": "idx_orders_status_type_created_id",
+          "rows": 200,
+          "Extra": "Using index condition"
+         }
+        ],
+        "explain_analyze": "-> Aggregate: count(o1_0.id)  (cost=111 rows=1) (actual time=0.86..0.86 rows=1 loops=1)\n    -> Index range scan on o1_0 using idx_orders_status_type_created_id over (status = 'CONFIRMED') OR (status = 'PENDING') OR (2 more), with index condition: (o1_0.`status` in ('PENDING','CONFIRMED','PROCESSING','SHIPPING'))  (cost=91 rows=200) (actual time=0.125..0.845 rows=200 loops=1)\n",
+        "rows_returned": 1,
+        "result": [
+         200
+        ],
+        "rows_read": 204,
+        "rows_sorted": 0,
+        "times_ms": [
+         1.2929,
+         1.2777,
+         1.2165,
+         1.1792,
+         1.1234,
+         1.1981,
+         1.4465,
+         1.357,
+         1.3362,
+         1.1339,
+         1.2283,
+         1.2529,
+         1.167,
+         1.2461,
+         1.1532
+        ],
+        "median_ms": 1.2283,
+        "key": "idx_orders_status_type_created_id"
+       }
+      },
+      "rows_read": 408,
+      "rows_sorted": 20,
+      "rows_returned": 20,
+      "median_ms": 3.5092,
+      "key": "idx_orders_status_type_created_id / idx_orders_status_type_created_id"
+     },
+     "pending_dine_in": {
+      "queries": {
+       "list": {
+        "sql": "select o1_0.* from orders o1_0 where (null is null or o1_0.user_id=null) and ('DINE_IN' is null or o1_0.order_type='DINE_IN') and o1_0.status in ('PENDING') order by o1_0.created_at desc,o1_0.id desc limit 20",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ref",
+          "possible_keys": "idx_orders_status_type_created_id",
+          "key": "idx_orders_status_type_created_id",
+          "rows": 30,
+          "Extra": "Backward index scan"
+         }
+        ],
+        "explain_analyze": "-> Limit: 20 row(s)  (cost=10.5 rows=20) (actual time=0.0426..0.116 rows=20 loops=1)\n    -> Index lookup on o1_0 using idx_orders_status_type_created_id (status='PENDING', order_type='DINE_IN') (reverse)  (cost=10.5 rows=30) (actual time=0.0417..0.114 rows=20 loops=1)\n",
+        "rows_returned": 20,
+        "result": [
+         10000,
+         9996,
+         9992,
+         9980,
+         9976,
+         9972,
+         9960,
+         9956,
+         9952,
+         9940,
+         9936,
+         9932,
+         9920,
+         9916,
+         9912,
+         9900,
+         9896,
+         9892,
+         9880,
+         9876
+        ],
+        "rows_read": 20,
+        "rows_sorted": 0,
+        "times_ms": [
+         1.2793,
+         1.1824,
+         1.149,
+         1.0976,
+         1.0819,
+         1.3643,
+         1.2149,
+         1.0825,
+         1.0436,
+         1.134,
+         1.0835,
+         1.2077,
+         1.1688,
+         1.1226,
+         1.3492
+        ],
+        "median_ms": 1.149,
+        "key": "idx_orders_status_type_created_id"
+       },
+       "count": {
+        "sql": "select count(o1_0.id) from orders o1_0 where (null is null or o1_0.user_id=null) and ('DINE_IN' is null or o1_0.order_type='DINE_IN') and o1_0.status in ('PENDING')",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ref",
+          "possible_keys": "idx_orders_status_type_created_id",
+          "key": "idx_orders_status_type_created_id",
+          "rows": 30,
+          "Extra": null
+         }
+        ],
+        "explain_analyze": "-> Aggregate: count(o1_0.id)  (cost=13.5 rows=1) (actual time=0.11..0.11 rows=1 loops=1)\n    -> Index lookup on o1_0 using idx_orders_status_type_created_id (status='PENDING', order_type='DINE_IN')  (cost=10.5 rows=30) (actual time=0.076..0.106 rows=30 loops=1)\n",
+        "rows_returned": 1,
+        "result": [
+         30
+        ],
+        "rows_read": 31,
+        "rows_sorted": 0,
+        "times_ms": [
+         0.4331,
+         0.452,
+         0.4515,
+         0.512,
+         0.5495,
+         0.4517,
+         0.3977,
+         0.4058,
+         0.3521,
+         0.3067,
+         0.2673,
+         0.256,
+         0.2613,
+         0.3667,
+         0.4672
+        ],
+        "median_ms": 0.4058,
+        "key": "idx_orders_status_type_created_id"
+       }
+      },
+      "rows_read": 51,
+      "rows_sorted": 0,
+      "rows_returned": 20,
+      "median_ms": 1.5548,
+      "key": "idx_orders_status_type_created_id / idx_orders_status_type_created_id"
+     },
+     "completed": {
+      "queries": {
+       "list": {
+        "sql": "select o1_0.* from orders o1_0 where (null is null or o1_0.user_id=null) and (null is null or o1_0.order_type=null) and o1_0.status in ('COMPLETED') order by o1_0.created_at desc,o1_0.id desc limit 20",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ref",
+          "possible_keys": "idx_orders_status_type_created_id",
+          "key": "idx_orders_status_type_created_id",
+          "rows": 4873,
+          "Extra": "Using filesort"
+         }
+        ],
+        "explain_analyze": "-> Limit: 20 row(s)  (cost=560 rows=20) (actual time=40.2..40.2 rows=20 loops=1)\n    -> Sort: o1_0.created_at DESC, o1_0.id DESC, limit input to 20 row(s) per chunk  (cost=560 rows=4873) (actual time=40.2..40.2 rows=20 loops=1)\n        -> Index lookup on o1_0 using idx_orders_status_type_created_id (status='COMPLETED')  (cost=560 rows=4873) (actual time=0.109..37.2 rows=9310 loops=1)\n",
+        "rows_returned": 20,
+        "result": [
+         9799,
+         9798,
+         9797,
+         9796,
+         9795,
+         9794,
+         9793,
+         9792,
+         9791,
+         9790,
+         9789,
+         9788,
+         9787,
+         9786,
+         9785,
+         9784,
+         9783,
+         9782,
+         9781,
+         9779
+        ],
+        "rows_read": 9311,
+        "rows_sorted": 20,
+        "times_ms": [
+         39.4683,
+         38.3474,
+         39.0163,
+         39.5278,
+         39.1945,
+         38.7703,
+         38.0748,
+         38.1452,
+         38.1037,
+         38.5491,
+         38.5895,
+         38.1726,
+         41.6523,
+         37.752,
+         38.6103
+        ],
+        "median_ms": 38.5895,
+        "key": "idx_orders_status_type_created_id"
+       },
+       "count": {
+        "sql": "select count(o1_0.id) from orders o1_0 where (null is null or o1_0.user_id=null) and (null is null or o1_0.order_type=null) and o1_0.status in ('COMPLETED')",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ref",
+          "possible_keys": "idx_orders_status_type_created_id",
+          "key": "idx_orders_status_type_created_id",
+          "rows": 4873,
+          "Extra": null
+         }
+        ],
+        "explain_analyze": "-> Aggregate: count(o1_0.id)  (cost=1047 rows=1) (actual time=24.3..24.3 rows=1 loops=1)\n    -> Index lookup on o1_0 using idx_orders_status_type_created_id (status='COMPLETED')  (cost=560 rows=4873) (actual time=1.11..23.7 rows=9310 loops=1)\n",
+        "rows_returned": 1,
+        "result": [
+         9310
+        ],
+        "rows_read": 9311,
+        "rows_sorted": 0,
+        "times_ms": [
+         23.1766,
+         23.3699,
+         25.6192,
+         31.8277,
+         34.7425,
+         26.3323,
+         26.2375,
+         22.8907,
+         22.8734,
+         23.3827,
+         23.2664,
+         23.0458,
+         22.8539,
+         23.089,
+         23.8815
+        ],
+        "median_ms": 23.3699,
+        "key": "idx_orders_status_type_created_id"
+       }
+      },
+      "rows_read": 18622,
+      "rows_sorted": 20,
+      "rows_returned": 20,
+      "median_ms": 61.9594,
+      "key": "idx_orders_status_type_created_id / idx_orders_status_type_created_id"
+     },
+     "menu_all": {
+      "queries": {
+       "list": {
+        "sql": "select f1_0.* from foods f1_0 where f1_0.status='ACTIVE' and (null is null or f1_0.category_id=null) order by f1_0.id",
+        "explain": [
+         {
+          "table": "f1_0",
+          "type": "index",
+          "possible_keys": "idx_foods_status_category_id,idx_foods_status_id",
+          "key": "PRIMARY",
+          "rows": 36,
+          "Extra": "Using where"
+         }
+        ],
+        "explain_analyze": "-> Filter: (f1_0.`status` = 'ACTIVE')  (cost=3.85 rows=33) (actual time=0.0174..0.0656 rows=33 loops=1)\n    -> Index scan on f1_0 using PRIMARY  (cost=3.85 rows=36) (actual time=0.0152..0.0495 rows=36 loops=1)\n",
+        "rows_returned": 33,
+        "result": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         11,
+         12,
+         13,
+         14,
+         15,
+         16,
+         17,
+         18,
+         19,
+         21,
+         22,
+         23,
+         24,
+         25,
+         26,
+         27,
+         28,
+         29,
+         31,
+         32,
+         33,
+         34,
+         35,
+         36
+        ],
+        "rows_read": 38,
+        "rows_sorted": 0,
+        "times_ms": [
+         1.4974,
+         1.2794,
+         1.3803,
+         1.5708,
+         1.5189,
+         1.5484,
+         1.4863,
+         1.2838,
+         1.5425,
+         1.386,
+         1.3974,
+         1.368,
+         1.4587,
+         1.4798,
+         1.306
+        ],
+        "median_ms": 1.4587,
+        "key": "PRIMARY"
+       }
+      },
+      "rows_read": 38,
+      "rows_sorted": 0,
+      "rows_returned": 33,
+      "median_ms": 1.4587,
+      "key": "PRIMARY"
+     },
+     "menu_category": {
+      "queries": {
+       "list": {
+        "sql": "select f1_0.* from foods f1_0 where f1_0.status='ACTIVE' and (3 is null or f1_0.category_id=3) order by f1_0.id",
+        "explain": [
+         {
+          "table": "f1_0",
+          "type": "ref",
+          "possible_keys": "fk_foods_category,idx_foods_status_category_id,idx_foods_status_id",
+          "key": "idx_foods_status_category_id",
+          "rows": 5,
+          "Extra": null
+         }
+        ],
+        "explain_analyze": "-> Index lookup on f1_0 using idx_foods_status_category_id (status='ACTIVE', category_id=3)  (cost=1.25 rows=5) (actual time=0.0165..0.0278 rows=5 loops=1)\n",
+        "rows_returned": 5,
+        "result": [
+         2,
+         8,
+         14,
+         26,
+         32
+        ],
+        "rows_read": 6,
+        "rows_sorted": 0,
+        "times_ms": [
+         0.7807,
+         0.8897,
+         0.7427,
+         0.9903,
+         0.7301,
+         0.7298,
+         0.783,
+         0.7282,
+         0.7859,
+         0.6113,
+         0.7746,
+         0.8445,
+         0.7967,
+         0.9902,
+         0.8933
+        ],
+        "median_ms": 0.783,
+        "key": "idx_foods_status_category_id"
+       }
+      },
+      "rows_read": 6,
+      "rows_sorted": 0,
+      "rows_returned": 5,
+      "median_ms": 0.783,
+      "key": "idx_foods_status_category_id"
+     }
+    },
+    "write": {
+     "rows": 2000,
+     "times_ms": [
+      79.38,
+      78.18,
+      75.3,
+      76.96,
+      78.21
+     ],
+     "median_ms": 78.18
+    }
+   },
+   "same_result": {
+    "customer_orders": true,
+    "employee_queue": true,
+    "pending_dine_in": true,
+    "completed": true,
+    "menu_all": true,
+    "menu_category": true
+   }
+  },
+  "100000": {
+   "orders": 100000,
+   "load_seconds": 13.4,
+   "upgrade_seconds": 2.9,
+   "before": {
+    "indexes": [
+     {
+      "table": "foods",
+      "index": "fk_foods_category",
+      "columns": "category_id"
+     },
+     {
+      "table": "foods",
+      "index": "PRIMARY",
+      "columns": "id"
+     },
+     {
+      "table": "foods",
+      "index": "uq_foods_name",
+      "columns": "name"
+     },
+     {
+      "table": "orders",
+      "index": "fk_orders_confirmed_by",
+      "columns": "confirmed_by"
+     },
+     {
+      "table": "orders",
+      "index": "fk_orders_user",
+      "columns": "user_id"
+     },
+     {
+      "table": "orders",
+      "index": "PRIMARY",
+      "columns": "id"
+     }
+    ],
+    "tables": {
+     "foods": {
+      "rows_estimate": 36,
+      "data_mb": 0.02,
+      "secondary_index_mb": 0.03
+     },
+     "orders": {
+      "rows_estimate": 99507,
+      "data_mb": 11.52,
+      "secondary_index_mb": 5.03
+     }
+    },
+    "requests": {
+     "customer_orders": {
+      "queries": {
+       "list": {
+        "sql": "select o1_0.* from orders o1_0 where (7 is null or o1_0.user_id=7) and (null is null or o1_0.order_type=null) and o1_0.status in ('PENDING','CONFIRMED','PROCESSING','SHIPPING','COMPLETED','CANCELLED') order by o1_0.created_at desc,o1_0.id desc limit 20",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ref",
+          "possible_keys": "fk_orders_user",
+          "key": "fk_orders_user",
+          "rows": 50,
+          "Extra": "Using where; Using filesort"
+         }
+        ],
+        "explain_analyze": "-> Limit: 20 row(s)  (cost=15 rows=20) (actual time=0.37..0.378 rows=20 loops=1)\n    -> Sort: o1_0.created_at DESC, o1_0.id DESC, limit input to 20 row(s) per chunk  (cost=15 rows=50) (actual time=0.369..0.374 rows=20 loops=1)\n        -> Filter: (o1_0.`status` in ('PENDING','CONFIRMED','PROCESSING','SHIPPING','COMPLETED','CANCELLED'))  (cost=15 rows=50) (actual time=0.0459..0.299 rows=50 loops=1)\n            -> Index lookup on o1_0 using fk_orders_user (user_id=7)  (cost=15 rows=50) (actual time=0.0427..0.246 rows=50 loops=1)\n",
+        "rows_returned": 20,
+        "result": [
+         98858,
+         96858,
+         94858,
+         92858,
+         90858,
+         88858,
+         86858,
+         84858,
+         82858,
+         80858,
+         78858,
+         76858,
+         74858,
+         72858,
+         70858,
+         68858,
+         66858,
+         64858,
+         62858,
+         60858
+        ],
+        "rows_read": 51,
+        "rows_sorted": 20,
+        "times_ms": [
+         1.3285,
+         1.4055,
+         1.3038,
+         1.3104,
+         1.725,
+         1.491,
+         1.3792,
+         1.3829,
+         1.4417,
+         1.3128,
+         1.2615,
+         1.2921,
+         1.2647,
+         1.2715,
+         1.335
+        ],
+        "median_ms": 1.3285,
+        "key": "fk_orders_user"
+       },
+       "count": {
+        "sql": "select count(o1_0.id) from orders o1_0 where (7 is null or o1_0.user_id=7) and (null is null or o1_0.order_type=null) and o1_0.status in ('PENDING','CONFIRMED','PROCESSING','SHIPPING','COMPLETED','CANCELLED')",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ref",
+          "possible_keys": "fk_orders_user",
+          "key": "fk_orders_user",
+          "rows": 50,
+          "Extra": "Using where"
+         }
+        ],
+        "explain_analyze": "-> Aggregate: count(o1_0.id)  (cost=17.5 rows=1) (actual time=0.223..0.223 rows=1 loops=1)\n    -> Filter: (o1_0.`status` in ('PENDING','CONFIRMED','PROCESSING','SHIPPING','COMPLETED','CANCELLED'))  (cost=15 rows=25) (actual time=0.0624..0.217 rows=50 loops=1)\n        -> Index lookup on o1_0 using fk_orders_user (user_id=7)  (cost=15 rows=50) (actual time=0.0598..0.143 rows=50 loops=1)\n",
+        "rows_returned": 1,
+        "result": [
+         50
+        ],
+        "rows_read": 51,
+        "rows_sorted": 0,
+        "times_ms": [
+         0.4676,
+         0.4688,
+         0.4865,
+         0.4425,
+         0.4539,
+         0.4364,
+         0.4587,
+         0.4386,
+         0.5442,
+         0.4376,
+         0.4387,
+         0.4429,
+         0.6054,
+         0.5798,
+         0.5427
+        ],
+        "median_ms": 0.4587,
+        "key": "fk_orders_user"
+       }
+      },
+      "rows_read": 102,
+      "rows_sorted": 20,
+      "rows_returned": 20,
+      "median_ms": 1.7872,
+      "key": "fk_orders_user / fk_orders_user"
+     },
+     "employee_queue": {
+      "queries": {
+       "list": {
+        "sql": "select o1_0.* from orders o1_0 where (null is null or o1_0.user_id=null) and (null is null or o1_0.order_type=null) and o1_0.status in ('PENDING','CONFIRMED','PROCESSING','SHIPPING') order by o1_0.created_at desc,o1_0.id desc limit 20",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ALL",
+          "possible_keys": null,
+          "key": null,
+          "rows": 99507,
+          "Extra": "Using where; Using filesort"
+         }
+        ],
+        "explain_analyze": "-> Limit: 20 row(s)  (cost=10135 rows=20) (actual time=217..217 rows=20 loops=1)\n    -> Sort: o1_0.created_at DESC, o1_0.id DESC, limit input to 20 row(s) per chunk  (cost=10135 rows=99507) (actual time=217..217 rows=20 loops=1)\n        -> Filter: (o1_0.`status` in ('PENDING','CONFIRMED','PROCESSING','SHIPPING'))  (cost=10135 rows=99507) (actual time=216..217 rows=200 loops=1)\n            -> Table scan on o1_0  (cost=10135 rows=99507) (actual time=0.052..181 rows=100000 loops=1)\n",
+        "rows_returned": 20,
+        "result": [
+         100000,
+         99999,
+         99998,
+         99997,
+         99996,
+         99995,
+         99994,
+         99993,
+         99992,
+         99991,
+         99990,
+         99989,
+         99988,
+         99987,
+         99986,
+         99985,
+         99984,
+         99983,
+         99982,
+         99981
+        ],
+        "rows_read": 100003,
+        "rows_sorted": 20,
+        "times_ms": [
+         205.1062,
+         211.5098,
+         211.3489,
+         208.1074,
+         204.1949,
+         208.549,
+         207.8708,
+         213.9696,
+         209.8316,
+         204.4898,
+         205.9585,
+         209.3884,
+         207.4117,
+         209.099,
+         209.2259
+        ],
+        "median_ms": 208.549,
+        "key": "(không)"
+       },
+       "count": {
+        "sql": "select count(o1_0.id) from orders o1_0 where (null is null or o1_0.user_id=null) and (null is null or o1_0.order_type=null) and o1_0.status in ('PENDING','CONFIRMED','PROCESSING','SHIPPING')",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ALL",
+          "possible_keys": null,
+          "key": null,
+          "rows": 99507,
+          "Extra": "Using where"
+         }
+        ],
+        "explain_analyze": "-> Aggregate: count(o1_0.id)  (cost=14115 rows=1) (actual time=92.4..92.4 rows=1 loops=1)\n    -> Filter: (o1_0.`status` in ('PENDING','CONFIRMED','PROCESSING','SHIPPING'))  (cost=10135 rows=39803) (actual time=92.1..92.4 rows=200 loops=1)\n        -> Table scan on o1_0  (cost=10135 rows=99507) (actual time=0.203..55.9 rows=100000 loops=1)\n",
+        "rows_returned": 1,
+        "result": [
+         200
+        ],
+        "rows_read": 100003,
+        "rows_sorted": 0,
+        "times_ms": [
+         79.6336,
+         78.8015,
+         80.1278,
+         80.7645,
+         78.0216,
+         79.44,
+         79.7631,
+         79.8539,
+         79.2353,
+         80.7364,
+         80.1267,
+         78.8232,
+         81.3161,
+         82.9686,
+         81.2361
+        ],
+        "median_ms": 79.8539,
+        "key": "(không)"
+       }
+      },
+      "rows_read": 200006,
+      "rows_sorted": 20,
+      "rows_returned": 20,
+      "median_ms": 288.4029,
+      "key": "(không) / (không)"
+     },
+     "pending_dine_in": {
+      "queries": {
+       "list": {
+        "sql": "select o1_0.* from orders o1_0 where (null is null or o1_0.user_id=null) and ('DINE_IN' is null or o1_0.order_type='DINE_IN') and o1_0.status in ('PENDING') order by o1_0.created_at desc,o1_0.id desc limit 20",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ALL",
+          "possible_keys": null,
+          "key": null,
+          "rows": 99507,
+          "Extra": "Using where; Using filesort"
+         }
+        ],
+        "explain_analyze": "-> Limit: 20 row(s)  (cost=10135 rows=20) (actual time=192..192 rows=20 loops=1)\n    -> Sort: o1_0.created_at DESC, o1_0.id DESC, limit input to 20 row(s) per chunk  (cost=10135 rows=99507) (actual time=192..192 rows=20 loops=1)\n        -> Filter: ((o1_0.`status` = 'PENDING') and (o1_0.order_type = 'DINE_IN'))  (cost=10135 rows=99507) (actual time=192..192 rows=30 loops=1)\n            -> Table scan on o1_0  (cost=10135 rows=99507) (actual time=0.067..178 rows=100000 loops=1)\n",
+        "rows_returned": 20,
+        "result": [
+         100000,
+         99996,
+         99992,
+         99980,
+         99976,
+         99972,
+         99960,
+         99956,
+         99952,
+         99940,
+         99936,
+         99932,
+         99920,
+         99916,
+         99912,
+         99900,
+         99896,
+         99892,
+         99880,
+         99876
+        ],
+        "rows_read": 100003,
+        "rows_sorted": 20,
+        "times_ms": [
+         187.6146,
+         182.3381,
+         182.2295,
+         184.8915,
+         189.9149,
+         183.9666,
+         183.4161,
+         183.8217,
+         185.9624,
+         186.1956,
+         186.9756,
+         184.4501,
+         183.0068,
+         185.5443,
+         183.5637
+        ],
+        "median_ms": 184.4501,
+        "key": "(không)"
+       },
+       "count": {
+        "sql": "select count(o1_0.id) from orders o1_0 where (null is null or o1_0.user_id=null) and ('DINE_IN' is null or o1_0.order_type='DINE_IN') and o1_0.status in ('PENDING')",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ALL",
+          "possible_keys": null,
+          "key": null,
+          "rows": 99507,
+          "Extra": "Using where"
+         }
+        ],
+        "explain_analyze": "-> Aggregate: count(o1_0.id)  (cost=10234 rows=1) (actual time=69.8..69.8 rows=1 loops=1)\n    -> Filter: ((o1_0.`status` = 'PENDING') and (o1_0.order_type = 'DINE_IN'))  (cost=10135 rows=995) (actual time=69.6..69.8 rows=30 loops=1)\n        -> Table scan on o1_0  (cost=10135 rows=99507) (actual time=0.201..55.1 rows=100000 loops=1)\n",
+        "rows_returned": 1,
+        "result": [
+         30
+        ],
+        "rows_read": 100003,
+        "rows_sorted": 0,
+        "times_ms": [
+         61.0035,
+         58.9171,
+         58.6528,
+         59.6788,
+         59.6065,
+         59.2168,
+         58.68,
+         59.0609,
+         60.572,
+         60.4542,
+         58.744,
+         60.2838,
+         63.6989,
+         59.8816,
+         59.2727
+        ],
+        "median_ms": 59.6065,
+        "key": "(không)"
+       }
+      },
+      "rows_read": 200006,
+      "rows_sorted": 20,
+      "rows_returned": 20,
+      "median_ms": 244.0566,
+      "key": "(không) / (không)"
+     },
+     "completed": {
+      "queries": {
+       "list": {
+        "sql": "select o1_0.* from orders o1_0 where (null is null or o1_0.user_id=null) and (null is null or o1_0.order_type=null) and o1_0.status in ('COMPLETED') order by o1_0.created_at desc,o1_0.id desc limit 20",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ALL",
+          "possible_keys": null,
+          "key": null,
+          "rows": 99507,
+          "Extra": "Using where; Using filesort"
+         }
+        ],
+        "explain_analyze": "-> Limit: 20 row(s)  (cost=10135 rows=20) (actual time=264..264 rows=20 loops=1)\n    -> Sort: o1_0.created_at DESC, o1_0.id DESC, limit input to 20 row(s) per chunk  (cost=10135 rows=99507) (actual time=264..264 rows=20 loops=1)\n        -> Filter: (o1_0.`status` = 'COMPLETED')  (cost=10135 rows=99507) (actual time=0.0588..229 rows=94810 loops=1)\n            -> Table scan on o1_0  (cost=10135 rows=99507) (actual time=0.0554..179 rows=100000 loops=1)\n",
+        "rows_returned": 20,
+        "result": [
+         99799,
+         99798,
+         99797,
+         99796,
+         99795,
+         99794,
+         99793,
+         99792,
+         99791,
+         99790,
+         99789,
+         99788,
+         99787,
+         99786,
+         99785,
+         99784,
+         99783,
+         99782,
+         99781,
+         99779
+        ],
+        "rows_read": 100003,
+        "rows_sorted": 20,
+        "times_ms": [
+         252.3367,
+         250.1434,
+         254.1858,
+         246.6945,
+         246.3324,
+         250.3843,
+         263.0382,
+         256.8635,
+         266.7072,
+         253.6152,
+         251.2517,
+         250.8862,
+         245.2365,
+         248.9859,
+         248.4587
+        ],
+        "median_ms": 250.8862,
+        "key": "(không)"
+       },
+       "count": {
+        "sql": "select count(o1_0.id) from orders o1_0 where (null is null or o1_0.user_id=null) and (null is null or o1_0.order_type=null) and o1_0.status in ('COMPLETED')",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ALL",
+          "possible_keys": null,
+          "key": null,
+          "rows": 99507,
+          "Extra": "Using where"
+         }
+        ],
+        "explain_analyze": "-> Aggregate: count(o1_0.id)  (cost=11130 rows=1) (actual time=105..105 rows=1 loops=1)\n    -> Filter: (o1_0.`status` = 'COMPLETED')  (cost=10135 rows=9951) (actual time=0.223..98.9 rows=94810 loops=1)\n        -> Table scan on o1_0  (cost=10135 rows=99507) (actual time=0.219..53 rows=100000 loops=1)\n",
+        "rows_returned": 1,
+        "result": [
+         94810
+        ],
+        "rows_read": 100003,
+        "rows_sorted": 0,
+        "times_ms": [
+         89.5216,
+         92.3373,
+         91.2745,
+         93.333,
+         90.9049,
+         92.4726,
+         91.1866,
+         89.812,
+         88.995,
+         90.4555,
+         89.4399,
+         88.9522,
+         93.0024,
+         89.4614,
+         89.1842
+        ],
+        "median_ms": 90.4555,
+        "key": "(không)"
+       }
+      },
+      "rows_read": 200006,
+      "rows_sorted": 20,
+      "rows_returned": 20,
+      "median_ms": 341.3417,
+      "key": "(không) / (không)"
+     },
+     "menu_all": {
+      "queries": {
+       "list": {
+        "sql": "select f1_0.* from foods f1_0 where f1_0.status='ACTIVE' and (null is null or f1_0.category_id=null) order by f1_0.id",
+        "explain": [
+         {
+          "table": "f1_0",
+          "type": "index",
+          "possible_keys": null,
+          "key": "PRIMARY",
+          "rows": 36,
+          "Extra": "Using where"
+         }
+        ],
+        "explain_analyze": "-> Filter: (f1_0.`status` = 'ACTIVE')  (cost=3.85 rows=3.6) (actual time=0.0209..0.0682 rows=33 loops=1)\n    -> Index scan on f1_0 using PRIMARY  (cost=3.85 rows=36) (actual time=0.0182..0.0518 rows=36 loops=1)\n",
+        "rows_returned": 33,
+        "result": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         11,
+         12,
+         13,
+         14,
+         15,
+         16,
+         17,
+         18,
+         19,
+         21,
+         22,
+         23,
+         24,
+         25,
+         26,
+         27,
+         28,
+         29,
+         31,
+         32,
+         33,
+         34,
+         35,
+         36
+        ],
+        "rows_read": 38,
+        "rows_sorted": 0,
+        "times_ms": [
+         1.5576,
+         1.4898,
+         1.6264,
+         1.4057,
+         1.4077,
+         1.3022,
+         1.453,
+         1.3749,
+         1.3314,
+         1.4292,
+         1.4756,
+         1.5362,
+         1.4535,
+         1.461,
+         1.3419
+        ],
+        "median_ms": 1.453,
+        "key": "PRIMARY"
+       }
+      },
+      "rows_read": 38,
+      "rows_sorted": 0,
+      "rows_returned": 33,
+      "median_ms": 1.453,
+      "key": "PRIMARY"
+     },
+     "menu_category": {
+      "queries": {
+       "list": {
+        "sql": "select f1_0.* from foods f1_0 where f1_0.status='ACTIVE' and (3 is null or f1_0.category_id=3) order by f1_0.id",
+        "explain": [
+         {
+          "table": "f1_0",
+          "type": "ref",
+          "possible_keys": "fk_foods_category",
+          "key": "fk_foods_category",
+          "rows": 6,
+          "Extra": "Using where"
+         }
+        ],
+        "explain_analyze": "-> Filter: (f1_0.`status` = 'ACTIVE')  (cost=0.81 rows=0.6) (actual time=0.0218..0.0373 rows=5 loops=1)\n    -> Index lookup on f1_0 using fk_foods_category (category_id=3)  (cost=0.81 rows=6) (actual time=0.0194..0.032 rows=6 loops=1)\n",
+        "rows_returned": 5,
+        "result": [
+         2,
+         8,
+         14,
+         26,
+         32
+        ],
+        "rows_read": 7,
+        "rows_sorted": 0,
+        "times_ms": [
+         0.5689,
+         0.5536,
+         0.5578,
+         0.5465,
+         0.5336,
+         0.543,
+         0.5534,
+         0.5664,
+         0.5408,
+         0.5846,
+         0.7849,
+         0.6188,
+         0.5879,
+         0.559,
+         0.7821
+        ],
+        "median_ms": 0.559,
+        "key": "fk_foods_category"
+       }
+      },
+      "rows_read": 7,
+      "rows_sorted": 0,
+      "rows_returned": 5,
+      "median_ms": 0.559,
+      "key": "fk_foods_category"
+     }
+    },
+    "write": {
+     "rows": 2000,
+     "times_ms": [
+      64.32,
+      64.84,
+      67.09,
+      67.08,
+      68.65
+     ],
+     "median_ms": 67.08
+    }
+   },
+   "after": {
+    "indexes": [
+     {
+      "table": "foods",
+      "index": "fk_foods_category",
+      "columns": "category_id"
+     },
+     {
+      "table": "foods",
+      "index": "idx_foods_status_category_id",
+      "columns": "status,category_id,id"
+     },
+     {
+      "table": "foods",
+      "index": "idx_foods_status_id",
+      "columns": "status,id"
+     },
+     {
+      "table": "foods",
+      "index": "PRIMARY",
+      "columns": "id"
+     },
+     {
+      "table": "foods",
+      "index": "uq_foods_name",
+      "columns": "name"
+     },
+     {
+      "table": "orders",
+      "index": "fk_orders_confirmed_by",
+      "columns": "confirmed_by"
+     },
+     {
+      "table": "orders",
+      "index": "idx_orders_status_type_created_id",
+      "columns": "status,order_type,created_at,id"
+     },
+     {
+      "table": "orders",
+      "index": "idx_orders_user_created_id",
+      "columns": "user_id,created_at,id"
+     },
+     {
+      "table": "orders",
+      "index": "PRIMARY",
+      "columns": "id"
+     }
+    ],
+    "tables": {
+     "foods": {
+      "rows_estimate": 36,
+      "data_mb": 0.02,
+      "secondary_index_mb": 0.06
+     },
+     "orders": {
+      "rows_estimate": 99439,
+      "data_mb": 11.52,
+      "secondary_index_mb": 9.55
+     }
+    },
+    "requests": {
+     "customer_orders": {
+      "queries": {
+       "list": {
+        "sql": "select o1_0.* from orders o1_0 where (7 is null or o1_0.user_id=7) and (null is null or o1_0.order_type=null) and o1_0.status in ('PENDING','CONFIRMED','PROCESSING','SHIPPING','COMPLETED','CANCELLED') order by o1_0.created_at desc,o1_0.id desc limit 20",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ref",
+          "possible_keys": "idx_orders_status_type_created_id,idx_orders_user_created_id",
+          "key": "idx_orders_user_created_id",
+          "rows": 50,
+          "Extra": "Using where; Backward index scan"
+         }
+        ],
+        "explain_analyze": "-> Limit: 20 row(s)  (cost=15.5 rows=20) (actual time=0.0481..0.142 rows=20 loops=1)\n    -> Filter: (o1_0.`status` in ('PENDING','CONFIRMED','PROCESSING','SHIPPING','COMPLETED','CANCELLED'))  (cost=15.5 rows=29.7) (actual time=0.0473..0.139 rows=20 loops=1)\n        -> Index lookup on o1_0 using idx_orders_user_created_id (user_id=7) (reverse)  (cost=15.5 rows=50) (actual time=0.0451..0.117 rows=20 loops=1)\n",
+        "rows_returned": 20,
+        "result": [
+         98858,
+         96858,
+         94858,
+         92858,
+         90858,
+         88858,
+         86858,
+         84858,
+         82858,
+         80858,
+         78858,
+         76858,
+         74858,
+         72858,
+         70858,
+         68858,
+         66858,
+         64858,
+         62858,
+         60858
+        ],
+        "rows_read": 20,
+        "rows_sorted": 0,
+        "times_ms": [
+         1.4358,
+         1.5351,
+         1.4139,
+         1.6309,
+         1.5573,
+         1.519,
+         1.4083,
+         1.52,
+         1.3664,
+         1.4805,
+         1.3674,
+         1.4414,
+         1.334,
+         1.5387,
+         1.4921
+        ],
+        "median_ms": 1.4805,
+        "key": "idx_orders_user_created_id"
+       },
+       "count": {
+        "sql": "select count(o1_0.id) from orders o1_0 where (7 is null or o1_0.user_id=7) and (null is null or o1_0.order_type=null) and o1_0.status in ('PENDING','CONFIRMED','PROCESSING','SHIPPING','COMPLETED','CANCELLED')",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ref",
+          "possible_keys": "idx_orders_status_type_created_id,idx_orders_user_created_id",
+          "key": "idx_orders_user_created_id",
+          "rows": 50,
+          "Extra": "Using where"
+         }
+        ],
+        "explain_analyze": "-> Aggregate: count(o1_0.id)  (cost=18.4 rows=1) (actual time=0.225..0.225 rows=1 loops=1)\n    -> Filter: (o1_0.`status` in ('PENDING','CONFIRMED','PROCESSING','SHIPPING','COMPLETED','CANCELLED'))  (cost=15.5 rows=29.7) (actual time=0.0866..0.219 rows=50 loops=1)\n        -> Index lookup on o1_0 using idx_orders_user_created_id (user_id=7)  (cost=15.5 rows=50) (actual time=0.0843..0.166 rows=50 loops=1)\n",
+        "rows_returned": 1,
+        "result": [
+         50
+        ],
+        "rows_read": 51,
+        "rows_sorted": 0,
+        "times_ms": [
+         0.5841,
+         0.6646,
+         0.7731,
+         0.6659,
+         0.7859,
+         0.5897,
+         0.601,
+         0.6452,
+         0.5915,
+         0.6081,
+         0.5607,
+         0.5708,
+         0.5343,
+         0.57,
+         0.4803
+        ],
+        "median_ms": 0.5915,
+        "key": "idx_orders_user_created_id"
+       }
+      },
+      "rows_read": 71,
+      "rows_sorted": 0,
+      "rows_returned": 20,
+      "median_ms": 2.072,
+      "key": "idx_orders_user_created_id / idx_orders_user_created_id"
+     },
+     "employee_queue": {
+      "queries": {
+       "list": {
+        "sql": "select o1_0.* from orders o1_0 where (null is null or o1_0.user_id=null) and (null is null or o1_0.order_type=null) and o1_0.status in ('PENDING','CONFIRMED','PROCESSING','SHIPPING') order by o1_0.created_at desc,o1_0.id desc limit 20",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "range",
+          "possible_keys": "idx_orders_status_type_created_id",
+          "key": "idx_orders_status_type_created_id",
+          "rows": 200,
+          "Extra": "Using index condition; Using filesort"
+         }
+        ],
+        "explain_analyze": "-> Limit: 20 row(s)  (cost=91 rows=20) (actual time=1.24..1.25 rows=20 loops=1)\n    -> Sort: o1_0.created_at DESC, o1_0.id DESC, limit input to 20 row(s) per chunk  (cost=91 rows=200) (actual time=1.24..1.25 rows=20 loops=1)\n        -> Index range scan on o1_0 using idx_orders_status_type_created_id over (status = 'CONFIRMED') OR (status = 'PENDING') OR (2 more), with index condition: (o1_0.`status` in ('PENDING','CONFIRMED','PROCESSING','SHIPPING'))  (cost=91 rows=200) (actual time=0.157..1.16 rows=200 loops=1)\n",
+        "rows_returned": 20,
+        "result": [
+         100000,
+         99999,
+         99998,
+         99997,
+         99996,
+         99995,
+         99994,
+         99993,
+         99992,
+         99991,
+         99990,
+         99989,
+         99988,
+         99987,
+         99986,
+         99985,
+         99984,
+         99983,
+         99982,
+         99981
+        ],
+        "rows_read": 204,
+        "rows_sorted": 20,
+        "times_ms": [
+         2.794,
+         2.4052,
+         2.5292,
+         2.528,
+         2.6162,
+         2.8637,
+         2.4875,
+         2.6767,
+         2.4646,
+         2.3348,
+         2.2737,
+         2.5403,
+         2.4932,
+         2.4478,
+         2.4163
+        ],
+        "median_ms": 2.4932,
+        "key": "idx_orders_status_type_created_id"
+       },
+       "count": {
+        "sql": "select count(o1_0.id) from orders o1_0 where (null is null or o1_0.user_id=null) and (null is null or o1_0.order_type=null) and o1_0.status in ('PENDING','CONFIRMED','PROCESSING','SHIPPING')",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "range",
+          "possible_keys": "idx_orders_status_type_created_id",
+          "key": "idx_orders_status_type_created_id",
+          "rows": 200,
+          "Extra": "Using index condition"
+         }
+        ],
+        "explain_analyze": "-> Aggregate: count(o1_0.id)  (cost=111 rows=1) (actual time=0.858..0.858 rows=1 loops=1)\n    -> Index range scan on o1_0 using idx_orders_status_type_created_id over (status = 'CONFIRMED') OR (status = 'PENDING') OR (2 more), with index condition: (o1_0.`status` in ('PENDING','CONFIRMED','PROCESSING','SHIPPING'))  (cost=91 rows=200) (actual time=0.109..0.843 rows=200 loops=1)\n",
+        "rows_returned": 1,
+        "result": [
+         200
+        ],
+        "rows_read": 204,
+        "rows_sorted": 0,
+        "times_ms": [
+         1.2292,
+         1.2114,
+         1.1697,
+         1.1897,
+         1.201,
+         1.1403,
+         1.1918,
+         1.1553,
+         1.1689,
+         1.1473,
+         1.2427,
+         1.6007,
+         1.7636,
+         1.2038,
+         1.203
+        ],
+        "median_ms": 1.201,
+        "key": "idx_orders_status_type_created_id"
+       }
+      },
+      "rows_read": 408,
+      "rows_sorted": 20,
+      "rows_returned": 20,
+      "median_ms": 3.6942,
+      "key": "idx_orders_status_type_created_id / idx_orders_status_type_created_id"
+     },
+     "pending_dine_in": {
+      "queries": {
+       "list": {
+        "sql": "select o1_0.* from orders o1_0 where (null is null or o1_0.user_id=null) and ('DINE_IN' is null or o1_0.order_type='DINE_IN') and o1_0.status in ('PENDING') order by o1_0.created_at desc,o1_0.id desc limit 20",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ref",
+          "possible_keys": "idx_orders_status_type_created_id",
+          "key": "idx_orders_status_type_created_id",
+          "rows": 30,
+          "Extra": "Backward index scan"
+         }
+        ],
+        "explain_analyze": "-> Limit: 20 row(s)  (cost=10.5 rows=20) (actual time=0.0364..0.103 rows=20 loops=1)\n    -> Index lookup on o1_0 using idx_orders_status_type_created_id (status='PENDING', order_type='DINE_IN') (reverse)  (cost=10.5 rows=30) (actual time=0.0356..0.101 rows=20 loops=1)\n",
+        "rows_returned": 20,
+        "result": [
+         100000,
+         99996,
+         99992,
+         99980,
+         99976,
+         99972,
+         99960,
+         99956,
+         99952,
+         99940,
+         99936,
+         99932,
+         99920,
+         99916,
+         99912,
+         99900,
+         99896,
+         99892,
+         99880,
+         99876
+        ],
+        "rows_read": 20,
+        "rows_sorted": 0,
+        "times_ms": [
+         1.1335,
+         1.1054,
+         1.0805,
+         1.1051,
+         1.0555,
+         1.0508,
+         1.0705,
+         1.0441,
+         1.0739,
+         1.0631,
+         1.0716,
+         1.0547,
+         1.0964,
+         1.1214,
+         1.0902
+        ],
+        "median_ms": 1.0739,
+        "key": "idx_orders_status_type_created_id"
+       },
+       "count": {
+        "sql": "select count(o1_0.id) from orders o1_0 where (null is null or o1_0.user_id=null) and ('DINE_IN' is null or o1_0.order_type='DINE_IN') and o1_0.status in ('PENDING')",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ref",
+          "possible_keys": "idx_orders_status_type_created_id",
+          "key": "idx_orders_status_type_created_id",
+          "rows": 30,
+          "Extra": null
+         }
+        ],
+        "explain_analyze": "-> Aggregate: count(o1_0.id)  (cost=13.5 rows=1) (actual time=0.108..0.108 rows=1 loops=1)\n    -> Index lookup on o1_0 using idx_orders_status_type_created_id (status='PENDING', order_type='DINE_IN')  (cost=10.5 rows=30) (actual time=0.079..0.104 rows=30 loops=1)\n",
+        "rows_returned": 1,
+        "result": [
+         30
+        ],
+        "rows_read": 31,
+        "rows_sorted": 0,
+        "times_ms": [
+         0.3814,
+         0.3738,
+         0.3954,
+         0.3655,
+         0.3621,
+         0.3857,
+         0.3632,
+         0.4164,
+         0.3655,
+         0.3655,
+         0.3853,
+         0.3721,
+         0.4056,
+         0.3676,
+         0.3629
+        ],
+        "median_ms": 0.3721,
+        "key": "idx_orders_status_type_created_id"
+       }
+      },
+      "rows_read": 51,
+      "rows_sorted": 0,
+      "rows_returned": 20,
+      "median_ms": 1.446,
+      "key": "idx_orders_status_type_created_id / idx_orders_status_type_created_id"
+     },
+     "completed": {
+      "queries": {
+       "list": {
+        "sql": "select o1_0.* from orders o1_0 where (null is null or o1_0.user_id=null) and (null is null or o1_0.order_type=null) and o1_0.status in ('COMPLETED') order by o1_0.created_at desc,o1_0.id desc limit 20",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ref",
+          "possible_keys": "idx_orders_status_type_created_id",
+          "key": "idx_orders_status_type_created_id",
+          "rows": 49719,
+          "Extra": "Using filesort"
+         }
+        ],
+        "explain_analyze": "-> Limit: 20 row(s)  (cost=5525 rows=20) (actual time=414..414 rows=20 loops=1)\n    -> Sort: o1_0.created_at DESC, o1_0.id DESC, limit input to 20 row(s) per chunk  (cost=5525 rows=49719) (actual time=414..414 rows=20 loops=1)\n        -> Index lookup on o1_0 using idx_orders_status_type_created_id (status='COMPLETED')  (cost=5525 rows=49719) (actual time=0.0972..386 rows=94810 loops=1)\n",
+        "rows_returned": 20,
+        "result": [
+         99799,
+         99798,
+         99797,
+         99796,
+         99795,
+         99794,
+         99793,
+         99792,
+         99791,
+         99790,
+         99789,
+         99788,
+         99787,
+         99786,
+         99785,
+         99784,
+         99783,
+         99782,
+         99781,
+         99779
+        ],
+        "rows_read": 94811,
+        "rows_sorted": 20,
+        "times_ms": [
+         389.5655,
+         398.7294,
+         414.992,
+         381.861,
+         386.3726,
+         405.1593,
+         391.6295,
+         395.7061,
+         398.0066,
+         396.169,
+         393.0154,
+         381.8938,
+         387.3897,
+         391.0645,
+         383.2739
+        ],
+        "median_ms": 391.6295,
+        "key": "idx_orders_status_type_created_id"
+       },
+       "count": {
+        "sql": "select count(o1_0.id) from orders o1_0 where (null is null or o1_0.user_id=null) and (null is null or o1_0.order_type=null) and o1_0.status in ('COMPLETED')",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ref",
+          "possible_keys": "idx_orders_status_type_created_id",
+          "key": "idx_orders_status_type_created_id",
+          "rows": 49719,
+          "Extra": null
+         }
+        ],
+        "explain_analyze": "-> Aggregate: count(o1_0.id)  (cost=10497 rows=1) (actual time=259..259 rows=1 loops=1)\n    -> Index lookup on o1_0 using idx_orders_status_type_created_id (status='COMPLETED')  (cost=5525 rows=49719) (actual time=1.8..253 rows=94810 loops=1)\n",
+        "rows_returned": 1,
+        "result": [
+         94810
+        ],
+        "rows_read": 94811,
+        "rows_sorted": 0,
+        "times_ms": [
+         245.4676,
+         240.4659,
+         238.6707,
+         242.3526,
+         250.666,
+         247.107,
+         249.3389,
+         255.1434,
+         277.4826,
+         246.4893,
+         242.1518,
+         245.5057,
+         246.0883,
+         246.4644,
+         261.0424
+        ],
+        "median_ms": 246.4644,
+        "key": "idx_orders_status_type_created_id"
+       }
+      },
+      "rows_read": 189622,
+      "rows_sorted": 20,
+      "rows_returned": 20,
+      "median_ms": 638.0939,
+      "key": "idx_orders_status_type_created_id / idx_orders_status_type_created_id"
+     },
+     "menu_all": {
+      "queries": {
+       "list": {
+        "sql": "select f1_0.* from foods f1_0 where f1_0.status='ACTIVE' and (null is null or f1_0.category_id=null) order by f1_0.id",
+        "explain": [
+         {
+          "table": "f1_0",
+          "type": "index",
+          "possible_keys": "idx_foods_status_category_id,idx_foods_status_id",
+          "key": "PRIMARY",
+          "rows": 36,
+          "Extra": "Using where"
+         }
+        ],
+        "explain_analyze": "-> Filter: (f1_0.`status` = 'ACTIVE')  (cost=3.85 rows=33) (actual time=0.0176..0.0669 rows=33 loops=1)\n    -> Index scan on f1_0 using PRIMARY  (cost=3.85 rows=36) (actual time=0.0158..0.0509 rows=36 loops=1)\n",
+        "rows_returned": 33,
+        "result": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         11,
+         12,
+         13,
+         14,
+         15,
+         16,
+         17,
+         18,
+         19,
+         21,
+         22,
+         23,
+         24,
+         25,
+         26,
+         27,
+         28,
+         29,
+         31,
+         32,
+         33,
+         34,
+         35,
+         36
+        ],
+        "rows_read": 38,
+        "rows_sorted": 0,
+        "times_ms": [
+         1.3436,
+         2.5096,
+         1.6882,
+         1.6636,
+         2.2031,
+         1.9198,
+         1.6411,
+         1.3991,
+         1.362,
+         1.3283,
+         1.2607,
+         1.1994,
+         1.4804,
+         1.3521,
+         2.0385
+        ],
+        "median_ms": 1.4804,
+        "key": "PRIMARY"
+       }
+      },
+      "rows_read": 38,
+      "rows_sorted": 0,
+      "rows_returned": 33,
+      "median_ms": 1.4804,
+      "key": "PRIMARY"
+     },
+     "menu_category": {
+      "queries": {
+       "list": {
+        "sql": "select f1_0.* from foods f1_0 where f1_0.status='ACTIVE' and (3 is null or f1_0.category_id=3) order by f1_0.id",
+        "explain": [
+         {
+          "table": "f1_0",
+          "type": "ref",
+          "possible_keys": "fk_foods_category,idx_foods_status_category_id,idx_foods_status_id",
+          "key": "idx_foods_status_category_id",
+          "rows": 5,
+          "Extra": null
+         }
+        ],
+        "explain_analyze": "-> Index lookup on f1_0 using idx_foods_status_category_id (status='ACTIVE', category_id=3)  (cost=1.25 rows=5) (actual time=0.0193..0.0325 rows=5 loops=1)\n",
+        "rows_returned": 5,
+        "result": [
+         2,
+         8,
+         14,
+         26,
+         32
+        ],
+        "rows_read": 6,
+        "rows_sorted": 0,
+        "times_ms": [
+         0.7237,
+         1.3168,
+         1.0259,
+         0.9665,
+         0.8935,
+         0.7763,
+         0.6906,
+         1.1139,
+         0.8757,
+         0.8827,
+         0.7687,
+         0.8296,
+         0.9743,
+         0.8401,
+         0.8538
+        ],
+        "median_ms": 0.8757,
+        "key": "idx_foods_status_category_id"
+       }
+      },
+      "rows_read": 6,
+      "rows_sorted": 0,
+      "rows_returned": 5,
+      "median_ms": 0.8757,
+      "key": "idx_foods_status_category_id"
+     }
+    },
+    "write": {
+     "rows": 2000,
+     "times_ms": [
+      123.98,
+      91.42,
+      87.99,
+      88.6,
+      90.09
+     ],
+     "median_ms": 90.09
+    }
+   },
+   "same_result": {
+    "customer_orders": true,
+    "employee_queue": true,
+    "pending_dine_in": true,
+    "completed": true,
+    "menu_all": true,
+    "menu_category": true
+   }
+  },
+  "1000000": {
+   "orders": 1000000,
+   "load_seconds": 38.4,
+   "upgrade_seconds": 21.0,
+   "before": {
+    "indexes": [
+     {
+      "table": "foods",
+      "index": "fk_foods_category",
+      "columns": "category_id"
+     },
+     {
+      "table": "foods",
+      "index": "PRIMARY",
+      "columns": "id"
+     },
+     {
+      "table": "foods",
+      "index": "uq_foods_name",
+      "columns": "name"
+     },
+     {
+      "table": "orders",
+      "index": "fk_orders_confirmed_by",
+      "columns": "confirmed_by"
+     },
+     {
+      "table": "orders",
+      "index": "fk_orders_user",
+      "columns": "user_id"
+     },
+     {
+      "table": "orders",
+      "index": "PRIMARY",
+      "columns": "id"
+     }
+    ],
+    "tables": {
+     "foods": {
+      "rows_estimate": 36,
+      "data_mb": 0.02,
+      "secondary_index_mb": 0.03
+     },
+     "orders": {
+      "rows_estimate": 991721,
+      "data_mb": 105.66,
+      "secondary_index_mb": 51.12
+     }
+    },
+    "requests": {
+     "customer_orders": {
+      "queries": {
+       "list": {
+        "sql": "select o1_0.* from orders o1_0 where (7 is null or o1_0.user_id=7) and (null is null or o1_0.order_type=null) and o1_0.status in ('PENDING','CONFIRMED','PROCESSING','SHIPPING','COMPLETED','CANCELLED') order by o1_0.created_at desc,o1_0.id desc limit 20",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ref",
+          "possible_keys": "fk_orders_user",
+          "key": "fk_orders_user",
+          "rows": 500,
+          "Extra": "Using where; Using filesort"
+         }
+        ],
+        "explain_analyze": "-> Limit: 20 row(s)  (cost=150 rows=20) (actual time=3.22..3.22 rows=20 loops=1)\n    -> Sort: o1_0.created_at DESC, o1_0.id DESC, limit input to 20 row(s) per chunk  (cost=150 rows=500) (actual time=3.22..3.22 rows=20 loops=1)\n        -> Filter: (o1_0.`status` in ('PENDING','CONFIRMED','PROCESSING','SHIPPING','COMPLETED','CANCELLED'))  (cost=150 rows=500) (actual time=0.179..3 rows=500 loops=1)\n            -> Index lookup on o1_0 using fk_orders_user (user_id=7)  (cost=150 rows=500) (actual time=0.176..2.46 rows=500 loops=1)\n",
+        "rows_returned": 20,
+        "result": [
+         998858,
+         996858,
+         994858,
+         992858,
+         990858,
+         988858,
+         986858,
+         984858,
+         982858,
+         980858,
+         978858,
+         976858,
+         974858,
+         972858,
+         970858,
+         968858,
+         966858,
+         964858,
+         962858,
+         960858
+        ],
+        "rows_read": 501,
+        "rows_sorted": 20,
+        "times_ms": [
+         4.7361,
+         4.8157,
+         4.7001,
+         4.676,
+         4.8401,
+         4.7852,
+         4.6515,
+         4.6118,
+         4.7425,
+         4.4978,
+         4.6657,
+         4.4326,
+         4.6065,
+         4.477,
+         4.603
+        ],
+        "median_ms": 4.6657,
+        "key": "fk_orders_user"
+       },
+       "count": {
+        "sql": "select count(o1_0.id) from orders o1_0 where (7 is null or o1_0.user_id=7) and (null is null or o1_0.order_type=null) and o1_0.status in ('PENDING','CONFIRMED','PROCESSING','SHIPPING','COMPLETED','CANCELLED')",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ref",
+          "possible_keys": "fk_orders_user",
+          "key": "fk_orders_user",
+          "rows": 500,
+          "Extra": "Using where"
+         }
+        ],
+        "explain_analyze": "-> Aggregate: count(o1_0.id)  (cost=175 rows=1) (actual time=2.32..2.32 rows=1 loops=1)\n    -> Filter: (o1_0.`status` in ('PENDING','CONFIRMED','PROCESSING','SHIPPING','COMPLETED','CANCELLED'))  (cost=150 rows=250) (actual time=0.233..2.29 rows=500 loops=1)\n        -> Index lookup on o1_0 using fk_orders_user (user_id=7)  (cost=150 rows=500) (actual time=0.23..1.79 rows=500 loops=1)\n",
+        "rows_returned": 1,
+        "result": [
+         500
+        ],
+        "rows_read": 501,
+        "rows_sorted": 0,
+        "times_ms": [
+         2.5917,
+         2.6329,
+         2.6724,
+         2.6515,
+         2.448,
+         2.3973,
+         2.3657,
+         2.3807,
+         2.6608,
+         2.6609,
+         2.3736,
+         2.3595,
+         2.3162,
+         2.5101,
+         2.3605
+        ],
+        "median_ms": 2.448,
+        "key": "fk_orders_user"
+       }
+      },
+      "rows_read": 1002,
+      "rows_sorted": 20,
+      "rows_returned": 20,
+      "median_ms": 7.1137,
+      "key": "fk_orders_user / fk_orders_user"
+     },
+     "employee_queue": {
+      "queries": {
+       "list": {
+        "sql": "select o1_0.* from orders o1_0 where (null is null or o1_0.user_id=null) and (null is null or o1_0.order_type=null) and o1_0.status in ('PENDING','CONFIRMED','PROCESSING','SHIPPING') order by o1_0.created_at desc,o1_0.id desc limit 20",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ALL",
+          "possible_keys": null,
+          "key": null,
+          "rows": 991721,
+          "Extra": "Using where; Using filesort"
+         }
+        ],
+        "explain_analyze": "-> Limit: 20 row(s)  (cost=100863 rows=20) (actual time=2109..2109 rows=20 loops=1)\n    -> Sort: o1_0.created_at DESC, o1_0.id DESC, limit input to 20 row(s) per chunk  (cost=100863 rows=991721) (actual time=2109..2109 rows=20 loops=1)\n        -> Filter: (o1_0.`status` in ('PENDING','CONFIRMED','PROCESSING','SHIPPING'))  (cost=100863 rows=991721) (actual time=2109..2109 rows=200 loops=1)\n            -> Table scan on o1_0  (cost=100863 rows=991721) (actual time=0.0542..1768 rows=1e+6 loops=1)\n",
+        "rows_returned": 20,
+        "result": [
+         1000000,
+         999999,
+         999998,
+         999997,
+         999996,
+         999995,
+         999994,
+         999993,
+         999992,
+         999991,
+         999990,
+         999989,
+         999988,
+         999987,
+         999986,
+         999985,
+         999984,
+         999983,
+         999982,
+         999981
+        ],
+        "rows_read": 1000003,
+        "rows_sorted": 20,
+        "times_ms": [
+         2030.9406,
+         2024.8467,
+         2017.1868,
+         2031.1881,
+         2055.3485,
+         2043.4996,
+         2045.5,
+         2095.6994,
+         2037.5763,
+         2058.4467,
+         2033.8225,
+         2048.4251,
+         2079.8329,
+         2063.0098,
+         2078.5923
+        ],
+        "median_ms": 2045.5,
+        "key": "(không)"
+       },
+       "count": {
+        "sql": "select count(o1_0.id) from orders o1_0 where (null is null or o1_0.user_id=null) and (null is null or o1_0.order_type=null) and o1_0.status in ('PENDING','CONFIRMED','PROCESSING','SHIPPING')",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ALL",
+          "possible_keys": null,
+          "key": null,
+          "rows": 994084,
+          "Extra": "Using where"
+         }
+        ],
+        "explain_analyze": "-> Aggregate: count(o1_0.id)  (cost=140862 rows=1) (actual time=885..885 rows=1 loops=1)\n    -> Filter: (o1_0.`status` in ('PENDING','CONFIRMED','PROCESSING','SHIPPING'))  (cost=101099 rows=397634) (actual time=884..885 rows=200 loops=1)\n        -> Table scan on o1_0  (cost=101099 rows=994084) (actual time=0.268..542 rows=1e+6 loops=1)\n",
+        "rows_returned": 1,
+        "result": [
+         200
+        ],
+        "rows_read": 1000003,
+        "rows_sorted": 0,
+        "times_ms": [
+         790.9611,
+         795.0346,
+         795.4962,
+         791.1045,
+         839.08,
+         797.146,
+         797.3169,
+         798.1885,
+         783.6594,
+         799.5575,
+         794.265,
+         806.973,
+         807.742,
+         786.5986,
+         784.6174
+        ],
+        "median_ms": 795.4962,
+        "key": "(không)"
+       }
+      },
+      "rows_read": 2000006,
+      "rows_sorted": 20,
+      "rows_returned": 20,
+      "median_ms": 2840.9962,
+      "key": "(không) / (không)"
+     },
+     "pending_dine_in": {
+      "queries": {
+       "list": {
+        "sql": "select o1_0.* from orders o1_0 where (null is null or o1_0.user_id=null) and ('DINE_IN' is null or o1_0.order_type='DINE_IN') and o1_0.status in ('PENDING') order by o1_0.created_at desc,o1_0.id desc limit 20",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ALL",
+          "possible_keys": null,
+          "key": null,
+          "rows": 994084,
+          "Extra": "Using where; Using filesort"
+         }
+        ],
+        "explain_analyze": "-> Limit: 20 row(s)  (cost=101099 rows=20) (actual time=1952..1952 rows=20 loops=1)\n    -> Sort: o1_0.created_at DESC, o1_0.id DESC, limit input to 20 row(s) per chunk  (cost=101099 rows=994084) (actual time=1952..1952 rows=20 loops=1)\n        -> Filter: ((o1_0.`status` = 'PENDING') and (o1_0.order_type = 'DINE_IN'))  (cost=101099 rows=994084) (actual time=1952..1952 rows=30 loops=1)\n            -> Table scan on o1_0  (cost=101099 rows=994084) (actual time=0.0808..1808 rows=1e+6 loops=1)\n",
+        "rows_returned": 20,
+        "result": [
+         1000000,
+         999996,
+         999992,
+         999980,
+         999976,
+         999972,
+         999960,
+         999956,
+         999952,
+         999940,
+         999936,
+         999932,
+         999920,
+         999916,
+         999912,
+         999900,
+         999896,
+         999892,
+         999880,
+         999876
+        ],
+        "rows_read": 1000003,
+        "rows_sorted": 20,
+        "times_ms": [
+         1824.7548,
+         1858.3381,
+         1831.3166,
+         1837.6935,
+         1816.9184,
+         1831.5424,
+         1852.0328,
+         1821.7341,
+         1830.0615,
+         1840.2396,
+         1810.5444,
+         1819.3591,
+         1826.5444,
+         1819.7045,
+         1829.2485
+        ],
+        "median_ms": 1829.2485,
+        "key": "(không)"
+       },
+       "count": {
+        "sql": "select count(o1_0.id) from orders o1_0 where (null is null or o1_0.user_id=null) and ('DINE_IN' is null or o1_0.order_type='DINE_IN') and o1_0.status in ('PENDING')",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ALL",
+          "possible_keys": null,
+          "key": null,
+          "rows": 994084,
+          "Extra": "Using where"
+         }
+        ],
+        "explain_analyze": "-> Aggregate: count(o1_0.id)  (cost=102093 rows=1) (actual time=663..663 rows=1 loops=1)\n    -> Filter: ((o1_0.`status` = 'PENDING') and (o1_0.order_type = 'DINE_IN'))  (cost=101099 rows=9941) (actual time=662..663 rows=30 loops=1)\n        -> Table scan on o1_0  (cost=101099 rows=994084) (actual time=0.225..526 rows=1e+6 loops=1)\n",
+        "rows_returned": 1,
+        "result": [
+         30
+        ],
+        "rows_read": 1000003,
+        "rows_sorted": 0,
+        "times_ms": [
+         592.7358,
+         586.1296,
+         589.6373,
+         613.0612,
+         590.2532,
+         603.4262,
+         583.4409,
+         588.7192,
+         582.4931,
+         583.2765,
+         587.3182,
+         583.1218,
+         588.5644,
+         583.0165,
+         583.1226
+        ],
+        "median_ms": 587.3182,
+        "key": "(không)"
+       }
+      },
+      "rows_read": 2000006,
+      "rows_sorted": 20,
+      "rows_returned": 20,
+      "median_ms": 2416.5667,
+      "key": "(không) / (không)"
+     },
+     "completed": {
+      "queries": {
+       "list": {
+        "sql": "select o1_0.* from orders o1_0 where (null is null or o1_0.user_id=null) and (null is null or o1_0.order_type=null) and o1_0.status in ('COMPLETED') order by o1_0.created_at desc,o1_0.id desc limit 20",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ALL",
+          "possible_keys": null,
+          "key": null,
+          "rows": 994084,
+          "Extra": "Using where; Using filesort"
+         }
+        ],
+        "explain_analyze": "-> Limit: 20 row(s)  (cost=101099 rows=20) (actual time=2609..2609 rows=20 loops=1)\n    -> Sort: o1_0.created_at DESC, o1_0.id DESC, limit input to 20 row(s) per chunk  (cost=101099 rows=994084) (actual time=2609..2609 rows=20 loops=1)\n        -> Filter: (o1_0.`status` = 'COMPLETED')  (cost=101099 rows=994084) (actual time=0.0895..2260 rows=949810 loops=1)\n            -> Table scan on o1_0  (cost=101099 rows=994084) (actual time=0.0855..1768 rows=1e+6 loops=1)\n",
+        "rows_returned": 20,
+        "result": [
+         999799,
+         999798,
+         999797,
+         999796,
+         999795,
+         999794,
+         999793,
+         999792,
+         999791,
+         999790,
+         999789,
+         999788,
+         999787,
+         999786,
+         999785,
+         999784,
+         999783,
+         999782,
+         999781,
+         999779
+        ],
+        "rows_read": 1000003,
+        "rows_sorted": 20,
+        "times_ms": [
+         2472.9577,
+         2457.5898,
+         2454.9813,
+         2439.9874,
+         2462.0091,
+         2445.9746,
+         2456.0577,
+         2461.7798,
+         2464.6726,
+         2447.1372,
+         2451.4697,
+         2457.2248,
+         2465.1849,
+         2444.0682,
+         2440.1218
+        ],
+        "median_ms": 2456.0577,
+        "key": "(không)"
+       },
+       "count": {
+        "sql": "select count(o1_0.id) from orders o1_0 where (null is null or o1_0.user_id=null) and (null is null or o1_0.order_type=null) and o1_0.status in ('COMPLETED')",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ALL",
+          "possible_keys": null,
+          "key": null,
+          "rows": 994084,
+          "Extra": "Using where"
+         }
+        ],
+        "explain_analyze": "-> Aggregate: count(o1_0.id)  (cost=111040 rows=1) (actual time=1049..1049 rows=1 loops=1)\n    -> Filter: (o1_0.`status` = 'COMPLETED')  (cost=101099 rows=99408) (actual time=0.203..984 rows=949810 loops=1)\n        -> Table scan on o1_0  (cost=101099 rows=994084) (actual time=0.2..525 rows=1e+6 loops=1)\n",
+        "rows_returned": 1,
+        "result": [
+         949810
+        ],
+        "rows_read": 1000003,
+        "rows_sorted": 0,
+        "times_ms": [
+         933.1603,
+         914.1348,
+         909.9428,
+         906.7122,
+         902.9137,
+         920.7838,
+         934.7322,
+         934.3951,
+         984.1555,
+         953.2783,
+         955.3014,
+         931.1399,
+         947.1993,
+         943.8846,
+         994.8957
+        ],
+        "median_ms": 934.3951,
+        "key": "(không)"
+       }
+      },
+      "rows_read": 2000006,
+      "rows_sorted": 20,
+      "rows_returned": 20,
+      "median_ms": 3390.4528,
+      "key": "(không) / (không)"
+     },
+     "menu_all": {
+      "queries": {
+       "list": {
+        "sql": "select f1_0.* from foods f1_0 where f1_0.status='ACTIVE' and (null is null or f1_0.category_id=null) order by f1_0.id",
+        "explain": [
+         {
+          "table": "f1_0",
+          "type": "index",
+          "possible_keys": null,
+          "key": "PRIMARY",
+          "rows": 36,
+          "Extra": "Using where"
+         }
+        ],
+        "explain_analyze": "-> Filter: (f1_0.`status` = 'ACTIVE')  (cost=3.85 rows=3.6) (actual time=0.0284..0.0835 rows=33 loops=1)\n    -> Index scan on f1_0 using PRIMARY  (cost=3.85 rows=36) (actual time=0.0239..0.061 rows=36 loops=1)\n",
+        "rows_returned": 33,
+        "result": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         11,
+         12,
+         13,
+         14,
+         15,
+         16,
+         17,
+         18,
+         19,
+         21,
+         22,
+         23,
+         24,
+         25,
+         26,
+         27,
+         28,
+         29,
+         31,
+         32,
+         33,
+         34,
+         35,
+         36
+        ],
+        "rows_read": 38,
+        "rows_sorted": 0,
+        "times_ms": [
+         1.6067,
+         1.6068,
+         1.4749,
+         1.6328,
+         1.5912,
+         1.5372,
+         1.5315,
+         1.7576,
+         1.5747,
+         1.5919,
+         1.5149,
+         1.5244,
+         1.6807,
+         1.5319,
+         1.5865
+        ],
+        "median_ms": 1.5865,
+        "key": "PRIMARY"
+       }
+      },
+      "rows_read": 38,
+      "rows_sorted": 0,
+      "rows_returned": 33,
+      "median_ms": 1.5865,
+      "key": "PRIMARY"
+     },
+     "menu_category": {
+      "queries": {
+       "list": {
+        "sql": "select f1_0.* from foods f1_0 where f1_0.status='ACTIVE' and (3 is null or f1_0.category_id=3) order by f1_0.id",
+        "explain": [
+         {
+          "table": "f1_0",
+          "type": "ref",
+          "possible_keys": "fk_foods_category",
+          "key": "fk_foods_category",
+          "rows": 6,
+          "Extra": "Using where"
+         }
+        ],
+        "explain_analyze": "-> Filter: (f1_0.`status` = 'ACTIVE')  (cost=0.81 rows=0.6) (actual time=0.0232..0.0386 rows=5 loops=1)\n    -> Index lookup on f1_0 using fk_foods_category (category_id=3)  (cost=0.81 rows=6) (actual time=0.0197..0.0319 rows=6 loops=1)\n",
+        "rows_returned": 5,
+        "result": [
+         2,
+         8,
+         14,
+         26,
+         32
+        ],
+        "rows_read": 7,
+        "rows_sorted": 0,
+        "times_ms": [
+         0.731,
+         0.7636,
+         0.8203,
+         0.8955,
+         0.6148,
+         0.9756,
+         1.0803,
+         0.7111,
+         0.8283,
+         0.8091,
+         0.7969,
+         0.8636,
+         0.6891,
+         0.9478,
+         1.0302
+        ],
+        "median_ms": 0.8203,
+        "key": "fk_foods_category"
+       }
+      },
+      "rows_read": 7,
+      "rows_sorted": 0,
+      "rows_returned": 5,
+      "median_ms": 0.8203,
+      "key": "fk_foods_category"
+     }
+    },
+    "write": {
+     "rows": 2000,
+     "times_ms": [
+      80.27,
+      79.41,
+      77.89,
+      82.89,
+      83.97
+     ],
+     "median_ms": 80.27
+    }
+   },
+   "after": {
+    "indexes": [
+     {
+      "table": "foods",
+      "index": "fk_foods_category",
+      "columns": "category_id"
+     },
+     {
+      "table": "foods",
+      "index": "idx_foods_status_category_id",
+      "columns": "status,category_id,id"
+     },
+     {
+      "table": "foods",
+      "index": "idx_foods_status_id",
+      "columns": "status,id"
+     },
+     {
+      "table": "foods",
+      "index": "PRIMARY",
+      "columns": "id"
+     },
+     {
+      "table": "foods",
+      "index": "uq_foods_name",
+      "columns": "name"
+     },
+     {
+      "table": "orders",
+      "index": "fk_orders_confirmed_by",
+      "columns": "confirmed_by"
+     },
+     {
+      "table": "orders",
+      "index": "idx_orders_status_type_created_id",
+      "columns": "status,order_type,created_at,id"
+     },
+     {
+      "table": "orders",
+      "index": "idx_orders_user_created_id",
+      "columns": "user_id,created_at,id"
+     },
+     {
+      "table": "orders",
+      "index": "PRIMARY",
+      "columns": "id"
+     }
+    ],
+    "tables": {
+     "foods": {
+      "rows_estimate": 36,
+      "data_mb": 0.02,
+      "secondary_index_mb": 0.06
+     },
+     "orders": {
+      "rows_estimate": 992734,
+      "data_mb": 105.66,
+      "secondary_index_mb": 91.75
+     }
+    },
+    "requests": {
+     "customer_orders": {
+      "queries": {
+       "list": {
+        "sql": "select o1_0.* from orders o1_0 where (7 is null or o1_0.user_id=7) and (null is null or o1_0.order_type=null) and o1_0.status in ('PENDING','CONFIRMED','PROCESSING','SHIPPING','COMPLETED','CANCELLED') order by o1_0.created_at desc,o1_0.id desc limit 20",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ref",
+          "possible_keys": "idx_orders_status_type_created_id,idx_orders_user_created_id",
+          "key": "idx_orders_user_created_id",
+          "rows": 500,
+          "Extra": "Using where; Backward index scan"
+         }
+        ],
+        "explain_analyze": "-> Limit: 20 row(s)  (cost=155 rows=20) (actual time=0.158..0.196 rows=20 loops=1)\n    -> Filter: (o1_0.`status` in ('PENDING','CONFIRMED','PROCESSING','SHIPPING','COMPLETED','CANCELLED'))  (cost=155 rows=303) (actual time=0.156..0.193 rows=20 loops=1)\n        -> Index lookup on o1_0 using idx_orders_user_created_id (user_id=7) (reverse)  (cost=155 rows=500) (actual time=0.154..0.172 rows=20 loops=1)\n",
+        "rows_returned": 20,
+        "result": [
+         998858,
+         996858,
+         994858,
+         992858,
+         990858,
+         988858,
+         986858,
+         984858,
+         982858,
+         980858,
+         978858,
+         976858,
+         974858,
+         972858,
+         970858,
+         968858,
+         966858,
+         964858,
+         962858,
+         960858
+        ],
+        "rows_read": 20,
+        "rows_sorted": 0,
+        "times_ms": [
+         1.9916,
+         1.6344,
+         1.5804,
+         1.5103,
+         1.5739,
+         1.4158,
+         1.5137,
+         1.3647,
+         1.6167,
+         1.5228,
+         1.737,
+         1.7375,
+         1.9258,
+         1.6725,
+         1.7763
+        ],
+        "median_ms": 1.6167,
+        "key": "idx_orders_user_created_id"
+       },
+       "count": {
+        "sql": "select count(o1_0.id) from orders o1_0 where (7 is null or o1_0.user_id=7) and (null is null or o1_0.order_type=null) and o1_0.status in ('PENDING','CONFIRMED','PROCESSING','SHIPPING','COMPLETED','CANCELLED')",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ref",
+          "possible_keys": "idx_orders_status_type_created_id,idx_orders_user_created_id",
+          "key": "idx_orders_user_created_id",
+          "rows": 500,
+          "Extra": "Using where"
+         }
+        ],
+        "explain_analyze": "-> Aggregate: count(o1_0.id)  (cost=186 rows=1) (actual time=2.73..2.73 rows=1 loops=1)\n    -> Filter: (o1_0.`status` in ('PENDING','CONFIRMED','PROCESSING','SHIPPING','COMPLETED','CANCELLED'))  (cost=155 rows=303) (actual time=0.253..2.7 rows=500 loops=1)\n        -> Index lookup on o1_0 using idx_orders_user_created_id (user_id=7)  (cost=155 rows=500) (actual time=0.25..2.22 rows=500 loops=1)\n",
+        "rows_returned": 1,
+        "result": [
+         500
+        ],
+        "rows_read": 501,
+        "rows_sorted": 0,
+        "times_ms": [
+         4.1235,
+         3.5372,
+         3.5749,
+         3.7735,
+         3.4483,
+         3.5089,
+         3.4505,
+         3.2913,
+         3.4156,
+         3.2116,
+         3.3134,
+         3.1941,
+         3.1337,
+         3.1052,
+         3.0223
+        ],
+        "median_ms": 3.4156,
+        "key": "idx_orders_user_created_id"
+       }
+      },
+      "rows_read": 521,
+      "rows_sorted": 0,
+      "rows_returned": 20,
+      "median_ms": 5.0323,
+      "key": "idx_orders_user_created_id / idx_orders_user_created_id"
+     },
+     "employee_queue": {
+      "queries": {
+       "list": {
+        "sql": "select o1_0.* from orders o1_0 where (null is null or o1_0.user_id=null) and (null is null or o1_0.order_type=null) and o1_0.status in ('PENDING','CONFIRMED','PROCESSING','SHIPPING') order by o1_0.created_at desc,o1_0.id desc limit 20",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "range",
+          "possible_keys": "idx_orders_status_type_created_id",
+          "key": "idx_orders_status_type_created_id",
+          "rows": 200,
+          "Extra": "Using index condition; Using filesort"
+         }
+        ],
+        "explain_analyze": "-> Limit: 20 row(s)  (cost=91 rows=20) (actual time=1.35..1.35 rows=20 loops=1)\n    -> Sort: o1_0.created_at DESC, o1_0.id DESC, limit input to 20 row(s) per chunk  (cost=91 rows=200) (actual time=1.35..1.35 rows=20 loops=1)\n        -> Index range scan on o1_0 using idx_orders_status_type_created_id over (status = 'CONFIRMED') OR (status = 'PENDING') OR (2 more), with index condition: (o1_0.`status` in ('PENDING','CONFIRMED','PROCESSING','SHIPPING'))  (cost=91 rows=200) (actual time=0.161..1.26 rows=200 loops=1)\n",
+        "rows_returned": 20,
+        "result": [
+         1000000,
+         999999,
+         999998,
+         999997,
+         999996,
+         999995,
+         999994,
+         999993,
+         999992,
+         999991,
+         999990,
+         999989,
+         999988,
+         999987,
+         999986,
+         999985,
+         999984,
+         999983,
+         999982,
+         999981
+        ],
+        "rows_read": 204,
+        "rows_sorted": 20,
+        "times_ms": [
+         2.8717,
+         2.9229,
+         3.0792,
+         2.8581,
+         2.792,
+         2.8575,
+         2.7295,
+         3.0068,
+         2.6899,
+         2.8573,
+         2.883,
+         2.7816,
+         3.1244,
+         2.7292,
+         2.6371
+        ],
+        "median_ms": 2.8575,
+        "key": "idx_orders_status_type_created_id"
+       },
+       "count": {
+        "sql": "select count(o1_0.id) from orders o1_0 where (null is null or o1_0.user_id=null) and (null is null or o1_0.order_type=null) and o1_0.status in ('PENDING','CONFIRMED','PROCESSING','SHIPPING')",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "range",
+          "possible_keys": "idx_orders_status_type_created_id",
+          "key": "idx_orders_status_type_created_id",
+          "rows": 200,
+          "Extra": "Using index condition"
+         }
+        ],
+        "explain_analyze": "-> Aggregate: count(o1_0.id)  (cost=111 rows=1) (actual time=0.977..0.977 rows=1 loops=1)\n    -> Index range scan on o1_0 using idx_orders_status_type_created_id over (status = 'CONFIRMED') OR (status = 'PENDING') OR (2 more), with index condition: (o1_0.`status` in ('PENDING','CONFIRMED','PROCESSING','SHIPPING'))  (cost=91 rows=200) (actual time=0.157..0.961 rows=200 loops=1)\n",
+        "rows_returned": 1,
+        "result": [
+         200
+        ],
+        "rows_read": 204,
+        "rows_sorted": 0,
+        "times_ms": [
+         1.3401,
+         1.6107,
+         1.6524,
+         1.5184,
+         1.4035,
+         1.2777,
+         1.3845,
+         1.2923,
+         1.5528,
+         1.4789,
+         1.2893,
+         1.2375,
+         1.2582,
+         1.2709,
+         1.3026
+        ],
+        "median_ms": 1.3401,
+        "key": "idx_orders_status_type_created_id"
+       }
+      },
+      "rows_read": 408,
+      "rows_sorted": 20,
+      "rows_returned": 20,
+      "median_ms": 4.1976,
+      "key": "idx_orders_status_type_created_id / idx_orders_status_type_created_id"
+     },
+     "pending_dine_in": {
+      "queries": {
+       "list": {
+        "sql": "select o1_0.* from orders o1_0 where (null is null or o1_0.user_id=null) and ('DINE_IN' is null or o1_0.order_type='DINE_IN') and o1_0.status in ('PENDING') order by o1_0.created_at desc,o1_0.id desc limit 20",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ref",
+          "possible_keys": "idx_orders_status_type_created_id",
+          "key": "idx_orders_status_type_created_id",
+          "rows": 30,
+          "Extra": "Backward index scan"
+         }
+        ],
+        "explain_analyze": "-> Limit: 20 row(s)  (cost=10.5 rows=20) (actual time=0.047..0.173 rows=20 loops=1)\n    -> Index lookup on o1_0 using idx_orders_status_type_created_id (status='PENDING', order_type='DINE_IN') (reverse)  (cost=10.5 rows=30) (actual time=0.0459..0.17 rows=20 loops=1)\n",
+        "rows_returned": 20,
+        "result": [
+         1000000,
+         999996,
+         999992,
+         999980,
+         999976,
+         999972,
+         999960,
+         999956,
+         999952,
+         999940,
+         999936,
+         999932,
+         999920,
+         999916,
+         999912,
+         999900,
+         999896,
+         999892,
+         999880,
+         999876
+        ],
+        "rows_read": 20,
+        "rows_sorted": 0,
+        "times_ms": [
+         1.2798,
+         1.3974,
+         1.3996,
+         1.3336,
+         1.3208,
+         1.2277,
+         1.2563,
+         1.3103,
+         1.3005,
+         1.4639,
+         1.3603,
+         1.4749,
+         1.3018,
+         1.3885,
+         1.4348
+        ],
+        "median_ms": 1.3336,
+        "key": "idx_orders_status_type_created_id"
+       },
+       "count": {
+        "sql": "select count(o1_0.id) from orders o1_0 where (null is null or o1_0.user_id=null) and ('DINE_IN' is null or o1_0.order_type='DINE_IN') and o1_0.status in ('PENDING')",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ref",
+          "possible_keys": "idx_orders_status_type_created_id",
+          "key": "idx_orders_status_type_created_id",
+          "rows": 30,
+          "Extra": null
+         }
+        ],
+        "explain_analyze": "-> Aggregate: count(o1_0.id)  (cost=13.5 rows=1) (actual time=0.13..0.131 rows=1 loops=1)\n    -> Index lookup on o1_0 using idx_orders_status_type_created_id (status='PENDING', order_type='DINE_IN')  (cost=10.5 rows=30) (actual time=0.0982..0.125 rows=30 loops=1)\n",
+        "rows_returned": 1,
+        "result": [
+         30
+        ],
+        "rows_read": 31,
+        "rows_sorted": 0,
+        "times_ms": [
+         0.4645,
+         0.5908,
+         0.4715,
+         0.4761,
+         0.603,
+         0.5435,
+         0.5337,
+         0.3752,
+         0.3184,
+         0.4335,
+         0.4597,
+         0.4795,
+         0.5705,
+         0.564,
+         0.3901
+        ],
+        "median_ms": 0.4761,
+        "key": "idx_orders_status_type_created_id"
+       }
+      },
+      "rows_read": 51,
+      "rows_sorted": 0,
+      "rows_returned": 20,
+      "median_ms": 1.8097,
+      "key": "idx_orders_status_type_created_id / idx_orders_status_type_created_id"
+     },
+     "completed": {
+      "queries": {
+       "list": {
+        "sql": "select o1_0.* from orders o1_0 where (null is null or o1_0.user_id=null) and (null is null or o1_0.order_type=null) and o1_0.status in ('COMPLETED') order by o1_0.created_at desc,o1_0.id desc limit 20",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ref",
+          "possible_keys": "idx_orders_status_type_created_id",
+          "key": "idx_orders_status_type_created_id",
+          "rows": 496367,
+          "Extra": "Using filesort"
+         }
+        ],
+        "explain_analyze": "-> Limit: 20 row(s)  (cost=54708 rows=20) (actual time=4335..4335 rows=20 loops=1)\n    -> Sort: o1_0.created_at DESC, o1_0.id DESC, limit input to 20 row(s) per chunk  (cost=54708 rows=496367) (actual time=4335..4335 rows=20 loops=1)\n        -> Index lookup on o1_0 using idx_orders_status_type_created_id (status='COMPLETED')  (cost=54708 rows=496367) (actual time=0.133..4051 rows=949810 loops=1)\n",
+        "rows_returned": 20,
+        "result": [
+         999799,
+         999798,
+         999797,
+         999796,
+         999795,
+         999794,
+         999793,
+         999792,
+         999791,
+         999790,
+         999789,
+         999788,
+         999787,
+         999786,
+         999785,
+         999784,
+         999783,
+         999782,
+         999781,
+         999779
+        ],
+        "rows_read": 949811,
+        "rows_sorted": 20,
+        "times_ms": [
+         4222.755,
+         4139.1443,
+         4171.9292,
+         4120.341,
+         4115.2047,
+         4126.5629,
+         4126.4929,
+         4162.3316,
+         4127.2074,
+         4100.4916,
+         4148.023,
+         4231.1394,
+         4183.8326,
+         4151.5694,
+         4205.1934
+        ],
+        "median_ms": 4148.023,
+        "key": "idx_orders_status_type_created_id"
+       },
+       "count": {
+        "sql": "select count(o1_0.id) from orders o1_0 where (null is null or o1_0.user_id=null) and (null is null or o1_0.order_type=null) and o1_0.status in ('COMPLETED')",
+        "explain": [
+         {
+          "table": "o1_0",
+          "type": "ref",
+          "possible_keys": "idx_orders_status_type_created_id",
+          "key": "idx_orders_status_type_created_id",
+          "rows": 496367,
+          "Extra": null
+         }
+        ],
+        "explain_analyze": "-> Aggregate: count(o1_0.id)  (cost=104345 rows=1) (actual time=2829..2829 rows=1 loops=1)\n    -> Index lookup on o1_0 using idx_orders_status_type_created_id (status='COMPLETED')  (cost=54708 rows=496367) (actual time=1.91..2771 rows=949810 loops=1)\n",
+        "rows_returned": 1,
+        "result": [
+         949810
+        ],
+        "rows_read": 949811,
+        "rows_sorted": 0,
+        "times_ms": [
+         2733.0371,
+         2735.1385,
+         2740.2398,
+         2694.0278,
+         2726.2243,
+         2742.3435,
+         2721.3671,
+         2703.6859,
+         2768.0616,
+         2766.7051,
+         2747.646,
+         2713.241,
+         2712.3168,
+         2733.3152,
+         2695.4499
+        ],
+        "median_ms": 2733.0371,
+        "key": "idx_orders_status_type_created_id"
+       }
+      },
+      "rows_read": 1899622,
+      "rows_sorted": 20,
+      "rows_returned": 20,
+      "median_ms": 6881.0601,
+      "key": "idx_orders_status_type_created_id / idx_orders_status_type_created_id"
+     },
+     "menu_all": {
+      "queries": {
+       "list": {
+        "sql": "select f1_0.* from foods f1_0 where f1_0.status='ACTIVE' and (null is null or f1_0.category_id=null) order by f1_0.id",
+        "explain": [
+         {
+          "table": "f1_0",
+          "type": "index",
+          "possible_keys": "idx_foods_status_category_id,idx_foods_status_id",
+          "key": "PRIMARY",
+          "rows": 36,
+          "Extra": "Using where"
+         }
+        ],
+        "explain_analyze": "-> Filter: (f1_0.`status` = 'ACTIVE')  (cost=3.85 rows=33) (actual time=0.0169..0.0689 rows=33 loops=1)\n    -> Index scan on f1_0 using PRIMARY  (cost=3.85 rows=36) (actual time=0.0148..0.0516 rows=36 loops=1)\n",
+        "rows_returned": 33,
+        "result": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         11,
+         12,
+         13,
+         14,
+         15,
+         16,
+         17,
+         18,
+         19,
+         21,
+         22,
+         23,
+         24,
+         25,
+         26,
+         27,
+         28,
+         29,
+         31,
+         32,
+         33,
+         34,
+         35,
+         36
+        ],
+        "rows_read": 38,
+        "rows_sorted": 0,
+        "times_ms": [
+         1.2422,
+         1.2192,
+         1.2271,
+         1.1799,
+         1.2223,
+         1.1849,
+         1.1783,
+         1.1901,
+         1.1774,
+         1.2536,
+         1.1986,
+         1.2017,
+         1.2257,
+         1.1972,
+         1.2227
+        ],
+        "median_ms": 1.2017,
+        "key": "PRIMARY"
+       }
+      },
+      "rows_read": 38,
+      "rows_sorted": 0,
+      "rows_returned": 33,
+      "median_ms": 1.2017,
+      "key": "PRIMARY"
+     },
+     "menu_category": {
+      "queries": {
+       "list": {
+        "sql": "select f1_0.* from foods f1_0 where f1_0.status='ACTIVE' and (3 is null or f1_0.category_id=3) order by f1_0.id",
+        "explain": [
+         {
+          "table": "f1_0",
+          "type": "ref",
+          "possible_keys": "fk_foods_category,idx_foods_status_category_id,idx_foods_status_id",
+          "key": "idx_foods_status_category_id",
+          "rows": 5,
+          "Extra": null
+         }
+        ],
+        "explain_analyze": "-> Index lookup on f1_0 using idx_foods_status_category_id (status='ACTIVE', category_id=3)  (cost=1.25 rows=5) (actual time=0.0165..0.0273 rows=5 loops=1)\n",
+        "rows_returned": 5,
+        "result": [
+         2,
+         8,
+         14,
+         26,
+         32
+        ],
+        "rows_read": 6,
+        "rows_sorted": 0,
+        "times_ms": [
+         0.5655,
+         0.5864,
+         0.5704,
+         0.6332,
+         0.5753,
+         0.6037,
+         0.5506,
+         0.6017,
+         0.5749,
+         0.5742,
+         0.6121,
+         0.5644,
+         0.5809,
+         0.6015,
+         0.545
+        ],
+        "median_ms": 0.5753,
+        "key": "idx_foods_status_category_id"
+       }
+      },
+      "rows_read": 6,
+      "rows_sorted": 0,
+      "rows_returned": 5,
+      "median_ms": 0.5753,
+      "key": "idx_foods_status_category_id"
+     }
+    },
+    "write": {
+     "rows": 2000,
+     "times_ms": [
+      453.5,
+      202.0,
+      274.68,
+      208.85,
+      214.09
+     ],
+     "median_ms": 214.09
+    }
+   },
+   "same_result": {
+    "customer_orders": true,
+    "employee_queue": true,
+    "pending_dine_in": true,
+    "completed": true,
+    "menu_all": true,
+    "menu_category": true
+   }
+  }
+ },
+ "verdict": {
+  "largest_size": 1000000,
+  "judge_size": 100000,
+  "requests": {
+   "customer_orders": {
+    "problem": false,
+    "rows_cut_percent": 30.4,
+    "time_cut_percent": -15.9,
+    "same_result": true,
+    "verdict": "Không có vấn đề, không xét",
+    "indexes_after": [
+     "idx_orders_user_created_id"
+    ],
+    "read_per_returned_largest": 50.1
+   },
+   "employee_queue": {
+    "problem": true,
+    "rows_cut_percent": 99.8,
+    "time_cut_percent": 98.7,
+    "same_result": true,
+    "verdict": "Đạt",
+    "indexes_after": [
+     "idx_orders_status_type_created_id"
+    ],
+    "read_per_returned_largest": 100000.3
+   },
+   "pending_dine_in": {
+    "problem": true,
+    "rows_cut_percent": 100.0,
+    "time_cut_percent": 99.4,
+    "same_result": true,
+    "verdict": "Đạt",
+    "indexes_after": [
+     "idx_orders_status_type_created_id"
+    ],
+    "read_per_returned_largest": 100000.3
+   },
+   "completed": {
+    "problem": true,
+    "rows_cut_percent": 5.2,
+    "time_cut_percent": -86.9,
+    "same_result": true,
+    "verdict": "Không đạt",
+    "indexes_after": [
+     "idx_orders_status_type_created_id"
+    ],
+    "read_per_returned_largest": 100000.3
+   },
+   "menu_all": {
+    "problem": false,
+    "rows_cut_percent": 0.0,
+    "time_cut_percent": -1.9,
+    "same_result": true,
+    "verdict": "Không có vấn đề, không xét",
+    "indexes_after": [
+     "PRIMARY"
+    ],
+    "read_per_returned_largest": 1.2
+   },
+   "menu_category": {
+    "problem": false,
+    "rows_cut_percent": 14.3,
+    "time_cut_percent": -56.7,
+    "same_result": true,
+    "verdict": "Không có vấn đề, không xét",
+    "indexes_after": [
+     "idx_foods_status_category_id"
+    ],
+    "read_per_returned_largest": 1.4
+   }
+  },
+  "indexes": {
+   "idx_foods_status_category_id": {
+    "used_by": [
+     "menu_category"
+    ],
+    "verdict": "Không cần (không yêu cầu nào có vấn đề dùng nó)"
+   },
+   "idx_foods_status_id": {
+    "used_by": [],
+    "verdict": "Không cần (không yêu cầu nào có vấn đề dùng nó)"
+   },
+   "idx_orders_status_type_created_id": {
+    "used_by": [
+     "employee_queue",
+     "pending_dine_in",
+     "completed"
+    ],
+    "verdict": "Đáng giữ"
+   },
+   "idx_orders_user_created_id": {
+    "used_by": [
+     "customer_orders"
+    ],
+    "verdict": "Không cần (không yêu cầu nào có vấn đề dùng nó)"
+   }
+  }
+ }
+}
