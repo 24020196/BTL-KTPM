@@ -1,8 +1,14 @@
 # Nhật ký Thay đổi (Changelog) — Dự án ByteMe (KTPM)
 
-> [← Quay lại README chính](../../README.md) | [Xem Bản đồ Mã nguồn (`codebase-log.md`)](./codebase-log.md) | [Xem Workload Checklist (`workload-checklist.md`)](./workload-checklist.md)
+> [← Quay lại README chính](../../README.md) | [Xem Bản đồ Mã nguồn (`codebase-log.md`)](./codebase-log.md) | [Xem Workload Checklist (`workload-checklist.md`)](./workload-checklist.md) | TV1–TV4: [TV1](./tv1/changelog.md) · [TV2](./tv2/changelog.md) · [TV3](./tv3/changelog.md) · [TV4](./tv4/changelog.md)
 
 Tài liệu này ghi nhận mọi thay đổi quan trọng về mã nguồn, cấu hình, schema CSDL, kiểm thử và tài liệu của dự án **ByteMe** (`org.example`) theo quy trình 5 bước bắt buộc trong [`AGENTS.md`](../../AGENTS.md).
+
+> [!CAUTION]
+> **FROZEN — ĐÓNG BĂNG TRÊN MỌI NHÁNH CÁ NHÂN / PR**
+> - File log tổng này được đóng băng làm **mốc nền lịch sử** tại **`LOG-023`** (lịch sử nghiệp vụ/kỹ thuật cuối cùng) kèm entry chốt mốc quản trị **`LOG-024`** (entry cũ về thí nghiệm index Kaggle của TV2 đã được di dời sang [`docs/logs/tv2/changelog.md`](./tv2/changelog.md) dưới mã `LOG-TV2-001`).
+> - **CẤM tuyệt đối** ghi mới hoặc chỉnh sửa file này trên mọi nhánh cá nhân / PR. Mọi thay đổi mới bắt buộc ghi vào `docs/logs/tv{x}/changelog.md` với mã `LOG-TV{x}-xxx`.
+> - Chỉ tổng hợp lại vào file tổng này khi chốt giai đoạn trên nhánh chính (`main`) theo lệnh tường minh của người dùng.
 
 ## Quy ước Entry
 
@@ -18,19 +24,37 @@ Mỗi tác vụ thực thi phải có một entry theo cấu trúc:
 
 ---
 
-## [LOG-024] Thí nghiệm index trên Kaggle: từ Phase 1, đề xuất và nghiệm thu bằng cùng bài đo (`T2.5`)
+## [LOG-024] Chốt mốc đóng băng & Phân vùng Log theo Thành viên (`docs/logs/tv1..4/`) + Quy tắc Chống Xung đột Merge GitHub
 
-- **Timestamp:** 2026-12-13 01:40 (+07:00)
+- **Timestamp:** 2026-12-13 16:58 → 17:04 (+07:00)
 - **Status:** `DONE`
-- **Baseline Commit:** `a9eba5c` (nhánh `feat/tv2-index-experiment`)
-- **Request:** Nhóm yêu cầu làm lại thí nghiệm index theo ba bước: đo Phase 1 để chứng minh vấn đề, đề xuất index kèm lý do, nghiệm thu bằng đúng bài đo đó. Lưu ở `kaggle/index/`.
+- **Baseline Commit:** `c2a0cfb` (nhánh `lam`)
+- **Request:** Phân vùng log theo thành viên (`docs/logs/tv1..4/`) với quy ước mã `LOG-TV1-001`..`LOG-TV4-001`, đóng băng 2 file log tổng (`changelog.md`, `codebase-log.md`) từ sau `LOG-023` (kèm entry chốt mốc quản trị `LOG-024`), giữ duy nhất `docs/logs/workload-checklist.md` (chỉ sửa dòng mã việc của mình, cấm sửa bảng `Progress Summary` trên PR), di dời entry thí nghiệm index Kaggle của TV2 sang `docs/logs/tv2/` (`LOG-TV2-001`), và cập nhật rule chống xung đột merge trong `AGENTS.md` & `GEMINI.md`.
 - **Design Decisions:**
-  - Dùng schema Phase 1 thật (`be5eb8a`), giữ index MySQL tự tạo cho khóa ngoại; bài đo cũ (`MenuQueryExplainTest`) tắt index trên schema Phase 2 nên mất cả index này, so sánh chưa công bằng.
-  - Câu SQL giống câu app Phase 1 sinh ra (giá trị điền thẳng, giá trị trạng thái đúng enum). Nghiệm thu bằng file nâng cấp thật `02_p2_menu_query_indexes.sql` trên cùng database, chạy lại y hệt bài đo và so kết quả trả về.
-  - MySQL 8.4 bản chính thức, ghim phiên bản; ba cỡ 10.000 / 100.000 / 1.000.000 đơn; dữ liệu riêng, không đụng `seed.sql`; ngưỡng đặt trước trong `run_index.py`.
-- **Planned / Changed Files:** `[NEW]` `kaggle/index/{README.md,index_experiment.ipynb,run_index.py,data.sql,setup_mysql.sh}`, `kaggle/index/results/` (sau khi chạy); `[MODIFY]` `docs/phase2-explain.md` (ghi chú trỏ sang kết quả mới), `docs/logs/{changelog,codebase-log,workload-checklist}.md`. Không sửa mã sản phẩm.
-- **Summary of Changes:** Thêm thí nghiệm ở `kaggle/index/` và kết quả hai lượt ở `results/run1`, `results/run2`. Ở 1.000.000 đơn: hàng đợi nhân viên 2.000.006 → 408 dòng đọc (khoảng 2–3 giây → 4 ms), lọc đơn chờ tại bàn 2.000.006 → 51 dòng. Lọc đơn đã hoàn tất không đạt (thời gian tăng khoảng gấp đôi). Ghi 2.000 đơn chậm hơn khoảng 3 lần, index phụ của `orders` 51 → 92 MB. Đề xuất giữ hai index đơn hàng, có thể bỏ hai index thực đơn (chưa xóa).
-- **Verification:** Hai lượt Kaggle CPU độc lập (commit `950fa21` và `a59b4c3`, khác nhau chỉ ở notebook): 144 giá trị đếm giống nhau, kết quả trả về trước/sau giống nhau ở mọi cỡ, kết luận trùng nhau; thời gian lệch tới khoảng 50% ở các câu quét cả bảng. Không chạy lại `./mvnw test` vì không sửa mã sản phẩm.
+  - Tách `changelog.md` và `codebase-log.md` (dạng delta) vào 4 thư mục `docs/logs/tv1/`..`docs/logs/tv4/` với chuỗi mã độc lập `LOG-TV{x}-001`.
+  - Giữ duy nhất `docs/logs/workload-checklist.md` tại gốc `docs/logs/`; trên PR chỉ được sửa đúng dòng mã việc thuộc `Owner` của mình, **CẤM sửa 2 bảng `Progress Summary`**.
+  - Di dời toàn bộ entry thí nghiệm index Kaggle (`LOG-024` cũ từ PR #57) sang `docs/logs/tv2/changelog.md` (`LOG-TV2-001`) và `docs/logs/tv2/codebase-log.md`, đổi tham chiếu ở `T2.5` sang `LOG-TV2-001`; chốt mốc lịch sử nghiệp vụ của 2 file tổng tại `LOG-023` và ghi nhận tác vụ phân vùng này làm entry chốt mốc quản trị `[LOG-024]`.
+  - Đóng băng (`FROZEN`) `docs/logs/changelog.md` và `docs/logs/codebase-log.md` trên mọi nhánh cá nhân/PR; quy định rõ nhận diện `TVx` (tên nhánh `tv1..tv4` → `Owner` duy nhất trong checklist → hỏi ở Bước 2 nếu chưa rõ), bảng ĐƯỢC GHI / CẤM GHI và quy trình Consolidation trên `main` khi có lệnh tường minh.
+- **Planned / Changed Files:**
+  - `[NEW]` `docs/logs/tv1/changelog.md`, `docs/logs/tv1/codebase-log.md`
+  - `[NEW]` `docs/logs/tv2/changelog.md`, `docs/logs/tv2/codebase-log.md`
+  - `[NEW]` `docs/logs/tv3/changelog.md`, `docs/logs/tv3/codebase-log.md`
+  - `[NEW]` `docs/logs/tv4/changelog.md`, `docs/logs/tv4/codebase-log.md`
+  - `[MODIFY]` `docs/logs/changelog.md`
+  - `[MODIFY]` `docs/logs/codebase-log.md`
+  - `[MODIFY]` `docs/logs/workload-checklist.md`
+  - `[MODIFY]` `AGENTS.md`
+  - `[MODIFY]` `GEMINI.md`
+- **Summary of Changes:**
+  - Tạo 8 file log phân vùng tại `docs/logs/tv1..4/` (`changelog.md` + `codebase-log.md` dạng delta); di dời toàn bộ entry thí nghiệm index Kaggle từ PR #57 sang `docs/logs/tv2/changelog.md` (`LOG-TV2-001`) và `docs/logs/tv2/codebase-log.md` (`kaggle/index/`, `docs/phase2-explain.md`).
+  - Gắn banner `FROZEN` cho `docs/logs/changelog.md` và `docs/logs/codebase-log.md` (cập nhật mục 10 & Quick File Index 11.5 bổ sung STT `150`–`157`), giữ mốc lịch sử nghiệp vụ tại `LOG-023` và entry chốt mốc quản trị `LOG-024`.
+  - Giữ duy nhất `docs/logs/workload-checklist.md`, cập nhật quy ước `LOG-TV{x}-xxx` và cấm sửa 2 bảng `Progress Summary` trên PR, đổi tham chiếu `LOG-024` → `LOG-TV2-001` tại `T2.5`.
+  - Cập nhật `AGENTS.md` (Mục 2 & thêm Mục 2.1 Quy tắc Phân vùng Log & Chống Xung đột Merge GitHub) và `GEMINI.md` đồng bộ.
+- **Verification:**
+  - Kiểm tra cấu trúc `docs/logs/tv1..4/`: `TotalFiles: 8 | UnexpectedChecklists: 0`.
+  - Kiểm tra `docs/logs/workload-checklist.md`: `Checklist Total: 36 | Checked: 27 | Unchecked: 9 | HasLOG024: False | HasLOGTV2001: True`.
+  - Kiểm tra đóng băng & di dời: `RootCL_Frozen: True | RootCL_NoKaggleIndex: True | TV2CL_Has001: True | TV2CB_HasKaggleIndex: True | RootCB_Frozen: True` (`kaggle/index/` chỉ còn trong ghi chú di dời tại banner `FROZEN`), `Agents_Has21: True | Agents_HasLOGTV: True | Gemini_HasLOGTV: True`.
+  - `git status -s`: chỉ gồm 5 file `[MODIFY]` (`AGENTS.md`, `GEMINI.md`, `docs/logs/changelog.md`, `docs/logs/codebase-log.md`, `docs/logs/workload-checklist.md`), 4 thư mục/8 file `[NEW]` (`docs/logs/tv1/`..`docs/logs/tv4/`), và trạng thái sẵn có `D "docs/Project KTPM.md"`. Không sửa mã Java/cấu hình nên không chạy `./mvnw test`.
 
 ---
 

@@ -1,6 +1,6 @@
 # Workload Checklist — Dự án ByteMe Phase 2 (`org.example`)
 
-> [← Quay lại README chính](../../README.md) | [Xem Bản đồ Mã nguồn (`codebase-log.md`)](./codebase-log.md) | [Xem Nhật ký Thay đổi (`changelog.md`)](./changelog.md) | [Kế hoạch Phase 2 (`phase2-improvements.md`)](../phase2-improvements.md)
+> [← Quay lại README chính](../../README.md) | [Xem Bản đồ Mã nguồn (`codebase-log.md`)](./codebase-log.md) | [Xem Nhật ký Thay đổi (`changelog.md`)](./changelog.md) | [Kế hoạch Phase 2 (`phase2-improvements.md`)](../phase2-improvements.md) | TV1–TV4: [TV1](./tv1/changelog.md) · [TV2](./tv2/changelog.md) · [TV3](./tv3/changelog.md) · [TV4](./tv4/changelog.md)
 
 Tài liệu này theo dõi tiến độ triển khai và nghiệm thu toàn bộ **36 hạng mục Phase 2** của dự án **ByteMe (`org.example`)** được sắp xếp theo **lịch trình tuần tự 4 Giai đoạn / 4 Tuần** (thứ tự phụ thuộc từ trên xuống dưới), đồng bộ với Mục `7.3` của [docs/phase2-improvements.md](../phase2-improvements.md).
 
@@ -10,17 +10,18 @@ Tài liệu này theo dõi tiến độ triển khai và nghiệm thu toàn bộ
 
 Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cập nhật checklist gắn với quy trình 5 bước trong [`AGENTS.md`](../../AGENTS.md):
 
-1. **Bước 1 (`Read Log`):** Đọc file này cùng `codebase-log.md` và `changelog.md` trước khi lập kế hoạch để nắm trạng thái hiện tại, kiểm tra các mục tiên quyết trong `Depends on`, tránh xung đột hoặc làm trùng đầu việc.
-2. **Bước 4 (`Pre-Execution Log`):** Nếu tác vụ gắn với một hoặc nhiều mã việc trong checklist (`C1`–`C5`, `T1.1`–`T4.6`, `V1`–`V6`), cập nhật trạng thái các mục đó sang `IN_PROGRESS`, điền `LOG-xxx` và ngày `YYYY-MM-DD` trước khi sửa code/chạy lệnh.
+1. **Bước 1 (`Read Log`):** Đọc file này cùng 2 file mốc nền [`codebase-log.md`](./codebase-log.md), [`changelog.md`](./changelog.md) và các file log phân vùng trong `docs/logs/tv1..4/` để nắm trạng thái hiện tại, kiểm tra các mục tiên quyết trong `Depends on`, tránh xung đột hoặc làm trùng đầu việc.
+2. **Bước 4 (`Pre-Execution Log`):** Ghi `IN_PROGRESS` vào `docs/logs/tv{x}/changelog.md` với mã `LOG-TV{x}-xxx`. Nếu tác vụ gắn với một hoặc nhiều mã việc thuộc sở hữu (`Owner`) của mình trong checklist (`C1`–`C5`, `T1.1`–`T4.6`, `V1`–`V6`), **chỉ cập nhật duy nhất dòng mã việc đó** sang `IN_PROGRESS`, điền `LOG-TV{x}-xxx` và ngày `YYYY-MM-DD` trước khi sửa code/chạy lệnh. **CẤM sửa 2 bảng `Progress Summary` trên nhánh cá nhân/PR.**
 3. **Bước 5 (`Execute, Verify & Post-Execution Log`):** **Chỉ tick `- [x]` và đổi `Status` sang `DONE` sau khi đã chạy kiểm chứng thực tế thành công**, đồng thời:
-   - Điền mã `LOG-xxx` và ngày hoàn thành (`YYYY-MM-DD`).
+   - Chỉ cập nhật dòng mã việc thuộc sở hữu (`Owner`) của mình (không sửa dòng của thành viên khác).
+   - Điền mã `LOG-TV{x}-xxx` và ngày hoàn thành (`YYYY-MM-DD`).
    - Ghi rõ bằng chứng kiểm chứng ở dòng con `- **Evidence:**` (ví dụ: tên test class pass, kết quả `./mvnw test`, output `EXPLAIN ANALYZE`, số liệu k6/metric).
-   - Cập nhật lại số đếm hoàn thành trong cả 2 bảng **Tổng quan Tiến độ (`Progress Summary`)**.
+   - **CẤM sửa 2 bảng `Progress Summary` trên nhánh cá nhân/PR** để tránh xung đột merge; 2 bảng tổng quan chỉ được tính toán và cập nhật khi chốt giai đoạn trên nhánh chính (`main`) theo lệnh tường minh của người dùng.
    - Nếu tác vụ bị chặn, đặt `Status: BLOCKED` và nêu rõ nguyên nhân ở `Evidence`; nếu phải hoàn tác (`ROLLED_BACK`), trả về `- [ ]` và `Status: TODO`.
 
 **Cấu trúc chuẩn mỗi mục:**
 ```markdown
-- [ ] **`T1.1`** *(Owner: TV1 | Depends on: `C1`, `C4` | Status: `TODO` | LOG: `—` | Updated: `—`)*: <Mô tả đầu việc>
+- [ ] **`T1.1`** *(Owner: TV1 | Depends on: `C1`, `C4` | Status: `TODO` | LOG: `LOG-TV1-001` | Updated: `—`)*: <Mô tả đầu việc>
   - **Evidence:** —
 ```
 
@@ -29,6 +30,9 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
 ---
 
 ## Tổng quan Tiến độ (Progress Summary)
+
+> [!IMPORTANT]
+> **Quy tắc chống xung đột merge:** Trên mọi nhánh cá nhân / PR, **CẤM sửa** 2 bảng `Progress Summary` dưới đây. Chỉ cập nhật số đếm tổng quan khi chốt giai đoạn trên nhánh chính (`main`) theo lệnh tường minh của người dùng.
 
 ### Theo Giai đoạn / Tuần (Lịch trình tuần tự)
 
@@ -97,7 +101,7 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
 - [x] **`T2.4`** *(Owner: TV2 | Depends on: `C3`, `T1.4`, `T2.3` | Status: `DONE` | LOG: `LOG-011` | Updated: `2026-12-04`)*: Triển khai listener `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)` xử lý `MenuChangedEvent` (`INCR meta version`) và `StockChangedEvent` (`DEL stock`).
   - **Evidence:** `MenuCacheInvalidationListener`; `./mvnw test` pass `116/116` (`MenuCacheInvalidationTest` 2: chỉ evict sau commit, rollback giữ nguyên cache; `MenuCacheRedisTest`: đổi giá thấy ngay sau khi listener chạy).
 - [x] **`T2.5`** *(Owner: TV2 | Depends on: `C1`, `T2.2` | Status: `DONE` | LOG: `LOG-012` | Updated: `2026-12-04`)*: Tách query `FoodRepository` có/không `categoryId`, thêm composite indexes `idx_foods_status_category_id`, `idx_foods_status_id`, `idx_orders_status_type_created_id`, `idx_orders_user_created_id` (`02_p2_menu_query_indexes.sql` + `schema.sql`) và đo `EXPLAIN ANALYZE`.
-  - **Evidence:** Tách `findAllActive`/`findActiveByCategory`; `EXPLAIN ANALYZE` trong `docs/phase2-explain.md` (`MenuQueryExplainTest`): index danh mục và đơn hàng được dùng, list toàn bộ món không hưởng lợi, `idx_foods_status_id` không được dùng; `./mvnw test` pass `117/117`. Đo lại từ schema Phase 1 ở `kaggle/index/` (`LOG-024`): index đơn hàng sửa được hàng đợi, không sửa được lọc đơn đã hoàn tất; hai index thực đơn không đo được lợi ích.
+  - **Evidence:** Tách `findAllActive`/`findActiveByCategory`; `EXPLAIN ANALYZE` trong `docs/phase2-explain.md` (`MenuQueryExplainTest`): index danh mục và đơn hàng được dùng, list toàn bộ món không hưởng lợi, `idx_foods_status_id` không được dùng; `./mvnw test` pass `117/117`. Đo lại từ schema Phase 1 ở `kaggle/index/` (`LOG-TV2-001`): index đơn hàng sửa được hàng đợi, không sửa được lọc đơn đã hoàn tất; hai index thực đơn không đo được lợi ích.
 
 ### Bước 2C — Track TV3: Bulkhead, Rate Limiting & Load Shedding (`feat/tv3-auth-bulkhead-k6`)
 - [x] **`T3.1`** *(Owner: TV3 | Depends on: `C4` | Status: `DONE` | LOG: `LOG-016` | Updated: `2026-12-05`)*: Cài đặt GoF Decorator **`BulkheadPasswordHasher`** dùng `Semaphore` (`tryAcquire()` non-blocking, `finally release()`), nối vào `AdapterConfiguration.passwordHasher(...)` với `${AUTH_BCRYPT_MAX_CONCURRENT:8}`.
