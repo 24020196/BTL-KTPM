@@ -1,0 +1,104 @@
+{
+  "dropped_iterations": 0,
+  "counters": {
+    "tx_success_total": 31166,
+    "tx_rejected_expected_total": 6998,
+    "tx_unknown_error_total": 0,
+    "order_create_201_total": 1191,
+    "by_error_code": {
+      "409_CONFLICT": 0,
+      "409_DB_DEADLOCK": 0,
+      "503_DB_LOCK_TIMEOUT": 0,
+      "409_CONCURRENT_UPDATE": 0,
+      "503_DB_QUERY_TIMEOUT": 0,
+      "503_DB_POOL_EXHAUSTED": 0,
+      "503_DB_TRANSIENT_FAILURE": 0,
+      "400_EMPTY_CART": 6,
+      "404_CART_ITEM_NOT_FOUND": 53,
+      "409_INSUFFICIENT_STOCK": 5841,
+      "409_FOOD_UNAVAILABLE": 0,
+      "409_INVALID_ORDER_TRANSITION": 1098,
+      "500_INTERNAL_ERROR": 0
+    }
+  },
+  "endpoints": {
+    "cart_add": {
+      "count": 18788,
+      "p95_ms": 537.497,
+      "p99_ms": 701.207,
+      "p999_ms": 1003.507,
+      "http_fail_rate": 0,
+      "check_pass_rate": 1
+    },
+    "cart_update": {
+      "count": 702,
+      "p95_ms": 517.092,
+      "p99_ms": 679.609,
+      "p999_ms": 976.552,
+      "http_fail_rate": 0,
+      "check_pass_rate": 1
+    },
+    "cart_remove": {
+      "count": 6549,
+      "p95_ms": 218.424,
+      "p99_ms": 433.741,
+      "p999_ms": 598.935,
+      "http_fail_rate": 0,
+      "check_pass_rate": 1
+    },
+    "order_create": {
+      "count": 7038,
+      "p95_ms": 663.387,
+      "p99_ms": 813.856,
+      "p999_ms": 1119.689,
+      "http_fail_rate": 0,
+      "check_pass_rate": 1
+    },
+    "order_cancel": {
+      "count": 884,
+      "p95_ms": 711.962,
+      "p99_ms": 792.953,
+      "p999_ms": 944.012,
+      "http_fail_rate": 0,
+      "check_pass_rate": 1
+    },
+    "order_confirm": {
+      "count": 1223,
+      "p95_ms": 643.216,
+      "p99_ms": 803.957,
+      "p999_ms": 1047.062,
+      "http_fail_rate": 0,
+      "check_pass_rate": 1
+    },
+    "order_update_status": {
+      "count": 868,
+      "p95_ms": 821.003,
+      "p99_ms": 955.733,
+      "p999_ms": 1118.613,
+      "http_fail_rate": 0,
+      "check_pass_rate": 1
+    },
+    "food_update": {
+      "count": 1408,
+      "p95_ms": 510.318,
+      "p99_ms": 720.98,
+      "p999_ms": 896.725,
+      "http_fail_rate": 0,
+      "check_pass_rate": 1
+    },
+    "food_delete": {
+      "count": 704,
+      "p95_ms": 471.781,
+      "p99_ms": 648.688,
+      "p999_ms": 954.157,
+      "http_fail_rate": 0,
+      "check_pass_rate": 1
+    }
+  },
+  "meta": {
+    "round": "v3_retry",
+    "profile": "full",
+    "base_url": "http://127.0.0.1:8080",
+    "http_reqs_total": 38164
+  }
+}
