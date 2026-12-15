@@ -1,0 +1,43 @@
+{
+  "experiment_id": "TN1",
+  "tn1_round": "v2_order",
+  "round_label": "tn1-v2_order",
+  "backend_jar": "tn1/application-v2-order.jar",
+  "topology_mode": "direct",
+  "base_url": "http://127.0.0.1:8080",
+  "pids": {
+    "backend": 1747,
+    "gatekeeper": null
+  },
+  "k6_binary": "/tmp/byteme-p2-bin/k6",
+  "seed_sql": "tn1-seed.sql",
+  "foods_count": 6,
+  "actuator_metrics": {
+    "hikaricp.connections.active": {
+      "status": 200,
+      "value": 0.0
+    },
+    "tomcat.threads.busy": {
+      "status": 200,
+      "value": 1.0
+    }
+  },
+  "direct_bypass_probe_status": null,
+  "innodb_metrics": [
+    {
+      "NAME": "lock_deadlocks",
+      "COUNT": 1515,
+      "STATUS": "enabled"
+    },
+    {
+      "NAME": "lock_row_lock_time_max",
+      "COUNT": 410,
+      "STATUS": "enabled"
+    },
+    {
+      "NAME": "lock_timeouts",
+      "COUNT": 0,
+      "STATUS": "enabled"
+    }
+  ]
+}

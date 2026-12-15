@@ -18,6 +18,30 @@ Tài liệu này ghi nhận các tác vụ của **TV1** sau mốc đóng băng 
 
 ---
 
+## [LOG-TV1-031] Nghiệm thu kết quả TN1 (4 vòng `full`), lập `phase2-benchmark/results/tn1/nghiemthu.md` và chốt `DONE` `W4.1` & `V1`
+
+- **Timestamp:** 2026-12-16 04:32 → 04:34 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `c64127e` (nhánh `lam`)
+- **Request:** Nghiệm thu kết quả 4 vòng `full` TN1 (`base`, `v1_lock`, `v2_order`, `v3_retry`), tạo báo cáo `phase2-benchmark/results/tn1/nghiemthu.md`, đồng thời chốt `LOG-TV1-026` → `DONE`, cập nhật `docs/logs/tv1/codebase-log.md` và cập nhật `DONE` cho `W4.1`, `V1` trong `docs/logs/workload-checklist.md`.
+- **Design Decisions:**
+  - Thực hiện dưới vai trò **TV1** (`docs/logs/tv1/`), không chỉnh sửa mã nguồn Java, không chạm file `FROZEN` (`docs/logs/changelog.md`, `docs/logs/codebase-log.md`), không sửa `docs/logs/tv2..4/` và tuyệt đối không sửa 2 bảng `Progress Summary` hoặc dòng TV khác trong `docs/logs/workload-checklist.md`.
+  - Lập báo cáo `phase2-benchmark/results/tn1/nghiemthu.md` theo chuẩn `k6-testing-verify` & `phase2-benchmark-playbook`, dùng 100% liên kết Markdown tương đối, kiểm toán đủ `24/24` JSON, bất biến SQL, `(HTTP, code)`, chuỗi thời gian `telemetry_samples.json` và độ trễ đuôi `p95`/`p99`/`p99.9` cho 9/9 endpoint.
+- **Planned / Changed Files:**
+  - `[NEW]` `phase2-benchmark/results/tn1/nghiemthu.md`
+  - `[MODIFY]` `docs/logs/tv1/changelog.md`
+  - `[MODIFY]` `docs/logs/tv1/codebase-log.md`
+  - `[MODIFY]` `docs/logs/workload-checklist.md` (chỉ dòng `W4.1` và `V1`)
+- **Summary of Changes:**
+  - Tạo `phase2-benchmark/results/tn1/nghiemthu.md` ghi nhận kết luận nghiệm thu `PASS` (`W4.1` & `V1`), kiểm toán `24/24` JSON (`dropped_iterations == 0`, `backend_biz / k6 == 1.0000`), bảng đối chiếu 4 vòng, phân tích chuỗi thời gian `13/13` deadlock biên `User ↔ Cart` (`t = 14.9s → 34.4s`) và độ trễ đuôi `p95`/`p99`/`p99.9` cho `9/9` endpoint.
+  - Chuyển `LOG-TV1-026` và `LOG-TV1-031` sang `DONE` trong `docs/logs/tv1/changelog.md`, ghi delta vào `docs/logs/tv1/codebase-log.md`, và chốt `- [x]` `DONE` + `Evidence` chỉ trên đúng 2 dòng `W4.1` và `V1` trong `docs/logs/workload-checklist.md`.
+- **Verification:**
+  - Kiểm tra liên kết Markdown tương đối: `phase2-benchmark/results/tn1/nghiemthu.md` (`Checked=14, Broken=0, FileScheme=False, LocalPath=False`) và `docs/logs/workload-checklist.md` (`Checked=80, Broken=0, FileScheme=False, LocalPath=False`).
+  - Kiểm tra artifact: `TN1 JSON count: 24, nghiemthu.md exists: True`.
+  - `git status --short docs/logs/ phase2-benchmark/results/tn1/` và `git diff docs/logs/workload-checklist.md`: chỉ chạm `docs/logs/tv1/{changelog,codebase-log}.md`, `phase2-benchmark/results/tn1/nghiemthu.md`, và đúng 2 dòng `W4.1`, `V1` trong `docs/logs/workload-checklist.md` (`0` thay đổi `Progress Summary`, `FROZEN`, `tv2..4/`, hay mã Java). Không sửa mã Java nên không chạy `./mvnw test`.
+
+---
+
 ## [LOG-TV1-030] Commit toàn bộ thay đổi trên nhánh `lam` & push lên `origin/lam`
 
 - **Timestamp:** 2026-12-16 03:47 → 03:48 (+07:00)
@@ -111,20 +135,25 @@ Tài liệu này ghi nhận các tác vụ của **TV1** sau mốc đóng băng 
 
 ## [LOG-TV1-026] Đẩy Dataset TN1 & chạy thu thập kết quả 4 vòng `full` trên Kaggle (`phase2-benchmark/results/tn1/`)
 
-- **Timestamp:** 2026-12-16 03:05 (+07:00)
-- **Status:** `IN_PROGRESS`
+- **Timestamp:** 2026-12-16 03:05 → 04:32 (+07:00)
+- **Status:** `DONE`
 - **Baseline Commit:** `d1b8e7d` (nhánh `lam`)
 - **Request:** Đồng bộ đường dẫn `jars/tn1/`, đẩy Dataset lên Kaggle và chạy lần lượt 4 vòng TN1 (`base`, `v1_lock`, `v2_order`, `v3_retry`) ở profile `full`, export toàn bộ `4 × 6 = 24` file JSON phân tích về `phase2-benchmark/results/tn1/<round>/`.
 - **Design Decisions:**
   - Thực hiện dưới vai trò **TV1** (`docs/logs/tv1/`), không chạm file `FROZEN`, `workload-checklist.md`, `docs/logs/tv2..4/`, hay mã nguồn Java.
   - Sửa `TN1_ROUND_JARS` trong `benchmark_runner.ipynb` và `$roundJarMap` trong `run-tn1-round.ps1` sang `tn1/application-v*.jar` khớp với thư mục staging `phase2-benchmark/dataset/jars/tn1/`.
-  - Bổ sung nạp im lặng `phase2-benchmark/.env` vào bộ nhớ tiến trình trong `run-tn1-round.ps1` (không đọc/in giá trị token).
+  - Bổ sung `_resolve_dataset_dir()` và stage JAR về `/tmp/byteme-p2-jars` kèm `HOME`/`TMPDIR` trong `benchmark_runner.ipynb` để chạy ổn định trên mount `/kaggle/input/...`.
   - Xóa `__pycache__` trước khi đẩy Dataset (`kaggle datasets version -r tar`), sau đó chạy tuần tự 4 vòng `full` qua `run-tn1-round.ps1 -Push -Wait`.
 - **Planned / Changed Files:**
   - `[MODIFY]` `phase2-benchmark/kernel/benchmark_runner.ipynb`
   - `[MODIFY]` `phase2-benchmark/scripts/run-tn1-round.ps1`
-  - `[NEW]` `phase2-benchmark/results/tn1/{base,v1_lock,v2_order,v3_retry}/{run_result,http_metrics,baseline_state,post_state,telemetry_samples,env_readiness}.json`
+  - `[NEW]` `phase2-benchmark/results/tn1/{base,v1_lock,v2_order,v3_retry}/{run_result,http_metrics,baseline_state,post_state,telemetry_samples,env_readiness}.json` (`24` file)
   - `[MODIFY]` `docs/logs/tv1/{changelog,codebase-log}.md`
+- **Summary of Changes:**
+  - Cập nhật `phase2-benchmark/kernel/benchmark_runner.ipynb`: bổ sung `_resolve_dataset_dir()`, `JARS_DIR = /tmp/byteme-p2-jars`, `_stage_local_jar()`, và truyền `HOME`/`TMPDIR` vào tiến trình Java SUT.
+  - Chạy đủ `4` vòng `full` (`base`, `v1_lock`, `v2_order`, `v3_retry`) trên Kaggle CPU với `1 vòng = 1 file .jar` và export đủ `4 × 6 = 24` file JSON phân tích về `phase2-benchmark/results/tn1/<round>/`.
+- **Verification:**
+  - Kiểm toán `24/24` JSON trên `phase2-benchmark/results/tn1/{base,v1_lock,v2_order,v3_retry}/`: mỗi vòng có đúng `6/6` file, `env_readiness.json.backend_jar` khớp 1-1 `tn1/application-v0-base.jar`..`application-v3-retry.jar`, `k6_returncode == 0`, `dropped_iterations == 0`, `setup_warnings == []`, tổng `157,021` request khớp `backend_biz_reqs / k6 == 1.0000` (`diff=+0`).
 
 ---
 

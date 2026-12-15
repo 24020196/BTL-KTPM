@@ -18,6 +18,20 @@ Mỗi đợt thay đổi dùng tiêu đề `## [LOG-TV1-xxx] <Tóm tắt ngắn>
 
 ---
 
+## [LOG-TV1-031] Nghiệm thu kết quả TN1 (`phase2-benchmark/results/tn1/nghiemthu.md`) & chốt `DONE` `W4.1` / `V1`
+
+| Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
+| :--- | :--- | :--- |
+| `[NEW]` | `phase2-benchmark/results/tn1/nghiemthu.md` | Báo cáo nghiệm thu TN1 (`PASS` cho `W4.1` & `V1`): kiểm toán `24/24` JSON (`dropped_iterations == 0`, `backend_biz / k6 == 1.0000`), bảng đối chiếu 4 vòng (`5/5` bất biến SQL, `(HTTP, code)`, `db_delta`, `retry_delta`), phân tích chuỗi thời gian `telemetry_samples.json` và độ trễ đuôi `p95`/`p99`/`p99.9` cho `9/9` endpoint. |
+| `[MODIFY]` | `docs/logs/workload-checklist.md` | Chốt `- [x]` `DONE` + `Evidence` chỉ trên 2 dòng `W4.1` và `V1` (`Owner: TV1`), giữ nguyên 2 bảng `Progress Summary` và dòng của thành viên khác. |
+
+## [LOG-TV1-026] Chạy thu thập 4 vòng `full` TN1 trên Kaggle & xuất `24` JSON kết quả
+
+| Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
+| :--- | :--- | :--- |
+| `[MODIFY]` | `phase2-benchmark/kernel/benchmark_runner.ipynb` | Bổ sung `_resolve_dataset_dir()`, `JARS_DIR` tại `/tmp/byteme-p2-jars`, `_stage_local_jar()` và biến `HOME`/`TMPDIR` cho tiến trình Java SUT trên Kaggle. |
+| `[NEW]` | `phase2-benchmark/results/tn1/{base,v1_lock,v2_order,v3_retry}/*.json` | `24` file JSON kết quả thực đo 4 vòng `full` (`run_result.json`, `http_metrics.json`, `baseline_state.json`, `post_state.json`, `telemetry_samples.json`, `env_readiness.json` cho mỗi vòng). |
+
 ## [LOG-TV1-029] Đưa `k6-create` & `k6-testing-verify` vào `.agents/skills/` và gắn link trực tiếp trên `workload-checklist.md`
 
 | Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
