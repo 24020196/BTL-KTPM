@@ -175,6 +175,7 @@ public class TransientRetryExecutor {
             }
             if (current instanceof PessimisticLockingFailureException
                     || current instanceof QueryTimeoutException
+                    || current instanceof jakarta.persistence.QueryTimeoutException
                     || current instanceof TransientDataAccessResourceException
                     || current instanceof PessimisticLockException
                     || current instanceof LockTimeoutException) {

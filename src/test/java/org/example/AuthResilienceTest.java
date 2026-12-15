@@ -330,6 +330,15 @@ class AuthResilienceTest {
                 "Expected auth.rate_limit.429 >= 2.0, got " + rateLimitedCount);
     }
 
+    @Test
+    void actuatorExposesTomcatAndHikariMetricsForBenchmark() throws Exception {
+        String adminToken = adminToken();
+        assertTrue(readMetricValue("tomcat.threads.busy", adminToken) >= 0.0,
+                "Expected tomcat.threads.busy >= 0.0");
+        assertTrue(readMetricValue("hikaricp.connections.active", adminToken) >= 0.0,
+                "Expected hikaricp.connections.active >= 0.0");
+    }
+
     private String adminToken() {
         return tokens.issue(new AuthenticatedUser("1", Role.ADMIN)).value();
     }

@@ -19,3 +19,12 @@ Thumbs.db
 # Dataset Kaggle: tạo theo kaggle/script/README.md (bước 0), không commit
 kaggle/dataset/
 __pycache__/
+
+# Phase 2 Kaggle benchmark staging artifacts (keep metadata & .gitkeep)
+phase2-benchmark/.env
+phase2-benchmark/dataset/bin/*
+!phase2-benchmark/dataset/bin/.gitkeep
+phase2-benchmark/dataset/jars/*
+!phase2-benchmark/dataset/jars/.gitkeep
+phase2-benchmark/dataset/seed/*
+!phase2-benchmark/dataset/seed/.gitkeep

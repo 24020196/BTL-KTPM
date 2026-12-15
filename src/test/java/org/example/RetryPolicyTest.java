@@ -25,9 +25,11 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.core.MethodParameter;
 import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DeadlockLoserDataAccessException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.dao.QueryTimeoutException;
+import org.springframework.dao.TransientDataAccessResourceException;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.test.web.servlet.MockMvc;
@@ -52,11 +54,13 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -195,7 +199,7 @@ class RetryPolicyTest {
         assertEquals(1.0d, count(metrics, "byteme.retry.exhausted", "order.cancel"));
         assertEquals(0.0d, count(metrics, "byteme.retry.succeeded", "order.cancel"));
 
-        // Verify wrapped JPA pessimistic lock exceptions are also treated as transient.
+        // Verify wrapped JPA pessimistic lock and query timeout exceptions are also treated as transient.
         AtomicInteger wrappedCalls = new AtomicInteger();
         assertThrows(RuntimeException.class, () -> executor.execute("jpa.wrap", () -> {
             int n = wrappedCalls.incrementAndGet();
@@ -204,6 +208,13 @@ class RetryPolicyTest {
             throw new RuntimeException("outer", new QueryTimeoutException("query timeout"));
         }));
         assertEquals(3, wrappedCalls.get());
+
+        AtomicInteger jpaQueryTimeoutCalls = new AtomicInteger();
+        assertThrows(jakarta.persistence.QueryTimeoutException.class, () -> executor.execute("jpa.qt", () -> {
+            jpaQueryTimeoutCalls.incrementAndGet();
+            throw new jakarta.persistence.QueryTimeoutException("jpa query timeout");
+        }));
+        assertEquals(3, jpaQueryTimeoutCalls.get());
     }
 
     @Test
@@ -331,6 +342,59 @@ class RetryPolicyTest {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value(ErrorCodes.INSUFFICIENT_STOCK));
         verify(orderService, times(1)).create(eq(4L), any());
+    }
+
+    @Test
+    void orderControllerMapsExhaustedDeadlockTimeoutAndTransientErrorsByRootCause() throws Exception {
+        OrderService orderService = mock(OrderService.class);
+        RetryPolicyProperties props = defaultProps();
+        props.setBaseDelayMs(0L);
+        props.setMaxDelayMs(0L);
+        TransientRetryExecutor executor = new TransientRetryExecutor(
+                props,
+                Clock.fixed(Instant.parse("2026-12-06T10:00:00Z"), ZoneOffset.UTC),
+                new SimpleMeterRegistry(),
+                ms -> {},
+                bound -> 0L);
+
+        OrderController controller = new OrderController(orderService, singleProvider(executor));
+        ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(controller)
+                .setControllerAdvice(new GlobalErrors())
+                .setMessageConverters(new MappingJackson2HttpMessageConverter(mapper))
+                .setCustomArgumentResolvers(new AuthenticatedCustomerResolver(4L))
+                .build();
+
+        String body = "{\"orderType\":\"DINE_IN\",\"tableNumber\":\"B05\",\"paymentMethod\":\"CASH\"}";
+
+        when(orderService.create(eq(4L), any()))
+                .thenThrow(new DeadlockLoserDataAccessException("deadlock", null));
+        mockMvc.perform(post("/api/orders").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isConflict())
+                .andExpect(header().doesNotExist("Retry-After"))
+                .andExpect(header().string("Cache-Control", containsString("no-store")))
+                .andExpect(jsonPath("$.code").value(ErrorCodes.DB_DEADLOCK));
+        verify(orderService, times(3)).create(eq(4L), any());
+
+        reset(orderService);
+        when(orderService.create(eq(4L), any()))
+                .thenThrow(new QueryTimeoutException("statement timeout"));
+        mockMvc.perform(post("/api/orders").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(header().string("Retry-After", "1"))
+                .andExpect(header().string("Cache-Control", containsString("no-store")))
+                .andExpect(jsonPath("$.code").value(ErrorCodes.DB_QUERY_TIMEOUT));
+        verify(orderService, times(3)).create(eq(4L), any());
+
+        reset(orderService);
+        when(orderService.create(eq(4L), any()))
+                .thenThrow(new TransientDataAccessResourceException("transient failure"));
+        mockMvc.perform(post("/api/orders").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(header().string("Retry-After", "1"))
+                .andExpect(header().string("Cache-Control", containsString("no-store")))
+                .andExpect(jsonPath("$.code").value(ErrorCodes.DB_TRANSIENT_FAILURE));
+        verify(orderService, times(3)).create(eq(4L), any());
     }
 
     @Test

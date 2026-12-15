@@ -2,7 +2,7 @@
 
 > [← Quay lại README chính](../../README.md) | [Xem Bản đồ Mã nguồn (`codebase-log.md`)](./codebase-log.md) | [Xem Nhật ký Thay đổi (`changelog.md`)](./changelog.md) | [Kế hoạch Phase 2 (`phase2-improvements.md`)](../phase2-improvements.md) | TV1–TV4: [TV1](./tv1/changelog.md) · [TV2](./tv2/changelog.md) · [TV3](./tv3/changelog.md) · [TV4](./tv4/changelog.md)
 
-Tài liệu này theo dõi tiến độ triển khai và nghiệm thu toàn bộ **36 hạng mục Phase 2** của dự án **ByteMe (`org.example`)** được sắp xếp theo **lịch trình tuần tự 4 Giai đoạn / 4 Tuần** (thứ tự phụ thuộc từ trên xuống dưới), đồng bộ với Mục `7.3` của [docs/phase2-improvements.md](../phase2-improvements.md).
+Tài liệu này theo dõi tiến độ triển khai và nghiệm thu toàn bộ **39 hạng mục Phase 2** của dự án **ByteMe (`org.example`)** được sắp xếp theo **lịch trình tuần tự 4 Giai đoạn / 4 Tuần** (thứ tự phụ thuộc từ trên xuống dưới), đồng bộ với Mục `7.3` của [docs/phase2-improvements.md](../phase2-improvements.md) và quy trình benchmark Tuần 4 tại [phase2-benchmark-playbook](../../.agents/skills/phase2-benchmark-playbook/SKILL.md).
 
 ---
 
@@ -41,19 +41,19 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
 | **Giai đoạn 1 — Tuần 1: Shared Contracts & Hạ tầng** | `C1`–`C5`, `T2.1`, `T4.1` | `7 / 7` | `100%` |
 | **Giai đoạn 2 — Tuần 2: Triển khai Lõi (`TV1 → TV2 → TV3 → TV4`)** | `T1.1`–`T1.4`, `T2.2`–`T2.5`, `T3.1`–`T3.5`, `T4.2`–`T4.3` | `15 / 15` | `100%` |
 | **Giai đoạn 3 — Tuần 3: Tích hợp, Retry & Kiểm thử (`TV1 → TV2 → TV3 → TV4`)** | `T1.5`, `T1.7`, `T2.6`, `T3.6`, `T4.4` | `5 / 5` | `100%` |
-| **Giai đoạn 4 — Tuần 4: Đối chiếu, Kaggle k6, ZAP & KPI** | `T1.6`, `T4.5`, `T4.6`, `V1`–`V6` | `0 / 9` | `0%` |
-| **Tổng cộng toàn Phase 2** | **36 hạng mục** | **`27 / 36`** | **`75%`** |
+| **Giai đoạn 4 — Tuần 4: Benchmark Lặp TN1–TN4 trên Kaggle, ZAP & Nghiệm thu** | `W4.1`–`W4.7`, `V1`–`V5` | `0 / 12` | `0%` |
+| **Tổng cộng toàn Phase 2** | **39 hạng mục** | **`27 / 39`** | **`69%`** |
 
 ### Theo Nhóm / Thành viên
 
 | Nhóm / Thành viên | Phạm vi mã việc | Hoàn thành | Tỷ lệ |
 | :--- | :--- | :---: | :---: |
 | **Shared Contracts Tuần 1** | `C1`–`C5` | `5 / 5` | `100%` |
-| **Track TV1 — Mục 2 & Azure Retry Pattern** | `T1.1`–`T1.7` | `6 / 7` | `86%` |
-| **Track TV2 — Mục 3 & Đối chiếu Tuần 4** | `T2.1`–`T2.6` | `6 / 6` | `100%` |
-| **Track TV3 — Mục 4 & k6 Mixed-Load** | `T3.1`–`T3.6` | `6 / 6` | `100%` |
-| **Track TV4 — Mục 5, Kaggle & ZAP** | `T4.1`–`T4.6` | `4 / 6` | `67%` |
-| **Nghiệm thu & KPI Phase 2** | `V1`–`V6` | `0 / 6` | `0%` |
+| **Track TV1 — Mục 2, Retry & TN1** | `T1.1`–`T1.5`, `T1.7`, `W4.1` | `6 / 7` | `86%` |
+| **Track TV2 — Mục 3, Cache/CQRS & TN2** | `T2.1`–`T2.6`, `W4.2`–`W4.3` | `6 / 8` | `75%` |
+| **Track TV3 — Mục 4, Auth Resilience & TN3** | `T3.1`–`T3.6`, `W4.4`–`W4.5` | `6 / 8` | `75%` |
+| **Track TV4 — Mục 5, Gatekeeper, TN4 & ZAP** | `T4.1`–`T4.4`, `W4.6`–`W4.7` | `4 / 6` | `67%` |
+| **Nghiệm thu & KPI Phase 2** | `V1`–`V5` | `0 / 5` | `0%` |
 
 ---
 
@@ -147,25 +147,63 @@ Mọi AI Agent làm việc trên dự án **phải** tuân thủ quy trình cậ
 
 ---
 
-## Giai đoạn 4 — Tuần 4: Đối chiếu Benchmark, Kaggle k6, ZAP & Nghiệm thu KPI (9 mục)
+## Giai đoạn 4 — Tuần 4: Benchmark Lặp TN1–TN4 trên Kaggle, OWASP ZAP & Nghiệm thu Phase 2 (12 mục)
 
-> **Cổng hoàn tất Phase 2:** Chạy thí nghiệm đối chiếu, thực thi k6 trên Kaggle CPU 4 vCPU / 30 GB RAM, chạy lại OWASP ZAP / BOLA và ký nghiệm thu đủ 6 tiêu chí `V1`–`V6`.
+> **Cổng hoàn tất Phase 2:** Áp dụng thống nhất quy trình trong [phase2-benchmark-playbook](../../.agents/skills/phase2-benchmark-playbook/SKILL.md) và thư viện dùng chung [scripts/common/](../../phase2-benchmark/dataset/scripts/common/k6_common.js) trên Kaggle CPU (4 vCPU / 30 GB RAM, `1 vòng = 1 file .jar`, xuất `6` JSON phân tích mỗi vòng về `phase2-benchmark/results/tn{N}/<round>/`), chạy lại OWASP ZAP / BOLA và ký nghiệm thu đủ `V1`–`V5`. *(Ghi chú phạm vi: `T1.6` đối chiếu Optimistic Locking đã được gỡ bỏ theo quyết định tinh giản ở `LOG-TV1-002`.)*
 
-- [ ] **`T1.6`** *(Owner: TV1 & TV2 | Depends on: `T1.5`, `T2.6` | Status: `TODO` | LOG: `LOG-TV1-002` | Updated: `2026-12-13`)*: Ở Tuần 4, TV1 phối hợp cùng TV2 dựng cấu hình và chạy nhánh thí nghiệm đối chiếu **Optimistic Locking (`@Version`) & Atomic Conditional Update** trên cùng bộ test tranh chấp.
-  - **Evidence:** *(Ghi chú `LOG-TV1-002`: phía TV1 đã bỏ cột `version`, nhánh `OptimisticLockException` và xóa `docs/phase2-comparison-plan.md` theo yêu cầu tinh giản; chờ chốt đóng/skip `T1.6` khi tổng hợp trên `main`.)*
-- [ ] **`T4.5`** *(Owner: TV4 | Depends on: `T1.5`, `T2.6`, `T3.6`, `T4.4` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Cập nhật `kaggle/script/byteme_kaggle_benchmark.ipynb` để cài `redis-server`, đóng gói `kaggle/dataset/` gồm 4 file (`application.jar`, `gatekeeper.jar`, `schema.sql`, `seed.sql`) và khởi chạy song song `gatekeeper.jar` (`:8080`) + `application.jar` (`:8081`).
+### Hướng dẫn gọi nhanh cho AI Agent từng TV
+
+| Thành viên | Prompt gợi ý cho AI Agent | Skill & Tài liệu Agent tự nạp | Đầu việc thực thi |
+| :---: | :--- | :--- | :--- |
+| **TV1** | `"Thực hiện công việc Tuần 4 của TV1 theo workload-checklist.md"` | [`AGENTS.md`](../../AGENTS.md) · [`phase2-benchmark-playbook`](../../.agents/skills/phase2-benchmark-playbook/SKILL.md) · [`k6-testing-verify`](../../.agents/skills/k6-testing-verify/SKILL.md) · [`tn1-concurrency-retry-spec.md`](../ThiNghiem/tn1-concurrency-retry-spec.md) | `W4.1` → `V1` |
+| **TV2** | `"Thực hiện công việc Tuần 4 của TV2 theo workload-checklist.md"` | [`AGENTS.md`](../../AGENTS.md) · [`phase2-benchmark-playbook`](../../.agents/skills/phase2-benchmark-playbook/SKILL.md) · [`k6-create`](../../.agents/skills/k6-create/SKILL.md) · [`k6-testing-verify`](../../.agents/skills/k6-testing-verify/SKILL.md) · [`tn2-cache-cqrs-spec.md`](../ThiNghiem/tn2-cache-cqrs-spec.md) | `W4.2` → `W4.3` → `V2` |
+| **TV3** | `"Thực hiện công việc Tuần 4 của TV3 theo workload-checklist.md"` | [`AGENTS.md`](../../AGENTS.md) · [`phase2-benchmark-playbook`](../../.agents/skills/phase2-benchmark-playbook/SKILL.md) · [`k6-create`](../../.agents/skills/k6-create/SKILL.md) · [`k6-testing-verify`](../../.agents/skills/k6-testing-verify/SKILL.md) · [`tn3-auth-resilience-spec.md`](../ThiNghiem/tn3-auth-resilience-spec.md) | `W4.4` → `W4.5` → `V3` |
+| **TV4** | `"Thực hiện công việc Tuần 4 của TV4 theo workload-checklist.md"` | [`AGENTS.md`](../../AGENTS.md) · [`phase2-benchmark-playbook`](../../.agents/skills/phase2-benchmark-playbook/SKILL.md) · [`k6-create`](../../.agents/skills/k6-create/SKILL.md) · [`k6-testing-verify`](../../.agents/skills/k6-testing-verify/SKILL.md) · [`tn4-gatekeeper-parity-spec.md`](../ThiNghiem/tn4-gatekeeper-parity-spec.md) | `W4.6` → `W4.7` → `V4` |
+| **All (`main`)** | `"Chốt Phase 2 & chạy Consolidation V5 theo workload-checklist.md"` | [`AGENTS.md`](../../AGENTS.md) (Mục `2.1`) · [`phase2-benchmark-metrics-report.md`](../ThiNghiem/phase2-benchmark-metrics-report.md) | `V5` |
+
+### Bước 4A — Track TV1: Thực thi & Phân tích TN1 (`base → v1_lock → v2_order → v3_retry`)
+- [ ] **`W4.1`** *(Owner: TV1 | Depends on: `T1.5`, `T1.7` | Status: `IN_PROGRESS` | LOG: `LOG-TV1-026` | Updated: `2026-12-16`)*: Đẩy Dataset lên Kaggle và chạy đủ **4 vòng `full` TN1** (`base`, `v1_lock`, `v2_order`, `v3_retry` theo [tn1-concurrency-retry-spec.md](../ThiNghiem/tn1-concurrency-retry-spec.md)), export `4 × 6 = 24` JSON về `phase2-benchmark/results/tn1/<round>/` và lập bảng phân tích đối chiếu `Base → +2.1 → +2.2 → +2.3`.
+  - **Skill & Đầu vào:** [`phase2-benchmark-playbook`](../../.agents/skills/phase2-benchmark-playbook/SKILL.md) (`Bước 5–6`) · [`tn1-concurrency-retry-spec.md`](../ThiNghiem/tn1-concurrency-retry-spec.md) · [`run-tn1-round.ps1`](../../phase2-benchmark/scripts/run-tn1-round.ps1)
+  - **Evidence:** Đã hoàn tất khung `scripts/common/`, `scripts/tn1/`, 4 JAR `jars/tn1/` (`LOG-TV1-023`) và `run-tn1-round.ps1` (`LOG-TV1-025`); đang thực hiện đẩy Dataset & chạy 4 vòng `full` trên Kaggle (`LOG-TV1-026`).
+
+### Bước 4B — Track TV2: Xây dựng, Chạy & Phân tích TN2 (`base → v1_cache → v2_cqrs`)
+- [ ] **`W4.2`** *(Owner: TV2 | Depends on: `T2.6` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Chuẩn bị bộ thu thập **TN2** tái sử dụng `scripts/common/`: đồng bộ [tn2-cache-cqrs-spec.md](../ThiNghiem/tn2-cache-cqrs-spec.md) theo [exception.md](../ThiNghiem/exception.md) (RFC 9110), tạo `phase2-benchmark/seeds/tn2-seed.sql`, `dataset/scripts/tn2/{k6_tn2.js, runner_tn2.py}` (phủ `10/10` endpoint, đo `meta`/`stock` cache hit, MySQL `Com_select`/`Com_begin`, pha tắt/bật Redis) và verify `smoke`.
+  - **Skill & Đầu vào:** [`phase2-benchmark-playbook`](../../.agents/skills/phase2-benchmark-playbook/SKILL.md) (`Bước 1–3`) · [`k6-create`](../../.agents/skills/k6-create/SKILL.md) · [`tn2-cache-cqrs-spec.md`](../ThiNghiem/tn2-cache-cqrs-spec.md) · [`exception.md`](../ThiNghiem/exception.md)
   - **Evidence:** —
-- [ ] **`T4.6`** *(Owner: TV4 | Depends on: `T4.5`, `T3.6`, `T1.7` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Chạy thực thi bộ kịch bản k6 (gồm **Retry Workload**) trên Kaggle CPU (4 vCPU / 30 GB RAM), xuất biểu đồ/kết quả `kaggle/results/phase2/` đối chiếu baseline Phase 1 (`P95 8,56 s`, `P99 10,02 s`), và chạy lại kiểm tra OWASP ZAP / BOLA cập nhật `docs/security-report.md`.
+- [ ] **`W4.3`** *(Owner: TV2 | Depends on: `W4.2` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Dựng **3 nhánh** lũy tiến (`tn2/v0-base`, `tn2/v1-cache`, `tn2/v2-cqrs`) qua `git worktree` từ `phase1-baseline`, build 3 JAR vào `dataset/jars/tn2/`, chạy **3 vòng `full`** trên Kaggle (`1 vòng = 1 JAR`), export `3 × 6 = 18` JSON về `phase2-benchmark/results/tn2/<round>/` và phân tích `Base → +3.1 → +3.2`.
+  - **Skill & Đầu vào:** [`phase2-benchmark-playbook`](../../.agents/skills/phase2-benchmark-playbook/SKILL.md) (`Bước 4–6`) · [`benchmark_runner.ipynb`](../../phase2-benchmark/kernel/benchmark_runner.ipynb)
   - **Evidence:** —
-- [ ] **`V1`** *(Owner: TV4 & TV3 | Depends on: `T4.6` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Độ trễ k6 trên Kaggle CPU (4 vCPU, 30 GB RAM, 50→200→500 VUs) đạt **`P95 < 500 ms`** và **`P99 < 1.200 ms`** trên tập request hợp lệ (so với baseline Phase 1: `P95 = 8,56 s`, `P99 = 10,02 s`).
+
+### Bước 4C — Track TV3: Xây dựng, Chạy & Phân tích TN3 (`base → v1_bulkhead → v2_ratelimit → v3_shedding`)
+- [ ] **`W4.4`** *(Owner: TV3 | Depends on: `T3.6` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Chuẩn bị bộ thu thập **TN3** tái sử dụng `scripts/common/`: đồng bộ [tn3-auth-resilience-spec.md](../ThiNghiem/tn3-auth-resilience-spec.md) theo [exception.md](../ThiNghiem/exception.md) (RFC 9110), tạo `phase2-benchmark/seeds/tn3-seed.sql`, `dataset/scripts/tn3/{k6_tn3.js, runner_tn3.py}` (phủ `6/6` endpoint, tách `2xx`/`429`/`503 AUTH_BUSY`, `dummyHash`, giả `X-Forwarded-For`, Micrometer `auth.*`, `0` permit leak) và verify `smoke`.
+  - **Skill & Đầu vào:** [`phase2-benchmark-playbook`](../../.agents/skills/phase2-benchmark-playbook/SKILL.md) (`Bước 1–3`) · [`k6-create`](../../.agents/skills/k6-create/SKILL.md) · [`tn3-auth-resilience-spec.md`](../ThiNghiem/tn3-auth-resilience-spec.md) · [`exception.md`](../ThiNghiem/exception.md)
   - **Evidence:** —
-- [ ] **`V2`** *(Owner: TV2 & TV4 | Depends on: `T2.5`, `T4.6` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Throughput trung bình tăng rõ rệt trên luồng đọc thực đơn (so với baseline `~99 RPS`), Cache-Aside hit ratio `>= 80%`, `EXPLAIN ANALYZE` chứng minh sử dụng đúng composite index.
+- [ ] **`W4.5`** *(Owner: TV3 | Depends on: `W4.4` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Dựng **4 nhánh** lũy tiến (`tn3/v0-base`, `tn3/v1-bulkhead`, `tn3/v2-ratelimit`, `tn3/v3-shedding`) qua `git worktree` từ `phase1-baseline`, build 4 JAR vào `dataset/jars/tn3/`, chạy **4 vòng `full`** trên Kaggle (`1 vòng = 1 JAR`), export `4 × 6 = 24` JSON về `phase2-benchmark/results/tn3/<round>/` và phân tích `Base → +4.1 → +4.2 → +4.3`.
+  - **Skill & Đầu vào:** [`phase2-benchmark-playbook`](../../.agents/skills/phase2-benchmark-playbook/SKILL.md) (`Bước 4–6`) · [`benchmark_runner.ipynb`](../../phase2-benchmark/kernel/benchmark_runner.ipynb)
   - **Evidence:** —
-- [ ] **`V3`** *(Owner: TV1 | Depends on: `T1.5` | Status: `TODO` | LOG: `LOG-TV1-002` | Updated: `2026-12-13`)*: Tính đúng đắn đặt hàng đồng thời — pass **`9 / 9` kịch bản** (đã bỏ `scenario09` idempotent replay ở `LOG-TV1-002`) trên Testcontainers MySQL 8.4 với **`0` overselling, `0` lost update, `0` double-restock, `0` duplicate checkout**.
+
+### Bước 4D — Track TV4: Xây dựng, Chạy TN4 (`base → v1_gateway → v2_filters → v3_parity`) & Kiểm tra ZAP / BOLA
+- [ ] **`W4.6`** *(Owner: TV4 | Depends on: `T4.4` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Chuẩn bị bộ thu thập **TN4** chế độ `ENTRY_MODE="gatekeeper"` (`gatekeeper.jar :8080` → `application.jar :8081` bật `enforce-internal-auth`): đồng bộ [tn4-gatekeeper-parity-spec.md](../ThiNghiem/tn4-gatekeeper-parity-spec.md) theo [exception.md](../ThiNghiem/exception.md), tạo `phase2-benchmark/seeds/tn4-seed.sql`, `dataset/scripts/tn4/{k6_tn4.js, runner_tn4.py}` (phủ `6/6` nhóm route + mũi dò bypass `:8081` → `403`, `413`/`429`/`401`, `0` edge retry) và verify `smoke`.
+  - **Skill & Đầu vào:** [`phase2-benchmark-playbook`](../../.agents/skills/phase2-benchmark-playbook/SKILL.md) (`Bước 1–3`) · [`k6-create`](../../.agents/skills/k6-create/SKILL.md) · [`tn4-gatekeeper-parity-spec.md`](../ThiNghiem/tn4-gatekeeper-parity-spec.md) · [`exception.md`](../ThiNghiem/exception.md)
   - **Evidence:** —
-- [ ] **`V4`** *(Owner: TV3 | Depends on: `T3.6`, `T4.6` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Tách biệt quá tải xác thực — báo cáo tách rõ `2xx` / `429` (quota) / `503 AUTH_BUSY` (overload), `0` rò rỉ permit `Semaphore`, luồng đọc thực đơn `GET /api/foods` giữ latency ổn định khi flood auth.
+- [ ] **`W4.7`** *(Owner: TV4 | Depends on: `W4.6` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Dựng **4 nhánh** lũy tiến (`tn4/v0-base`, `tn4/v1-gateway`, `tn4/v2-filters`, `tn4/v3-parity`) qua `git worktree`, build JAR vào `dataset/jars/tn4/`, chạy **4 vòng `full`** trên Kaggle 4 vCPU, export `4 × 6 = 24` JSON về `phase2-benchmark/results/tn4/<round>/`; đồng thời chạy lại **OWASP ZAP / BOLA** trên stack 4 container và cập nhật `docs/security-report.md`.
+  - **Skill & Đầu vào:** [`phase2-benchmark-playbook`](../../.agents/skills/phase2-benchmark-playbook/SKILL.md) (`Bước 4–6`) · [`benchmark_runner.ipynb`](../../phase2-benchmark/kernel/benchmark_runner.ipynb)
   - **Evidence:** —
-- [ ] **`V5`** *(Owner: TV1 & TV3 | Depends on: `T1.7`, `T4.6` | Status: `TODO` | LOG: `—` | Updated: `—`)*: k6 Retry Workload chuẩn Azure — **`Retry amplification <= 20%`**, `0` đơn trùng sau timeout, không xảy ra Nested Retries hay Retry Storm.
+
+### Nghiệm thu & KPI Phase 2 (`V1`–`V5`)
+- [ ] **`V1`** *(Owner: TV1 | Depends on: `W4.1` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Nghiệm thu **TN1**: đủ `24` JSON (`dropped_iterations == 0`), vòng `v3_retry` đạt `5/5` bất biến SQL sống (`0` âm kho, `0` lệch tồn kho, `orders_match_k6_201` khớp `100%`, `0` lỗi `500`), `retry_delta` phục hồi deadlock tại Backend DB (`0` HTTP retry).
+  - **Skill & Đầu vào:** [`phase2-benchmark-playbook`](../../.agents/skills/phase2-benchmark-playbook/SKILL.md) (`Bước 6`) · [`k6-testing-verify`](../../.agents/skills/k6-testing-verify/SKILL.md) · [`phase2-benchmark-metrics-report.md`](../ThiNghiem/phase2-benchmark-metrics-report.md)
   - **Evidence:** —
-- [ ] **`V6`** *(Owner: All / TV4 | Depends on: `V1`, `V2`, `V3`, `V4`, `V5` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Cổng kiểm chứng cuối trước merge/nộp — full `./mvnw test` (`ArchitectureTest` + `DatabaseDesignTests` + toàn bộ integration tests) pass, `docker compose up` chạy đủ 4 container cô lập `internal-net`, và chạy lại OWASP ZAP / BOLA không phát sinh lỗ hổng mới.
+- [ ] **`V2`** *(Owner: TV2 | Depends on: `W4.3` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Nghiệm thu **TN2**: đủ `18` JSON (`dropped_iterations == 0`), vòng `v2_cqrs` đạt `menu_read p95 < 500 ms` / `p99 < 1.200 ms`, `meta` hit ratio `>= 95%`, warm hit không mượn pool DB, rollback không bẩn cache, tắt Redis fallback trả `200`.
+  - **Skill & Đầu vào:** [`phase2-benchmark-playbook`](../../.agents/skills/phase2-benchmark-playbook/SKILL.md) (`Bước 6`) · [`k6-testing-verify`](../../.agents/skills/k6-testing-verify/SKILL.md) · [`phase2-benchmark-metrics-report.md`](../ThiNghiem/phase2-benchmark-metrics-report.md)
   - **Evidence:** —
+- [ ] **`V3`** *(Owner: TV3 | Depends on: `W4.5` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Nghiệm thu **TN3**: đủ `24` JSON (`dropped_iterations == 0`), vòng `v3_shedding` tách bạch `2xx` / `429` / `503 AUTH_BUSY`, `0` permit leak, `GET /api/foods` giữ `p95 < 500 ms` / `p99 < 1.200 ms` (`0` lần `503`) trong bão auth.
+  - **Skill & Đầu vào:** [`phase2-benchmark-playbook`](../../.agents/skills/phase2-benchmark-playbook/SKILL.md) (`Bước 6`) · [`k6-testing-verify`](../../.agents/skills/k6-testing-verify/SKILL.md) · [`phase2-benchmark-metrics-report.md`](../ThiNghiem/phase2-benchmark-metrics-report.md)
+  - **Evidence:** —
+- [ ] **`V4`** *(Owner: TV4 | Depends on: `W4.7` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Nghiệm thu **TN4 & Bảo mật biên**: đủ `24` JSON (`dropped_iterations == 0`), `100%` tải rác (`413`/`429`/`401`) cắt tại biên (`0` chạm Backend), bypass `:8081` trả `403`, `0` edge retry (`backend_reqs / k6_reqs <= 1.0`), toàn hệ vượt Baseline Phase 1 (`P95 = 8,56 s`, `P99 = 10,02 s`), ZAP/BOLA không phát sinh lỗ hổng mới.
+  - **Skill & Đầu vào:** [`phase2-benchmark-playbook`](../../.agents/skills/phase2-benchmark-playbook/SKILL.md) (`Bước 6`) · [`k6-testing-verify`](../../.agents/skills/k6-testing-verify/SKILL.md) · [`phase2-benchmark-metrics-report.md`](../ThiNghiem/phase2-benchmark-metrics-report.md)
+  - **Evidence:** —
+- [ ] **`V5`** *(Owner: All | Depends on: `V1`, `V2`, `V3`, `V4` | Status: `TODO` | LOG: `—` | Updated: `—`)*: Cổng tổng hợp cuối Phase 2: báo cáo đối chiếu `TN1`–`TN4` vs Baseline Phase 1, full `./mvnw test` + `./mvnw -f gatekeeper/pom.xml test` pass `100%`, `docker compose up` chạy đủ 4 container cô lập `internal-net`, và chạy **Consolidation** `docs/logs/tv1..4/` trên `main`.
+  - **Skill & Đầu vào:** [`AGENTS.md`](../../AGENTS.md) (`Mục 2.1 Consolidation trên main`) · [`phase2-benchmark-metrics-report.md`](../ThiNghiem/phase2-benchmark-metrics-report.md)
+  - **Evidence:** —
+
