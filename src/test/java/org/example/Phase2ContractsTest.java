@@ -56,14 +56,20 @@ class Phase2ContractsTest {
         assertThrows(UnsupportedOperationException.class, () -> stockEvent.foodIds().add(99L));
         assertTrue(new StockChangedEvent(null).foodIds().isEmpty());
 
+        assertEquals("CONFLICT", ErrorCodes.CONFLICT);
         assertEquals("INSUFFICIENT_STOCK", ErrorCodes.INSUFFICIENT_STOCK);
         assertEquals("FOOD_UNAVAILABLE", ErrorCodes.FOOD_UNAVAILABLE);
         assertEquals("CONCURRENT_UPDATE", ErrorCodes.CONCURRENT_UPDATE);
+        assertEquals("DB_DEADLOCK", ErrorCodes.DB_DEADLOCK);
         assertEquals("LOGIN_RATE_LIMITED", ErrorCodes.LOGIN_RATE_LIMITED);
         assertEquals("REGISTER_RATE_LIMITED", ErrorCodes.REGISTER_RATE_LIMITED);
         assertEquals("EDGE_RATE_LIMITED", ErrorCodes.EDGE_RATE_LIMITED);
         assertEquals("AUTH_BUSY", ErrorCodes.AUTH_BUSY);
         assertEquals("SERVICE_OVERLOADED", ErrorCodes.SERVICE_OVERLOADED);
+        assertEquals("DB_LOCK_TIMEOUT", ErrorCodes.DB_LOCK_TIMEOUT);
+        assertEquals("DB_QUERY_TIMEOUT", ErrorCodes.DB_QUERY_TIMEOUT);
+        assertEquals("DB_POOL_EXHAUSTED", ErrorCodes.DB_POOL_EXHAUSTED);
+        assertEquals("DB_TRANSIENT_FAILURE", ErrorCodes.DB_TRANSIENT_FAILURE);
     }
 
     @Test
