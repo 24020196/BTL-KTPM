@@ -1,0 +1,4004 @@
+[
+  {
+    "timestamp": "2026-12-16T02:57:21.373321+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 20.0,
+        "TOTAL_TIME": 0.001796345,
+        "MAX": 0.000800656
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 1.0
+      },
+      "http.server.requests": {
+        "COUNT": 45.0,
+        "TOTAL_TIME": 2.7315368159999998,
+        "MAX": 0.296797856
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:57:22.472137+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 5.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 91.0,
+        "TOTAL_TIME": 0.431666137,
+        "MAX": 0.070019449
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 9.0
+      },
+      "http.server.requests": {
+        "COUNT": 138.0,
+        "TOTAL_TIME": 13.262582315000003,
+        "MAX": 0.580210536
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:57:23.976258+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 2.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 159.0,
+        "TOTAL_TIME": 0.760968998,
+        "MAX": 0.070019449
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 9.0
+      },
+      "http.server.requests": {
+        "COUNT": 224.0,
+        "TOTAL_TIME": 34.900524564,
+        "MAX": 1.218972886
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:57:25.487028+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 5.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 257.0,
+        "TOTAL_TIME": 0.794169658,
+        "MAX": 0.070019449
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 11.0
+      },
+      "http.server.requests": {
+        "COUNT": 332.0,
+        "TOTAL_TIME": 49.502667276000004,
+        "MAX": 1.218972886
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:57:26.877281+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 7.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 358.0,
+        "TOTAL_TIME": 0.817330695,
+        "MAX": 0.070019449
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 18.0
+      },
+      "http.server.requests": {
+        "COUNT": 450.0,
+        "TOTAL_TIME": 63.956076945,
+        "MAX": 1.218972886
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:57:28.197637+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 4.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 446.0,
+        "TOTAL_TIME": 0.84497896,
+        "MAX": 0.070019449
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 18.0
+      },
+      "http.server.requests": {
+        "COUNT": 554.0,
+        "TOTAL_TIME": 84.86662655500001,
+        "MAX": 1.218972886
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:57:29.595876+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 3.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 573.0,
+        "TOTAL_TIME": 0.856378043,
+        "MAX": 0.070019449
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 12.0
+      },
+      "http.server.requests": {
+        "COUNT": 739.0,
+        "TOTAL_TIME": 99.320536346,
+        "MAX": 1.218972886
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:57:30.889087+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 3.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 719.0,
+        "TOTAL_TIME": 0.861445261,
+        "MAX": 0.070019449
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 10.0
+      },
+      "http.server.requests": {
+        "COUNT": 937.0,
+        "TOTAL_TIME": 105.706187466,
+        "MAX": 1.218972886
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:57:32.199279+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 3.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 883.0,
+        "TOTAL_TIME": 0.9282099,
+        "MAX": 0.070019449
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 7.0
+      },
+      "http.server.requests": {
+        "COUNT": 1169.0,
+        "TOTAL_TIME": 113.430107893,
+        "MAX": 1.218972886
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:57:33.475271+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 6.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 1048.0,
+        "TOTAL_TIME": 0.943892397,
+        "MAX": 0.070019449
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 13.0
+      },
+      "http.server.requests": {
+        "COUNT": 1402.0,
+        "TOTAL_TIME": 121.758293827,
+        "MAX": 1.218972886
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:57:34.820133+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 5.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 1210.0,
+        "TOTAL_TIME": 3.615602807,
+        "MAX": 0.145552772
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 7.0
+      },
+      "http.server.requests": {
+        "COUNT": 1608.0,
+        "TOTAL_TIME": 133.88164517299998,
+        "MAX": 1.218972886
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:57:36.034344+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 3.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 1364.0,
+        "TOTAL_TIME": 3.61654332,
+        "MAX": 0.145552772
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 6.0
+      },
+      "http.server.requests": {
+        "COUNT": 1850.0,
+        "TOTAL_TIME": 140.163904006,
+        "MAX": 1.218972886
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:57:37.225863+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 6.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 1551.0,
+        "TOTAL_TIME": 3.627531837,
+        "MAX": 0.145552772
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 7.0
+      },
+      "http.server.requests": {
+        "COUNT": 2097.0,
+        "TOTAL_TIME": 148.716709286,
+        "MAX": 1.218972886
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:57:38.461862+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 4.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 1749.0,
+        "TOTAL_TIME": 3.636773563,
+        "MAX": 0.145552772
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 7.0
+      },
+      "http.server.requests": {
+        "COUNT": 2364.0,
+        "TOTAL_TIME": 155.57029640399998,
+        "MAX": 1.218972886
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:57:39.691403+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 5.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 1928.0,
+        "TOTAL_TIME": 3.681582134,
+        "MAX": 0.145552772
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 7.0
+      },
+      "http.server.requests": {
+        "COUNT": 2615.0,
+        "TOTAL_TIME": 164.89204439200003,
+        "MAX": 1.218972886
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:57:40.849893+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 2122.0,
+        "TOTAL_TIME": 3.68686083,
+        "MAX": 0.145552772
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 4.0
+      },
+      "http.server.requests": {
+        "COUNT": 2882.0,
+        "TOTAL_TIME": 174.00267768,
+        "MAX": 1.218972886
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:57:42.025735+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 3.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 2310.0,
+        "TOTAL_TIME": 4.299738751,
+        "MAX": 0.145552772
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 8.0
+      },
+      "http.server.requests": {
+        "COUNT": 3149.0,
+        "TOTAL_TIME": 183.143716315,
+        "MAX": 1.218972886
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:57:43.158044+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 5.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 2526.0,
+        "TOTAL_TIME": 4.366526188,
+        "MAX": 0.145552772
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 12.0
+      },
+      "http.server.requests": {
+        "COUNT": 3452.0,
+        "TOTAL_TIME": 196.458785927,
+        "MAX": 1.218972886
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:57:44.543720+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 5.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 2760.0,
+        "TOTAL_TIME": 4.78337371,
+        "MAX": 0.145552772
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 13.0
+      },
+      "http.server.requests": {
+        "COUNT": 3774.0,
+        "TOTAL_TIME": 207.27690651999998,
+        "MAX": 1.218972886
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:57:45.824995+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 8.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 1.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 3016.0,
+        "TOTAL_TIME": 5.269834715,
+        "MAX": 0.145552772
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 30.0
+      },
+      "http.server.requests": {
+        "COUNT": 4112.0,
+        "TOTAL_TIME": 220.688594405,
+        "MAX": 1.218972886
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:57:47.292360+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 6.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 3247.0,
+        "TOTAL_TIME": 6.122414004,
+        "MAX": 0.145552772
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 11.0
+      },
+      "http.server.requests": {
+        "COUNT": 4427.0,
+        "TOTAL_TIME": 237.56281077199995,
+        "MAX": 1.218972886
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:57:48.532890+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 6.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 3522.0,
+        "TOTAL_TIME": 6.657096948,
+        "MAX": 0.145552772
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 18.0
+      },
+      "http.server.requests": {
+        "COUNT": 4837.0,
+        "TOTAL_TIME": 252.81589679100003,
+        "MAX": 1.218972886
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:57:50.038912+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 1.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 3778.0,
+        "TOTAL_TIME": 8.204111597,
+        "MAX": 0.145552772
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 13.0
+      },
+      "http.server.requests": {
+        "COUNT": 5153.0,
+        "TOTAL_TIME": 275.510332811,
+        "MAX": 1.234301353
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:57:51.380878+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 2.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 4041.0,
+        "TOTAL_TIME": 8.403807003,
+        "MAX": 0.145552772
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 6.0
+      },
+      "http.server.requests": {
+        "COUNT": 5509.0,
+        "TOTAL_TIME": 287.733558998,
+        "MAX": 1.234301353
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:57:52.606064+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 4.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 4310.0,
+        "TOTAL_TIME": 9.165366471,
+        "MAX": 0.145552772
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 15.0
+      },
+      "http.server.requests": {
+        "COUNT": 5893.0,
+        "TOTAL_TIME": 301.467615436,
+        "MAX": 1.234301353
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:57:54.010066+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 5.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 4589.0,
+        "TOTAL_TIME": 11.770969909,
+        "MAX": 0.145552772
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 16.0
+      },
+      "http.server.requests": {
+        "COUNT": 6265.0,
+        "TOTAL_TIME": 325.399043217,
+        "MAX": 1.234301353
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:57:55.405440+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 3.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 4887.0,
+        "TOTAL_TIME": 13.650250389,
+        "MAX": 0.145552772
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 22.0
+      },
+      "http.server.requests": {
+        "COUNT": 6661.0,
+        "TOTAL_TIME": 343.973465753,
+        "MAX": 1.234301353
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:57:56.750752+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 6.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 5200.0,
+        "TOTAL_TIME": 15.894651185,
+        "MAX": 0.145552772
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 15.0
+      },
+      "http.server.requests": {
+        "COUNT": 7122.0,
+        "TOTAL_TIME": 362.91513670899997,
+        "MAX": 1.234301353
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:57:58.208818+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 8.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 5512.0,
+        "TOTAL_TIME": 19.856019528,
+        "MAX": 0.145552772
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 16.0
+      },
+      "http.server.requests": {
+        "COUNT": 7503.0,
+        "TOTAL_TIME": 386.273965013,
+        "MAX": 1.234301353
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:57:59.509051+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 11.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 5814.0,
+        "TOTAL_TIME": 22.663672789,
+        "MAX": 0.145552772
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 29.0
+      },
+      "http.server.requests": {
+        "COUNT": 7943.0,
+        "TOTAL_TIME": 406.857862192,
+        "MAX": 1.234301353
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:00.934745+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 6.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 4.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 6135.0,
+        "TOTAL_TIME": 24.951247976,
+        "MAX": 0.145552772
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 15.0
+      },
+      "http.server.requests": {
+        "COUNT": 8395.0,
+        "TOTAL_TIME": 425.68945798100003,
+        "MAX": 1.234301353
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:02.277155+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 4.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 6450.0,
+        "TOTAL_TIME": 29.501077842,
+        "MAX": 0.145552772
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 10.0
+      },
+      "http.server.requests": {
+        "COUNT": 8783.0,
+        "TOTAL_TIME": 449.72439814200004,
+        "MAX": 1.234301353
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:03.491078+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 8.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 4.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 6716.0,
+        "TOTAL_TIME": 36.312652229,
+        "MAX": 0.156943611
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 35.0
+      },
+      "http.server.requests": {
+        "COUNT": 9178.0,
+        "TOTAL_TIME": 476.485969101,
+        "MAX": 1.234301353
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:05.022032+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 4.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 7020.0,
+        "TOTAL_TIME": 49.90584119,
+        "MAX": 0.364522553
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 25.0
+      },
+      "http.server.requests": {
+        "COUNT": 9603.0,
+        "TOTAL_TIME": 527.14760002,
+        "MAX": 1.659521201
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:06.559314+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 8.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 7370.0,
+        "TOTAL_TIME": 53.876877652,
+        "MAX": 0.364522553
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 9.0
+      },
+      "http.server.requests": {
+        "COUNT": 10051.0,
+        "TOTAL_TIME": 549.4326398210001,
+        "MAX": 1.659521201
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:07.895813+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 14.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 7716.0,
+        "TOTAL_TIME": 68.323503194,
+        "MAX": 0.364522553
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 40.0
+      },
+      "http.server.requests": {
+        "COUNT": 10528.0,
+        "TOTAL_TIME": 586.3226223840002,
+        "MAX": 1.659521201
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:09.515883+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 7.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 8073.0,
+        "TOTAL_TIME": 80.789348476,
+        "MAX": 0.364522553
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 23.0
+      },
+      "http.server.requests": {
+        "COUNT": 11014.0,
+        "TOTAL_TIME": 625.702048498,
+        "MAX": 1.659521201
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:10.978975+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 20.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 8380.0,
+        "TOTAL_TIME": 95.443390743,
+        "MAX": 0.364522553
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 35.0
+      },
+      "http.server.requests": {
+        "COUNT": 11415.0,
+        "TOTAL_TIME": 663.023852599,
+        "MAX": 1.659521201
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:12.246044+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 32.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 8753.0,
+        "TOTAL_TIME": 103.072831533,
+        "MAX": 0.364522553
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 43.0
+      },
+      "http.server.requests": {
+        "COUNT": 11963.0,
+        "TOTAL_TIME": 696.473368268,
+        "MAX": 1.659521201
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:13.816515+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 3.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 9129.0,
+        "TOTAL_TIME": 123.322271823,
+        "MAX": 0.406377125
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 40.0
+      },
+      "http.server.requests": {
+        "COUNT": 12444.0,
+        "TOTAL_TIME": 732.9857672260001,
+        "MAX": 1.659521201
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:15.263547+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 30.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 9451.0,
+        "TOTAL_TIME": 142.684186069,
+        "MAX": 0.406377125
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 38.0
+      },
+      "http.server.requests": {
+        "COUNT": 12870.0,
+        "TOTAL_TIME": 778.527091854,
+        "MAX": 1.659521201
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:16.495925+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 5.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 9819.0,
+        "TOTAL_TIME": 155.06840115,
+        "MAX": 0.406377125
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 10.0
+      },
+      "http.server.requests": {
+        "COUNT": 13357.0,
+        "TOTAL_TIME": 811.7625394360001,
+        "MAX": 1.659521201
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:17.875581+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 2.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 10193.0,
+        "TOTAL_TIME": 168.557166151,
+        "MAX": 0.406377125
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 35.0
+      },
+      "http.server.requests": {
+        "COUNT": 13897.0,
+        "TOTAL_TIME": 844.368537329,
+        "MAX": 1.659521201
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:19.273156+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 43.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 10469.0,
+        "TOTAL_TIME": 195.626173858,
+        "MAX": 0.497703774
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 57.0
+      },
+      "http.server.requests": {
+        "COUNT": 14261.0,
+        "TOTAL_TIME": 900.2347382260001,
+        "MAX": 1.659521201
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:20.679632+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 8.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 10867.0,
+        "TOTAL_TIME": 224.046419054,
+        "MAX": 0.682608875
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 42.0
+      },
+      "http.server.requests": {
+        "COUNT": 14809.0,
+        "TOTAL_TIME": 955.642395884,
+        "MAX": 1.753881132
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:22.143261+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 5.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 11276.0,
+        "TOTAL_TIME": 248.778349603,
+        "MAX": 0.682608875
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 36.0
+      },
+      "http.server.requests": {
+        "COUNT": 15365.0,
+        "TOTAL_TIME": 1002.0516410040001,
+        "MAX": 1.753881132
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:23.587073+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 42.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 11568.0,
+        "TOTAL_TIME": 290.384524458,
+        "MAX": 0.73552054
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 62.0
+      },
+      "http.server.requests": {
+        "COUNT": 15765.0,
+        "TOTAL_TIME": 1078.4269119029998,
+        "MAX": 1.753881132
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:25.132448+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 29.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 11938.0,
+        "TOTAL_TIME": 326.469314995,
+        "MAX": 0.834327059
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 53.0
+      },
+      "http.server.requests": {
+        "COUNT": 16240.0,
+        "TOTAL_TIME": 1138.607531187,
+        "MAX": 1.753881132
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:26.549374+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 21.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 12351.0,
+        "TOTAL_TIME": 355.455092221,
+        "MAX": 0.834327059
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 27.0
+      },
+      "http.server.requests": {
+        "COUNT": 16793.0,
+        "TOTAL_TIME": 1188.667998805,
+        "MAX": 1.753881132
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:27.830519+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 53.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 12683.0,
+        "TOTAL_TIME": 375.539091225,
+        "MAX": 0.834327059
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 87.0
+      },
+      "http.server.requests": {
+        "COUNT": 17246.0,
+        "TOTAL_TIME": 1224.5826644180001,
+        "MAX": 1.753881132
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:29.345004+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 8.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 13020.0,
+        "TOTAL_TIME": 432.982737361,
+        "MAX": 0.834327059
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 47.0
+      },
+      "http.server.requests": {
+        "COUNT": 17716.0,
+        "TOTAL_TIME": 1322.2776975860002,
+        "MAX": 1.773409503
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:30.725351+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 27.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 13404.0,
+        "TOTAL_TIME": 459.238255613,
+        "MAX": 0.834327059
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 50.0
+      },
+      "http.server.requests": {
+        "COUNT": 18237.0,
+        "TOTAL_TIME": 1382.916448919,
+        "MAX": 1.774901631
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:32.138634+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 29.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 13818.0,
+        "TOTAL_TIME": 487.278136457,
+        "MAX": 0.834327059
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 60.0
+      },
+      "http.server.requests": {
+        "COUNT": 18820.0,
+        "TOTAL_TIME": 1429.877704527,
+        "MAX": 1.774901631
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:33.516776+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 45.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 14181.0,
+        "TOTAL_TIME": 531.761497678,
+        "MAX": 0.834327059
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 52.0
+      },
+      "http.server.requests": {
+        "COUNT": 19281.0,
+        "TOTAL_TIME": 1500.8646720119998,
+        "MAX": 1.774901631
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:34.921762+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 41.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 14516.0,
+        "TOTAL_TIME": 579.681127743,
+        "MAX": 0.834327059
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 62.0
+      },
+      "http.server.requests": {
+        "COUNT": 19750.0,
+        "TOTAL_TIME": 1575.6201592429998,
+        "MAX": 1.774901631
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:36.394870+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 42.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 14863.0,
+        "TOTAL_TIME": 638.155986751,
+        "MAX": 0.994769518
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 45.0
+      },
+      "http.server.requests": {
+        "COUNT": 20224.0,
+        "TOTAL_TIME": 1671.5026527490002,
+        "MAX": 1.774901631
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:37.759933+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 11.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 15310.0,
+        "TOTAL_TIME": 679.716127601,
+        "MAX": 0.994769518
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 50.0
+      },
+      "http.server.requests": {
+        "COUNT": 20839.0,
+        "TOTAL_TIME": 1731.1407117840001,
+        "MAX": 1.774901631
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:39.371894+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 61.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 15627.0,
+        "TOTAL_TIME": 725.827129775,
+        "MAX": 1.11370657
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 73.0
+      },
+      "http.server.requests": {
+        "COUNT": 21252.0,
+        "TOTAL_TIME": 1806.2107261729998,
+        "MAX": 1.774901631
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:40.713076+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 52.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 15977.0,
+        "TOTAL_TIME": 788.775971652,
+        "MAX": 1.249659474
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 71.0
+      },
+      "http.server.requests": {
+        "COUNT": 21741.0,
+        "TOTAL_TIME": 1901.4814528709999,
+        "MAX": 1.95593185
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:42.133387+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 43.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 16406.0,
+        "TOTAL_TIME": 844.508944442,
+        "MAX": 1.249659474
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 50.0
+      },
+      "http.server.requests": {
+        "COUNT": 22274.0,
+        "TOTAL_TIME": 1977.765487548,
+        "MAX": 1.95593185
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:43.392559+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 41.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 16868.0,
+        "TOTAL_TIME": 881.008674307,
+        "MAX": 1.249659474
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 66.0
+      },
+      "http.server.requests": {
+        "COUNT": 22932.0,
+        "TOTAL_TIME": 2030.9784382980001,
+        "MAX": 1.95593185
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:44.843452+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 57.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 17167.0,
+        "TOTAL_TIME": 944.308242082,
+        "MAX": 1.249659474
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 75.0
+      },
+      "http.server.requests": {
+        "COUNT": 23349.0,
+        "TOTAL_TIME": 2139.618785853,
+        "MAX": 1.95593185
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:46.413895+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 16.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 17555.0,
+        "TOTAL_TIME": 1017.128201969,
+        "MAX": 1.249659474
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 35.0
+      },
+      "http.server.requests": {
+        "COUNT": 23810.0,
+        "TOTAL_TIME": 2237.744207989,
+        "MAX": 2.061144434
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:47.556249+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 31.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 18013.0,
+        "TOTAL_TIME": 1048.258095145,
+        "MAX": 1.249659474
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 40.0
+      },
+      "http.server.requests": {
+        "COUNT": 24446.0,
+        "TOTAL_TIME": 2287.2763391750004,
+        "MAX": 2.061144434
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:48.802685+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 50.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 18399.0,
+        "TOTAL_TIME": 1095.403658433,
+        "MAX": 1.249659474
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 77.0
+      },
+      "http.server.requests": {
+        "COUNT": 25015.0,
+        "TOTAL_TIME": 2351.98203023,
+        "MAX": 2.061144434
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:50.221854+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 57.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 18725.0,
+        "TOTAL_TIME": 1169.276794952,
+        "MAX": 1.31120616
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 70.0
+      },
+      "http.server.requests": {
+        "COUNT": 25436.0,
+        "TOTAL_TIME": 2460.6481892879997,
+        "MAX": 2.322095862
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:51.645986+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 42.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 19133.0,
+        "TOTAL_TIME": 1242.805932414,
+        "MAX": 1.31120616
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 49.0
+      },
+      "http.server.requests": {
+        "COUNT": 25986.0,
+        "TOTAL_TIME": 2566.646369173,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:52.922986+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 52.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 19652.0,
+        "TOTAL_TIME": 1288.304478061,
+        "MAX": 1.31120616
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 71.0
+      },
+      "http.server.requests": {
+        "COUNT": 26686.0,
+        "TOTAL_TIME": 2631.562175684,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:54.419151+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 73.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 19993.0,
+        "TOTAL_TIME": 1365.610160661,
+        "MAX": 1.31120616
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 100.0
+      },
+      "http.server.requests": {
+        "COUNT": 27132.0,
+        "TOTAL_TIME": 2725.169761769,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:55.886484+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 58.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 20380.0,
+        "TOTAL_TIME": 1460.794274889,
+        "MAX": 1.447049341
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 70.0
+      },
+      "http.server.requests": {
+        "COUNT": 27684.0,
+        "TOTAL_TIME": 2867.277848664,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:57.291239+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 29.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 20792.0,
+        "TOTAL_TIME": 1525.581354536,
+        "MAX": 1.447049341
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 53.0
+      },
+      "http.server.requests": {
+        "COUNT": 28212.0,
+        "TOTAL_TIME": 2956.8042254989996,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:58.659413+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 64.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 21208.0,
+        "TOTAL_TIME": 1594.408249988,
+        "MAX": 1.447049341
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 77.0
+      },
+      "http.server.requests": {
+        "COUNT": 28761.0,
+        "TOTAL_TIME": 3047.068261699,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:58:59.930453+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 57.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 21668.0,
+        "TOTAL_TIME": 1645.552716202,
+        "MAX": 1.447049341
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 91.0
+      },
+      "http.server.requests": {
+        "COUNT": 29398.0,
+        "TOTAL_TIME": 3113.143577364,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:01.279863+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 74.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 21991.0,
+        "TOTAL_TIME": 1739.934021911,
+        "MAX": 1.447049341
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 89.0
+      },
+      "http.server.requests": {
+        "COUNT": 29842.0,
+        "TOTAL_TIME": 3245.8459610789996,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:02.703240+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 73.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 22418.0,
+        "TOTAL_TIME": 1833.108151302,
+        "MAX": 1.494615415
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 61.0
+      },
+      "http.server.requests": {
+        "COUNT": 30402.0,
+        "TOTAL_TIME": 3363.9655654599997,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:04.090711+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 85.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 22864.0,
+        "TOTAL_TIME": 1902.47149301,
+        "MAX": 1.494615415
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 103.0
+      },
+      "http.server.requests": {
+        "COUNT": 30992.0,
+        "TOTAL_TIME": 3450.2119553369994,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:05.390514+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 78.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 23303.0,
+        "TOTAL_TIME": 1978.367612289,
+        "MAX": 1.494615415
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 92.0
+      },
+      "http.server.requests": {
+        "COUNT": 31612.0,
+        "TOTAL_TIME": 3548.6188061169996,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:06.747105+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 77.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 23672.0,
+        "TOTAL_TIME": 2078.082496134,
+        "MAX": 1.494615415
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 102.0
+      },
+      "http.server.requests": {
+        "COUNT": 32101.0,
+        "TOTAL_TIME": 3671.0738555119997,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:08.146771+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 67.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 24085.0,
+        "TOTAL_TIME": 2178.74111136,
+        "MAX": 1.494615415
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 78.0
+      },
+      "http.server.requests": {
+        "COUNT": 32654.0,
+        "TOTAL_TIME": 3804.8444983059994,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:09.452966+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 62.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 24550.0,
+        "TOTAL_TIME": 2255.745011304,
+        "MAX": 1.494615415
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 75.0
+      },
+      "http.server.requests": {
+        "COUNT": 33278.0,
+        "TOTAL_TIME": 3899.5508305319995,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:10.729493+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 80.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 25016.0,
+        "TOTAL_TIME": 2327.421848464,
+        "MAX": 1.494615415
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 106.0
+      },
+      "http.server.requests": {
+        "COUNT": 33894.0,
+        "TOTAL_TIME": 3987.9586557310004,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:12.038898+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 8.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 74.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 25413.0,
+        "TOTAL_TIME": 2418.783348297,
+        "MAX": 1.494615415
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 103.0
+      },
+      "http.server.requests": {
+        "COUNT": 34436.0,
+        "TOTAL_TIME": 4099.457253629,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:13.357476+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 88.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 25763.0,
+        "TOTAL_TIME": 2516.561412064,
+        "MAX": 1.494615415
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 116.0
+      },
+      "http.server.requests": {
+        "COUNT": 34927.0,
+        "TOTAL_TIME": 4224.8421332220005,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:14.754872+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 70.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 26186.0,
+        "TOTAL_TIME": 2639.550055836,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 93.0
+      },
+      "http.server.requests": {
+        "COUNT": 35473.0,
+        "TOTAL_TIME": 4381.719860347999,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:16.084368+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 51.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 26726.0,
+        "TOTAL_TIME": 2723.31304427,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 74.0
+      },
+      "http.server.requests": {
+        "COUNT": 36196.0,
+        "TOTAL_TIME": 4484.640336114,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:17.392776+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 81.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 27125.0,
+        "TOTAL_TIME": 2812.524536276,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 111.0
+      },
+      "http.server.requests": {
+        "COUNT": 36744.0,
+        "TOTAL_TIME": 4593.216557995999,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:18.731220+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 96.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 27538.0,
+        "TOTAL_TIME": 2930.69368474,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 100.0
+      },
+      "http.server.requests": {
+        "COUNT": 37290.0,
+        "TOTAL_TIME": 4735.111947532,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:20.100937+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 8.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 60.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 27965.0,
+        "TOTAL_TIME": 3053.768887746,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 79.0
+      },
+      "http.server.requests": {
+        "COUNT": 37898.0,
+        "TOTAL_TIME": 4889.902847734999,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:21.595224+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 90.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 28391.0,
+        "TOTAL_TIME": 3146.88370626,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 109.0
+      },
+      "http.server.requests": {
+        "COUNT": 38426.0,
+        "TOTAL_TIME": 5007.624952375999,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:22.848642+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 51.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 28883.0,
+        "TOTAL_TIME": 3269.713423757,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 82.0
+      },
+      "http.server.requests": {
+        "COUNT": 39126.0,
+        "TOTAL_TIME": 5159.100806749,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:24.270291+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 111.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 29302.0,
+        "TOTAL_TIME": 3364.558526629,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 108.0
+      },
+      "http.server.requests": {
+        "COUNT": 39657.0,
+        "TOTAL_TIME": 5271.454047327999,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:25.575121+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 99.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 29676.0,
+        "TOTAL_TIME": 3487.086441202,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 126.0
+      },
+      "http.server.requests": {
+        "COUNT": 40149.0,
+        "TOTAL_TIME": 5419.324284019,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:26.826345+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 58.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 30164.0,
+        "TOTAL_TIME": 3590.147962736,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 91.0
+      },
+      "http.server.requests": {
+        "COUNT": 40842.0,
+        "TOTAL_TIME": 5550.955658331999,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:28.247568+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 90.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 30667.0,
+        "TOTAL_TIME": 3674.214873925,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 137.0
+      },
+      "http.server.requests": {
+        "COUNT": 41484.0,
+        "TOTAL_TIME": 5651.185082266,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:29.699637+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 67.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 31085.0,
+        "TOTAL_TIME": 3824.749647785,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 94.0
+      },
+      "http.server.requests": {
+        "COUNT": 42081.0,
+        "TOTAL_TIME": 5832.975321059,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:31.070281+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 90.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 31511.0,
+        "TOTAL_TIME": 3939.108218376,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 104.0
+      },
+      "http.server.requests": {
+        "COUNT": 42633.0,
+        "TOTAL_TIME": 5970.394244123,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:32.367791+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 84.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 31937.0,
+        "TOTAL_TIME": 4064.671680392,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 97.0
+      },
+      "http.server.requests": {
+        "COUNT": 43164.0,
+        "TOTAL_TIME": 6118.782298857999,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:33.590898+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 129.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 32319.0,
+        "TOTAL_TIME": 4152.868939649,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 123.0
+      },
+      "http.server.requests": {
+        "COUNT": 43754.0,
+        "TOTAL_TIME": 6232.400256658,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:34.810176+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 8.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 88.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 32759.0,
+        "TOTAL_TIME": 4280.612498508,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 123.0
+      },
+      "http.server.requests": {
+        "COUNT": 44324.0,
+        "TOTAL_TIME": 6380.923274956,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:36.166063+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 8.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 99.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 33193.0,
+        "TOTAL_TIME": 4407.387487462,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 126.0
+      },
+      "http.server.requests": {
+        "COUNT": 44894.0,
+        "TOTAL_TIME": 6528.885108609,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:37.514185+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 98.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 33591.0,
+        "TOTAL_TIME": 4544.516677617,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 112.0
+      },
+      "http.server.requests": {
+        "COUNT": 45429.0,
+        "TOTAL_TIME": 6693.136734171,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:38.837569+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 94.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 34011.0,
+        "TOTAL_TIME": 4666.779288539,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 118.0
+      },
+      "http.server.requests": {
+        "COUNT": 45992.0,
+        "TOTAL_TIME": 6841.901646244,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:40.124631+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 59.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 34530.0,
+        "TOTAL_TIME": 4781.187869501,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 83.0
+      },
+      "http.server.requests": {
+        "COUNT": 46681.0,
+        "TOTAL_TIME": 6977.689376904999,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:41.377675+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 82.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 34979.0,
+        "TOTAL_TIME": 4876.793294305,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 98.0
+      },
+      "http.server.requests": {
+        "COUNT": 47294.0,
+        "TOTAL_TIME": 7093.965805018999,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:42.740005+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 93.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 35354.0,
+        "TOTAL_TIME": 4978.83774296,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 130.0
+      },
+      "http.server.requests": {
+        "COUNT": 47802.0,
+        "TOTAL_TIME": 7213.05632799,
+        "MAX": 2.451924114
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:44.016766+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 78.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 35721.0,
+        "TOTAL_TIME": 5096.339091801,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 95.0
+      },
+      "http.server.requests": {
+        "COUNT": 48268.0,
+        "TOTAL_TIME": 7358.240454967,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:45.214092+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 64.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 36231.0,
+        "TOTAL_TIME": 5158.13526512,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 91.0
+      },
+      "http.server.requests": {
+        "COUNT": 48995.0,
+        "TOTAL_TIME": 7454.041470949,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:46.576600+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 74.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 36653.0,
+        "TOTAL_TIME": 5238.658898989,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 86.0
+      },
+      "http.server.requests": {
+        "COUNT": 49525.0,
+        "TOTAL_TIME": 7550.2835048219995,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:47.800300+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 72.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 37112.0,
+        "TOTAL_TIME": 5310.355779532,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 94.0
+      },
+      "http.server.requests": {
+        "COUNT": 50167.0,
+        "TOTAL_TIME": 7643.710068079,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:49.167779+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 62.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 37484.0,
+        "TOTAL_TIME": 5399.194983659,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 86.0
+      },
+      "http.server.requests": {
+        "COUNT": 50642.0,
+        "TOTAL_TIME": 7757.212030470999,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:50.580547+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 30.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 37849.0,
+        "TOTAL_TIME": 5481.588894685,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 31.0
+      },
+      "http.server.requests": {
+        "COUNT": 51139.0,
+        "TOTAL_TIME": 7867.789983764998,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:51.702446+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 50.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 38381.0,
+        "TOTAL_TIME": 5508.009246092,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 57.0
+      },
+      "http.server.requests": {
+        "COUNT": 51856.0,
+        "TOTAL_TIME": 7912.227058622,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:53.083300+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 29.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 38791.0,
+        "TOTAL_TIME": 5569.093018954,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 42.0
+      },
+      "http.server.requests": {
+        "COUNT": 52392.0,
+        "TOTAL_TIME": 7998.887042402999,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:54.425355+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 31.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 39196.0,
+        "TOTAL_TIME": 5594.882207098,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 56.0
+      },
+      "http.server.requests": {
+        "COUNT": 52939.0,
+        "TOTAL_TIME": 8045.662936377,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:55.741268+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 8.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 39665.0,
+        "TOTAL_TIME": 5615.680004463,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 10.0
+      },
+      "http.server.requests": {
+        "COUNT": 53565.0,
+        "TOTAL_TIME": 8086.0205395759995,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:56.865615+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 28.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 40085.0,
+        "TOTAL_TIME": 5632.783949354,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 57.0
+      },
+      "http.server.requests": {
+        "COUNT": 54154.0,
+        "TOTAL_TIME": 8125.151791802,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:58.337358+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 40572.0,
+        "TOTAL_TIME": 5648.224453757,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 21.0
+      },
+      "http.server.requests": {
+        "COUNT": 54801.0,
+        "TOTAL_TIME": 8166.1290122909995,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T02:59:59.680710+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 5.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 40992.0,
+        "TOTAL_TIME": 5657.999193757,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 19.0
+      },
+      "http.server.requests": {
+        "COUNT": 55380.0,
+        "TOTAL_TIME": 8195.110295684999,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T03:00:00.937033+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 17.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 41355.0,
+        "TOTAL_TIME": 5671.235974409,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 34.0
+      },
+      "http.server.requests": {
+        "COUNT": 55854.0,
+        "TOTAL_TIME": 8232.347216850998,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T03:00:02.293536+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 7.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 41762.0,
+        "TOTAL_TIME": 5675.928231439,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 11.0
+      },
+      "http.server.requests": {
+        "COUNT": 56413.0,
+        "TOTAL_TIME": 8251.994022795,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T03:00:03.476701+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 17.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 42160.0,
+        "TOTAL_TIME": 5678.747254216,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 17.0
+      },
+      "http.server.requests": {
+        "COUNT": 56929.0,
+        "TOTAL_TIME": 8268.135042982001,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T03:00:04.712067+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 4.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 42504.0,
+        "TOTAL_TIME": 5679.363483328,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 9.0
+      },
+      "http.server.requests": {
+        "COUNT": 57410.0,
+        "TOTAL_TIME": 8280.189527053999,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T03:00:05.861790+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 5.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 42850.0,
+        "TOTAL_TIME": 5679.443366575,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 13.0
+      },
+      "http.server.requests": {
+        "COUNT": 57868.0,
+        "TOTAL_TIME": 8287.743674029,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T03:00:07.006252+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 5.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 43168.0,
+        "TOTAL_TIME": 5679.534241066,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 8.0
+      },
+      "http.server.requests": {
+        "COUNT": 58309.0,
+        "TOTAL_TIME": 8296.670191366,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T03:00:08.176347+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 3.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 43454.0,
+        "TOTAL_TIME": 5679.547595602,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 6.0
+      },
+      "http.server.requests": {
+        "COUNT": 58691.0,
+        "TOTAL_TIME": 8302.205034131,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T03:00:09.227678+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 4.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 43705.0,
+        "TOTAL_TIME": 5679.548071008,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 6.0
+      },
+      "http.server.requests": {
+        "COUNT": 59035.0,
+        "TOTAL_TIME": 8306.516440309,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T03:00:10.290776+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 43946.0,
+        "TOTAL_TIME": 5679.548642792,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 4.0
+      },
+      "http.server.requests": {
+        "COUNT": 59361.0,
+        "TOTAL_TIME": 8310.874123953,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T03:00:11.334891+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 2.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 44165.0,
+        "TOTAL_TIME": 5679.548955876,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 4.0
+      },
+      "http.server.requests": {
+        "COUNT": 59657.0,
+        "TOTAL_TIME": 8313.736755802,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T03:00:12.380534+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 1.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 44360.0,
+        "TOTAL_TIME": 5679.549254234,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 5.0
+      },
+      "http.server.requests": {
+        "COUNT": 59929.0,
+        "TOTAL_TIME": 8317.292260021999,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T03:00:13.419884+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 44539.0,
+        "TOTAL_TIME": 5679.549594147,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 4.0
+      },
+      "http.server.requests": {
+        "COUNT": 60178.0,
+        "TOTAL_TIME": 8319.565467367,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T03:00:14.460376+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 44691.0,
+        "TOTAL_TIME": 5679.550254373,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 2.0
+      },
+      "http.server.requests": {
+        "COUNT": 60388.0,
+        "TOTAL_TIME": 8322.004935703,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T03:00:15.492689+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 44827.0,
+        "TOTAL_TIME": 5679.550469043,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 1.0
+      },
+      "http.server.requests": {
+        "COUNT": 60578.0,
+        "TOTAL_TIME": 8323.766027147,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T03:00:16.525810+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 44940.0,
+        "TOTAL_TIME": 5679.550627531,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 2.0
+      },
+      "http.server.requests": {
+        "COUNT": 60739.0,
+        "TOTAL_TIME": 8325.097145227,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T03:00:17.556508+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 45039.0,
+        "TOTAL_TIME": 5679.55142904,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 2.0
+      },
+      "http.server.requests": {
+        "COUNT": 60880.0,
+        "TOTAL_TIME": 8326.441458984,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T03:00:18.588370+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 45117.0,
+        "TOTAL_TIME": 5679.55323978,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 1.0
+      },
+      "http.server.requests": {
+        "COUNT": 60990.0,
+        "TOTAL_TIME": 8327.192946909,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T03:00:19.619881+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 45169.0,
+        "TOTAL_TIME": 5679.555371455,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 2.0
+      },
+      "http.server.requests": {
+        "COUNT": 61072.0,
+        "TOTAL_TIME": 8327.985497346,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T03:00:20.650719+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 45205.0,
+        "TOTAL_TIME": 5679.556548973,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 2.0
+      },
+      "http.server.requests": {
+        "COUNT": 61127.0,
+        "TOTAL_TIME": 8328.434167926,
+        "MAX": 2.637308424
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T03:00:21.688317+00:00",
+    "metrics": {
+      "auth.bcrypt.active": null,
+      "auth.load_shedding.active": null,
+      "auth.bcrypt.rejected.503": null,
+      "auth.load_shedding.rejected.503": null,
+      "auth.rate_limit.429": null,
+      "hikaricp.connections.active": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 45217.0,
+        "TOTAL_TIME": 5679.557290577,
+        "MAX": 1.87815267
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 1.0
+      },
+      "http.server.requests": {
+        "COUNT": 61154.0,
+        "TOTAL_TIME": 8328.713927944,
+        "MAX": 2.637308424
+      }
+    }
+  }
+]

@@ -26,29 +26,76 @@ OS_LOG_PROBES = (
 )
 
 
+def fetch_actuator_metric(
+    base_url: str,
+    admin_token: str,
+    metric_name: str,
+    tags: dict[str, str] | None = None,
+    timeout: float = 2.0,
+) -> dict[str, Any] | None:
+    """Read measurements for one Micrometer metric (with optional tag filters) safely."""
+    base = base_url.rstrip("/")
+    headers = {"Authorization": f"Bearer {admin_token}"}
+    params = [("tag", f"{k}:{v}") for k, v in (tags or {}).items()] or None
+    try:
+        resp = requests.get(
+            f"{base}/actuator/metrics/{metric_name}",
+            headers=headers,
+            params=params,
+            timeout=timeout,
+        )
+        if resp.status_code != 200:
+            return None
+        return {
+            m["statistic"]: m.get("value")
+            for m in resp.json().get("measurements", [])
+            if m.get("statistic")
+        }
+    except Exception:
+        return None
+
+
 def fetch_actuator_snapshot(
     base_url: str,
     admin_token: str,
     metric_names: tuple[str, ...] = CORE_ACTUATOR_METRICS,
 ) -> dict[str, Any]:
     """Read current Micrometer measurements from /actuator/metrics/<name> safely."""
-    base = base_url.rstrip("/")
-    headers = {"Authorization": f"Bearer {admin_token}"}
-    snapshot: dict[str, Any] = {}
-    for metric_name in metric_names:
-        try:
-            resp = requests.get(f"{base}/actuator/metrics/{metric_name}", headers=headers, timeout=2.0)
-            if resp.status_code != 200:
-                snapshot[metric_name] = None
-                continue
-            snapshot[metric_name] = {
-                m["statistic"]: m.get("value")
-                for m in resp.json().get("measurements", [])
-                if m.get("statistic")
-            }
-        except Exception:
-            snapshot[metric_name] = None
-    return snapshot
+    return {
+        metric_name: fetch_actuator_metric(base_url, admin_token, metric_name)
+        for metric_name in metric_names
+    }
+
+
+def fetch_tagged_counters(
+    base_url: str,
+    admin_token: str,
+    tagged_specs: dict[str, tuple[str, dict[str, str]]],
+) -> dict[str, float | None]:
+    """Read COUNT values for tag-filtered Micrometer counters."""
+    result: dict[str, float | None] = {}
+    for key, (metric_name, tags) in tagged_specs.items():
+        meas = fetch_actuator_metric(base_url, admin_token, metric_name, tags=tags)
+        val = (meas or {}).get("COUNT")
+        result[key] = float(val) if val is not None else None
+    return result
+
+
+def compute_tagged_delta(
+    pre_tagged: dict[str, float | None] | None,
+    post_tagged: dict[str, float | None] | None,
+) -> dict[str, float | None]:
+    """Compute post - pre deltas for tag-filtered counter snapshots."""
+    pre = pre_tagged or {}
+    post = post_tagged or {}
+    deltas: dict[str, float | None] = {}
+    for key, post_val in post.items():
+        if post_val is None:
+            deltas[key] = None
+            continue
+        pre_val = pre.get(key)
+        deltas[key] = round(float(post_val) - float(pre_val or 0.0), 6)
+    return deltas
 
 
 def metric_count_delta(pre_snapshot: dict[str, Any], post_snapshot: dict[str, Any], metric_name: str) -> float | None:
@@ -93,12 +140,14 @@ class TelemetrySampler:
         *,
         metric_names: tuple[str, ...] = CORE_ACTUATOR_METRICS,
         interval_s: float = 1.0,
+        extra_peak_metrics: tuple[tuple[str, str], ...] = (),
     ) -> None:
         self.base_url = base_url
         self.admin_token = admin_token
         self.output_dir = output_dir
         self.metric_names = metric_names
         self.interval_s = interval_s
+        self.extra_peak_metrics = extra_peak_metrics
         self._stop_event = threading.Event()
         self._thread: threading.Thread | None = None
         self._os_procs: list[tuple[subprocess.Popen[str], Any]] = []
@@ -160,10 +209,13 @@ class TelemetrySampler:
             ]
             return max(vals) if vals else None
 
-        return {
+        summary: dict[str, Any] = {
             "sample_count": len(self.samples),
             "peak_tomcat_threads_busy": _peak("tomcat.threads.busy"),
             "peak_hikaricp_connections_active": _peak("hikaricp.connections.active"),
             "peak_hikaricp_connections_pending": _peak("hikaricp.connections.pending"),
             "os_logs": list(self._os_log_names),
         }
+        for summary_key, metric_name in self.extra_peak_metrics:
+            summary[summary_key] = _peak(metric_name)
+        return summary
