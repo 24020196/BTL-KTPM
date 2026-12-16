@@ -18,6 +18,16 @@ Mỗi đợt thay đổi dùng tiêu đề `## [LOG-TV3-xxx] <Tóm tắt ngắn>
 
 ---
 
+## [LOG-TV3-002] Chuẩn bị 4 nhánh/JAR TN3, Notebook hỗ trợ `TN1|TN3` & script `run-tn3-round.ps1` (`W4.5` — phần chuẩn bị)
+
+| Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
+| :--- | :--- | :--- |
+| `[MODIFY]` | `phase2-benchmark/kernel/benchmark_runner.ipynb` | Bổ sung bộ chọn `EXPERIMENT_ID = "TN1" \| "TN3"`, `TN3_ROUND_JARS` (`base`/`v1_bulkhead`/`v2_ratelimit`/`v3_shedding`), tự cấu hình `tn3-seed.sql`, `BYTEME_RATE_LIMIT_REDIS_ENABLED`, `AUTH_*` env, assert seed `tn3-seed.sql` (`38` users, `6` foods `50,000`), gọi `runner_tn3.py` và kiểm tra đủ `6` file JSON phân tích. |
+| `[NEW]` | `phase2-benchmark/scripts/run-tn3-round.ps1` | Script PowerShell điều phối 4 vòng TN3 (`-Push -Wait` qua Kaggle CLI và `-SourceDir` lọc/export đúng `6` file JSON từ Kaggle Web UI, kiểm tra khớp `round`). |
+| `[NEW]` | `phase2-benchmark/results/tn3/.gitkeep` | Khởi tạo thư mục đích chứa `4 × 6 = 24` JSON kết quả TN3. |
+
+---
+
 ## [LOG-TV3-001] Bộ thu thập thí nghiệm TN3 (`Auth Resilience`) & đồng bộ đặc tả RFC 9110 (`W4.4`)
 
 | Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |

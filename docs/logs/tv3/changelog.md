@@ -18,6 +18,45 @@ Tài liệu này ghi nhận các tác vụ của **TV3** sau mốc đóng băng 
 
 ---
 
+## [LOG-TV3-002] Bước `W4.5` (Phần chuẩn bị) — Dựng 4 nhánh lũy tiến TN3, build 4 JAR, cập nhật Notebook/Script & đóng gói Dataset cho Kaggle Web UI
+
+- **Timestamp:** 2026-12-16 09:33 → 09:46 (+07:00)
+- **Status:** `DONE` *(phần chuẩn bị & đóng gói; dòng `W4.5` trong `workload-checklist.md` giữ `IN_PROGRESS` chờ chạy đủ 4 vòng `full` trên Kaggle & export 24 JSON)*
+- **Baseline Commit:** `7159231` (nhánh `feat/tv3-tn3-benchmark`) & `be5eb8a` (`phase1-baseline`)
+- **Request:** Thực hiện phần chuẩn bị của bước `W4.5` (Track TV3): dựng 4 nhánh local lũy tiến (`tn3/v0-base`, `tn3/v1-bulkhead`, `tn3/v2-ratelimit`, `tn3/v3-shedding`) qua `git worktree`, chạy unit test không cần Docker & build 4 JAR vào `phase2-benchmark/dataset/jars/tn3/`, cập nhật `benchmark_runner.ipynb` hỗ trợ `EXPERIMENT_ID = "TN1" | "TN3"`, tạo `run-tn3-round.ps1`, đóng gói Dataset (kèm `k6 v0.54.0` + zip cho Kaggle Web UI) và cung cấp hướng dẫn chạy 4 vòng `full` trên Kaggle.
+- **Design Decisions:**
+  - Thực hiện dưới vai trò **TV3** trên nhánh `feat/tv3-tn3-benchmark`, ghi log vào `docs/logs/tv3/` (`LOG-TV3-002`); chỉ chuyển dòng `W4.5` trong `docs/logs/workload-checklist.md` sang `IN_PROGRESS` (chỉ tick `DONE` sau khi chạy xong đủ 4 vòng `full` trên Kaggle và export đủ `24` JSON).
+  - Dùng `git worktree` tạm ngoài cây repo (`scratch/worktrees/`) cho 4 nhánh cô lập `tn3/v0-base` (từ `be5eb8a` + `exception.md` + `/actuator/metrics`, `0` sửa `service/`/`repository/`) → `tn3/v1-bulkhead` (`+4.1` `BulkheadPasswordHasher` `Semaphore(8)` + `503 AUTH_BUSY`) → `tn3/v2-ratelimit` (`+4.2` Redis Rate Limit + `/register` + `ClientIpResolver`) → `tn3/v3-shedding` (`+4.3` `LoadSheddingFilter(16)`, đồng bộ backend hiện hành); gỡ toàn bộ worktree sau khi build xong.
+  - Cập nhật `phase2-benchmark/kernel/benchmark_runner.ipynb` chọn `EXPERIMENT_ID = "TN1" | "TN3"` (giữ 100% tương thích TN1), bổ sung `TN3_ROUND_JARS`, cấu hình `BYTEME_CACHE_ENABLED=False`, `BYTEME_RATE_LIMIT_REDIS_ENABLED=(round in ("v2_ratelimit", "v3_shedding"))`, `AUTH_LOGIN_IP_LIMIT=100` và tạo `phase2-benchmark/scripts/run-tn3-round.ps1`.
+  - Đóng gói `phase2-benchmark/dataset/` (4 JAR + `k6` + `schema.sql` + `tn3-seed.sql` + `scripts/`, xóa sạch `__pycache__`) và tạo `byteme-tn3-dataset.zip` trong `scratch/` cho quy trình upload Kaggle Web UI.
+- **Planned / Changed Files:**
+  - `[LOCAL BRANCHES]` `tn3/v0-base` (`8219ab9`), `tn3/v1-bulkhead` (`e31922f`), `tn3/v2-ratelimit` (`73eaa6f`), `tn3/v3-shedding` (`e53163b`)
+  - `[STAGED ARTIFACTS (gitignored)]` `phase2-benchmark/dataset/jars/tn3/application-v{0-base,1-bulkhead,2-ratelimit,3-shedding}.jar`, `phase2-benchmark/dataset/bin/k6`, `phase2-benchmark/dataset/seed/{schema.sql,tn3-seed.sql}`
+  - `[MODIFY]` `phase2-benchmark/kernel/benchmark_runner.ipynb`
+  - `[NEW]` `phase2-benchmark/scripts/run-tn3-round.ps1`
+  - `[NEW]` `phase2-benchmark/results/tn3/.gitkeep`
+  - `[MODIFY]` `docs/logs/tv3/{changelog.md,codebase-log.md}`
+  - `[MODIFY]` `docs/logs/workload-checklist.md` (chỉ dòng `W4.5` → `IN_PROGRESS`)
+- **Summary of Changes:**
+  - Dựng 4 nhánh local cô lập qua `git worktree`, chạy unit test không cần Docker & build 4 file JAR vào `phase2-benchmark/dataset/jars/tn3/`:
+    - `tn3/v0-base` (`8219ab9`): `application-v0-base.jar` (`66,984,486` bytes, SHA-256 `99B9EB7561E492B9...`).
+    - `tn3/v1-bulkhead` (`e31922f`): `application-v1-bulkhead.jar` (`66,989,472` bytes, SHA-256 `0B93EF6673DEFBA7...`).
+    - `tn3/v2-ratelimit` (`73eaa6f`): `application-v2-ratelimit.jar` (`76,325,512` bytes, SHA-256 `21AFD46E137ACBF4...`).
+    - `tn3/v3-shedding` (`e53163b`): `application-v3-shedding.jar` (`76,368,195` bytes, SHA-256 `F93F9867105B7A85...`).
+  - Gỡ sạch toàn bộ 4 worktree tạm (`git worktree list` chỉ còn repo chính).
+  - Cập nhật `phase2-benchmark/kernel/benchmark_runner.ipynb` hỗ trợ `EXPERIMENT_ID = "TN1" | "TN3"`, tạo `phase2-benchmark/scripts/run-tn3-round.ps1` & `phase2-benchmark/results/tn3/.gitkeep`.
+  - Chạy `prepare-dataset.ps1 -SkipJars -DownloadK6 -SeedFile phase2-benchmark\seeds\tn3-seed.sql` stage `bin/k6` (`64,159,964` bytes), `seed/schema.sql`, `seed/tn3-seed.sql` và nén `byteme-tn3-dataset.zip` (ngoài repo) phục vụ upload lên Kaggle Web UI.
+- **Verification:**
+  - `tn3/v0-base` (`8219ab9`): `git diff --stat be5eb8a -- src/main/java/org/example/service src/main/java/org/example/repository` rỗng; `.\mvnw.cmd test "-Dtest=!*IntegrationTest,!DatabaseDesignTests"` pass **`65/65`** (`ArchitectureTest 5/5`, `GlobalErrorsTest 7/7`).
+  - `tn3/v1-bulkhead` (`e31922f`): `.\mvnw.cmd test "-Dtest=!*IntegrationTest,!DatabaseDesignTests"` pass **`68/68`** (`ArchitectureTest 5/5`, `BulkheadPasswordHasherTest 3/3`).
+  - `tn3/v2-ratelimit` (`73eaa6f`): `.\mvnw.cmd test "-Dtest=!*IntegrationTest,!DatabaseDesignTests"` pass **`74/74`** (`ArchitectureTest 5/5`, `LoginIpFilterTest 3/3`, `RateLimiterTest 4/4`, `RedisRateLimitStoreTest 2/2`).
+  - `tn3/v3-shedding` (`e53163b`): `.\mvnw.cmd test "-Dtest=!*IntegrationTest,!DatabaseDesignTests,!AuthResilienceTest,!MenuCacheAndQueryTest,!MenuCacheRedisTest,!OrderConcurrencyTest"` pass **`115/115`** (`ArchitectureTest 5/5`, `LoadSheddingFilterTest 3/3`, `RetryPolicyTest 9/9`, ...).
+  - Notebook `benchmark_runner.ipynb`: `NOTEBOOK_TN3_UPDATED_OK total_cells=15 code_cells=9` (`ast.parse` pass `9/9`).
+  - Script `run-tn3-round.ps1`: `PS1_PARSE_ERRORS=0`, dry-run `-SourceDir` lọc xuất đúng 6 file JSON phân tích (bỏ qua `k6_stdout.log` & `private.pem`) và chặn lỗi lệch `round` (`DRYRUN_MISMATCH_BLOCKED_OK`).
+  - Dataset staging: đủ `4` JAR + `bin/k6` + `seed/{schema,tn3-seed}.sql` + `scripts/{common,tn1,tn3}/`, `0` `__pycache__`. Chưa chỉnh sửa mã nguồn Java trên nhánh chính `feat/tv3-tn3-benchmark`.
+
+---
+
 ## [LOG-TV3-001] Bước `W4.4` — Chuẩn bị bộ thu thập thí nghiệm TN3 (`Auth Resilience`) & verify `smoke`
 
 - **Timestamp:** 2026-12-16 09:17 → 09:27 (+07:00)
