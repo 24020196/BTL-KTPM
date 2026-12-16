@@ -4,7 +4,7 @@ ByteMe là hệ thống REST API đặt món cho một cơ sở nhà hàng, hỗ
 
 - Swagger UI: http://localhost:8080/swagger-ui/index.html
 - Đặc tả OpenAPI 3.0: http://localhost:8080/openapi.yaml
-- Tài liệu thiết kế và nhật ký làm việc: [docs/](docs/)
+- Báo cáo thí nghiệm, thiết kế CSDL và báo cáo bảo mật: [documents/](documents/)
 
 ## 1. Các cải tiến nhóm đã triển khai trong Phase 2
 
@@ -34,11 +34,11 @@ Nhóm từng thử nghiệm thêm `LoadSheddingFilter` (giới hạn 16 yêu c�
 
 Nhóm tách một module Spring Cloud Gateway riêng tại [gatekeeper/](gatekeeper) chạy trên mạng `public-net` (cổng `8080`), còn `byteme-backend`, `mysql` và `redis` nằm hoàn toàn trong mạng nội bộ `internal-net`. Container Gatekeeper chỉ được gắn khóa công khai `public.pem`, không có `private.pem` hay biến kết nối cơ sở dữ liệu.
 
-Mọi yêu cầu đi qua năm `GlobalFilter` theo thứ tự: dọn header giả mạo và gán `X-Correlation-Id`, chặn thân request quá `1 MB` kể cả `Transfer-Encoding: chunked` (`413`), giới hạn tần suất biên trên Redis (`429`), xác thực chữ ký JWT RS256 ngay tại biên (`401`), rồi ký HMAC-SHA256 chuyển tiếp vào backend. Phía backend gắn `InternalGatewayFilter` để chặn truy cập trực tiếp bỏ qua cổng (`403`). Trên stack 4 container Docker, nhóm chạy lại quét bảo mật OWASP ZAP (`PASS=119`, `FAIL-NEW=0`, `High=0`, `Medium=0`, `Low=1`) và bộ kiểm thử phân quyền BOLA/RBAC (`72/72` tổ hợp và `4/4` trường hợp chéo chủ sở hữu đều đạt, chi tiết tại [docs/security-report.md](docs/security-report.md)).
+Mọi yêu cầu đi qua năm `GlobalFilter` theo thứ tự: dọn header giả mạo và gán `X-Correlation-Id`, chặn thân request quá `1 MB` kể cả `Transfer-Encoding: chunked` (`413`), giới hạn tần suất biên trên Redis (`429`), xác thực chữ ký JWT RS256 ngay tại biên (`401`), rồi ký HMAC-SHA256 chuyển tiếp vào backend. Phía backend gắn `InternalGatewayFilter` để chặn truy cập trực tiếp bỏ qua cổng (`403`). Trên stack 4 container Docker, nhóm chạy lại quét bảo mật OWASP ZAP (`PASS=119`, `FAIL-NEW=0`, `High=0`, `Medium=0`, `Low=1`) và bộ kiểm thử phân quyền BOLA/RBAC (`72/72` tổ hợp và `4/4` trường hợp chéo chủ sở hữu đều đạt, chi tiết tại [documents/security-report.md](documents/security-report.md)).
 
 ## 2. Các thí nghiệm hiệu năng và đối chứng (TN1-TN4)
 
-Toàn bộ bốn thí nghiệm được chạy trên Kaggle CPU (`4 vCPU`, `30 GB RAM`) với MySQL `8.4.10`, Redis `7`, Java `21` và `k6 v0.54.0`. Mỗi vòng đo dựng từ một file `.jar` tách biệt để cô lập đúng một thay đổi kiến trúc, tắt HTTP retry ở k6 và Gatekeeper, xuất đủ 6 file JSON số liệu thô mỗi vòng (`dropped_iterations = 0` trên mọi vòng). Thư mục kết quả và kịch bản nằm tại [phase2-benchmark/](phase2-benchmark/) và [docs/ThiNghiem/](docs/ThiNghiem/).
+Toàn bộ bốn thí nghiệm được chạy trên Kaggle CPU (`4 vCPU`, `30 GB RAM`) với MySQL `8.4.10`, Redis `7`, Java `21` và `k6 v0.54.0`. Mỗi vòng đo dựng từ một file `.jar` tách biệt để cô lập đúng một thay đổi kiến trúc, tắt HTTP retry ở k6 và Gatekeeper, xuất đủ 6 file JSON số liệu thô mỗi vòng (`dropped_iterations = 0` trên mọi vòng). Thư mục kết quả và kịch bản nằm tại [phase2-benchmark/](phase2-benchmark/). Báo cáo tổng hợp bốn thí nghiệm: [documents/baocaothinghiem.md](documents/baocaothinghiem.md).
 
 | Thí nghiệm | Các vòng đối chứng | Tải k6 (3 phút) | Kết quả đo chính | Đánh đổi và giới hạn ghi nhận | Báo cáo |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -67,7 +67,7 @@ Backend tổ chức theo phân tầng kỹ thuật `controller -> service -> rep
 │   └── shared/api/           # AuthenticatedUser, Role, ErrorCodes, RedisKeys, Events, ServiceUnavailableException
 ├── gatekeeper/               # Spring Cloud Gateway (filters/, ratelimit/, security/, config/)
 ├── phase2-benchmark/         # Dataset, k6 scripts, Kaggle notebook và 84 file JSON kết quả TN1-TN4
-└── docs/                     # Đặc tả thiết kế, thí nghiệm, báo cáo bảo mật và log phân vùng TV1-TV4
+└── documents/                # Báo cáo thí nghiệm TN1-TN4, thiết kế CSDL và báo cáo bảo mật
 ```
 
 ## 4. Cài đặt và khởi chạy
@@ -233,12 +233,8 @@ python -X utf8 scripts/test-endpoints.py
 
 | Tài liệu | Đường dẫn | Nội dung |
 | :--- | :--- | :--- |
-
-| Quy trình đo và chuẩn lỗi | [docs/ThiNghiem/note.md](docs/ThiNghiem/note.md), [docs/ThiNghiem/exception.md](docs/ThiNghiem/exception.md) | Quy ước đo lặp Phase 1 -> Phase 2 (`P95 = 8.56 s`, `~99 req/s`) và bảng mã lỗi RFC 9110 |
-| Báo cáo bảo mật | [docs/security-report.md](docs/security-report.md) | Kết quả quét OWASP ZAP và kiểm thử phân quyền BOLA |
-| Nghiên cứu Design Patterns | [docs/design-pattern-research.md](docs/design-pattern-research.md) | Phân tích lý thuyết và lựa chọn mẫu thiết kế cho Phase 2 |
-| Kiến trúc hệ thống | [docs/architecture-single-restaurant.md](docs/architecture-single-restaurant.md) | Phân tầng, biểu đồ tuần tự tạo/hủy đơn và quy tắc transaction |
-| Thiết kế CSDL | [docs/database-design.md](docs/database-design.md) | Schema 7 bảng MySQL, khóa ngoại, snapshot giá và múi giờ UTC |
-| Khảo sát EXPLAIN ANALYZE | [docs/phase2-explain.md](docs/phase2-explain.md) | Đo hiệu quả index thực đơn và đơn hàng trên MySQL 8.4 |
-| Bản đồ mã nguồn | [docs/logs/codebase-log.md](docs/logs/codebase-log.md) | Mốc nền hệ thống và delta của các thành viên |
-| Tiến độ công việc | [docs/logs/workload-checklist.md](docs/logs/workload-checklist.md) | Checklist các hạng mục Phase 2 và bằng chứng kiểm chứng |
+| Báo cáo thí nghiệm TN1-TN4 | [documents/baocaothinghiem.md](documents/baocaothinghiem.md) | Kết quả, cách đọc số liệu và giới hạn của bốn thí nghiệm Phase 2 |
+| Biên bản từng thí nghiệm | [TN1](phase2-benchmark/results/tn1/nghiemthu.md), [TN2](phase2-benchmark/results/tn2/nghiemthu.md), [TN3](phase2-benchmark/results/tn3/nghiemthu.md), [TN4](phase2-benchmark/results/tn4/nghiemthu.md) | Số liệu chi tiết theo từng vòng đo |
+| Hướng dẫn chạy benchmark | [phase2-benchmark/README.md](phase2-benchmark/README.md) | Cách đóng gói dataset và chạy từng vòng trên Kaggle |
+| Thiết kế CSDL | [documents/database-design.md](documents/database-design.md) | Schema 7 bảng MySQL, khóa ngoại, snapshot giá và múi giờ UTC |
+| Báo cáo bảo mật | [documents/security-report.md](documents/security-report.md) | Kết quả quét OWASP ZAP và kiểm thử phân quyền BOLA |
