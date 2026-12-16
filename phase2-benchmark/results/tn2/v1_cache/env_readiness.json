@@ -1,17 +1,22 @@
 {
   "experiment_id": "TN2",
   "round": "v1_cache",
+  "profile": "full",
   "round_label": "tn2-v1_cache",
   "backend_jar": "tn2/application-v1-cache.jar",
+  "gatekeeper_jar": null,
   "topology_mode": "direct",
+  "enforce_internal_auth": false,
+  "cache_enabled": true,
   "base_url": "http://127.0.0.1:8080",
+  "redis_rate_limit_enabled": false,
   "pids": {
-    "backend": 1396,
+    "backend": 1961,
     "gatekeeper": null
   },
   "k6_binary": "/tmp/byteme-p2-bin/k6",
   "seed_sql": "tn2-seed.sql",
-  "foods_count": 28,
+  "foods_count": 200,
   "actuator_metrics": {
     "hikaricp.connections.active": {
       "status": 200,
@@ -20,18 +25,26 @@
     "tomcat.threads.busy": {
       "status": 200,
       "value": 1.0
+    },
+    "byteme.menu.cache": {
+      "status": 200,
+      "value": 1.0
+    },
+    "jvm.memory.used": {
+      "status": 200,
+      "value": 349280400.0
     }
   },
   "direct_bypass_probe_status": null,
   "innodb_metrics": [
     {
       "NAME": "lock_deadlocks",
-      "COUNT": 0,
+      "COUNT": 1,
       "STATUS": "enabled"
     },
     {
       "NAME": "lock_row_lock_time_max",
-      "COUNT": 0,
+      "COUNT": 45,
       "STATUS": "enabled"
     },
     {

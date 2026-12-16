@@ -12,15 +12,12 @@ const SUMMARY_PATH = __ENV.SUMMARY_PATH || 'http_metrics.json';
 
 // Flow mix: every VU walks a deterministic cycle of 1000 slots (same mix for all rounds).
 //   ADMIN_SLOTS  : admin edit cycles (each cycle bumps the menu version 3 times, see adminCycle()).
-//   ORDER_SLOTS  : cart + checkout (+ cancel) iterations, they fire StockChangedEvent.
-//   SEARCH_SLOTS : /api/foods/search (not cached on purpose, stays in FoodService).
-//   the rest     : menu reads (list / category / detail).
-// The spec draft used 5% admin edits. At ~hundreds of iterations per second that bumps the version tens of times
-// per second and makes the metadata cache useless by construction, so the default here is 0.1% and it is tunable.
+//   ORDER_SLOTS  : cart + checkout (+ cancel) iterations spread across all 199 orderable foods.
+//   the rest     : menu reads (list / category / detail = 97.9% at default full profile).
+// `GET /api/foods/search` is excluded because it is uncached / unchanged across all 3 rounds.
 const SLOT_CYCLE = 1000;
 const ADMIN_SLOTS = Number(__ENV.ADMIN_SLOTS || (PROFILE === 'smoke' ? 20 : 1));
-const ORDER_SLOTS = Number(__ENV.ORDER_SLOTS || 150);
-const SEARCH_SLOTS = Number(__ENV.SEARCH_SLOTS || 100);
+const ORDER_SLOTS = Number(__ENV.ORDER_SLOTS || 20);
 
 const tokensBundle = loadTokens('tn2_tokens', 'TOKENS_FILE', (parsed) => {
   const minCustomers = PROFILE === 'smoke' ? 5 : 320;
@@ -32,9 +29,9 @@ const tokensBundle = loadTokens('tn2_tokens', 'TOKENS_FILE', (parsed) => {
   }
 });
 
-const HOT_FOODS = [1, 2, 3];
+const DETAIL_FOODS = [1, 2, 3];
 const CATEGORY_IDS = [1, 2, 3, 4];
-const SEARCH_KEYWORDS = ['Phở', 'Bún', 'Cơm', 'Bánh', 'Trà', 'Cà phê'];
+const ORDERABLE_FOOD_IDS = Array.from({ length: 200 }, (_, idx) => idx + 1).filter((id) => id !== 4);
 
 const ERROR_MAP = {
   '409:CONFLICT': { metric: 'tn2_err_409_conflict', key: '409_CONFLICT', kind: 'db' },
@@ -56,7 +53,6 @@ const ERROR_MAP = {
 // are the combined menu-read latency. Per-shape counts come from the extra counters below.
 const ENDPOINT_DEFS = {
   menu_read: { method: 'GET', ok: [200], biz: [] },
-  menu_search: { method: 'GET', ok: [200], biz: [] },
   cart_add: { method: 'POST', ok: [200], biz: ['409:FOOD_UNAVAILABLE'] },
   order_create: {
     method: 'POST',
@@ -150,7 +146,7 @@ function slotOf(vu, iter) {
   return (iter * 37 + vu * 101) % SLOT_CYCLE;
 }
 
-// Menu reads: list, 4 category lists, 3 hot-food details (8 shapes, rotated per VU/iteration).
+// Menu reads: list, 4 category lists, 3 detail foods (8 shapes, rotated per VU/iteration).
 function menuRead(vu, iter, token) {
   const shape = (vu + iter) % 8;
   if (shape === 0) {
@@ -160,23 +156,19 @@ function menuRead(vu, iter, token) {
     api.call('menu_read', http.url`${BASE_URL}/api/foods?categoryId=${CATEGORY_IDS[shape - 1]}`, null, token);
     api.inc('menu_category_total');
   } else {
-    api.call('menu_read', http.url`${BASE_URL}/api/foods/${HOT_FOODS[shape - 5]}`, null, token);
+    api.call('menu_read', http.url`${BASE_URL}/api/foods/${DETAIL_FOODS[shape - 5]}`, null, token);
     api.inc('menu_detail_total');
   }
 }
 
-function menuSearch(vu, iter, token) {
-  const keyword = encodeURIComponent(SEARCH_KEYWORDS[(vu * 3 + iter) % SEARCH_KEYWORDS.length]);
-  const categoryId = CATEGORY_IDS[(vu + iter) % CATEGORY_IDS.length];
-  api.call('menu_search', http.url`${BASE_URL}/api/foods/search?q=${keyword}&categoryId=${categoryId}`, null, token);
-}
-
-// Checkout path: 1-2 cart adds on hot foods, order, then (by branch) customer cancel / employee cancel / leave it.
+// Checkout path: 1-2 cart adds spread across all 199 orderable foods, order, then cancel / leave it.
 function orderCycle(vu, iter, customerToken, employeeToken) {
   const mix = vu + iter;
   const itemCount = mix % 3 === 0 ? 2 : 1;
+  const baseIdx = (vu * 17 + iter * 31) % ORDERABLE_FOOD_IDS.length;
   for (let i = 0; i < itemCount; i += 1) {
-    api.call('cart_add', `${BASE_URL}/api/cart/items`, { foodId: HOT_FOODS[(mix + i) % HOT_FOODS.length], quantity: 1 }, customerToken);
+    const foodId = ORDERABLE_FOOD_IDS[(baseIdx + i * 7) % ORDERABLE_FOOD_IDS.length];
+    api.call('cart_add', `${BASE_URL}/api/cart/items`, { foodId, quantity: 1 }, customerToken);
   }
   const created = api.call(
     'order_create',
@@ -200,7 +192,7 @@ function orderCycle(vu, iter, customerToken, employeeToken) {
 // Admin cycle: create a side food, try a name clash on food 4 (must be rejected and roll back), update the new food,
 // then retire it. Three of the four calls publish MenuChangedEvent (version bump); the rejected one must not.
 function adminCycle(vu, iter, adminToken) {
-  const name = `TN2 mon phu ${vu}-${iter}`;
+  const name = `TN2 mon phu ${PROFILE}-${vu}-${iter}`;
   const created = api.call('food_create', `${BASE_URL}/api/foods`, foodPayload(3, name, 'TN2 side food', 30000, 50), adminToken);
   api.call('food_update', http.url`${BASE_URL}/api/foods/${4}`, foodPayload(3, 'Phở bò tái', 'TN2 name clash', 35000, null), adminToken);
   if (created.status === 201 && created.body && created.body.id) {
@@ -226,15 +218,13 @@ export default function () {
   let slot = slotOf(vu, iter);
   if (PROFILE === 'smoke' && iter === 0) {
     // Make sure every flow runs at least once in the short smoke profile.
-    slot = vu === 1 ? 0 : vu === 2 ? ADMIN_SLOTS : vu === 3 ? ADMIN_SLOTS + ORDER_SLOTS : slot;
+    slot = vu === 1 ? 0 : vu === 2 ? ADMIN_SLOTS : ADMIN_SLOTS + ORDER_SLOTS;
   }
 
   if (slot < ADMIN_SLOTS) {
     adminCycle(vu, iter, adminToken);
   } else if (slot < ADMIN_SLOTS + ORDER_SLOTS) {
     orderCycle(vu, iter, customerToken, employeeToken);
-  } else if (slot < ADMIN_SLOTS + ORDER_SLOTS + SEARCH_SLOTS) {
-    menuSearch(vu, iter, customerToken);
   } else {
     menuRead(vu, iter, customerToken);
   }

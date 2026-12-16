@@ -69,6 +69,8 @@ MYSQL_STATUS_VARS = (
 
 CUSTOMERS_FULL = 320
 CUSTOMERS_SMOKE = 5
+TN2_SEEDED_FOOD_IDS = tuple(range(1, 201))
+TN2_ORDERABLE_FOOD_IDS = tuple(i for i in range(1, 201) if i != 4)
 
 REDIS_PHASE_STOP_AFTER_S = 15.0
 REDIS_PHASE_START_AFTER_S = 30.0
@@ -212,7 +214,7 @@ def check_db_integrity(
             cur.execute("SELECT COUNT(*) AS cnt FROM foods WHERE stock_quantity < 0")
             negative_stock_count = int((cur.fetchone() or {}).get("cnt", 0))
 
-            cur.execute("SELECT id, stock_quantity FROM foods WHERE id IN (1, 2, 3) ORDER BY id")
+            cur.execute("SELECT id, stock_quantity FROM foods WHERE id <= 200 AND id <> 4 ORDER BY id")
             current_foods = {str(row["id"]): int(row["stock_quantity"]) for row in cur.fetchall()}
 
             cur.execute(
@@ -220,7 +222,7 @@ def check_db_integrity(
                 SELECT oi.food_id, COALESCE(SUM(oi.quantity), 0) AS active_qty
                 FROM order_items oi
                 JOIN orders o ON o.id = oi.order_id
-                WHERE o.status <> 'CANCELLED' AND oi.food_id IN (1, 2, 3)
+                WHERE o.status <> 'CANCELLED' AND oi.food_id <= 200 AND oi.food_id <> 4
                 GROUP BY oi.food_id
                 """
             )
@@ -249,25 +251,40 @@ def check_db_integrity(
         conn.close()
 
     baseline_foods = baseline_snapshot.get("foods") or {}
-    stock_diffs: dict[str, Any] = {}
-    for fid in ("1", "2", "3"):
+    mismatched_foods: dict[str, Any] = {}
+    total_abs_diff = 0
+    total_initial = 0
+    total_active_ordered = 0
+    total_current = 0
+    for food_id in TN2_ORDERABLE_FOOD_IDS:
+        fid = str(food_id)
         initial_qty = int((baseline_foods.get(fid) or {}).get("stock_quantity", 0))
         current_qty = int(current_foods.get(fid, 0))
         ordered_qty = int(active_ordered.get(fid, 0))
-        stock_diffs[fid] = {
-            "initial": initial_qty,
-            "active_ordered": ordered_qty,
-            "current": current_qty,
-            "diff": initial_qty - ordered_qty - current_qty,
-        }
+        diff = initial_qty - ordered_qty - current_qty
+        total_abs_diff += abs(diff)
+        total_initial += initial_qty
+        total_active_ordered += ordered_qty
+        total_current += current_qty
+        if diff != 0:
+            mismatched_foods[fid] = {
+                "initial": initial_qty,
+                "active_ordered": ordered_qty,
+                "current": current_qty,
+                "diff": diff,
+            }
 
     k6_orders_201 = int(((http_metrics.get("counters") or {}).get("order_create_201_total")) or 0)
 
     return {
         "no_negative_stock": {"negative_stock_count": negative_stock_count},
         "stock_conservation": {
-            "total_abs_diff": sum(abs(item["diff"]) for item in stock_diffs.values()),
-            "foods": stock_diffs,
+            "total_abs_diff": total_abs_diff,
+            "checked_food_count": len(TN2_ORDERABLE_FOOD_IDS),
+            "total_initial": total_initial,
+            "total_active_ordered": total_active_ordered,
+            "total_current": total_current,
+            "mismatched_foods": mismatched_foods,
         },
         "orders_match_k6_201": {
             "db_orders_count": db_order_count,
@@ -407,7 +424,7 @@ def main(argv: list[str] | None = None) -> int:
             print("[TN2 Phase 1] Skipping DB & Redis reset (--skip-db-reset).")
 
         if not args.skip_db_verify or not args.skip_db_reset:
-            baseline_snapshot = capture_db_snapshot(cfg)
+            baseline_snapshot = capture_db_snapshot(cfg, food_ids=TN2_SEEDED_FOOD_IDS)
             (round_dir / "baseline_state.json").write_text(
                 json.dumps(baseline_snapshot, indent=2, ensure_ascii=False),
                 encoding="utf-8",
@@ -456,7 +473,7 @@ def main(argv: list[str] | None = None) -> int:
         if not args.skip_db_verify:
             print("[TN2 Phase 3] Running live SQL integrity checks ...")
             time.sleep(0.5)
-            after_snapshot = capture_db_snapshot(cfg)
+            after_snapshot = capture_db_snapshot(cfg, food_ids=TN2_SEEDED_FOOD_IDS)
             (round_dir / "post_state.json").write_text(
                 json.dumps(after_snapshot, indent=2, ensure_ascii=False),
                 encoding="utf-8",
@@ -493,11 +510,13 @@ def main(argv: list[str] | None = None) -> int:
             setup_warnings=setup_warnings,
         )
         run_result.update(extras)
+        admin_slots = int(os.getenv("ADMIN_SLOTS", "20" if args.profile == "smoke" else "1"))
+        order_slots = int(os.getenv("ORDER_SLOTS", "20"))
         run_result["flow_mix"] = {
             "slot_cycle": 1000,
-            "admin_slots": int(os.getenv("ADMIN_SLOTS", "20" if args.profile == "smoke" else "1")),
-            "order_slots": int(os.getenv("ORDER_SLOTS", "150")),
-            "search_slots": int(os.getenv("SEARCH_SLOTS", "100")),
+            "admin_slots": admin_slots,
+            "order_slots": order_slots,
+            "menu_read_slots": max(0, 1000 - admin_slots - order_slots),
         }
         result_path.write_text(json.dumps(run_result, indent=2, ensure_ascii=False), encoding="utf-8")
 

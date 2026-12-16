@@ -2,22 +2,22 @@
   "counts": {
     "total_users": 323,
     "active_customers": 320,
-    "total_carts": 320,
-    "total_cart_items": 523,
-    "total_orders": 2829,
-    "total_order_items": 6309
+    "total_carts": 227,
+    "total_cart_items": 0,
+    "total_orders": 1216,
+    "total_order_items": 1622
   },
   "foods": {
     "1": {
-      "stock_quantity": 198839,
+      "stock_quantity": 199996,
       "status": "ACTIVE"
     },
     "2": {
-      "stock_quantity": 197878,
+      "stock_quantity": 199999,
       "status": "ACTIVE"
     },
     "3": {
-      "stock_quantity": 198840,
+      "stock_quantity": 199995,
       "status": "ACTIVE"
     },
     "4": {
@@ -25,28 +25,804 @@
       "status": "ACTIVE"
     },
     "5": {
-      "stock_quantity": 5000,
+      "stock_quantity": 49997,
       "status": "ACTIVE"
     },
     "6": {
-      "stock_quantity": 5000,
+      "stock_quantity": 49995,
+      "status": "ACTIVE"
+    },
+    "7": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "8": {
+      "stock_quantity": 49994,
+      "status": "ACTIVE"
+    },
+    "9": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "10": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "11": {
+      "stock_quantity": 49995,
+      "status": "ACTIVE"
+    },
+    "12": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "13": {
+      "stock_quantity": 49995,
+      "status": "ACTIVE"
+    },
+    "14": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "15": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "16": {
+      "stock_quantity": 49995,
+      "status": "ACTIVE"
+    },
+    "17": {
+      "stock_quantity": 49994,
+      "status": "ACTIVE"
+    },
+    "18": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "19": {
+      "stock_quantity": 49992,
+      "status": "ACTIVE"
+    },
+    "20": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "21": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "22": {
+      "stock_quantity": 49995,
+      "status": "ACTIVE"
+    },
+    "23": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "24": {
+      "stock_quantity": 49995,
+      "status": "ACTIVE"
+    },
+    "25": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "26": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "27": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "28": {
+      "stock_quantity": 49994,
+      "status": "ACTIVE"
+    },
+    "29": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "30": {
+      "stock_quantity": 49991,
+      "status": "ACTIVE"
+    },
+    "31": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "32": {
+      "stock_quantity": 49995,
+      "status": "ACTIVE"
+    },
+    "33": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "34": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "35": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "36": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "37": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "38": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "39": {
+      "stock_quantity": 49992,
+      "status": "ACTIVE"
+    },
+    "40": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "41": {
+      "stock_quantity": 49994,
+      "status": "ACTIVE"
+    },
+    "42": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "43": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "44": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "45": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "46": {
+      "stock_quantity": 49995,
+      "status": "ACTIVE"
+    },
+    "47": {
+      "stock_quantity": 49995,
+      "status": "ACTIVE"
+    },
+    "48": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "49": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "50": {
+      "stock_quantity": 49992,
+      "status": "ACTIVE"
+    },
+    "51": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "52": {
+      "stock_quantity": 49994,
+      "status": "ACTIVE"
+    },
+    "53": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "54": {
+      "stock_quantity": 49994,
+      "status": "ACTIVE"
+    },
+    "55": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "56": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "57": {
+      "stock_quantity": 49995,
+      "status": "ACTIVE"
+    },
+    "58": {
+      "stock_quantity": 49994,
+      "status": "ACTIVE"
+    },
+    "59": {
+      "stock_quantity": 49995,
+      "status": "ACTIVE"
+    },
+    "60": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "61": {
+      "stock_quantity": 49993,
+      "status": "ACTIVE"
+    },
+    "62": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "63": {
+      "stock_quantity": 49994,
+      "status": "ACTIVE"
+    },
+    "64": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "65": {
+      "stock_quantity": 49994,
+      "status": "ACTIVE"
+    },
+    "66": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "67": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "68": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "69": {
+      "stock_quantity": 49993,
+      "status": "ACTIVE"
+    },
+    "70": {
+      "stock_quantity": 49995,
+      "status": "ACTIVE"
+    },
+    "71": {
+      "stock_quantity": 49995,
+      "status": "ACTIVE"
+    },
+    "72": {
+      "stock_quantity": 49994,
+      "status": "ACTIVE"
+    },
+    "73": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "74": {
+      "stock_quantity": 49995,
+      "status": "ACTIVE"
+    },
+    "75": {
+      "stock_quantity": 49999,
+      "status": "ACTIVE"
+    },
+    "76": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "77": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "78": {
+      "stock_quantity": 49994,
+      "status": "ACTIVE"
+    },
+    "79": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "80": {
+      "stock_quantity": 49993,
+      "status": "ACTIVE"
+    },
+    "81": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "82": {
+      "stock_quantity": 49995,
+      "status": "ACTIVE"
+    },
+    "83": {
+      "stock_quantity": 49995,
+      "status": "ACTIVE"
+    },
+    "84": {
+      "stock_quantity": 49999,
+      "status": "ACTIVE"
+    },
+    "85": {
+      "stock_quantity": 49994,
+      "status": "ACTIVE"
+    },
+    "86": {
+      "stock_quantity": 49999,
+      "status": "ACTIVE"
+    },
+    "87": {
+      "stock_quantity": 49995,
+      "status": "ACTIVE"
+    },
+    "88": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "89": {
+      "stock_quantity": 49995,
+      "status": "ACTIVE"
+    },
+    "90": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "91": {
+      "stock_quantity": 49993,
+      "status": "ACTIVE"
+    },
+    "92": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "93": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "94": {
+      "stock_quantity": 49993,
+      "status": "ACTIVE"
+    },
+    "95": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "96": {
+      "stock_quantity": 49994,
+      "status": "ACTIVE"
+    },
+    "97": {
+      "stock_quantity": 49999,
+      "status": "ACTIVE"
+    },
+    "98": {
+      "stock_quantity": 49995,
+      "status": "ACTIVE"
+    },
+    "99": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "100": {
+      "stock_quantity": 49994,
+      "status": "ACTIVE"
+    },
+    "101": {
+      "stock_quantity": 49999,
+      "status": "ACTIVE"
+    },
+    "102": {
+      "stock_quantity": 49992,
+      "status": "ACTIVE"
+    },
+    "103": {
+      "stock_quantity": 49995,
+      "status": "ACTIVE"
+    },
+    "104": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "105": {
+      "stock_quantity": 49995,
+      "status": "ACTIVE"
+    },
+    "106": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "107": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "108": {
+      "stock_quantity": 50000,
+      "status": "ACTIVE"
+    },
+    "109": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "110": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "111": {
+      "stock_quantity": 49993,
+      "status": "ACTIVE"
+    },
+    "112": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "113": {
+      "stock_quantity": 49993,
+      "status": "ACTIVE"
+    },
+    "114": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "115": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "116": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "117": {
+      "stock_quantity": 49999,
+      "status": "ACTIVE"
+    },
+    "118": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "119": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "120": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "121": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "122": {
+      "stock_quantity": 49994,
+      "status": "ACTIVE"
+    },
+    "123": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "124": {
+      "stock_quantity": 49993,
+      "status": "ACTIVE"
+    },
+    "125": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "126": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "127": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "128": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "129": {
+      "stock_quantity": 49995,
+      "status": "ACTIVE"
+    },
+    "130": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "131": {
+      "stock_quantity": 49994,
+      "status": "ACTIVE"
+    },
+    "132": {
+      "stock_quantity": 49995,
+      "status": "ACTIVE"
+    },
+    "133": {
+      "stock_quantity": 49993,
+      "status": "ACTIVE"
+    },
+    "134": {
+      "stock_quantity": 49999,
+      "status": "ACTIVE"
+    },
+    "135": {
+      "stock_quantity": 49993,
+      "status": "ACTIVE"
+    },
+    "136": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "137": {
+      "stock_quantity": 49995,
+      "status": "ACTIVE"
+    },
+    "138": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "139": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "140": {
+      "stock_quantity": 49994,
+      "status": "ACTIVE"
+    },
+    "141": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "142": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "143": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "144": {
+      "stock_quantity": 49993,
+      "status": "ACTIVE"
+    },
+    "145": {
+      "stock_quantity": 49999,
+      "status": "ACTIVE"
+    },
+    "146": {
+      "stock_quantity": 49993,
+      "status": "ACTIVE"
+    },
+    "147": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "148": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "149": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "150": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "151": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "152": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "153": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "154": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "155": {
+      "stock_quantity": 49992,
+      "status": "ACTIVE"
+    },
+    "156": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "157": {
+      "stock_quantity": 49993,
+      "status": "ACTIVE"
+    },
+    "158": {
+      "stock_quantity": 49999,
+      "status": "ACTIVE"
+    },
+    "159": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "160": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "161": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "162": {
+      "stock_quantity": 49995,
+      "status": "ACTIVE"
+    },
+    "163": {
+      "stock_quantity": 49995,
+      "status": "ACTIVE"
+    },
+    "164": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "165": {
+      "stock_quantity": 49995,
+      "status": "ACTIVE"
+    },
+    "166": {
+      "stock_quantity": 49994,
+      "status": "ACTIVE"
+    },
+    "167": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "168": {
+      "stock_quantity": 49994,
+      "status": "ACTIVE"
+    },
+    "169": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "170": {
+      "stock_quantity": 49993,
+      "status": "ACTIVE"
+    },
+    "171": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "172": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "173": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "174": {
+      "stock_quantity": 49993,
+      "status": "ACTIVE"
+    },
+    "175": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "176": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "177": {
+      "stock_quantity": 49992,
+      "status": "ACTIVE"
+    },
+    "178": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "179": {
+      "stock_quantity": 49993,
+      "status": "ACTIVE"
+    },
+    "180": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "181": {
+      "stock_quantity": 49994,
+      "status": "ACTIVE"
+    },
+    "182": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "183": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "184": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "185": {
+      "stock_quantity": 49992,
+      "status": "ACTIVE"
+    },
+    "186": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "187": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "188": {
+      "stock_quantity": 49993,
+      "status": "ACTIVE"
+    },
+    "189": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "190": {
+      "stock_quantity": 49994,
+      "status": "ACTIVE"
+    },
+    "191": {
+      "stock_quantity": 49999,
+      "status": "ACTIVE"
+    },
+    "192": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "193": {
+      "stock_quantity": 49997,
+      "status": "ACTIVE"
+    },
+    "194": {
+      "stock_quantity": 49994,
+      "status": "ACTIVE"
+    },
+    "195": {
+      "stock_quantity": 49998,
+      "status": "ACTIVE"
+    },
+    "196": {
+      "stock_quantity": 49993,
+      "status": "ACTIVE"
+    },
+    "197": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "198": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "199": {
+      "stock_quantity": 49996,
+      "status": "ACTIVE"
+    },
+    "200": {
+      "stock_quantity": 49999,
       "status": "ACTIVE"
     }
   },
   "innodb_row_lock_status": {
     "Innodb_row_lock_current_waits": "0",
-    "Innodb_row_lock_time": "490978",
-    "Innodb_row_lock_time_avg": "20",
-    "Innodb_row_lock_time_max": "362",
-    "Innodb_row_lock_waits": "24479"
+    "Innodb_row_lock_time": "411",
+    "Innodb_row_lock_time_avg": "21",
+    "Innodb_row_lock_time_max": "45",
+    "Innodb_row_lock_waits": "19"
   },
   "innodb_metrics": {
     "lock_deadlocks": {
-      "count": 6304,
+      "count": 1,
       "status": "enabled"
     },
     "lock_row_lock_time_max": {
-      "count": 362,
+      "count": 45,
       "status": "enabled"
     },
     "lock_timeouts": {
