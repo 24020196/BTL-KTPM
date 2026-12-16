@@ -18,6 +18,49 @@ Tài liệu này ghi nhận các tác vụ của **TV2** sau mốc đóng băng 
 
 ---
 
+## [LOG-TV2-007] Đưa báo cáo Swagger UI lên GitHub
+
+- **Timestamp:** 2026-12-16 17:58 → 17:59 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `6766604` trên `test/tv2-swagger-endpoints`
+- **Request:** TV2 công bố báo cáo kèm 33 ảnh trên nhánh kiểm thử.
+- **Design Decisions:** Dùng README và liên kết tương đối để đọc trên GitHub. Chỉ đưa ảnh đã che thông tin xác thực và trang tổng hợp vào tài liệu.
+- **Planned / Changed Files:** `[NEW]` `docs/swagger-tv2/` (README, HTML, 33 PNG). `[MODIFY]` hai log trong `docs/logs/tv2/`.
+- **Verification:** [Báo cáo](../../swagger-tv2/README.md) có đủ 30 lượt gọi. Kiểm tra 102 tham chiếu trong README và HTML, 33/33 ảnh khớp SHA-256 với ảnh đã kiểm tra trên Chrome. `git diff --check` đạt.
+
+---
+
+## [LOG-TV2-006] Kiểm thử trực quan Swagger UI trên Google Chrome
+
+- **Timestamp:** 2026-12-16 17:50 → 17:56 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `6766604` (`test/tv2-swagger-endpoints`, TV2)
+- **Request:** Kiểm thử 18 thao tác trong cửa sổ Chrome hiển thị trực tiếp để người dùng theo dõi.
+- **Design Decisions:** Playwright điều khiển Chrome với hồ sơ tạm, Gatekeeper và dữ liệu Docker riêng. Kiểm tra bố cục, tiếng Việt, biểu mẫu và phản hồi. Che thông tin xác thực trong ảnh, dọn stack sau khi chạy.
+- **Changed Files:** `[MODIFY]` `docs/logs/tv2/changelog.md`, `docs/logs/tv2/codebase-log.md`. Playwright tạm trong `target/swagger-tv2-chrome/`. Ảnh và trang tổng hợp tại `.local/swagger-chrome-tv2/` và `target/swagger-tv2-chrome/proof/` (gitignored). Phiên Chrome trên Windows không đọc được bản trong `.local/`, đã xác minh bản trong `target/`. Không sửa mã nguồn, cấu hình hay checklist.
+- **Kiểm chứng:** Chạy Playwright với Google Chrome 159.0.8154.59 trên Windows, cửa sổ hiển thị trực tiếp ở 1536 × 730 CSS px. Lượt đầu dừng do cách chọn nút Authorize. Sau khi điều chỉnh bộ chọn trong bài test, lượt đầy đủ đạt 18/18 thao tác với 30 request qua Gatekeeper, gồm 401 khi thiếu token, 403 khi CUSTOMER tạo món và 404 sau khi ngừng bán. Đơn 1009 hủy thành công, tồn kho 10 → 8 → 10. Đơn 1010 chuyển CONFIRMED → PROCESSING → COMPLETED.
+- **Trực quan:** Đã xem giao diện, hộp thoại Authorize, biểu mẫu tạo món và phản hồi. Tiếng Việt hiển thị đúng, không ghi nhận tràn ngang toàn trang hoặc ngoại lệ JavaScript chưa xử lý. Chrome mở được `target/swagger-tv2-chrome/proof/index.html` với 33/33 ảnh. Đã che dữ liệu đăng nhập trong ảnh. Dọn xong container, mạng và volume của lượt thử. `git diff --check` đạt.
+
+---
+
+## [LOG-TV2-005] Kiểm thử lại Swagger UI và các endpoint ByteMe
+
+- **Timestamp:** 2026-12-16 17:37 → 17:48 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `6766604` (tạo nhánh `test/tv2-swagger-endpoints` từ `main` trước khi gửi request kiểm thử)
+- **Request:** TV2 kiểm thử toàn bộ endpoint, gồm 18 thao tác Swagger UI và luồng đăng nhập, quản lý món, giỏ hàng, đặt/hủy và xử lý đơn.
+- **Design Decisions:** Dùng môi trường riêng, ưu tiên Compose qua Gatekeeper, dữ liệu mẫu và dữ liệu thử riêng. Kiểm tra HTTP, nội dung phản hồi, phân quyền và hoàn kho. Dọn môi trường thử sau khi chạy. Ngoài checklist, giữ nguyên mã nguồn và cấu hình.
+- **Changed Files:** `[MODIFY]` `docs/logs/tv2/changelog.md`, `docs/logs/tv2/codebase-log.md`. Hai script chuẩn bị khóa của dự án đã tạo tệp trong `.local/` (gitignored).
+- **Môi trường:** Docker Compose riêng `byteme-swagger-tv2` gồm MySQL 8.4, Redis 7, backend và Gatekeeper. Docker không mount được thư mục khóa Windows nên dùng hai volume tạm với khóa thử riêng. Gatekeeper chỉ nhận khóa công khai. Đã dọn các container, network và volume của lần chạy.
+- **Kiểm chứng:**
+  - Swagger UI chạy bằng jsdom 26.1 trên Node 22 trong container tạm, tải tài nguyên thực từ Gatekeeper. Dùng `Try it out`, `Authorize`, `Execute` và kiểm tra mã hiển thị. Lượt cuối có 30 request, đủ **18/18** thao tác thành công (Auth 2, Food 6, Cart 4, Order 6), gồm cả kiểm tra bổ sung 401 khi thiếu JWT, 403 khi CUSTOMER tạo món và 404 sau khi ngừng bán. Không kiểm tra được bố cục trình duyệt Windows vì mất kết nối công cụ.
+  - Đối chiếu MySQL với API. Đơn 1018 chuyển từ PENDING sang CANCELLED, tồn kho 10 → 8 → 10. Đơn 1019 qua CONFIRMED, PROCESSING rồi COMPLETED, tồn cuối 8. Mỗi đơn 50.000 VND. Món 34 chuyển INACTIVE sau HTTP 204.
+  - `scripts/test-endpoints.py` chạy qua `runpy` với kết quả trong bộ nhớ do Windows chặn ghi báo cáo JSON. **196 đạt, 0 lỗi**, `cleanup=True`, `fatal=None`. Giữ nguyên logic kiểm thử.
+  - `/swagger-ui.html` dẫn tới `/swagger-ui/index.html`. Tài nguyên UI, `/v3/api-docs/swagger-config` và `/openapi.yaml` trả 200. Springdoc `/v3/api-docs` với JWT khớp đặc tả viết tay ở 18 cặp phương thức và đường dẫn trên 12 đường dẫn. `/v3/api-docs.yaml` trả 404 qua Gatekeeper, nằm ngoài route đã cấu hình. UI dùng `/openapi.yaml`.
+  - `/actuator/health` trả UP. `/actuator/metrics` trả 401 khi thiếu JWT, 403 với EMPLOYEE, 200 với ADMIN. `/actuator/metrics/jvm.memory.used` trả 200 với ADMIN. `git diff --check` đạt.
+
+---
+
 ## [LOG-TV2-004] Nghiệm thu TN2: 3 vòng `full` trên Kaggle, `nghiemthu.md`, đóng `W4.3`, ghi kết quả `V2`
 
 - **Timestamp:** 2026-12-16 (+07:00)
