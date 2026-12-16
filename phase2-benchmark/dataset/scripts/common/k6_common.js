@@ -20,12 +20,22 @@ export function loadTokens(arrayName, envKey, validateFn) {
   });
 }
 
-function authParams(token, endpoint) {
+function authParams(token, endpoint, extraHeaders) {
+  const headers = {
+    'Content-Type': 'application/json',
+  };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  if (extraHeaders && typeof extraHeaders === 'object') {
+    for (const [key, value] of Object.entries(extraHeaders)) {
+      if (value !== undefined && value !== null) {
+        headers[key] = String(value);
+      }
+    }
+  }
   return {
-    headers: {
-      Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    },
+    headers,
     tags: { endpoint },
   };
 }
@@ -47,6 +57,14 @@ function hasRetryAfterHeader(res) {
   }
   const value = res.headers['Retry-After'] || res.headers['retry-after'];
   return value !== undefined && value !== null && String(value).trim().length > 0;
+}
+
+function hasNoStoreCacheControl(res) {
+  if (!res.headers) {
+    return false;
+  }
+  const value = res.headers['Cache-Control'] || res.headers['cache-control'];
+  return value !== undefined && value !== null && String(value).toLowerCase().includes('no-store');
 }
 
 function metricCount(metrics, name) {
@@ -119,6 +137,7 @@ export function createCollector({
     }
     const okStatuses = def.ok || [];
     const bizKeys = def.biz || [];
+    const protectKeys = def.protect || [];
     const body = parseJsonBody(res);
     const code = body && typeof body.code === 'string' ? body.code : null;
     const pair = `${res.status}:${code || ''}`;
@@ -132,6 +151,10 @@ export function createCollector({
       txRejectedExpected.add(1);
       errorCounters[pair].add(1);
       contractOk = true;
+    } else if (errCfg && errCfg.kind === 'protect' && protectKeys.includes(pair)) {
+      txRejectedExpected.add(1);
+      errorCounters[pair].add(1);
+      contractOk = hasRetryAfterHeader(res) && hasNoStoreCacheControl(res);
     } else if (errCfg && errCfg.kind === 'db') {
       txRejectedExpected.add(1);
       errorCounters[pair].add(1);
@@ -151,21 +174,21 @@ export function createCollector({
     epMetric.checkOk.add(contractOk, { endpoint: ep });
 
     check(res, { [`${ep} valid RFC 9110 contract`]: () => contractOk }, { endpoint: ep });
-    return { status: res.status, code, body };
+    return { status: res.status, code, body, headers: res.headers || {} };
   }
 
-  function call(ep, url, payload, token) {
+  function call(ep, url, payload, token, extraHeaders) {
     const def = endpointDefs[ep];
     if (!def) {
       throw new Error(`Unknown endpoint definition: ${ep}`);
     }
     const bodyStr = payload !== null && payload !== undefined ? JSON.stringify(payload) : null;
-    const res = http.request(def.method, url, bodyStr, authParams(token, ep));
+    const res = http.request(def.method, url, bodyStr, authParams(token, ep, extraHeaders));
     return classifyAndCheck(res, ep);
   }
 
   function batch(items) {
-    const requests = items.map(([ep, url, payload, token]) => {
+    const requests = items.map(([ep, url, payload, token, extraHeaders]) => {
       const def = endpointDefs[ep];
       if (!def) {
         throw new Error(`Unknown endpoint definition: ${ep}`);
@@ -174,7 +197,7 @@ export function createCollector({
         def.method,
         url,
         payload !== null && payload !== undefined ? JSON.stringify(payload) : null,
-        authParams(token, ep),
+        authParams(token, ep, extraHeaders),
       ];
     });
     const responses = http.batch(requests);
