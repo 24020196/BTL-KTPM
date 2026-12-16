@@ -4,8 +4,8 @@ services:
     environment:
       MYSQL_DATABASE: ${DB_NAME:-starter}
       MYSQL_USER: ${DB_USERNAME:-starter}
-      MYSQL_PASSWORD: ${DB_PASSWORD:-local-development-only}
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-local-development-root-only}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required in .env (run python scripts/generate-env.py)}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD is required in .env (run python scripts/generate-env.py)}
     networks:
       - internal-net
     volumes:
@@ -36,14 +36,14 @@ services:
     environment:
       DB_URL: jdbc:mysql://mysql:3306/${DB_NAME:-starter}
       DB_USERNAME: ${DB_USERNAME:-starter}
-      DB_PASSWORD: ${DB_PASSWORD:-local-development-only}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required in .env (run python scripts/generate-env.py)}
       REDIS_HOST: redis
       REDIS_PORT: 6379
       BYTEME_CACHE_ENABLED: ${BYTEME_CACHE_ENABLED:-true}
       BYTEME_RATE_LIMIT_REDIS_ENABLED: ${BYTEME_RATE_LIMIT_REDIS_ENABLED:-true}
       BYTEME_GATEWAY_TRUST_FORWARDED_HEADERS: "true"
       BYTEME_GATEWAY_ENFORCE_INTERNAL_AUTH: "true"
-      GATEWAY_SHARED_SECRET: ${GATEWAY_SHARED_SECRET:-local-dev-gateway-shared-secret}
+      GATEWAY_SHARED_SECRET: ${GATEWAY_SHARED_SECRET:?GATEWAY_SHARED_SECRET is required in .env (run python scripts/generate-env.py)}
       AUTH_JWT_PRIVATE_KEY_FILE: /run/auth/private.pem
       AUTH_JWT_PUBLIC_KEY_FILE: /run/auth/public.pem
     networks:
@@ -70,7 +70,9 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       GATEKEEPER_PUBLIC_KEY_FILE: /run/auth/public.pem
-      GATEWAY_SHARED_SECRET: ${GATEWAY_SHARED_SECRET:-local-dev-gateway-shared-secret}
+      # Backend vừa khởi động có thể trả lời chậm hơn 5 giây ở yêu cầu đầu tiên.
+      GATEKEEPER_RESPONSE_TIMEOUT: ${GATEKEEPER_RESPONSE_TIMEOUT:-15s}
+      GATEWAY_SHARED_SECRET: ${GATEWAY_SHARED_SECRET:?GATEWAY_SHARED_SECRET is required in .env (run python scripts/generate-env.py)}
     networks:
       - public-net
       - internal-net
