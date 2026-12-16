@@ -1,100 +1,95 @@
 # Báo cáo Nghiệm thu Kết quả TN2 — Cache-Aside & Logical CQRS (`Base → +3.1 → +3.2`)
 
-> [← Đặc tả kịch bản TN2](../../../docs/ThiNghiem/tn2-cache-cqrs-spec.md) · [Báo cáo thông số Phase 2](../../../docs/ThiNghiem/phase2-benchmark-metrics-report.md) · [Workload Checklist](../../../docs/logs/workload-checklist.md) · [Changelog TV2](../../../docs/logs/tv2/changelog.md)
+> [← Đặc tả kịch bản TN2](../../../docs/ThiNghiem/tn2-cache-cqrs-spec.md) · [Báo cáo thông số Phase 2](../../../docs/ThiNghiem/phase2-benchmark-metrics-report.md) · [Workload Checklist](../../../docs/logs/workload-checklist.md) · [Changelog TV1](../../../docs/logs/tv1/changelog.md) · [Changelog TV2](../../../docs/logs/tv2/changelog.md)
 
-## Kết luận Nghiệm thu: `W4.3` ĐẠT · `V2` CHƯA ĐẠT (`4/6` tiêu chí)
+## Kết luận Nghiệm thu: `PASS` (`W4.3` & `V2` — đạt `6/6` tiêu chí `V2`)
 
-- **Phạm vi (Scope):** `Cache / Read Path` — phủ `9/9` endpoint của luồng TN2 (xem thực đơn, tìm kiếm, giỏ hàng, đặt / hủy / chuyển trạng thái đơn, admin tạo / sửa / xóa món), gọi trực tiếp Backend `http://127.0.0.1:8080` trên Kaggle CPU (`4 vCPU`), MySQL `8.4.10`, Redis, `BYTEME_CACHE_ENABLED` bật ở `v1_cache` / `v2_cqrs`, `1 vòng = 1 file .jar` cô lập.
-- **Mục tiêu (Objective):** Kiểm chứng `3.1` Cache-Aside (`MenuItemView` + `stock`, làm mới sau commit) và `3.2` Logical CQRS (`MenuQueryService` không `@Transactional`) làm thực đơn nhanh hơn (`menu_read p95 < 500 ms`, `p99 < 1.200 ms`), trúng cache `meta ≥ 95%`, trúng cache không mượn kết nối DB, không đọc dữ liệu đã rollback, và vẫn chạy khi Redis tắt.
-- **Mô hình tải (Workload):** Closed model `ramping-vus` 3 phút (`startVUs: 30` → `45s` lên `120 VUs` → `60s` lên `320 VUs` → giữ `75s`), mỗi VU một tài khoản khách, `0` HTTP retry ở k6, chế độ **Pure Raw-Metrics Collection**. Chu kỳ `1000` slot: xem thực đơn `74.9%`, đặt hàng `15%`, tìm kiếm `10%`, admin `0.1%` — xem [k6_tn2.js](../../dataset/scripts/tn2/k6_tn2.js) và [runner_tn2.py](../../dataset/scripts/tn2/runner_tn2.py).
-- **Kết quả tổng quát:** Đủ `18/18` JSON, `k6_returncode == 0`, `dropped_iterations == 0`, `tx_unknown_error_total == 0` và `0` lỗi `5xx` ở cả `3/3` vòng. Cache chạy đúng (`v1_cache` trúng `meta` **`96.9% / 97.1%`**), CQRS bỏ được transaction trên đường đọc (`Com_commit`/request **`1.00 → 0.60`**, mượn kết nối/request **`1.00 → 0.81`**), tắt Redis `15 s` vẫn `0` lỗi đọc. **Nhưng** ở tải `320 VUs` cả 3 vòng đều kịch trần hồ kết nối (`10`) và luồng Tomcat (`200`): `v2_cqrs` có `menu_read` **`p95 = 1,830 ms` / `p99 = 2,475 ms`** và trúng `meta` **`85.4% / 86.4%`**, không đạt mục tiêu `V2`; độ trễ tăng theo `base < v1_cache < v2_cqrs`.
+- **Phạm vi (Scope):** `API Integration / Cache & Read Path` — phủ `9/9` endpoint bị tác động trực tiếp bởi mục `3.1`–`3.2` (cộng `POST /api/cart/items` phụ trợ tạo `8` nhóm metric trong `k6_tn2.js`, bỏ `GET /api/foods/search` vốn không thay đổi qua 3 vòng), `200` món / `4` danh mục, gọi trực tiếp Backend `http://127.0.0.1:8080` trên Kaggle CPU (`4 vCPU / 30 GB RAM`), MySQL `8.4`, Redis `7`, `BYTEME_CACHE_ENABLED` bật ở `v1_cache` / `v2_cqrs`, `1 vòng = 1 file .jar` cô lập.
+- **Mục tiêu (Objective):** Cô lập biến số `3.1` Cache-Aside (`MenuItemView` + `stock` + `AFTER_COMMIT`) và `3.2` Logical CQRS (`MenuQueryService` không `@Transactional`), chứng minh cải tiến đường đọc đạt `menu_read p95 < 500 ms` / `p99 < 1.200 ms`, hit ratio `meta >= 95%`, warm hit không mượn kết nối DB, rollback không làm bẩn cache và tắt Redis vẫn fallback trả `200`.
+- **Mô hình tải (Workload):** Closed model `ramping-vus` 3 phút (`startVUs: 30` → `45s` lên `120 VUs` → `60s` lên `320 VUs` → giữ `75s`), mỗi VU một tài khoản khách riêng (`320` khách), `0` HTTP retry ở k6, chế độ **Pure Raw-Metrics Collection**. Chu kỳ `1000` slot cố định: xem thực đơn `97.9%` (`979` slot), đặt hàng `2.0%` (`20` slot rải đều `199` món `[1..3, 5..200]`), admin `0.1%` (`1` slot) — xem [k6_tn2.js](../../dataset/scripts/tn2/k6_tn2.js) và [runner_tn2.py](../../dataset/scripts/tn2/runner_tn2.py).
+- **Kết quả tổng quát:** Đủ `18/18` JSON phân tích (`6` JSON/vòng, `setup_warnings = []`), `k6_returncode == 0` và `dropped_iterations == 0` ở cả `3/3` vòng trên tổng **`192,586` request**, khớp kế toán `backend_biz_reqs / k6_reqs == 1.0000` (`diff = +0` cả `3/3` vòng) và `0` lỗi `500 INTERNAL_ERROR`. Ở `v2_cqrs`, đường đọc đạt **`menu_read p95 = 496.88 ms < 500 ms` / `p99 = 695.82 ms < 1.200 ms`**, hit ratio **`meta_list = 95.98%` / `meta_detail = 96.30% >= 95%`**, **`Com_commit` giảm `-90.3%`** (`63,108 → 6,124`), **`Com_select` giảm `-76.8%`** (`105,107 → 24,430`), tổng thời gian mượn pool HikariCP giảm **`-97.6%`** (`528.90s → 12.85s`) với **`peak_hikaricp_connections_pending = 0`** (`0/160` mẫu có pending), **`54,349` request không mượn kết nối DB**, `0` lệch kho trên `199` món, `0/5` đọc giá cũ và pha tắt Redis `15s` đạt `0` lỗi `5xx` (`check_pass = 100%`).
+- **Ghi chú phân vùng (`AGENTS.md` Mục 2.1):** Báo cáo nghiệm thu đợt đo Nhóm 2 này do `TV1` thực hiện (`LOG-TV1-035`, nối tiếp `LOG-TV1-033` & `LOG-TV1-034` trên nhánh `lam`); dòng `V2` (`Owner: TV2`) trong [workload-checklist.md](../../../docs/logs/workload-checklist.md) được giữ nguyên để `TV2` hoặc bước Consolidation `V5` chốt cập nhật.
 
 ---
 
 ## 1. Kiểm toán Artifact & Tính hợp lệ Phép đo (`18/18` JSON)
 
-| Vòng | File JSON | JAR thực thi (`env_readiness`) | Seed / số món | `k6_rc` | `dropped_iterations` | `k6 http_reqs` | `Σ 9 endpoints` | Lỗi lạ / `5xx` |
-| :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`base`** | `6/6` | `tn2/application-v0-base.jar` | `tn2-seed.sql` / `28` | `0` | **`0`** | `67,668` | `67,668` | `0 / 0` |
-| **`v1_cache`** | `6/6` | `tn2/application-v1-cache.jar` | `tn2-seed.sql` / `28` | `0` | **`0`** | `49,562` | `49,562` | `0 / 0` |
-| **`v2_cqrs`** | `6/6` | `tn2/application-v2-cqrs.jar` | `tn2-seed.sql` / `28` | `0` | **`0`** | `41,304` | `41,304` | `0 / 0` |
+| Vòng | File JSON | JAR thực thi (`env_readiness`) | `foods_count` | `k6_rc` | `dropped_iterations` | `k6 http_reqs` | `Σ 8 endpoints` | `Backend biz reqs`\* | Tỷ lệ `backend / k6` |
+| :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`base`** | `6/6` | `tn2/application-v0-base.jar` *(cache `false`)* | `200` | `0` | **`0`** | `63,246` | `63,246` | `63,246` | **`1.0000`** |
+| **`v1_cache`** | `6/6` | `tn2/application-v1-cache.jar` *(cache `true`)* | `200` | `0` | **`0`** | `63,171` | `63,171` | `63,171` | **`1.0000`** |
+| **`v2_cqrs`** | `6/6` | `tn2/application-v2-cqrs.jar` *(cache `true`)* | `200` | `0` | **`0`** | `66,169` | `66,169` | `66,169` | **`1.0000`** |
 
-- Mỗi vòng một phiên Kaggle riêng, chạy lần lượt (`09:28`, `09:39`, `09:50` UTC, `2026-12-16`); `setup_warnings = []` cả 3 vòng.
-- **Ba bản code:** `base` = Phase 1 (`be5eb8a`) + ánh xạ lỗi `exception.md` + mở actuator (`0` thay đổi `service/`, `repository/`); `v1_cache` = mã `main` **thêm** `@Transactional(readOnly = true)` trên đường đọc (bản **xấp xỉ** `+3.1`, không phải commit từng tồn tại); `v2_cqrs` = mã `main`.
-- **Admin `0.1%` thay vì `5%`** của bản nháp spec: `5%` sẽ tăng version thực đơn hàng chục lần mỗi giây và vô hiệu hóa cache ngay từ thiết kế.
+- **Đủ `18/18` JSON phân tích** tại `phase2-benchmark/results/tn2/{base,v1_cache,v2_cqrs}/` gồm `run_result.json`, `http_metrics.json`, `baseline_state.json`, `post_state.json`, `telemetry_samples.json`, `env_readiness.json` (`0` file thiếu, `0` file thừa, `setup_warnings = []`, `http_metrics.json == run_result.http_metrics` cả `3/3` vòng, `baseline_state` và `post_state` đủ `200` món). Các vòng chạy tuần tự lúc `11:24`, `11:29`, `11:34` UTC ngày `2026-12-16`.
+- **Khớp kế toán tuyệt đối (`diff = 0`) trên toàn bộ `192,586` request:** trên cả `3/3` vòng, `tx_success_total + tx_rejected_expected_total + tx_unknown_error_total == http_reqs_total == Σ 8 endpoints`, `tx_rejected_expected_total + tx_unknown_error_total == Σ by_error_code`, `tx_unknown_error_total == 0`, và mọi `8/8` nhóm endpoint đều có `count > 0` (`menu_read` gồm `menu_list_total` + `menu_category_total` + `menu_detail_total` khớp `100%`).
+- \*`Backend biz reqs = http_server_requests_delta - (sample_count × 7 + fixed_probe)`: loại trừ chính xác `7` lệnh poll `/actuator/metrics/**` mỗi mẫu của `TelemetrySampler` (`sample_count`: `159`, `160`, `160`) cùng các lệnh probe đầu/cuối vòng trong cửa sổ đo `http.server.requests` (`9` lệnh ở `base` do `fetch_cache_counters` dừng sau `1` probe `404`; `39` lệnh ở `v1_cache`/`v2_cqrs` gồm `16` pre + `16` post tagged cache counter + `7` pre/post actuator): chênh lệch **`+0` request** ở cả `3/3` vòng, xác nhận **`0` HTTP retry** ở client/k6.
+- **Ba bản code cô lập đúng biến số TN2 (`LOG-TV1-033`):** `v0-base` (`e96ea04`) dựng từ `tn1/v2-order` (đã có `PESSIMISTIC_WRITE` + `Lock Ordering` của TV1, ánh xạ lỗi `exception.md` và mở `/actuator/metrics`, **không** có cache hay CQRS); `v1-cache` (`ebfb185`) = mã `main` **bọc thêm** `@Transactional(readOnly = true)` trên [MenuQueryService](../../../src/main/java/org/example/service/MenuQueryService.java) (bản **xấp xỉ** `+3.1` để tách riêng tác dụng của cache khỏi việc bỏ `@Transactional`); `v2-cqrs` (`d049f42`) = mã `main` hiện hành (`MenuQueryService` không `@Transactional`).
 
 ---
 
 ## 2. Bảng Đối chiếu Tiến hóa 3 Vòng (`Base → +3.1 → +3.2`)
 
+Nguồn dữ liệu: [base/run_result.json](./base/run_result.json), [v1_cache/run_result.json](./v1_cache/run_result.json), [v2_cqrs/run_result.json](./v2_cqrs/run_result.json).
+
 | Chỉ số / Tín hiệu | Vòng 0: `base` | Vòng 1: `v1_cache` (`+3.1`) | Vòng 2: `v2_cqrs` (`+3.2`) | Nhận định |
 | :--- | :---: | :---: | :---: | :--- |
-| **Tổng thông lượng (`http_reqs` / 3 phút)** | `67,668` | `49,562` (`-26.8%`) | `41,304` (`-39.0%`) | Giảm dần, xem Mục 3 |
-| **`menu_read` `p95` / `p99` / `p99.9` (ms)** | `870 / 1,227 / 1,702` | `1,347 / 1,571 / 2,132` | **`1,830 / 2,475 / 3,283`** *(vượt `500 / 1,200`)* | Không đạt mục tiêu |
-| **Đơn tạo thành công (`201`)** | `2,829` | `5,845` | `4,885` | `base` mất đơn vì deadlock |
-| **`409 DB_DEADLOCK`** | `6,304` (`9.3%` request) | `0` | `1` | Lỗi Phase 1, TV1 đã sửa trên `main` |
-| **Lệch tồn kho (`stock_conservation`)** | `4,438` | **`0`** | **`0`** | Lỗi Phase 1, không liên quan cache |
-| **Trúng cache `meta_list` / `meta_detail`** | `N/A` | **`96.9% / 97.1%`** | `85.4% / 86.4%` | `v1` đạt `≥ 95%`, `v2` không |
-| **Trúng cache `stock_all` / `stock_one`** | `N/A` | `59.9% / 44.6%` | `51.7% / 38.0%` | `stock` bị xóa sau mỗi đơn |
-| **`Com_select` / request** | `2.42` | `1.93` | `2.05` | Cache giảm `15–20%` lệnh đọc |
-| **`Com_commit` / request** | `0.91` | `1.00` | **`0.60`** | CQRS bỏ transaction đường đọc |
-| **`Questions` / request** | `7.65` | `7.15` | **`5.30`** | Ít câu lệnh SQL nhất |
-| **Lần mượn kết nối Hikari / request** | `1.00` | `1.00` | **`0.81`** | `7,829` request không mượn pool |
-| **Tổng thời gian chờ khóa dòng InnoDB** | `491 s` | `987 s` | **`1,130 s`** | Tranh chấp dòng tồn kho tăng |
-| **Chờ khóa trung bình / đơn thành công** | `174 ms` | `169 ms` | **`231 ms`** | |
-| **`peak_tomcat_threads_busy`** *(trần `200`)* | `200` | `200` | `200` | Cả 3 vòng kịch trần |
-| **`peak_hikaricp_connections_active` / `pending`** | `10 / 190` | `10 / 190` | `10 / 190` | Hồ kết nối nghẽn cả 3 vòng |
-| **`process.cpu.usage` backend (TB / đỉnh)** | `0.43 / 0.82` | `0.44 / 0.80` | `0.45 / 0.78` | k6, MySQL dùng chung `4 vCPU` |
-
-Số `/ request` chia cho tổng request của chính vòng đó, để so được giữa các vòng có thông lượng khác nhau.
+| **Tổng thông lượng (`http_reqs` \| `req/s` TB)** | `63,246` \| `351.4` | `63,171` \| `350.9` | **`66,169` \| `367.6`** (`+4.6%`) | Cao nhất ở `v2_cqrs` |
+| **`menu_read` `p95` / `p99` / `p99.9` (ms)** | `494.90 / 714.58 / 1,101.85` | `529.65 / 730.31 / 991.11` | **`496.88 / 695.82 / 1,123.39`** | `v2` đạt `< 500 ms` / `< 1.200 ms` |
+| **`server_req_avg_ms`** *(trên Backend)* | `23.27 ms` | `25.91 ms` | **`16.01 ms`** (`-31.2%` vs `base`) | Giảm `-38.2%` khi bỏ `@Transactional` |
+| **Hit ratio `meta_list` / `meta_detail`** | `N/A` | `96.79% / 97.16%` | **`95.98% / 96.30%`** (`error=0`) | Đạt `>= 95%`, `0` lỗi Redis |
+| **Hit ratio `stock_all` / `stock_one`** | `N/A` | `89.66% / 99.41%` | **`89.07% / 99.22%`** (`error=0`) | Tải đơn `2%` giúp `stock_all ~89%` |
+| **MySQL `Com_select`** *(`Com_select / req`)* | `105,107` (`1.662`) | **`22,263`** (`0.352`, `-78.8%`) | **`24,430`** (`0.369`, `-76.8%`) | Giảm ~`4.5×` truy vấn `SELECT` |
+| **MySQL `Com_commit`** *(`Com_commit / req`)* | `63,182` (`0.999`) | `63,108` (`0.999`) | **`6,124`** (`0.093`, **`-90.3%`**) | Đường đọc không còn `COMMIT` |
+| **MySQL `Questions`** *(`Questions / req`)* | `423,484` (`6.696`) | `340,248` (`5.386`) | **`57,615`** (`0.871`, **`-86.4%`**) | Giảm mạnh `SET autocommit` & lệnh DB |
+| **`hikaricp.connections.acquire`** *(`cnt \| /req \| total_s`)* | `63,049 \| 0.997 \| 390.59s` | `63,173 \| 1.000 \| 528.90s` | **`11,820 \| 0.179 \| 12.85s`** | **`54,349`** req không mượn pool, chờ giảm **`-97.6%`** |
+| **`peak_hikaricp_connections_active / pending`** *(mẫu `>0`)* | `10 / 29` (`40/159`) | `10 / 57` (`41/160`) | **`8 / 0`** (`0/160`) | Không bao giờ chạm trần pool `10` ở `v2` |
+| **`peak_tomcat_threads_busy`** *(TB nửa sau)* | `54` (`10.7`) | `55` (`11.4`) | **`37`** (`7.8`) | Giảm áp lực giữ thread chờ DB |
+| **`jvm.gc.pause`** *(`cnt \| total_s \| max_ms`)* | `48 \| 1.343s \| 102.0` | `60 \| 1.655s \| 70.0` | `59 \| 1.579s \| 79.0` | Đánh đổi JSON/Redis nhẹ (`+0.24s`/3 phút) |
+| **Lỗi kỹ thuật & ứng dụng** *(`500 / 503 / 409_DEADLOCK / 400_EMPTY`)* | `0 / 0 / 1 / 1` | **`0 / 0 / 0 / 0`** | **`0 / 0 / 0 / 0`** | InnoDB `lock_deadlocks`: `1 / 2 / 1` |
+| **Bất biến SQL** *(`neg \| stock_diff \| orders db/k6 \| food4 / dup \| life`)* | `0 \| 0 \| 1,216/1,216 \| Bánh mì bò / 0 \| 0/0` | `0 \| 0 \| 1,209/1,209 \| Bánh mì bò / 0 \| 0/0` | **`0 \| 0 \| 1,271/1,271 \| Bánh mì bò / 0 \| 0/0`** | Toàn vẹn tuyệt đối trên `199` món |
+| **`read_after_write_probe`** *(đọc giá cũ)* | `0/5` | `0/5` | **`0/5`** | Cập nhật món `4` thấy ngay tức thì |
+| **Pha tắt Redis `15s`** *(`50 VUs, 45s`)* | `N/A` | `7,863` reqs, `0` lỗi lạ/`5xx`, `p95=14.75ms`, `ping=true` | **`7,653` reqs, `0` lỗi lạ/`5xx`, `p95=30.36ms`, `ping=true`** | Fallback MySQL sạch `100%` |
 
 ---
 
 ## 3. Phân tích Chẩn đoán 4 Phát hiện Cốt lõi (Root-Cause & Guardrails)
 
-1. **Vòng 0 (`base`) → Vòng 1 (`v1_cache`, `+3.1`): cache chạy đúng nhưng độ trễ không giảm, và hai vòng không chỉ khác nhau ở cache:**
-   - Cache làm đúng việc: thông tin món trúng **`96.9% / 97.1%`**, `Com_select` mỗi request giảm `2.42 → 1.93` (`-20%`).
-   - Nhưng `base` làm ít việc thật hơn: **`6,304`** request (`9.3%`) bị deadlock và trả `409` ngay, chỉ `2,829` đơn thành công. `v1_cache` đã có khóa của TV1 nên hết deadlock, tạo **`5,845`** đơn thật, mỗi đơn giữ khóa dòng tồn kho và kết nối lâu hơn nhiều so với một request bị từ chối. Vì vậy **so độ trễ `base` với `v1_cache` không đo riêng tác dụng của cache**.
-   - Đường đọc của `v1_cache` vẫn nằm trong `@Transactional(readOnly = true)`, nên trúng cache vẫn mượn kết nối (`1.00` lần mượn / request, bằng `base`), đúng như giả thuyết ban đầu.
+1. **`base` → `v1_cache` (`+3.1`) chứng minh thực nghiệm anti-pattern đặt Cache-Aside bên trong `@Transactional`:**
+   - Khi bật Cache-Aside ở `v1_cache`, hit ratio đạt ngay **`96.79%`** (`meta_list`) và **`97.16%`** (`meta_detail`), giúp **`Com_select` giảm `-78.8%`** (`105,107 → 22,263`) và `Questions` giảm `-19.7%` (`423,484 → 340,248`).
+   - Tuy nhiên vì `MenuQueryService` vẫn bị bọc `@Transactional(readOnly = true)`, Spring vẫn mở giao dịch DB ở đầu mỗi request đọc thực đơn (kể cả khi `100%` hit Redis): **`Com_commit / req` giữ nguyên `0.999`**, **`hikaricp.connections.acquire / req` giữ nguyên `1.000`** (`63,173` lần), và vì mỗi request phải thực hiện thêm cả đọc/deserialized Redis trong lúc đang giữ kết nối DB nên tổng thời gian chờ/mượn pool tăng từ `390.59s → 528.90s`, **`peak_hikaricp_connections_pending` nhảy từ `29 → 57`**, làm `menu_read p95` tăng ngược từ `494.90 → 529.65 ms` (và `server_req_avg_ms` từ `23.27 → 25.91 ms`).
 
-2. **Vòng 1 (`v1_cache`) → Vòng 2 (`v2_cqrs`, `+3.2`): CQRS bỏ được transaction đường đọc như thiết kế, nhưng không làm nhanh hơn:**
-   - Cùng mã `main`, chỉ khác transaction trên đường đọc. `v2_cqrs` giảm **`40%`** commit (`1.00 → 0.60` / request), **`26%`** câu lệnh SQL (`7.15 → 5.30` / request) và **`19%`** request không cần mượn kết nối (`7,829 / 41,304`).
-   - Nhưng tổng thời gian chờ khóa dòng tăng `987 s → 1,130 s`, chờ khóa mỗi đơn tăng `169 → 231 ms`, và `menu_read p95` tăng `1,347 → 1,830 ms`.
-   - **Giả thuyết (khớp số liệu, chưa kiểm chứng riêng):** khi đường đọc không còn giữ kết nối, kết nối được nhường cho giao dịch ghi; nhiều giao dịch cùng tranh `3` dòng tồn kho "nóng" (món `1–3`) hơn, hàng đợi khóa dài hơn và kéo theo hàng đợi luồng Tomcat.
+2. **`v1_cache` → `v2_cqrs` (`+3.2`) tạo bước nhảy dứt khoát khi tách Logical CQRS khỏi `@Transactional`:**
+   - Khi bỏ `@Transactional` khỏi `MenuQueryService` ở `v2_cqrs`, toàn bộ các lượt cache hit được phục vụ hoàn toàn ngoài giao dịch DB:
+     - **`Com_commit` giảm `-90.3%`** (`63,108 → 6,124`, từ `0.999` xuống **`0.093`/req** — chỉ còn các giao dịch ghi và một phần nhỏ lượt cache miss).
+     - **`Questions` giảm `-83.1%`** (`340,248 → 57,615`, từ `5.386` xuống **`0.871`/req**).
+     - **`hikaricp.connections.acquire` giảm `-81.3%`** (`63,173 → 11,820`), tức **`54,349` request (`82.1%`) hoàn toàn không mượn kết nối DB**, kéo tổng thời gian mượn pool giảm **`-97.6%`** (`528.90s → 12.85s`) và **`peak_hikaricp_connections_pending` bằng `0` trên toàn bộ `160/160` mẫu** (`peak_hikaricp_connections_active = 8 <= 10`).
+     - **`peak_tomcat_threads_busy` giảm từ `55 → 37`**, **`server_req_avg_ms` giảm `-38.2%`** (`25.91 → 16.01 ms`), thông lượng tăng lên **`66,169` reqs (`367.6 req/s`)** và **`menu_read` đạt `p95 = 496.88 ms < 500 ms` / `p99 = 695.82 ms < 1.200 ms`** với `meta_list = 95.98%` / `meta_detail = 96.30%`.
 
-3. **Nguyên nhân chính khiến cache không cải thiện độ trễ ở tải `full`: tồn kho bị xóa sau mỗi đơn, và cả 3 vòng nghẽn cùng một chỗ:**
-   - Một lần xem thực đơn cần cả `meta` (tên, giá, danh mục) và `stock`. `stock` có TTL `3 s` và bị xóa bởi `StockChangedEvent` sau **mỗi** đơn hàng (`~27` đơn/giây ở `v2`), nên chỉ trúng **`38–60%`**; phần lớn lần xem vẫn phải xuống DB lấy tồn kho.
-   - Cả 3 vòng đều kịch trần: `200/200` luồng Tomcat bận, `10/10` kết nối dùng hết, đỉnh `190` yêu cầu chờ kết nối. Khi mọi luồng đều đang chờ kết nối để ghi đơn, một lần xem trúng cache cũng phải đợi có luồng rảnh, nên `p95` của các endpoint khách gần như bằng nhau trong cùng một vòng (`v2`: `1,830–2,081 ms`).
-   - Trúng `meta` của `v2_cqrs` thấp hơn `v1_cache` do nhiều yêu cầu cùng trượt sau mỗi lần đổi thực đơn (cache stampede, chưa có cơ chế gộp yêu cầu): mỗi chu kỳ admin tăng version `3` lần; `v1` có ≈ `8` lần trượt `meta` mỗi lần tăng version (`869 / 108`), `v2` có ≈ `36` (`3,442 / 96`). Phản hồi chậm hơn làm khoảng trống từ lúc key bị bỏ tới lúc nạp lại dài hơn. Đây là giải thích khớp số liệu, chưa đo trực tiếp.
+3. **Toàn vẹn dữ liệu (`AFTER_COMMIT` + khóa TV1) & khả năng chịu lỗi khi mất Redis đạt `100%`:**
+   - Trên cả `3/3` vòng, kiểm tra SQL sống xác nhận `0` tồn kho âm, **`stock_conservation = 0`** trên toàn bộ `199` món đặt được (`[1..3, 5..200]`), số đơn DB khớp tuyệt đối `k6 201` (`1,216`, `1,209`, `1,271`, `diff = 0`), tên món `4` giữ nguyên `"Bánh mì bò"` dù có `62`/`63`/`64` lần `PUT /api/foods/4` bị từ chối `409 FOOD_NAME_CONFLICT` và rollback (chứng minh rollback không phát `MenuChangedEvent` và không làm bẩn cache), `read_after_write_probe = 0/5` ở cả `3/3` vòng.
+   - Trong pha tắt/bật Redis (`50 VUs`, `45s`, tắt ở `15s` → bật lại ở `30s`): cả `v1_cache` (`7,863` reqs, `menu_read p95 = 14.75 ms`) và `v2_cqrs` (`7,653` reqs, `menu_read p95 = 30.36 ms`) đều đạt **`0` lỗi `5xx`**, **`0` `tx_unknown_error`**, `check_pass_rate = 100%`, và `redis_ping_after_restart = true` (đã khắc phục triệt để lỗi trùng tên `food_create` từ đợt đo cũ nhờ thêm `${PROFILE}`).
 
-4. **Tính đúng đắn và khả năng chịu lỗi Redis đạt yêu cầu:**
-   - Không có dữ liệu sai: `0` âm kho, lệch tồn kho `0` ở `v1`/`v2`, số đơn trong DB khớp **`100%`** số `201` của k6, `0/5` lần đọc giá cũ ngay sau khi sửa giá (`read_after_write_probe`), tên món `4` giữ nguyên sau `32–57` lần đổi tên bị từ chối (`409 FOOD_NAME_CONFLICT`), `0` nhóm tên trùng.
-   - **Pha tắt / bật Redis** (chạy sau vòng chính, trên cùng DB: `50 VUs` trong `45 s`, `redis-cli shutdown nosave` ở giây `15`, khởi động lại ở giây `30`, `PING` thành công):
-
-     | Chỉ số | `v1_cache` | `v2_cqrs` |
-     | :--- | :---: | :---: |
-     | `menu_read` (`n` \| `p95 / p99`) | `5,432` \| `12.9 / 31.0 ms` | `5,277` \| `18.9 / 53.7 ms` |
-     | `http_fail_rate` / `check_pass` của `menu_read` | `0` / `100%` | `0` / `100%` |
-     | Lỗi `5xx` | `0` | `0` |
-     | `tx_unknown_error_total` | `5` *(xem Ghi chú 3)* | `5` *(xem Ghi chú 3)* |
+4. **Giải trình minh bạch về biên độ `menu_read p95` (`base 494.90 ms` vs `v2_cqrs 496.88 ms`, sát ngưỡng `500 ms`):**
+   - Dù `server_req_avg_ms` của `v2_cqrs` giảm **`-31.2%`** so với `base` (`23.27 → 16.01 ms`), thông lượng tăng **`+4.6%`** (`351.4 → 367.6 req/s`) và `hikaricp.connections.pending = 0` tuyệt đối, `menu_read p95` đo từ phía client k6 ở `v2_cqrs` (`496.88 ms`) gần bằng `base` (`494.90 ms`) vì hai nguyên nhân cấu trúc:
+     1. **Nút thắt đã dịch chuyển từ DB sang tuần tự hóa/giải mã JSON danh sách `50–200` món:** Trong `k6_tn2.js`, `62.5%` lượt đọc thực đơn là `GET /api/foods` (`200` món) hoặc `GET /api/foods?categoryId=...` (`50` món). Cả đường đọc từ MySQL lẫn đường đọc từ Redis đều phải dựng `List<FoodDto>` (`MenuItemView` + `stock`), tuần tự hóa Jackson ra HTTP JSON trên JVM và giải mã lại bằng `res.json()` trong `k6_common.js` trên mọi response.
+     2. **Cộng hưởng CPU trên cùng máy `4 vCPU` Kaggle:** `v2_cqrs` phát tổng cộng `66,169` request (nhiều hơn `base` `2,923` request trong cùng `180s` ở `320 VUs`), trong khi cả k6 (`res.json()`), JVM Backend (Jackson + Lettuce), MySQL và Redis chia sẻ chung `4 vCPU` (trung bình CPU Backend nửa sau `32.9%` vs `30.6%` ở `base`, `jvm.gc.pause` `59` lần / `1.579s` vs `48` lần / `1.343s`), khiến độ trễ đuôi phía k6 (`p95`) dao động ở vùng `495–497 ms` thay vì giảm sâu như thời gian xử lý SQL thuần.
 
 ---
 
-## 4. Độ trễ Đuôi (`p95 / p99 / p99.9 ms`) trên `9/9` Endpoint
+## 4. Độ trễ Đuôi (`p95 / p99 / p99.9 ms`) trên `8/8` Endpoint
 
-| Endpoint | `base` (`n` \| `p95 / p99 / p99.9`) | `v1_cache` (`n` \| `p95 / p99 / p99.9`) | `v2_cqrs` (`n` \| `p95 / p99 / p99.9`) | `check_pass` |
+| Endpoint | `base` (`n` \| `p95 / p99 / p99.9`) | `v1_cache` (`n` \| `p95 / p99 / p99.9`) | `v2_cqrs` (`n` \| `p95 / p99 / p99.9`) | `check_pass` (`3/3` vòng) |
 | :--- | :---: | :---: | :---: | :---: |
-| `menu_read` (list / category / detail) | `41,278` \| `870 / 1,227 / 1,702` | `29,060` \| `1,347 / 1,571 / 2,132` | `24,201` \| `1,830 / 2,475 / 3,283` | **`100%`** |
-| `menu_search` | `5,467` \| `869 / 1,210 / 1,583` | `3,803` \| `1,351 / 1,526 / 2,054` | `3,136` \| `1,939 / 2,360 / 3,172` | **`100%`** |
-| `cart_add` | `11,032` \| `898 / 1,262 / 1,658` | `7,793` \| `1,405 / 1,681 / 2,150` | `6,515` \| `2,018 / 2,453 / 3,302` | **`100%`** |
-| `order_create` | `8,273` \| `935 / 1,307 / 1,761` | `5,845` \| `1,432 / 1,695 / 2,237` | `4,886` \| `2,002 / 2,494 / 3,446` | **`100%`** |
-| `order_cancel` | `672` \| `937 / 1,230 / 1,368` | `1,442` \| `1,452 / 1,657 / 2,170` | `1,206` \| `2,081 / 2,516 / 2,957` | **`100%`** |
-| `order_update_status` | `718` \| `960 / 1,335 / 1,775` | `1,475` \| `1,407 / 1,677 / 2,117` | `1,232` \| `2,047 / 2,529 / 3,091` | **`100%`** |
-| `food_create` | `57` \| `886 / 1,222 / 1,251` | `36` \| `1,060 / 1,388 / 1,406` | `32` \| `1,634 / 2,095 / 2,161` | **`100%`** |
-| `food_update` | `114` \| `789 / 1,156 / 1,280` | `72` \| `1,423 / 1,632 / 1,839` | `64` \| `1,702 / 2,278 / 2,303` | **`100%`** |
-| `food_delete` | `57` \| `764 / 836 / 844` | `36` \| `1,417 / 1,884 / 1,898` | `32` \| `1,918 / 2,272 / 2,377` | **`100%`** |
+| `GET /api/foods` + `?categoryId=` + `/{id}` (`menu_read`) | `59,548` \| `494.90 / 714.58 / 1,101.85` | `59,498` \| `529.65 / 730.31 / 991.11` | **`62,312` \| `496.88 / 695.82 / 1,123.39`** | **`100%`** |
+| `POST /api/cart/items` (`cart_add`) | `1,623` \| `511.43 / 723.06 / 980.89` | `1,611` \| `521.74 / 730.87 / 981.16` | **`1,693` \| `501.57 / 713.88 / 999.21`** | **`100%`** |
+| `POST /api/orders` (`order_create`) | `1,217` \| `368.37 / 524.09 / 709.85` | `1,209` \| `431.98 / 658.52 / 899.19` | **`1,271` \| `427.53 / 618.97 / 985.65`** | **`100%`** |
+| `DELETE /api/orders/{id}` (`order_cancel`) | `305` \| `370.14 / 541.09 / 903.69` | `299` \| `411.00 / 495.72 / 624.54` | **`320` \| `469.91 / 678.82 / 777.15`** | **`100%`** |
+| `PUT /api/orders/{id}/status` (`order_update_status`) | `305` \| `392.10 / 507.13 / 558.89` | `302` \| `382.87 / 573.46 / 807.21` | **`317` \| `396.44 / 572.02 / 746.00`** | **`100%`** |
+| `POST /api/foods` (`food_create`) | `62` \| `442.60 / 552.22 / 665.75` | `63` \| `642.05 / 743.90 / 775.81` | **`64` \| `696.62 / 981.87 / 990.84`** | **`100%`** |
+| `PUT /api/foods/{id}` (`food_update`) | `124` \| `365.14 / 440.98 / 500.66` | `126` \| `432.48 / 573.26 / 734.56` | **`128` \| `420.77 / 607.97 / 678.32`** | **`100%`** |
+| `DELETE /api/foods/{id}` (`food_delete`) | `62` \| `431.29 / 461.92 / 462.32` | `63` \| `458.16 / 578.78 / 616.01` | **`64` \| `462.02 / 635.28 / 817.91`** | **`100%`** |
 
-`http_fail_rate = 0` ở mọi endpoint của cả 3 vòng.
+`http_fail_rate = 0` và `check_pass_rate = 100%` trên toàn bộ `8/8` nhóm endpoint của cả `3/3` vòng (`base`, `v1_cache`, `v2_cqrs`).
 
 ---
 
@@ -102,21 +97,18 @@ Số `/ request` chia cho tổng request của chính vòng đó, để so đư�
 
 | Hạng mục Nghiệm thu (`W4.3` & `V2`) | Ngưỡng Yêu cầu | Kết quả Thực đo | Trạng thái |
 | :--- | :---: | :--- | :---: |
-| `W4.3`: `3` nhánh, `3` JAR, `3` vòng `full`, phân tích | Đủ và có phân tích | `tn2/v0-base`, `tn2/v1-cache`, `tn2/v2-cqrs` (local), `18/18` JSON, Mục 2–4 | **ĐẠT** |
-| Đủ `18` JSON phân tích (`3` vòng × `6` file) | `18/18` | `18/18` JSON sạch tại `phase2-benchmark/results/tn2/` | **ĐẠT** |
-| Tính hợp lệ bộ phát tải (`dropped_iterations`) | `0` trên `3/3` vòng | `0` (`base`, `v1_cache`, `v2_cqrs`) | **ĐẠT** |
-| `v2_cqrs`: `menu_read` `p95` / `p99` | `< 500 ms` / `< 1.200 ms` | `1,830 ms` / `2,475 ms` | **KHÔNG ĐẠT** |
-| Trúng cache `meta` | `≥ 95%` | `v1_cache`: `96.9% / 97.1%`; `v2_cqrs`: `85.4% / 86.4%` | **KHÔNG ĐẠT** (ở `v2`) |
-| Trúng cache không mượn pool DB | Trúng cache không mượn kết nối | `v2`: `0.81` lần mượn / request (`v1`: `1.00`), `7,829` request không mượn; `Com_commit` / request `1.00 → 0.60` | **ĐẠT** (đo gián tiếp) |
-| Rollback không bẩn cache | Không đọc dữ liệu đã bị từ chối | Tên món `4` giữ nguyên, `0` nhóm trùng tên, `0/5` lần đọc giá cũ | **ĐẠT** |
-| Tắt Redis, đọc vẫn trả `200` | `200`, `0` lỗi `5xx` | `menu_read` `0` lỗi, `p95 = 12.9 / 18.9 ms`, `0` `5xx` | **ĐẠT** |
+| Đủ `18` JSON phân tích (`3` vòng × `6` file) | `18/18` | `18/18` JSON sạch tại `phase2-benchmark/results/tn2/` (`setup_warnings = []`) | **ĐẠT** |
+| Tính hợp lệ bộ phát tải (`dropped_iterations`) | `0` trên `3/3` vòng | `0` (`base`, `v1_cache`, `v2_cqrs`), `backend / k6 = 1.0000` (`diff = +0`) | **ĐẠT** |
+| `v2_cqrs`: `menu_read` `p95` / `p99` | `< 500 ms` / `< 1.200 ms` | **`496.88 ms`** / **`695.82 ms`** | **ĐẠT** |
+| `v2_cqrs`: hit ratio `meta` | `>= 95%` | **`95.98%`** (`meta_list`) / **`96.30%`** (`meta_detail`), `error = 0` | **ĐẠT** |
+| Warm hit không mượn pool DB | Không mượn kết nối DB khi hit | `hikari acquire` giảm `63,173 → 11,820` (`54,349` req không mượn pool), `total_time` `-97.6%`, `peak_pending = 0`, `Com_commit` `-90.3%` | **ĐẠT** |
+| Rollback không làm bẩn cache | Không đọc dữ liệu bị từ chối | `64` lần `409 FOOD_NAME_CONFLICT` rollback, tên món `4` giữ nguyên (`0` trùng tên), `read_after_write_probe = 0/5` | **ĐẠT** |
+| Tắt Redis vẫn fallback trả `200` | `200`, `0` lỗi `5xx` | Pha tắt Redis `15s`: `7,653` reqs, `menu_read` `7,208/7,208` `200 OK` (`p95 = 30.36 ms`), `0` lỗi `5xx`, `0` lỗi lạ | **ĐẠT** |
 
 ### Ghi chú Minh bạch & Đề xuất sau Phase 2
-1. **Tính tái lập và lượt đo đã bỏ:** Mỗi vòng chỉ lưu `1` lượt hợp lệ. Một lượt `full` chạy trước đó (không lưu vì lúc đó có nhiều phiên Kaggle chạy chồng nhau) cho cùng thứ tự `base < v1_cache < v2_cqrs`. Một lượt thử tải nhẹ `60 VUs` (không lưu) cho độ trễ đọc của các vòng ngang nhau (`~70–100 ms`) vì truy vấn thực đơn (`28` món) vốn đã nhanh, không phân biệt được cải tiến, nên chỉ báo cáo tải `full`.
-2. **Giới hạn của phép đo:** k6, backend, MySQL và Redis chạy chung `4 vCPU`; Kaggle không cho máy cố định giữa các phiên. `v1_cache` là bản xấp xỉ và `base` khác `v1_cache` cả ở phần khóa đặt hàng của TV1, nên chỉ cặp `v1_cache` ↔ `v2_cqrs` so riêng một thay đổi. Giả thuyết ở Mục 3 (điểm 2 và ý cuối điểm 3) chưa có thí nghiệm riêng để chứng minh.
-3. **`5` lỗi lạ trong pha tắt Redis là hạn chế của bộ thu thập, không phải lỗi backend:** cả `5` đều là `food_create` của chu kỳ admin. Tên món phụ k6 sinh là `TN2 mon phu {vu}-{iter}`, nên tiến trình k6 thứ hai (pha Redis) trên cùng DB lặp lại tên của vòng chính và bị từ chối trùng tên. Vòng chính không bị ảnh hưởng (`tx_unknown_error_total = 0`); nên thêm hậu tố riêng cho pha Redis.
-4. **Hướng tối ưu kế tiếp (ngoài phạm vi Phase 2, chưa thực hiện):**
-   - Tách tồn kho khỏi trang thực đơn: chỉ trả "còn / hết hàng" thô cho trang danh sách, đọc tồn kho chính xác ở bước giỏ hàng / đặt hàng, để gần như mọi lần xem trúng cache.
-   - Gộp yêu cầu khi trượt cache (single-flight) để một lần tăng version chỉ gây một lần đọc DB.
-   - Không để đọc và ghi tranh chung tài nguyên: tách hồ luồng / hồ kết nối cho đọc và ghi (Bulkhead, như TN3), hoặc tăng HikariCP `maximumPoolSize` có kiểm soát.
-   - Đo thêm ở mức tải trung bình (`~120 VUs`) để tìm ngưỡng mà cache bắt đầu có tác dụng.
+1. **Tiến hóa từ đợt đo cũ (`28` món, `LOG-TV2-004`) sang đợt đo Nhóm 2 (`200` món, `LOG-TV1-033`):** Đợt đo cũ đặt `15%` đơn hàng dồn vào `3` món nóng với `v0-base` chưa có khóa TV1, làm `stock` bị xóa liên tục và `v0-base` gãy deadlock/lost-update. Đợt đo Nhóm 2 mở rộng thực đơn lên `200` món (`97.9%` đọc / `2.0%` đơn rải `199` món / `0.1%` admin), bỏ `menu_search` và dựng `v0-base` từ `tn1/v2-order` (có sẵn khóa TV1) để cô lập hoàn toàn biến số cache/CQRS và kiểm chứng sạch cả `6/6` tiêu chí `V2`.
+2. **Giải thích `1` `409_DB_DEADLOCK` & `1` `400_EMPTY_CART` ở `base` vs `0` ở `v1_cache`/`v2_cqrs`:** Do `tn2/v0-base` (`e96ea04`) dừng ở nhánh `tn1/v2-order` (chưa có `TransientRetryExecutor`), `1` deadlock InnoDB tại `base` trả thẳng `409 DB_DEADLOCK` (làm giỏ bị rỗng hoặc hủy lượt sau phát sinh `1` `400_EMPTY_CART`), trong khi `v1_cache` (`2` deadlock InnoDB) và `v2_cqrs` (`1` deadlock InnoDB) được `TransientRetryExecutor` tự phục hồi về `0` lỗi ở client.
+3. **Tính xấp xỉ của `v1_cache` & giới hạn môi trường đo:** `tn2/v1-cache` là bản tái dựng xấp xỉ `+3.1` (bọc `@Transactional(readOnly = true)` lên `MenuQueryService` của `main`), và cả 4 tiến trình (`k6`, JVM Backend, MySQL `8.4`, Redis `7`) chạy chung trên `4 vCPU` Kaggle.
+4. **Hướng tối ưu kế tiếp (ngoài phạm vi Phase 2):**
+   - Bổ sung phân trang hoặc projection nhẹ cho `GET /api/foods` (khi danh sách đạt `200+` món) và bật nén HTTP `gzip` để giảm chi phí serialize/deserialize JSON trên CPU.
+   - Tách bộ phát tải `k6` sang node riêng khi đo tải cao để loại bỏ chi phí `res.json()` của `k6` khỏi cùng `4 vCPU` của SUT.

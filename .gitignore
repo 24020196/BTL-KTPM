@@ -28,3 +28,6 @@ phase2-benchmark/dataset/jars/*
 !phase2-benchmark/dataset/jars/.gitkeep
 phase2-benchmark/dataset/seed/*
 !phase2-benchmark/dataset/seed/.gitkeep
+
+# Temporary manual Kaggle notebooks
+*.temp.ipynb

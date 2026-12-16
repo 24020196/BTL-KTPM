@@ -18,6 +18,120 @@ Tài liệu này ghi nhận các tác vụ của **TV1** sau mốc đóng băng 
 
 ---
 
+## [LOG-TV1-035] Nghiệm thu kết quả TN2 Nhóm 2 (3 vòng `full`, `18/18` JSON), tạo `nghiemthu.md` & đồng bộ spec
+
+- **Timestamp:** 2026-12-16 18:43 → 18:48 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `6766604` (nhánh `lam`)
+- **Request:** Viết báo cáo nghiệm thu TN2 (`phase2-benchmark/results/tn2/nghiemthu.md`) cho đợt đo Nhóm 2 mới nhất (`18/18` JSON, `200` món, `97.9%` đọc / `2.0%` đặt đơn / `0.1%` admin, bỏ `menu_search`, `v0-base` có sẵn khóa TV1) và cập nhật đồng bộ trạng thái + Mục 3 trong `docs/ThiNghiem/tn2-cache-cqrs-spec.md`.
+- **Design Decisions:**
+  - Thực hiện dưới vai trò **TV1** (`docs/logs/tv1/`, đồng bộ với `LOG-TV1-033` & `LOG-TV1-034`): **không** sửa file `FROZEN` (`docs/logs/changelog.md`, `docs/logs/codebase-log.md`), `docs/logs/tv2..4/`, `docs/logs/workload-checklist.md` (vì `W4.3`/`V2` thuộc `Owner: TV2`), `src/` hay 18 file JSON kết quả.
+  - Tạo `phase2-benchmark/results/tn2/nghiemthu.md` theo chuẩn 5 mục của `tn1`/`tn3`/`tn4` (`k6-testing-verify` & `phase2-benchmark-playbook`), dùng 100% liên kết Markdown tương đối, kết luận **`PASS` (`W4.3` & `V2` — đạt `6/6` tiêu chí `V2`)**, ghi chú phân vùng rõ ràng việc cập nhật checklist dành cho `Owner: TV2` hoặc Consolidation `V5`.
+  - Cập nhật banner `> **Trạng thái:**` và bảng Mục `3` trong `docs/ThiNghiem/tn2-cache-cqrs-spec.md` bằng số liệu thực đo đợt Nhóm 2 mới nhất.
+- **Planned / Changed Files:**
+  - `[NEW]` `phase2-benchmark/results/tn2/nghiemthu.md`
+  - `[MODIFY]` `docs/ThiNghiem/tn2-cache-cqrs-spec.md`
+  - `[MODIFY]` `docs/logs/tv1/changelog.md`
+  - `[MODIFY]` `docs/logs/tv1/codebase-log.md`
+- **Summary of Changes:**
+  - Tạo `phase2-benchmark/results/tn2/nghiemthu.md` (`5` mục chuẩn: kiểm toán `18/18` JSON & kế toán `backend_biz / k6 = 1.0000`, bảng đối chiếu tiến hóa `Base → +3.1 → +3.2`, phân tích chẩn đoán 4 phát hiện cốt lõi về anti-pattern `@Transactional` ở `v1_cache` & giải phóng DB/HikariCP ở `v2_cqrs`, bảng độ trễ đuôi `8/8` endpoint, và bảng đối chiếu `6/6` tiêu chí `V2` `ĐẠT`).
+  - Cập nhật banner trạng thái và bảng Mục `3` trong `docs/ThiNghiem/tn2-cache-cqrs-spec.md` khớp hoàn toàn số liệu thực đo đợt Nhóm 2 mới nhất.
+- **Verification:**
+  - Kiểm toán `18/18` JSON nguồn trong `phase2-benchmark/results/tn2/{base,v1_cache,v2_cqrs}/`: `k6_returncode=0`, `dropped_iterations=0`, `setup_warnings=[]`, `http_metrics.json == run_result.http_metrics`, `foods_count=200`, khớp kế toán `diff=0` trên `192,586` requests (`backend_biz / k6 == 1.0000` cả `3/3` vòng).
+  - Script đối soát số liệu (`NUMBER_CROSSCHECK_OK`): `3/3` vòng khớp `100%` giữa `nghiemthu.md`, `tn2-cache-cqrs-spec.md` và `18` JSON nguồn.
+  - Kiểm tra liên kết Markdown tương đối trên `nghiemthu.md` (`12` links), `tn2-cache-cqrs-spec.md` (`25` links), `docs/logs/tv1/changelog.md` & `docs/logs/tv1/codebase-log.md`: `0` link gãy, `0` `file://`.
+  - Kiểm tra phân vùng `git status -s` & `git diff --name-only -- docs/logs/`: chỉ chạm `docs/logs/tv1/{changelog,codebase-log}.md`, không sửa `FROZEN`, `docs/logs/tv2..4/`, `workload-checklist.md` hay `src/`. Không sửa mã Java/cấu hình Spring nên không chạy `./mvnw test`.
+
+---
+
+## [LOG-TV1-034] Tạo notebook tạm chạy tự động 3 vòng TN2 (`tn2_manual_3rounds.temp.ipynb`)
+
+- **Timestamp:** 2026-12-16 18:05 → 18:07 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `6766604` (nhánh `lam`)
+- **Request:** Tạo file notebook tạm `phase2-benchmark/kernel/tn2_manual_3rounds.temp.ipynb` (nhân bản từ `benchmark_runner.ipynb`, theo đúng mẫu `tn4_manual_4rounds.temp.ipynb`) để import thủ công lên Kaggle Draft, chạy tuần tự 3 vòng TN2 (`base -> v1_cache -> v2_cqrs`) và nén từng vòng + bản gộp `.zip`, giữ nguyên `benchmark_runner.ipynb`.
+- **Design Decisions:**
+  - Ghi log vào `docs/logs/tv1/` (`LOG-TV1-034`) dưới vai trò `TV1`; không sửa `benchmark_runner.ipynb`, `tn4_manual_4rounds.temp.ipynb`, `.env`, file `FROZEN`, `docs/logs/tv2..4/` hay `workload-checklist.md`.
+  - Chỉnh các cell `0`, `2`, `9`, `10`, `12`, `14`: mặc định `EXPERIMENT_ID = "TN2"`, `TN2_ROUND = "base"`, kiểm tra `200` món, bổ sung `_ensure_redis_running()` trước mỗi vòng và nén `tn2_<round>.zip` + `tn2_all_3_rounds.zip`.
+- **Planned / Changed Files:**
+  - `[NEW (gitignored)]` `phase2-benchmark/kernel/tn2_manual_3rounds.temp.ipynb`
+  - `[MODIFY]` `docs/logs/tv1/changelog.md`, `docs/logs/tv1/codebase-log.md`
+- **Summary of Changes:**
+  - Tạo `phase2-benchmark/kernel/tn2_manual_3rounds.temp.ipynb` (`61,533` bytes, `nbformat 4.5`) từ `benchmark_runner.ipynb`: gắn banner `[TEMP MANUAL DRAFT — GITIGNORED (*.temp.ipynb)]` ở cell `0`, đặt mặc định `EXPERIMENT_ID = "TN2"` / `TN2_ROUND = "base"` ở cell `2`, comment `# sut_pids = start_sut()` ở cell `9`, bọc cell `10` thành `def run_health_parity(sut_pids):` (kiểm tra `200` món & probe `hikaricp.connections.active`, `tomcat.threads.busy`, `byteme.menu.cache`, `jvm.memory.used`), sửa cell `12` lặp tuần tự `TN2_ALL_ROUNDS = ("base", "v1_cache", "v2_cqrs")` kèm `_ensure_redis_running()` và nén `/kaggle/working/tn2_zips/tn2_<round>.zip`, sửa cell `14` in tóm tắt 3 vòng và nén `/kaggle/working/tn2_all_3_rounds.zip`.
+- **Verification:**
+  - Parse JSON & `ast.parse`: `nbformat=4.5 | ast.parse 9/9 code cells | markers=8/8 | size=61533 bytes` pass exit `0`.
+  - `git check-ignore -v phase2-benchmark/kernel/tn2_manual_3rounds.temp.ipynb`: khớp `.gitignore:33:*.temp.ipynb` (exit `0`).
+  - `git diff -- phase2-benchmark/kernel/benchmark_runner.ipynb`: chỉ có thay đổi `expected_foods = 200` từ `LOG-TV1-033`, không thay đổi thêm. Không sửa mã Java/cấu hình Spring nên không chạy `./mvnw test`.
+
+---
+
+## [LOG-TV1-033] Cải tiến kịch bản TN2 theo Nhóm 2 (200 món, 97.9% đọc / 2% đơn rải 199 món, bỏ `menu_search`, dựng 3 nhánh/JAR với `v0-base` có khóa TV1)
+
+- **Timestamp:** 2026-12-16 17:50 → 18:04 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `6766604` (nhánh `lam`)
+- **Request:** Cải tiến kịch bản thí nghiệm TN2 theo phương án Nhóm 2 và bỏ `menu_search` (endpoint không thay đổi qua 3 vòng) để cô lập biến số cache/CQRS và chứng minh `v0 < v1 < v2` (Giai đoạn A: chuẩn bị seed, k6/runner/notebook, dựng 3 nhánh local & build 3 JAR, stage dataset và cập nhật spec; sẵn sàng chạy Kaggle Giai đoạn B).
+- **Design Decisions:**
+  - Thực hiện dưới vai trò **TV1** (`docs/logs/tv1/`); không sửa file `FROZEN`, `docs/logs/tv2..4/`, `workload-checklist.md` (TV1 không là Owner `W4.3`/`V2`), `src/` trên nhánh `lam`, `common/` hay `nghiemthu.md`.
+  - Mở rộng `tn2-seed.sql` lên `200` món (`50` món/danh mục × `4` danh mục; giữ `1..3` tồn kho `200000`, `4` tồn kho `100000`, `5..200` tồn kho `50000`).
+  - Cập nhật `k6_tn2.js`: bỏ `menu_search`/`SEARCH_SLOTS`/`SEARCH_KEYWORDS` (còn `8` nhóm endpoint), đặt `ORDER_SLOTS=20` (`2%`) rải đều `199` món đặt được (`[1..3, 5..200]`), giữ `DETAIL_FOODS=[1,2,3]`, `97.9%` `menu_read`, thêm `${PROFILE}` vào tên món phụ ở `adminCycle` để pha Redis đạt `0` lỗi lạ.
+  - Cập nhật `runner_tn2.py`: kiểm tra bảo toàn tồn kho trên cả `199` món đặt được, cập nhật `flow_mix` (`menu_read_slots`, `order_slots=20`, bỏ `search_slots`).
+  - Cập nhật `benchmark_runner.ipynb`: `expected_foods = 200` cho `TN2` (mặc định `EXPERIMENT_ID = "TN4"` giữ nguyên).
+  - Dựng `tn2/v0-base` (`e96ea04`, từ `tn1/v2-order` — đã có khóa TV1), `tn2/v2-cqrs` (`d049f42`, từ `HEAD` `6766604`), `tn2/v1-cache` (`ebfb185`, từ `tn2/v2-cqrs` + `@Transactional(readOnly = true)` trên `MenuQueryService`), build 3 JAR vào `phase2-benchmark/dataset/jars/tn2/`.
+- **Planned / Changed Files:**
+  - `[MODIFY]` `phase2-benchmark/seeds/tn2-seed.sql`
+  - `[MODIFY]` `phase2-benchmark/dataset/scripts/tn2/k6_tn2.js`
+  - `[MODIFY]` `phase2-benchmark/dataset/scripts/tn2/runner_tn2.py`
+  - `[MODIFY]` `phase2-benchmark/kernel/benchmark_runner.ipynb`
+  - `[MODIFY]` `docs/ThiNghiem/tn2-cache-cqrs-spec.md`
+  - `[LOCAL BRANCHES]` `tn2/v0-base` (`e96ea04`), `tn2/v1-cache` (`ebfb185`), `tn2/v2-cqrs` (`d049f42`) — không push
+  - `[STAGED ARTIFACTS (gitignored)]` `phase2-benchmark/dataset/jars/tn2/application-v{0-base,1-cache,2-cqrs}.jar`, `phase2-benchmark/dataset/seed/{schema.sql,tn2-seed.sql}`
+  - `[MODIFY]` `docs/logs/tv1/changelog.md`, `docs/logs/tv1/codebase-log.md`
+- **Summary of Changes:**
+  - Mở rộng `phase2-benchmark/seeds/tn2-seed.sql` từ `28` lên `200` món (`50` món/danh mục, tồn kho `50000` cho món `5..200`, giữ `1..3 = 200000`, `4 = 100000`, `323` users).
+  - Cập nhật `k6_tn2.js`: bỏ `menu_search` (`8` nhóm endpoint), `97.9%` `menu_read` / `2.0%` `orderCycle` rải đều `199` món / `0.1%` `adminCycle` (`TN2 mon phu ${PROFILE}-${vu}-${iter}`).
+  - Cập nhật `runner_tn2.py`: chụp snapshot toàn bộ `200` món (`TN2_SEEDED_FOOD_IDS`), kiểm tra bảo toàn tồn kho trên cả `199` món đặt được (`TN2_ORDERABLE_FOOD_IDS`), cập nhật `flow_mix`.
+  - Cập nhật `benchmark_runner.ipynb` cell `code-2-3-health-parity`: `expected_foods = 200` cho `TN2`; chạy `prepare-dataset.ps1 -SkipJars -SeedFile phase2-benchmark\seeds\tn2-seed.sql`.
+  - Dựng 3 nhánh cô lập qua `git worktree` (đã `git worktree remove` sạch) và đóng gói 3 JAR:
+    - `application-v0-base.jar`: `66,985,435` bytes, SHA-256 `95E7962B3044F3D974C64DB36BEE480BD47063D73D62AE5D0258A52B9273F9FB`
+    - `application-v1-cache.jar`: `76,368,237` bytes, SHA-256 `200D35848E63752C151C4B1634D0361705DA9426EF9879C5095CADA7D58D874D`
+    - `application-v2-cqrs.jar`: `76,368,195` bytes, SHA-256 `A4CB84BAC9019F3BCDBA9A85C4CB622E241C9C469B2754D55ECE8D4BA37FDD93`
+  - Cập nhật `docs/ThiNghiem/tn2-cache-cqrs-spec.md` đồng bộ thiết kế Nhóm 2 và trạng thái chờ chạy Giai đoạn B trên Kaggle.
+- **Verification:**
+  - `tn2/v0-base` (`e96ea04`): `.\mvnw.cmd test "-Dtest=!*IntegrationTest,!DatabaseDesignTests"` pass `65/65` (gồm `ArchitectureTest` `5/5`).
+  - `tn2/v2-cqrs` (`d049f42`): `.\mvnw.cmd test "-Dtest=!*IntegrationTest,!DatabaseDesignTests"` pass `134/134`.
+  - `tn2/v1-cache` (`ebfb185`): `.\mvnw.cmd test "-Dtest=!*IntegrationTest,!DatabaseDesignTests"` pass `134/134`.
+  - Kiểm tra tĩnh `tn2-seed.sql` khớp `dataset/seed/tn2-seed.sql`: `323` users (`320` CUSTOMER), `200` foods (`{1:50, 2:50, 3:50, 4:50}`), `0` tên trùng, tồn kho `1..3=200000`, `4=100000`, `5..200=50000`.
+  - `k6_tn2.js` (`Get-Content ... | node --input-type=module --check`) & `runner_tn2.py` (`python -m py_compile` + unit test giả lập `check_db_integrity` trên `199` món): `0` tham chiếu `menu_search`/`SEARCH_SLOTS`/`search_slots`, `checked_food_count=199`, `total_abs_diff=0`.
+  - `benchmark_runner.ipynb`: `ast.parse` `9/9` code cells pass, `expected_foods = 200` cho `TN2`, mặc định `EXPERIMENT_ID = "TN4"`.
+  - `git worktree list` chỉ còn repo chính; `git status -s` xác nhận không sửa `src/` trên `lam`, không chạm file `FROZEN`, `tv2..4/` hay `workload-checklist.md`.
+
+---
+
+## [LOG-TV1-032] Tạo notebook tạm chạy tự động 4 vòng TN4 (`tn4_manual_4rounds.temp.ipynb`) & thêm `*.temp.ipynb` vào `.gitignore`
+
+- **Timestamp:** 2026-12-16 14:43 → 14:44 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `92dc313` (nhánh `lam`)
+- **Request:** Tạo file notebook tạm chạy thủ công tự động 4 vòng TN4 kèm đóng gói `.zip` từng vòng để import trực tiếp lên Kaggle Draft (do Kaggle CLI lỗi queue), giữ nguyên `benchmark_runner.ipynb` và thêm `*.temp.ipynb` vào `.gitignore`.
+- **Design Decisions:**
+  - Ghi log vào `docs/logs/tv1/` (`LOG-TV1-032`) theo xác nhận vai trò `TV1` trên nhánh `lam`.
+  - Tạo `phase2-benchmark/kernel/tn4_manual_4rounds.temp.ipynb` (nhân bản từ `benchmark_runner.ipynb` với 4 điều chỉnh Mục 2.2/2.3/3/4) và ignore qua `*.temp.ipynb` trong `.gitignore`.
+- **Planned / Changed Files:**
+  - `[MODIFY]` `.gitignore`
+  - `[NEW (gitignored)]` `phase2-benchmark/kernel/tn4_manual_4rounds.temp.ipynb`
+  - `[MODIFY]` `docs/logs/tv1/changelog.md`
+  - `[MODIFY]` `docs/logs/tv1/codebase-log.md`
+- **Summary of Changes:**
+  - Bổ sung pattern `*.temp.ipynb` vào `.gitignore`.
+  - Tạo `phase2-benchmark/kernel/tn4_manual_4rounds.temp.ipynb` (`58,895` bytes, `nbformat 4.5`) từ `benchmark_runner.ipynb` (giữ nguyên file gốc và các cell Mục `0`, `1.1–1.3`, `2.1`), comment `sut_pids = start_sut()` ở Mục `2.2`, bọc Mục `2.3` thành `run_health_parity(sut_pids)`, sửa Mục `3` chạy tuần tự 4 vòng `TN4` (`base`, `v1_gateway`, `v2_filters`, `v3_parity`) và nén ngay từng vòng vào `/kaggle/working/tn4_zips/tn4_<round>.zip`, sửa Mục `4` kiểm tra 4 vòng và nén bản gộp `/kaggle/working/tn4_all_4_rounds.zip`.
+- **Verification:**
+  - Parse JSON & `ast.parse`: `nbformat=4.5 | ast.parse 9/9 code cells | markers=6/6` pass exit `0`.
+  - `git check-ignore -v phase2-benchmark/kernel/tn4_manual_4rounds.temp.ipynb`: khớp `.gitignore:33:*.temp.ipynb` (exit `0`).
+  - `git status -s` & `git diff --name-only`: `benchmark_runner.ipynb` nguyên vẹn, file `.temp.ipynb` bị ignore sạch. Không sửa mã Java/cấu hình Spring nên không chạy `./mvnw test`.
+
+---
+
 ## [LOG-TV1-031] Nghiệm thu kết quả TN1 (4 vòng `full`), lập `phase2-benchmark/results/tn1/nghiemthu.md` và chốt `DONE` `W4.1` & `V1`
 
 - **Timestamp:** 2026-12-16 04:32 → 04:34 (+07:00)

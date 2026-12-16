@@ -18,6 +18,38 @@ Mỗi đợt thay đổi dùng tiêu đề `## [LOG-TV1-xxx] <Tóm tắt ngắn>
 
 ---
 
+## [LOG-TV1-035] Báo cáo nghiệm thu TN2 Nhóm 2 (`nghiemthu.md`) & đồng bộ spec TN2
+
+| Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
+| :--- | :--- | :--- |
+| `[NEW]` | `phase2-benchmark/results/tn2/nghiemthu.md` | Báo cáo nghiệm thu TN2 đợt đo Nhóm 2 (`PASS 6/6` tiêu chí `V2`): kiểm toán `18/18` JSON (`dropped_iterations == 0`, `backend_biz / k6 == 1.0000` trên `192,586` reqs), bảng tiến hóa `Base → +3.1 → +3.2` (`Com_commit -90.3%`, `hikari acquire -81.3%` / chờ `-97.6%`, `peak_pending = 0`, `menu_read p95 = 496.88 ms / p99 = 695.82 ms`, `meta` hit `95.98% / 96.30%`), chẩn đoán 4 phát hiện cốt lõi, độ trễ đuôi `8/8` endpoint và đối chiếu tiêu chí `W4.3` / `V2`. |
+| `[MODIFY]` | `docs/ThiNghiem/tn2-cache-cqrs-spec.md` | Cập nhật banner trạng thái sang đã đo & nghiệm thu Nhóm 2 (`PASS 6/6` tiêu chí `V2`) và thay bảng Mục `3` bằng số liệu thực đo đợt Nhóm 2 mới nhất. |
+
+## [LOG-TV1-034] Notebook tạm chạy 3 vòng TN2 trên Kaggle Draft (`tn2_manual_3rounds.temp.ipynb`)
+
+| Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
+| :--- | :--- | :--- |
+| `[NEW (gitignored)]` | `phase2-benchmark/kernel/tn2_manual_3rounds.temp.ipynb` | Notebook tạm (`61,533` bytes, `nbformat 4.5`, nhân bản từ `benchmark_runner.ipynb`) tự động chạy 3 vòng TN2 (`base -> v1_cache -> v2_cqrs`, kịch bản Nhóm 2 `200` món) kèm `_ensure_redis_running()` và nén `/kaggle/working/tn2_zips/tn2_<round>.zip` + `/kaggle/working/tn2_all_3_rounds.zip`. |
+
+## [LOG-TV1-033] Cải tiến kịch bản TN2 theo Nhóm 2 (`200` món, bỏ `menu_search`, `3` nhánh/JAR với `v0-base` có khóa TV1)
+
+| Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
+| :--- | :--- | :--- |
+| `[MODIFY]` | `phase2-benchmark/seeds/tn2-seed.sql` | Mở rộng từ `28` lên `200` món (`50` món/danh mục × `4` danh mục), giữ `1..3` tồn kho `200000`, `4` (`100000`), nâng/đặt `5..200` tồn kho `50000`. |
+| `[MODIFY]` | `phase2-benchmark/dataset/scripts/tn2/k6_tn2.js` | Bỏ `menu_search`/`SEARCH_SLOTS`/`SEARCH_KEYWORDS` (còn `8` nhóm endpoint), `97.9%` `menu_read` (`DETAIL_FOODS=[1,2,3]`), `2.0%` `orderCycle` (`ORDER_SLOTS=20`) rải đều `199` `ORDERABLE_FOOD_IDS`, thêm `${PROFILE}` vào tên món phụ ở `adminCycle`. |
+| `[MODIFY]` | `phase2-benchmark/dataset/scripts/tn2/runner_tn2.py` | Thêm `TN2_SEEDED_FOOD_IDS` (`200`) & `TN2_ORDERABLE_FOOD_IDS` (`199`), mở rộng `check_db_integrity` kiểm tra bảo toàn tồn kho cả `199` món, cập nhật `flow_mix` (`menu_read_slots`, `order_slots=20`, bỏ `search_slots`). |
+| `[MODIFY]` | `phase2-benchmark/kernel/benchmark_runner.ipynb` | Cập nhật `expected_foods = 200` cho `TN2` trong cell `code-2-3-health-parity`. |
+| `[MODIFY]` | `docs/ThiNghiem/tn2-cache-cqrs-spec.md` | Đồng bộ mô tả kịch bản Nhóm 2 (`9/9` endpoint bị tác động `3.1`–`3.2`, bỏ `menu_search`, `200` món, `v0-base` có khóa TV1) và ghi rõ trạng thái chờ chạy Giai đoạn B trên Kaggle. |
+| `[BRANCH]` | `tn2/v0-base` (`e96ea04`), `tn2/v1-cache` (`ebfb185`), `tn2/v2-cqrs` (`d049f42`) | 3 nhánh local cô lập qua `git worktree` (đã gỡ worktree, không push): `v0-base` từ `tn1/v2-order` (có khóa TV1), `v2-cqrs` từ `6766604`, `v1-cache` thêm `@Transactional(readOnly = true)` trên `MenuQueryService`. |
+| `[NEW]` *(gitignored)* | `phase2-benchmark/dataset/jars/tn2/application-v{0-base,1-cache,2-cqrs}.jar` | 3 JAR đóng gói cho TN2 Nhóm 2 (SHA-256: `95E7962B...`, `200D3584...`, `A4CB84BA...`); `dataset/seed/{schema.sql,tn2-seed.sql}` đã stage qua `prepare-dataset.ps1`. |
+
+## [LOG-TV1-032] Notebook tạm chạy 4 vòng TN4 trên Kaggle Draft & quy tắc ignore `*.temp.ipynb`
+
+| Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
+| :--- | :--- | :--- |
+| `[MODIFY]` | `.gitignore` | Thêm pattern `*.temp.ipynb` dưới nhóm Phase 2 Kaggle benchmark để bỏ qua notebook tạm chạy thủ công. |
+| `[NEW (gitignored)]` | `phase2-benchmark/kernel/tn4_manual_4rounds.temp.ipynb` | Notebook tạm (`nbformat 4.5`, nhân bản từ `benchmark_runner.ipynb` không sửa bản gốc) tự động chạy 4 vòng TN4 (`base -> v1_gateway -> v2_filters -> v3_parity`) và nén `/kaggle/working/tn4_zips/tn4_<round>.zip` + `/kaggle/working/tn4_all_4_rounds.zip`. |
+
 ## [LOG-TV1-031] Nghiệm thu kết quả TN1 (`phase2-benchmark/results/tn1/nghiemthu.md`) & chốt `DONE` `W4.1` / `V1`
 
 | Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
