@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet("base", "v1_bulkhead", "v2_ratelimit", "v3_shedding")]
+    [ValidateSet("base", "v1_bulkhead", "v2_ratelimit")]
     [string]$Round,
 
     [ValidateSet("full", "smoke")]
@@ -59,7 +59,6 @@ $roundJarMap = @{
     "base"         = "tn3/application-v0-base.jar"
     "v1_bulkhead"  = "tn3/application-v1-bulkhead.jar"
     "v2_ratelimit" = "tn3/application-v2-ratelimit.jar"
-    "v3_shedding"  = "tn3/application-v3-shedding.jar"
 }
 
 if ([string]::IsNullOrWhiteSpace($KernelSlug) -and ($Push -or $Wait -or ($ExportOnly -and [string]::IsNullOrWhiteSpace($SourceDir)))) {

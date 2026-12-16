@@ -4,7 +4,7 @@ import { createCollector, loadTokens, SUMMARY_TREND_STATS } from '../common/k6_c
 
 const BASE_URL = (__ENV.BASE_URL || 'http://127.0.0.1:8080').replace(/\/+$/, '');
 const PROFILE = (__ENV.PROFILE || 'full').toLowerCase();
-const ROUND = (__ENV.ROUND || 'v3_shedding').toLowerCase();
+const ROUND = (__ENV.ROUND || 'v2_ratelimit').toLowerCase();
 const SUMMARY_PATH = __ENV.SUMMARY_PATH || 'http_metrics.json';
 const ACCOUNT_PASSWORD = __ENV.ACCOUNT_PASSWORD || 'ByteMeDemo!2026';
 

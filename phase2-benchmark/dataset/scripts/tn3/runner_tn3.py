@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""White-box 3-phase data collector for TN3 (Auth Resilience: Bulkhead, Rate Limiting & Load Shedding)."""
+"""White-box 3-phase data collector for TN3 (Auth Resilience: Bulkhead & Rate Limiting on locked DB base)."""
 
 from __future__ import annotations
 
@@ -37,18 +37,15 @@ from common.telemetry import (
 
 AUTH_GAUGE_NAMES = (
     "auth.bcrypt.active",
-    "auth.load_shedding.active",
 )
 AUTH_COUNTER_NAMES = (
     "auth.bcrypt.rejected.503",
-    "auth.load_shedding.rejected.503",
     "auth.rate_limit.429",
 )
 ACTUATOR_METRIC_NAMES = (*AUTH_GAUGE_NAMES, *AUTH_COUNTER_NAMES, *CORE_ACTUATOR_METRICS)
 
 EXTRA_PEAK_METRICS = (
     ("peak_auth_bcrypt_active", "auth.bcrypt.active"),
-    ("peak_auth_load_shedding_active", "auth.load_shedding.active"),
 )
 
 AUTH_RATE_LIMIT_TAGGED_SPECS: dict[str, tuple[str, dict[str, str]]] = {
@@ -57,7 +54,7 @@ AUTH_RATE_LIMIT_TAGGED_SPECS: dict[str, tuple[str, dict[str, str]]] = {
     "register_ip": ("auth.rate_limit.429", {"route": "register", "dimension": "ip"}),
 }
 
-ROUND_CHOICES = ("base", "v1_bulkhead", "v2_ratelimit", "v3_shedding")
+ROUND_CHOICES = ("base", "v1_bulkhead", "v2_ratelimit")
 PROFILE_CHOICES = ("full", "smoke")
 
 
@@ -134,7 +131,7 @@ def check_db_and_redis_integrity(
     http_metrics: dict[str, Any],
     post_actuator: dict[str, Any],
 ) -> dict[str, Any]:
-    """Run TN3 live SQL, permit-leak, menu-isolation, and Redis TTL checks before DB reset."""
+    """Run TN3 live SQL (including stock conservation), permit-leak, menu-isolation, and Redis TTL checks."""
     conn = connect_app_db(cfg)
     try:
         with conn.cursor(pymysql.cursors.DictCursor) as cur:
@@ -142,11 +139,38 @@ def check_db_and_redis_integrity(
             post_users = int((cur.fetchone() or {}).get("cnt", 0))
             cur.execute("SELECT COUNT(*) AS cnt FROM orders")
             db_order_count = int((cur.fetchone() or {}).get("cnt", 0))
+            cur.execute("SELECT COUNT(*) AS cnt FROM foods WHERE stock_quantity < 0")
+            negative_stock_count = int((cur.fetchone() or {}).get("cnt", 0))
+            cur.execute("SELECT id, stock_quantity FROM foods WHERE id IN (1, 2, 3, 4, 5, 6) ORDER BY id")
+            current_foods = {str(row["id"]): int(row["stock_quantity"]) for row in cur.fetchall()}
+            cur.execute(
+                """
+                SELECT oi.food_id, COALESCE(SUM(oi.quantity), 0) AS active_qty
+                FROM order_items oi
+                JOIN orders o ON o.id = oi.order_id
+                WHERE o.status <> 'CANCELLED'
+                GROUP BY oi.food_id
+                """
+            )
+            active_ordered = {str(row["food_id"]): int(row["active_qty"]) for row in cur.fetchall()}
     finally:
         conn.close()
 
     baseline_users = int(((baseline_snapshot.get("counts") or {}).get("total_users")) or 0)
     new_registered_users = post_users - baseline_users
+    baseline_foods = baseline_snapshot.get("foods") or {}
+    stock_diffs: dict[str, Any] = {}
+    for fid in ("1", "2", "3", "4", "5", "6"):
+        initial_qty = int((baseline_foods.get(fid) or {}).get("stock_quantity", 0))
+        current_qty = int(current_foods.get(fid, 0))
+        ordered_qty = int(active_ordered.get(fid, 0))
+        stock_diffs[fid] = {
+            "initial": initial_qty,
+            "active_ordered": ordered_qty,
+            "current": current_qty,
+            "diff": initial_qty - ordered_qty - current_qty,
+        }
+
     counters = http_metrics.get("counters") or {}
     k6_register_201 = int(counters.get("auth_register_201_total") or 0)
     k6_orders_201 = int(counters.get("order_create_201_total") or 0)
@@ -164,9 +188,15 @@ def check_db_and_redis_integrity(
             "k6_order_create_201_total": k6_orders_201,
             "diff": db_order_count - k6_orders_201,
         },
+        "no_negative_stock": {
+            "negative_stock_count": negative_stock_count,
+        },
+        "stock_conservation": {
+            "total_abs_diff": sum(abs(item["diff"]) for item in stock_diffs.values()),
+            "foods": stock_diffs,
+        },
         "permit_leak_check": {
             "post_auth_bcrypt_active": extract_gauge_value(post_actuator, "auth.bcrypt.active"),
-            "post_auth_load_shedding_active": extract_gauge_value(post_actuator, "auth.load_shedding.active"),
         },
         "menu_isolation_check": {
             "foods_503_leak_total": int(counters.get("foods_503_leak_total") or 0),
@@ -216,9 +246,9 @@ def run_redis_fallback_probe(base_url: str, cfg: dict[str, Any]) -> dict[str, An
 
 def parse_args(argv: list[str] | None = None):
     parser = build_base_arg_parser(
-        description="ByteMe TN3 3-phase raw metrics collector (Auth Resilience)",
+        description="ByteMe TN3 3-phase raw metrics collector (Auth Resilience: Bulkhead & Rate Limiting)",
         round_choices=ROUND_CHOICES,
-        default_round="v3_shedding",
+        default_round="v2_ratelimit",
         profile_choices=PROFILE_CHOICES,
         default_profile="full",
         default_output_dir="/kaggle/working/artifacts/tn3",
@@ -325,7 +355,6 @@ def main(argv: list[str] | None = None) -> int:
         telemetry_summary["auth_rate_limit_429_by_tag_delta"] = compute_tagged_delta(pre_tagged_rl, post_tagged_rl)
         telemetry_summary["post_active_permits"] = {
             "auth.bcrypt.active": extract_gauge_value(post_actuator, "auth.bcrypt.active"),
-            "auth.load_shedding.active": extract_gauge_value(post_actuator, "auth.load_shedding.active"),
         }
 
         http_metrics = k6_result["http_metrics"]
