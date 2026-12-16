@@ -233,8 +233,7 @@ python -X utf8 scripts/test-endpoints.py
 
 | Tài liệu | Đường dẫn | Nội dung |
 | :--- | :--- | :--- |
-| Kế hoạch Phase 2 | [docs/phase2-improvements.md](docs/phase2-improvements.md) | Thiết kế tổng thể Phase 2 và phân công 4 thành viên |
-| Đặc tả thí nghiệm TN1-TN4 | [docs/ThiNghiem/phase2-benchmark-metrics-report.md](docs/ThiNghiem/phase2-benchmark-metrics-report.md) | Ma trận thông số, tiêu chí nghiệm thu và liên kết 4 đặc tả chi tiết |
+
 | Quy trình đo và chuẩn lỗi | [docs/ThiNghiem/note.md](docs/ThiNghiem/note.md), [docs/ThiNghiem/exception.md](docs/ThiNghiem/exception.md) | Quy ước đo lặp Phase 1 -> Phase 2 (`P95 = 8.56 s`, `~99 req/s`) và bảng mã lỗi RFC 9110 |
 | Báo cáo bảo mật | [docs/security-report.md](docs/security-report.md) | Kết quả quét OWASP ZAP và kiểm thử phân quyền BOLA |
 | Nghiên cứu Design Patterns | [docs/design-pattern-research.md](docs/design-pattern-research.md) | Phân tích lý thuyết và lựa chọn mẫu thiết kế cho Phase 2 |
