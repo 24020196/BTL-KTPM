@@ -18,6 +18,15 @@ Mỗi đợt thay đổi dùng tiêu đề `## [LOG-TV3-xxx] <Tóm tắt ngắn>
 
 ---
 
+## [LOG-TV3-003] Kết quả Benchmark TN3 trên Kaggle (`24` JSON) & Báo cáo Nghiệm thu (`W4.5`, `V3`)
+
+| Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
+| :--- | :--- | :--- |
+| `[NEW]` | `phase2-benchmark/results/tn3/{base,v1_bulkhead,v2_ratelimit,v3_shedding}/*.json` | Trọn bộ `24` file JSON phân tích (`6` file/vòng: `run_result`, `http_metrics`, `baseline_state`, `post_state`, `telemetry_samples`, `env_readiness`) từ 4 vòng `full` chạy trên Kaggle 4 vCPU (`1 vòng = 1 JAR`). |
+| `[NEW]` | `phase2-benchmark/results/tn3/nghiemthu.md` | Báo cáo nghiệm thu `PASS` cho `W4.5` & `V3`: kiểm toán `24/24` JSON (`311,722` reqs, `diff=0`, `0` HTTP retry), bảng tiến hóa `Base → +4.1 → +4.2 → +4.3`, chẩn đoán 3 phát hiện cốt lõi, độ trễ đuôi `p95`/`p99`/`p99.9` trên `7/7` endpoint và bảng tiêu chí nghiệm thu. |
+
+---
+
 ## [LOG-TV3-002] Chuẩn bị 4 nhánh/JAR TN3, Notebook hỗ trợ `TN1|TN3` & script `run-tn3-round.ps1` (`W4.5` — phần chuẩn bị)
 
 | Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |

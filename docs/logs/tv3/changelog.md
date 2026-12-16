@@ -18,6 +18,32 @@ Tài liệu này ghi nhận các tác vụ của **TV3** sau mốc đóng băng 
 
 ---
 
+## [LOG-TV3-003] Bước `W4.5` & `V3` — Đẩy Dataset, chạy đủ 4 vòng `full` TN3 trên Kaggle, export 24 JSON & lập báo cáo nghiệm thu `nghiemthu.md`
+
+- **Timestamp:** 2026-12-16 09:54 → 10:21 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `8bef0fc` (nhánh `feat/tv3-tn3-benchmark`)
+- **Request:** Đẩy bộ Dataset TN3 (`4` JAR + `k6 v0.54.0` + `schema.sql` + `tn3-seed.sql` + `scripts/`) lên Kaggle dưới tài khoản `cuongpluss`, chạy đủ 4 vòng `full` (`base`, `v1_bulkhead`, `v2_ratelimit`, `v3_shedding`) theo cơ chế `1 vòng = 1 JAR` bằng `run-tn3-round.ps1 -Push -Wait`, export đủ `4 × 6 = 24` file JSON phân tích về `phase2-benchmark/results/tn3/<round>/`, lập báo cáo nghiệm thu `phase2-benchmark/results/tn3/nghiemthu.md` và chốt `DONE` cả `W4.5` & `V3`.
+- **Design Decisions:**
+  - Thực hiện dưới vai trò **TV3** (`docs/logs/tv3/`), tạm cấu hình `dataset-metadata.json` & `kernel-metadata.json` sang `cuongpluss/byteme-phase-2-benchmark-{dataset,runner}` trong suốt phiên chạy Kaggle và khôi phục về trạng thái gốc trước khi commit để tránh xung đột với metadata của TV1.
+  - Đẩy Dataset bằng `kaggle datasets create -p phase2-benchmark/dataset -r tar` sau khi xóa sạch `__pycache__`; chạy tuần tự 4 vòng `full` (`ramping-vus` 3 phút `20 → 80 → 200 → 0 VUs`), kiểm toán kế toán `diff=0` trên toàn bộ `311,722` request trước khi chốt `W4.5` & `V3` (`DONE`).
+  - Lập báo cáo `phase2-benchmark/results/tn3/nghiemthu.md` theo chuẩn `k6-testing-verify` & `phase2-benchmark-playbook` dùng 100% liên kết Markdown tương đối, phân tích trung thực cả điểm mạnh lẫn ghi chú minh bạch về `auth.load_shedding.rejected.503 = 0.0` (đỉnh `9.0 <= 16` do đơn IP loopback bị `LoginIpFilter` Redis Lua cắt nhanh trong `~11ms`).
+- **Planned / Changed Files:**
+  - `[NEW]` `phase2-benchmark/results/tn3/{base,v1_bulkhead,v2_ratelimit,v3_shedding}/{run_result,http_metrics,baseline_state,post_state,telemetry_samples,env_readiness}.json` (`24` file)
+  - `[NEW]` `phase2-benchmark/results/tn3/nghiemthu.md`
+  - `[MODIFY]` `docs/logs/tv3/{changelog.md,codebase-log.md}`
+  - `[MODIFY]` `docs/logs/workload-checklist.md` (chỉ dòng `W4.5` và `V3`)
+- **Summary of Changes:**
+  - Đẩy Dataset `cuongpluss/byteme-phase-2-benchmark-dataset` (`-r tar`) và chạy hoàn tất cả 4 vòng `full` (`1 vòng = 1 JAR`) trên Kaggle CPU (`4 vCPU / 30 GB RAM`), export đủ `24/24` JSON về `phase2-benchmark/results/tn3/{base,v1_bulkhead,v2_ratelimit,v3_shedding}/`.
+  - Lập báo cáo nghiệm thu `phase2-benchmark/results/tn3/nghiemthu.md` đối chiếu tiến hóa `Base → +4.1 → +4.2 → +4.3`: thông lượng tăng `+60.6%` (`59,739 → 95,945` reqs), `GET /api/foods p95` giảm `3.5×` (`587.7 → 170.1 ms`, `p99 = 288.3 ms`, `0` lần `503`), user rác `/register` giảm `99.3%` (`2,514 → 17` user bất chấp `8,014` header `X-Forwarded-For` giả), `0` lỗi `500`, `0` permit leak, `0` key Redis thiếu TTL.
+  - Khôi phục `dataset-metadata.json`, `kernel-metadata.json` và `benchmark_runner.ipynb` về mặc định sạch; chốt `DONE` cho `W4.5` & `V3` trong `docs/logs/workload-checklist.md`.
+- **Verification:**
+  - Kiểm toán `24/24` JSON (`audit_tn3.py`): cả `4/4` vòng đạt `k6_returncode=0`, `dropped_iterations=0`, `setup_warnings=[]`, khớp kế toán tuyệt đối `diff=0` trên `311,722` reqs (`backend_biz / k6 == 1.0000` sau khi trừ `sample_count*10 + 13` lệnh poll Actuator), `v3_shedding` đạt `check_pass_rate=100%` trên `7/7` endpoint, `foods_503_leak=0`, `orders_503_leak=0`, `500=0`, `post_active_permits={bcrypt: 0.0, load_shedding: 0.0}`, `keys_without_ttl=0`.
+  - Kiểm tra liên kết Markdown tương đối trong `phase2-benchmark/results/tn3/nghiemthu.md` và `docs/logs/workload-checklist.md` (`0` link gãy, `0` `file://`).
+  - Kiểm tra phân quyền `git diff main -- docs/logs/`: chỉ chạm `docs/logs/tv3/{changelog,codebase-log}.md` và đúng 3 dòng `W4.4`, `W4.5`, `V3` trong `docs/logs/workload-checklist.md` (`0` sửa `Progress Summary`, `FROZEN`, `tv{1,2,4}/` hay mã Java). Không sửa mã Java nên không chạy `./mvnw test`.
+
+---
+
 ## [LOG-TV3-002] Bước `W4.5` (Phần chuẩn bị) — Dựng 4 nhánh lũy tiến TN3, build 4 JAR, cập nhật Notebook/Script & đóng gói Dataset cho Kaggle Web UI
 
 - **Timestamp:** 2026-12-16 09:33 → 09:46 (+07:00)

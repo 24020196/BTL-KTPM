@@ -1,0 +1,53 @@
+{
+  "experiment_id": "TN3",
+  "round": "v3_shedding",
+  "profile": "full",
+  "round_label": "tn3-v3_shedding",
+  "backend_jar": "tn3/application-v3-shedding.jar",
+  "topology_mode": "direct",
+  "base_url": "http://127.0.0.1:8080",
+  "redis_rate_limit_enabled": true,
+  "pids": {
+    "backend": 1326,
+    "gatekeeper": null
+  },
+  "k6_binary": "/tmp/byteme-p2-bin/k6",
+  "seed_sql": "tn3-seed.sql",
+  "foods_count": 6,
+  "actuator_metrics": {
+    "hikaricp.connections.active": {
+      "status": 200,
+      "value": 0.0
+    },
+    "tomcat.threads.busy": {
+      "status": 200,
+      "value": 1.0
+    },
+    "auth.bcrypt.active": {
+      "status": 200,
+      "value": 0.0
+    },
+    "auth.load_shedding.active": {
+      "status": 200,
+      "value": 0.0
+    }
+  },
+  "direct_bypass_probe_status": null,
+  "innodb_metrics": [
+    {
+      "NAME": "lock_deadlocks",
+      "COUNT": 0,
+      "STATUS": "enabled"
+    },
+    {
+      "NAME": "lock_row_lock_time_max",
+      "COUNT": 0,
+      "STATUS": "enabled"
+    },
+    {
+      "NAME": "lock_timeouts",
+      "COUNT": 0,
+      "STATUS": "enabled"
+    }
+  ]
+}
