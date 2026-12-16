@@ -17,7 +17,7 @@ Ngày đo 16/12/2026 (UTC+7) · 4 thí nghiệm · 14 vòng tải chính · 802.
 
 Cả 14 vòng đo đều hợp lệ. Hai kết quả rõ nhất là tồn kho khớp với đơn hàng sau khi có khóa (TN1) và số giao dịch MySQL giảm mạnh khi tách luồng đọc (TN2). Độ trễ đọc thực đơn ở TN2 thì gần bằng mức ban đầu.
 
-Ở vòng đầu của TN1, không món nào có tồn kho âm. Tuy vậy, ba món chỉ có 450 đơn vị mà các đơn chưa hủy chứa tới 1.916 đơn vị: hệ thống đã bán vượt và kho trừ thiếu 1.504 đơn vị. Sau khi nhóm bổ sung khóa, số liệu của cả sáu món đều khớp. Vì vậy cần đối chiếu đơn hàng với tồn kho, không chỉ kiểm tra tồn kho âm.
+Ở vòng đầu của TN1, không món nào có tồn kho âm. Tuy vậy, ba món chỉ có 450 đơn vị mà các đơn chưa hủy chứa tới 1.916 đơn vị. Như vậy hệ thống đã bán vượt, kho trừ thiếu 1.504 đơn vị. Sau khi nhóm bổ sung khóa, số liệu của cả sáu món đều khớp. Vì vậy cần đối chiếu đơn hàng với tồn kho, không chỉ kiểm tra tồn kho âm.
 
 | Thí nghiệm | Câu hỏi | Kết quả nổi bật | Điểm cần lưu ý |
 |---|---|---|---|
@@ -94,7 +94,7 @@ Nhóm chạy đồng thời các thao tác đăng nhập, đăng ký, xem món v
 | [v1_bulkhead](phase2-benchmark/results/tn3/v1_bulkhead/run_result.json) | 365,99 / 589,11 | 409,73 | 4.612 / 6.121 | 12.143 / 18.342 | 107 | 3.070 |
 | [v2_ratelimit](phase2-benchmark/results/tn3/v2_ratelimit/run_result.json) | 259,94 / 423,79 | 304,94 | 5.303 / 7.043 | 20.952 / 21.081 | 15 | 16 |
 
-Ở `v1_bulkhead`, backend chỉ cho phép tối đa tám tác vụ băm hoặc kiểm tra mật khẩu bằng BCrypt cùng lúc. Khi hết chỗ, backend trả `503 AUTH_BUSY`. Ngay ở bước này, p95 danh sách món đã xuống dưới 500 ms. Trong cả ba vòng, số liệu của sáu món đều khớp với đơn hàng. Nhóm không ghi nhận lỗi 500 hay phản hồi 503 ở luồng xem món và đặt hàng. Tuy vậy, MySQL vẫn ghi nhận 473, 594 và 763 deadlock ở ba vòng, và khách nhận lần lượt 4, 1 và 4 lỗi `409 DB_DEADLOCK`. Khác với vòng cuối của TN1, cơ chế thử lại chưa xử lý hết deadlock ở tải này. Nguyên nhân cần được kiểm tra thêm.
+Ở `v1_bulkhead`, backend chỉ cho phép tối đa tám tác vụ băm hoặc kiểm tra mật khẩu bằng BCrypt cùng lúc. Khi hết chỗ, backend trả `503 AUTH_BUSY`. Ngay ở bước này, p95 danh sách món đã xuống dưới 500 ms. Trong cả ba vòng, số liệu của sáu món đều khớp với đơn hàng. Nhóm không ghi nhận lỗi 500 hay phản hồi 503 ở luồng xem món và đặt hàng. Tuy vậy, MySQL vẫn ghi nhận 473, 594 và 763 deadlock ở ba vòng, và khách nhận lần lượt 4, 1 và 4 lỗi `409 DB_DEADLOCK`. Khác với vòng cuối của TN1, cơ chế thử lại chưa xử lý hết deadlock ở tải này. Nhóm chưa tìm ra nguyên nhân.
 
 Ở `v2_ratelimit`, nhóm dùng Redis để giới hạn tần suất và mở rộng giới hạn sang cả đăng ký. Trong 20.952 phản hồi 429 có 13.952 lượt đăng nhập và 7.000 lượt đăng ký. Chỉ 129 yêu cầu xác thực vượt qua giới hạn này, trong đó có 24 lượt đăng nhập và 16 lượt đăng ký thành công.
 
@@ -126,7 +126,7 @@ Nhóm tăng tải từ 50 lên 200 rồi 500 người dùng ảo. Sau vòng gọ
 
 **Khả năng phục vụ.** Vòng cuối nhận ít hơn 5.865 yêu cầu HTTP so với `v2_filters` nhưng tạo thành công nhiều hơn 2.083 đơn. Tỷ lệ tạo đơn tăng từ 36,44% lên 69,93%. Trong khi đó, chỉ 360 lượt tìm kiếm không bị giới hạn ở cổng. Cần đo riêng tìm kiếm thông thường và tìm kiếm dồn dập để đánh giá ảnh hưởng đến khách.
 
-**So với Phase 1.** [Biên bản TN4](phase2-benchmark/results/tn4/nghiemthu.md) ghi mốc Phase 1 (số đo trước đó của nhóm; tệp số liệu gốc không có trong repo) khoảng 99 yêu cầu/giây, p95 toàn hệ thống 8,56 giây và p99 10,02 giây. Chia 74.097 yêu cầu cho 180 giây của kịch bản, vòng tích hợp đạt khoảng 411,7 yêu cầu/giây, gồm cả các phản hồi từ chối. Thao tác thêm vào giỏ có p95 cao nhất ở vòng này, 1.773,68 ms. Phân vị của từng API và phân vị toàn hệ thống có tập mẫu khác nhau, nên chưa thể suy ra mọi thao tác đều nhanh hơn theo cùng một tỷ lệ.
+**So với Phase 1.** [Biên bản TN4](phase2-benchmark/results/tn4/nghiemthu.md) ghi mốc Phase 1 khoảng 99 yêu cầu/giây, p95 toàn hệ thống 8,56 giây và p99 10,02 giây. Tệp số liệu gốc của Phase 1 không có trong repo. Chia 74.097 yêu cầu cho 180 giây của kịch bản, vòng tích hợp đạt khoảng 411,7 yêu cầu/giây, gồm cả các phản hồi từ chối. Thao tác thêm vào giỏ có p95 cao nhất ở vòng này, 1.773,68 ms. Phân vị của từng API và phân vị toàn hệ thống có tập mẫu khác nhau, nên chưa thể suy ra mọi thao tác đều nhanh hơn theo cùng một tỷ lệ.
 
 Trong thời gian thử tải, [số liệu vòng tích hợp](phase2-benchmark/results/tn4/v3_parity/run_result.json) ghi nhận tới 200 luồng Tomcat bận và 190 yêu cầu chờ kết nối cơ sở dữ liệu. Bản chạy TN4 còn ghi nhận hoạt động của `LoadSheddingFilter`, với 0 lần từ chối. TN4 diễn ra trước khi nhóm gỡ bộ lọc này và đo lại TN3. Vì vậy, kết quả TN4 gắn với bộ JAR đã chạy hôm đó.
 
@@ -146,9 +146,9 @@ ZAP ghi nhận 99% phản hồi thuộc nhóm 4xx. Khi đọc báo cáo bảo m�
 
 ### Thử nghiệm chỉ mục MySQL
 
-Trong một phép đo riêng với một triệu đơn, nhật ký thí nghiệm của TV2 ghi nhận truy vấn hàng đợi nhân viên giảm từ 2.000.006 xuống 408 dòng đọc khi thêm chỉ mục. Truy vấn lọc đơn chờ tại bàn còn đọc 51 dòng. Truy vấn lọc đơn đã hoàn tất thì không cải thiện, thời gian còn tăng khoảng gấp đôi. Đổi lại, thời gian ghi 2.000 đơn tăng khoảng ba lần và dung lượng chỉ mục phụ của bảng `orders` tăng từ 51 lên 92 MB.
+Trong một phép đo riêng với một triệu đơn, nhật ký thí nghiệm của TV2 ghi nhận truy vấn hàng đợi nhân viên giảm từ 2.000.006 xuống 408 dòng đọc khi thêm chỉ mục. Truy vấn lọc đơn chờ tại bàn còn đọc 51 dòng. Đổi lại, thời gian ghi 2.000 đơn tăng khoảng ba lần và dung lượng chỉ mục phụ của bảng `orders` tăng từ 51 lên 92 MB. Riêng truy vấn lọc đơn đã hoàn tất không cải thiện, thời gian còn tăng khoảng gấp đôi.
 
-Nhóm sau đó gỡ bốn chỉ mục thử nghiệm khỏi schema tại `LOG-TV1-004`. Kết quả trên lấy từ nhật ký `LOG-TV2-001` và được trình bày riêng để tránh quy mức giảm truy vấn trong TN2 cho các chỉ mục này. Nhật ký và thư mục thí nghiệm `kaggle/index/` không còn trong repo hiện tại; nhật ký còn trong lịch sử git (commit `716329b`, tệp `docs/logs/tv2/changelog.md`).
+Nhóm sau đó gỡ bốn chỉ mục thử nghiệm khỏi schema tại `LOG-TV1-004`. Kết quả trên lấy từ nhật ký `LOG-TV2-001` và được trình bày riêng để tránh quy mức giảm truy vấn trong TN2 cho các chỉ mục này. Nhật ký này và thư mục `kaggle/index/` không còn trong repo. Có thể xem lại nhật ký ở commit `716329b`.
 
 ## 8. Kết luận và hướng kiểm chứng tiếp
 
