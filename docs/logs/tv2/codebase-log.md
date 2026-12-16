@@ -25,7 +25,7 @@ Mỗi đợt thay đổi dùng tiêu đề `## [LOG-TV2-xxx] <Tóm tắt ngắn>
 | `[BRANCH]` | `tn2/v0-base` (`ecb996c`) | Từ `be5eb8a`: ánh xạ lỗi `exception.md`, mở `/actuator/metrics`, `0` thay đổi `service/` và `repository/` (chỉ local, không push). |
 | `[BRANCH]` | `tn2/v1-cache` (`13fdab0`) | Mã `main` + `@Transactional(readOnly = true)` trên `MenuQueryService.getActiveFoods/getFoodById` (xấp xỉ vòng `+3.1`). |
 | `[BRANCH]` | `tn2/v2-cqrs` (`55ca910`) | Mã `main` (`MenuQueryService` không `@Transactional`). |
-| `[MODIFY]` | `phase2-benchmark/kernel/benchmark_runner.ipynb` | Thêm công tắc `EXPERIMENT` (`TN1` mặc định / `TN2`), `TN2_ROUND_JARS`, `OUTPUT_DIR` dùng chung, kiểm tra seed TN2, cache chỉ bật ở `v1_cache` và `v2_cqrs`. |
+| `[MODIFY]` | `phase2-benchmark/kernel/benchmark_runner.ipynb` | Thêm `TN2` vào công tắc `BYTEME_EXPERIMENT_ID` (cùng TN1/TN3), `TN2_ROUND_JARS`, `OUTPUT_DIR` dùng chung, kiểm tra seed TN2, cache chỉ bật ở `v1_cache` và `v2_cqrs`. |
 | `[NEW]` | `phase2-benchmark/scripts/run-tn2-round.ps1` | Đẩy notebook TN2 lên Kaggle, chờ, xuất `6` JSON về `phase2-benchmark/results/tn2/<round>/`. |
 
 ---

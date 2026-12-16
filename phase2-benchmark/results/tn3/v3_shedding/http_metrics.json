@@ -1,0 +1,99 @@
+{
+  "dropped_iterations": 0,
+  "counters": {
+    "tx_success_total": 65806,
+    "tx_rejected_expected_total": 30139,
+    "tx_unknown_error_total": 0,
+    "auth_login_200_total": 20,
+    "auth_register_201_total": 17,
+    "auth_dummy_hash_total": 3917,
+    "auth_spoofed_xff_total": 8014,
+    "order_create_201_total": 6089,
+    "foods_503_leak_total": 0,
+    "orders_503_leak_total": 0,
+    "by_error_code": {
+      "400_PASSWORD_MISMATCH": 6,
+      "400_VALIDATION_ERROR": 0,
+      "400_EMPTY_CART": 1745,
+      "401_INVALID_CREDENTIALS": 63,
+      "403_FORBIDDEN": 4968,
+      "409_ACCOUNT_CONFLICT": 7,
+      "409_INSUFFICIENT_STOCK": 0,
+      "429_LOGIN_RATE_LIMITED": 15543,
+      "429_REGISTER_RATE_LIMITED": 7788,
+      "503_AUTH_BUSY": 17,
+      "409_CONFLICT": 0,
+      "409_DB_DEADLOCK": 2,
+      "409_CONCURRENT_UPDATE": 0,
+      "503_DB_LOCK_TIMEOUT": 0,
+      "503_DB_QUERY_TIMEOUT": 0,
+      "503_DB_POOL_EXHAUSTED": 0,
+      "503_DB_TRANSIENT_FAILURE": 0,
+      "500_INTERNAL_ERROR": 0
+    }
+  },
+  "endpoints": {
+    "foods_list": {
+      "count": 31294,
+      "p95_ms": 170.133,
+      "p99_ms": 288.265,
+      "p999_ms": 480.308,
+      "http_fail_rate": 0,
+      "check_pass_rate": 1
+    },
+    "food_detail": {
+      "count": 15655,
+      "p95_ms": 131.997,
+      "p99_ms": 231.235,
+      "p999_ms": 371.85,
+      "http_fail_rate": 0,
+      "check_pass_rate": 1
+    },
+    "cart_add": {
+      "count": 7834,
+      "p95_ms": 257.766,
+      "p99_ms": 409.609,
+      "p999_ms": 665.685,
+      "http_fail_rate": 0,
+      "check_pass_rate": 1
+    },
+    "order_create": {
+      "count": 7834,
+      "p95_ms": 215.611,
+      "p99_ms": 316.455,
+      "p999_ms": 440.97,
+      "http_fail_rate": 0,
+      "check_pass_rate": 1
+    },
+    "auth_login": {
+      "count": 15643,
+      "p95_ms": 11.918,
+      "p99_ms": 39.45,
+      "p999_ms": 502.197,
+      "http_fail_rate": 0,
+      "check_pass_rate": 1
+    },
+    "auth_register": {
+      "count": 7818,
+      "p95_ms": 11.548,
+      "p99_ms": 28.732,
+      "p999_ms": 418.612,
+      "http_fail_rate": 0,
+      "check_pass_rate": 1
+    },
+    "actuator_metrics": {
+      "count": 9867,
+      "p95_ms": 11.14,
+      "p99_ms": 22.666,
+      "p999_ms": 59.108,
+      "http_fail_rate": 0,
+      "check_pass_rate": 1
+    }
+  },
+  "meta": {
+    "round": "v3_shedding",
+    "profile": "full",
+    "base_url": "http://127.0.0.1:8080",
+    "http_reqs_total": 95945
+  }
+}

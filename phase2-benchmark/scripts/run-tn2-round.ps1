@@ -131,9 +131,9 @@ for cell in nb.get("cells", []):
                 line,
             )
             updated_profile = True
-        elif "BYTEME_EXPERIMENT" in line and "EXPERIMENT = os.environ.get(" in line:
+        elif "EXPERIMENT_ID = os.environ.get(" in line:
             line = re.sub(
-                r'(EXPERIMENT\s*=\s*os\.environ\.get\("BYTEME_EXPERIMENT",\s*")[^"]+("\))',
+                r'(EXPERIMENT_ID\s*=\s*os\.environ\.get\("BYTEME_EXPERIMENT_ID",\s*")[^"]+("\))',
                 r'\g<1>TN2\g<2>',
                 line,
             )
@@ -188,7 +188,7 @@ if ($Push) {
         }
     }
     finally {
-        # Keep the shared notebook defaulting to TN1 in the working tree so run-tn1-round.ps1 is not affected.
+        # Put the shared notebook back to its committed default experiment (TN3) in the working tree.
         $pythonCmd = Get-Command python -ErrorAction SilentlyContinue
         if (-not $pythonCmd) { $pythonCmd = Get-Command python3 -ErrorAction SilentlyContinue }
         if ($pythonCmd) {
@@ -196,7 +196,7 @@ if ($Push) {
 import pathlib, re, sys
 p = pathlib.Path(sys.argv[1])
 text = p.read_text(encoding="utf-8")
-text = re.sub(r'(EXPERIMENT\s*=\s*os\.environ\.get\(\\"BYTEME_EXPERIMENT\\",\s*\\")TN2(\\"\))', r'\g<1>TN1\g<2>', text)
+text = re.sub(r'(EXPERIMENT_ID\s*=\s*os\.environ\.get\(\\"BYTEME_EXPERIMENT_ID\\",\s*\\")TN2(\\"\))', r'\g<1>TN3\g<2>', text)
 p.write_text(text, encoding="utf-8")
 '@
             $resetScript | & $pythonCmd.Source "-" $notebookPath
