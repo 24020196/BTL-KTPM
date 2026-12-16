@@ -31,3 +31,8 @@ phase2-benchmark/dataset/seed/*
 
 # Temporary manual Kaggle notebooks
 *.temp.ipynb
+docs/
+.agents/
+.gemini/
+AGENTS.md
+GEMINI.md
