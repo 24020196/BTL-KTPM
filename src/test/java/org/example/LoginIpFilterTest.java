@@ -21,9 +21,9 @@ class LoginIpFilterTest {
 
     @Test
     void countsMalformedBodiesBeforeControllerAndDoesNotTrustForwardedIp() throws Exception {
-        var filter = new LoginIpFilter(new LoginRateLimiter(Clock.systemUTC(), 10, 100, 900), new ObjectMapper());
+        var filter = new LoginIpFilter(new LoginRateLimiter(Clock.systemUTC(), 5, 60, 60), new ObjectMapper());
         var calls = new AtomicInteger();
-        for (int i = 0; i < 101; i++) {
+        for (int i = 0; i <= 60; i++) {
             var request = new MockHttpServletRequest("POST", "/api/auth/token");
             request.setServletPath("/api/auth/token");
             request.setRemoteAddr("127.0.0.9");
@@ -31,30 +31,30 @@ class LoginIpFilterTest {
             request.setContent("{bad".getBytes(StandardCharsets.UTF_8));
             var response = new MockHttpServletResponse();
             filter.doFilter(request, response, (r, s) -> calls.incrementAndGet());
-            assertEquals(i < 100 ? 200 : 429, response.getStatus());
-            if (i == 100) {
+            assertEquals(i < 60 ? 200 : 429, response.getStatus());
+            if (i == 60) {
                 assertTrue(Long.parseLong(response.getHeader("Retry-After")) > 0);
                 assertEquals("no-store", response.getHeader("Cache-Control"));
             }
         }
-        assertEquals(100, calls.get());
+        assertEquals(60, calls.get());
     }
 
     @Test
     void rateLimitsRegisterEndpointWithRegisterRateLimitedCode() throws Exception {
         var mapper = new ObjectMapper();
-        var limiter = new LoginRateLimiter(new InMemoryRateLimitStore(Clock.systemUTC()), 10, 100, 3, 900);
+        var limiter = new LoginRateLimiter(new InMemoryRateLimitStore(Clock.systemUTC()), 5, 60, 15, 60);
         var filter = new LoginIpFilter(limiter, mapper);
         var calls = new AtomicInteger();
 
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i <= 15; i++) {
             var request = new MockHttpServletRequest("POST", "/api/auth/register");
             request.setServletPath("/api/auth/register");
             request.setRemoteAddr("10.0.0.5");
             var response = new MockHttpServletResponse();
             filter.doFilter(request, response, (r, s) -> calls.incrementAndGet());
-            assertEquals(i < 3 ? 200 : 429, response.getStatus());
-            if (i == 3) {
+            assertEquals(i < 15 ? 200 : 429, response.getStatus());
+            if (i == 15) {
                 assertTrue(Long.parseLong(response.getHeader("Retry-After")) > 0);
                 assertEquals("no-store", response.getHeader("Cache-Control"));
                 var body = mapper.readTree(response.getContentAsString());
@@ -62,7 +62,7 @@ class LoginIpFilterTest {
                 assertEquals("/api/auth/register", body.path("path").asText());
             }
         }
-        assertEquals(3, calls.get());
+        assertEquals(15, calls.get());
     }
 
     @Test
@@ -71,7 +71,7 @@ class LoginIpFilterTest {
         Clock fixedClock = Clock.fixed(now, ZoneOffset.UTC);
         String secret = "test-gateway-shared-secret";
         var resolver = new ClientIpResolver(true, secret, 60L, fixedClock);
-        var limiter = new LoginRateLimiter(new InMemoryRateLimitStore(fixedClock), 10, 1, 1, 900);
+        var limiter = new LoginRateLimiter(new InMemoryRateLimitStore(fixedClock), 5, 1, 1, 60);
         var filter = new LoginIpFilter(limiter, new ObjectMapper(), resolver);
 
         // Two different clients behind the same gateway remoteAddr succeed when properly signed.

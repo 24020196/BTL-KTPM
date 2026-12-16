@@ -341,9 +341,12 @@ def run():
     # Concurrency checks (last unit, concurrent adds, double checkout/cancel) move to phase 2:
     # phase 1 has no row locks or optimistic locking, so those races are the before/after target.
     GROUP = "Auth rate limit"
-    for attempt in range(11):
-        http("Email login limit attempt " + str(attempt + 1), "POST", "/api/auth/token", 401 if attempt < 10 else 429,
-             {"email": f"{RUN}_quota@example.test", "password": "WrongPassword123"})
+    email_limit = 5
+    for attempt in range(1, 12):
+        limited = attempt > email_limit
+        http(f"Email login limit attempt {attempt}", "POST", "/api/auth/token", 429 if limited else 401,
+             {"email": f"{RUN}_quota@example.test", "password": "WrongPassword123"},
+             code="LOGIN_RATE_LIMITED" if limited else "INVALID_CREDENTIALS")
 
 
 def cleanup():

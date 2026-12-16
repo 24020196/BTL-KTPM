@@ -25,16 +25,16 @@ class RedisRateLimitStoreTest {
         RateLimitStore fallback = new InMemoryRateLimitStore(Clock.fixed(Instant.parse("2026-12-05T07:00:00Z"), ZoneOffset.UTC));
         var store = new RedisRateLimitStore(redis, fallback);
 
-        when(redis.execute(any(RedisScript.class), eq(List.of("byteme:rl:ip:login:1.2.3.4")), eq("900")))
-                .thenReturn(List.of(1L, 900L))
-                .thenReturn(List.of(2L, 880L))
-                .thenReturn(List.of(3L, 875L));
+        when(redis.execute(any(RedisScript.class), eq(List.of("byteme:rl:ip:login:1.2.3.4")), eq("60")))
+                .thenReturn(List.of(1L, 60L))
+                .thenReturn(List.of(2L, 40L))
+                .thenReturn(List.of(3L, 35L));
 
-        assertTrue(store.consume("byteme:rl:ip:login:1.2.3.4", 2, 900).allowed());
-        assertTrue(store.consume("byteme:rl:ip:login:1.2.3.4", 2, 900).allowed());
-        RateLimitStore.Decision denied = store.consume("byteme:rl:ip:login:1.2.3.4", 2, 900);
+        assertTrue(store.consume("byteme:rl:ip:login:1.2.3.4", 2, 60).allowed());
+        assertTrue(store.consume("byteme:rl:ip:login:1.2.3.4", 2, 60).allowed());
+        RateLimitStore.Decision denied = store.consume("byteme:rl:ip:login:1.2.3.4", 2, 60);
         assertFalse(denied.allowed());
-        assertEquals(875L, denied.retryAfterSeconds());
+        assertEquals(35L, denied.retryAfterSeconds());
     }
 
     @Test
