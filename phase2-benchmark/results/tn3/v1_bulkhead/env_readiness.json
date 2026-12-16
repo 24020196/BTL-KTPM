@@ -4,11 +4,14 @@
   "profile": "full",
   "round_label": "tn3-v1_bulkhead",
   "backend_jar": "tn3/application-v1-bulkhead.jar",
+  "gatekeeper_jar": null,
   "topology_mode": "direct",
+  "enforce_internal_auth": false,
+  "cache_enabled": false,
   "base_url": "http://127.0.0.1:8080",
   "redis_rate_limit_enabled": false,
   "pids": {
-    "backend": 1326,
+    "backend": 1325,
     "gatekeeper": null
   },
   "k6_binary": "/tmp/byteme-p2-bin/k6",
@@ -26,10 +29,6 @@
     "auth.bcrypt.active": {
       "status": 200,
       "value": 0.0
-    },
-    "auth.load_shedding.active": {
-      "status": 404,
-      "value": null
     }
   },
   "direct_bypass_probe_status": null,
