@@ -58,8 +58,12 @@ auth:
     email-limit: ${AUTH_LOGIN_EMAIL_LIMIT:10}
     ip-limit: ${AUTH_LOGIN_IP_LIMIT:100}
     window-seconds: ${AUTH_LOGIN_WINDOW_SECONDS:900}
+    email-limit: ${AUTH_LOGIN_EMAIL_LIMIT:5}
+    ip-limit: ${AUTH_LOGIN_IP_LIMIT:60}
+    window-seconds: ${AUTH_LOGIN_WINDOW_SECONDS:60}
   register:
     ip-limit: ${AUTH_REGISTER_IP_LIMIT:30}
+    ip-limit: ${AUTH_REGISTER_IP_LIMIT:15}
 server:
   port: ${SERVER_PORT:8080}
   tomcat:
