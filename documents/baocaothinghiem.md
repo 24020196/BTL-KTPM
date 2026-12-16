@@ -1,6 +1,6 @@
 # Báo cáo tổng hợp thí nghiệm Phase 2 của ByteMe
 
-Ngày đo 16/12/2026 (UTC+7) · 4 thí nghiệm · 14 vòng tải chính · 802.862 yêu cầu HTTP
+Ngày đo 16/12/2026 (UTC+7) · 4 thí nghiệm · 14 vòng tải chính · 767.252 yêu cầu HTTP
 
 ## Mục lục
 
@@ -23,7 +23,7 @@ Cả 14 vòng đo đều hợp lệ. Hai kết quả rõ nhất là tồn kho kh
 |---|---|---|---|
 | [TN1](#3-tn1-đặt-hàng-đồng-thời-và-bảo-toàn-tồn-kho) | Nhiều khách đặt cùng món có làm sai tồn kho? | Cả ba vòng có khóa đều khớp kho. Vòng cuối xử lý thành công 13 lần thử lại do xung đột. | p95 tạo đơn tăng khi áp dụng thứ tự khóa cố định. |
 | [TN2](#4-tn2-đọc-thực-đơn-qua-redis-và-tách-luồng-đọc-ghi) | Redis và việc tách luồng đọc giúp giảm bao nhiêu việc cho MySQL? | Số lệnh `COMMIT` trên 1.000 yêu cầu giảm 90,7% so với vòng đầu. | p95 đọc thực đơn đạt 496,88 ms, sát ngưỡng 500 ms và gần bằng mức ban đầu. |
-| [TN3](#5-tn3-bảo-vệ-luồng-đặt-món-khi-xác-thực-quá-tải) | Khi xác thực quá tải, khách có thể tiếp tục xem món và đặt hàng không? | p95 xem danh sách món giảm từ 518,97 xuống 259,94 ms. Số đơn tạo thành công tăng từ 3.873 lên 5.303. | 99,39% yêu cầu xác thực nhận mã 429 khi các máy khách dùng chung IP. |
+| [TN3](#5-tn3-bảo-vệ-luồng-đặt-món-khi-xác-thực-quá-tải) | Khi xác thực quá tải, khách có thể tiếp tục xem món và đặt hàng không? | Vòng `v1_bulkhead` giảm p95 danh sách món từ 518,97 xuống 365,99 ms và tăng đơn tạo lên 4.612. Vòng cuối tách IP chặn 94,67% lưu lượng tấn công và phục vụ 2.250 lượt xác thực hợp lệ. | Khi tách IP để khách hợp lệ đi qua, tải BCrypt thực tăng mạnh khiến p95 danh sách món lên 668,51 ms và phát sinh 4.726 phản hồi 503 AUTH_BUSY. |
 | [TN4](#6-tn4-kiểm-tra-hệ-thống-tích-hợp-qua-gatekeeper) | Hệ thống tích hợp qua Gatekeeper xử lý tải và kiểm soát truy cập ra sao? | Vòng cuối ghi nhận 4.726 đơn khớp với cơ sở dữ liệu và chặn cả 3.371 lần gọi trực tiếp vào backend trong phép thử. | 96,42% lượt tìm kiếm bị giới hạn. p95 tạo đơn vẫn ở mức 1,68 giây. |
 
 ## 2. Cách tổ chức và đọc kết quả
@@ -34,7 +34,7 @@ Nhóm chạy [kịch bản k6 trên Kaggle](../phase2-benchmark/kernel/benchmark
 |---|---:|---:|---|---:|
 | [TN1](../phase2-benchmark/dataset/scripts/tn1/k6_tn1.js) | 4 | 55 | Sửa giỏ, đặt, xác nhận và hủy đơn | 157.021 |
 | [TN2](../phase2-benchmark/dataset/scripts/tn2/k6_tn2.js) | 3 | 320 | Xem thực đơn, đặt món và cập nhật dữ liệu món | 192.586 |
-| [TN3](../phase2-benchmark/dataset/scripts/tn3/k6_tn3.js) | 3 | 200 | Đăng nhập, đăng ký xen kẽ xem món và đặt hàng | 225.054 |
+| [TN3](../phase2-benchmark/dataset/scripts/tn3/k6_tn3.js) | 3 | 200 | Đăng nhập, đăng ký xen kẽ xem món và đặt hàng | 189.444 |
 | [TN4](../phase2-benchmark/dataset/scripts/tn4/k6_tn4.js) | 4 | 500 | Truy cập qua cổng, đặt hàng và kiểm tra bộ lọc | 228.201 |
 
 Trong cả 14 vòng, k6 kết thúc với mã 0, không bỏ lượt chạy và không ghi nhận cảnh báo thiết lập. Tổng số yêu cầu theo từng API khớp với tổng HTTP của mỗi vòng. Hai lượt ngắt Redis của TN2 được tính riêng.
@@ -100,7 +100,7 @@ Khách thường và mức nghẽn của backend:
 |---|---:|---:|---:|---:|---:|
 | [base](../phase2-benchmark/results/tn3/base/run_result.json) | 518,97 / 799,85 | 569,09 | 3.873 / 5.213 | 128 | 113 |
 | [v1_bulkhead](../phase2-benchmark/results/tn3/v1_bulkhead/run_result.json) | 365,99 / 589,11 | 409,73 | 4.612 / 6.121 | 140 | 121 |
-| [v2_ratelimit](../phase2-benchmark/results/tn3/v2_ratelimit/run_result.json) | 259,94 / 423,79 | 304,94 | 5.303 / 7.043 | 107 | 98 |
+| [v2_ratelimit](../phase2-benchmark/results/tn3/v2_ratelimit/run_result.json) | 668,51 / 1.018,23 | 805,75 | 3.004 / 4.136 | 142 | 116 |
 
 Xác thực và cơ chế bảo vệ:
 
@@ -108,15 +108,15 @@ Xác thực và cơ chế bảo vệ:
 |---|---:|---:|---:|---:|---:|
 | base | 1.113,26 | 2.692 / 5.193 | không đo | 0 | 10.321 / 15.597 |
 | v1_bulkhead | 668,99 | 3.070 / 6.116 | 8 | 107 | 12.143 / 18.342 |
-| v2_ratelimit | 16,22 | 16 / 7.030 | 6 | 15 | 20.952 / 21.081 |
+| v2_ratelimit | 1.313,23 | 1.069 / 4.534 | 8 | 4.726 | 5.286 / 12.363 |
 
 **`base`.** Đăng ký là nguồn tải BCrypt. Giới hạn theo IP đã chặn 10.321 trong 10.404 lượt đăng nhập, nên p95 đăng nhập chỉ 30,70 ms. Đăng ký thì chưa bị giới hạn. Có 2.692 tài khoản được tạo và p95 đăng ký lên 1.113,26 ms. Cùng lúc đó, p95 danh sách món là 518,97 ms, vượt mục tiêu 500 ms. Hướng cải tiến vì vậy là giới hạn phần việc BCrypt.
 
 **`v1_bulkhead`.** Backend chỉ cho tối đa tám tác vụ BCrypt chạy song song. Khi hết chỗ, yêu cầu nhận ngay `503 AUTH_BUSY`. Số tác vụ cao nhất ghi nhận đúng bằng 8, và có 107 phản hồi 503. p95 đăng ký giảm còn 668,99 ms, p95 danh sách món xuống 365,99 ms và đạt mục tiêu. Nhưng số tài khoản được tạo vẫn tăng lên 3.070. Bulkhead giới hạn số việc làm cùng lúc chứ không giới hạn tổng số việc, nên đăng ký hàng loạt vẫn đi qua.
 
-**`v2_ratelimit`.** Giới hạn tần suất được mở rộng sang đăng ký và dùng chung qua Redis. Trong 20.952 phản hồi 429 có 13.952 lượt đăng nhập và 7.000 lượt đăng ký. Chỉ 129 yêu cầu xác thực vượt qua giới hạn, trong đó có 24 lượt đăng nhập và 16 lượt đăng ký thành công. p95 đăng ký còn 16,22 ms, chủ yếu là thời gian trả lời từ chối. Số tác vụ BCrypt cùng lúc cao nhất giảm còn 6 và chỉ còn 15 phản hồi 503. p95 danh sách món giảm tiếp còn 259,94 ms, luồng Tomcat bận cao nhất giảm từ 140 xuống 107 và số yêu cầu chờ kết nối cao nhất từ 121 xuống 98. Số đơn tạo thành công tăng từ 3.873 ở `base` lên 5.303. Dù kịch bản gửi 7.264 header `X-Forwarded-For` giả, Redis chỉ có 2 khóa giới hạn theo IP, nghĩa là các IP giả không được tính.
+**`v2_ratelimit`.** Giới hạn tần suất được mở rộng sang đăng ký, dùng chung qua Redis với cửa sổ 60 giây (60 lượt đăng nhập/IP, 5 lượt/email, 15 lượt đăng ký/IP), đồng thời dùng `localIPs` của k6 để tách 160 IP khách hợp lệ và 40 người dùng ảo tấn công dùng chung một IP. Trong 5.286 phản hồi 429 có 4.109 lượt đăng nhập (1.996 theo IP, 2.113 theo email) và 1.177 lượt đăng ký. Nhóm tấn công có 3.088 trong 3.262 yêu cầu (94,67%) nhận 429. Nhóm khách hợp lệ có 2.250 trong 9.101 yêu cầu thành công (1.181 lượt đăng nhập và 1.069 lượt đăng ký), 2.198 lượt nhận 429 và 4.653 lượt nhận `503 AUTH_BUSY`. Do nhiều lượt xác thực hợp lệ đi qua bộ lọc hơn, tải BCrypt thực tế tăng lên: số tác vụ BCrypt cùng lúc chạm mức 8, có 4.726 phản hồi 503, p95 đăng ký là 1.313,23 ms và p95 danh sách món là 668,51 ms. Luồng Tomcat bận cao nhất là 142, số yêu cầu chờ kết nối cao nhất là 116 và có 3.004 đơn tạo thành công. Dù kịch bản gửi 1.090 header `X-Forwarded-For` giả, các IP giả không được tính; Redis ghi nhận 208 khóa theo IP và 384 khóa theo email, tất cả đều có TTL hữu hạn.
 
-**Giới hạn của kết quả.** Các máy khách trong bài đo dùng chung một IP và kịch bản có cả mật khẩu sai, nên 99,39% yêu cầu xác thực nhận 429. Chưa thể biết bao nhiêu khách hợp lệ bị chặn nhầm. Trong cả ba vòng, số liệu sáu món đều khớp với đơn hàng và luồng xem món, đặt hàng không có lỗi 500 hay 503. MySQL vẫn ghi nhận 473, 594 và 763 deadlock ở ba vòng, và khách nhận lần lượt 4, 1 và 4 lỗi `409 DB_DEADLOCK`. Khác với vòng cuối của TN1, cơ chế thử lại chưa xử lý hết deadlock ở tải này. Nhóm chưa tìm ra nguyên nhân.
+**Giới hạn của kết quả.** Hai vòng đầu dùng chung một IP, còn `v2_ratelimit` tách IP khách hợp lệ với nhóm tấn công và đổi sang cửa sổ 60 giây, nên không so trực tiếp độ trễ và số đơn giữa vòng cuối với hai vòng đầu theo cùng một mốc tải. Ở vòng cuối, dù nhóm tấn công bị chặn 94,67%, nhóm khách hợp lệ vẫn có 24,15% lượt nhận 429 và 51,13% lượt nhận `503 AUTH_BUSY` khi tải BCrypt dồn vào cùng lúc. Trong cả ba vòng, số liệu sáu món đều khớp với đơn hàng và luồng xem món, đặt hàng không có lỗi 500 hay 503. MySQL vẫn ghi nhận 473, 594 và 352 deadlock ở ba vòng, và khách nhận lần lượt 4, 1 và 0 lỗi `409 DB_DEADLOCK`. Khác với vòng cuối của TN1, cơ chế thử lại chưa xử lý hết deadlock ở hai vòng đầu. Nhóm chưa tìm ra nguyên nhân.
 
 ## 6. TN4. Kiểm tra hệ thống tích hợp qua Gatekeeper
 
@@ -180,11 +180,11 @@ ZAP ghi nhận 99% phản hồi thuộc nhóm 4xx. Khi đọc [báo cáo bảo m
 
 ## 8. Kết luận và hướng kiểm chứng tiếp
 
-Kết quả nhất quán nhất là tồn kho khớp với đơn hàng sau khi có khóa và số lần xác nhận giao dịch MySQL giảm khi tách luồng đọc. Ở tải xác thực cao, số đơn tạo được tăng nhưng gần như toàn bộ yêu cầu xác thực từ IP dùng chung bị giới hạn. Với Gatekeeper, số đơn và tồn kho ở vòng tích hợp đều khớp, trong khi tìm kiếm và thời gian chờ kết nối vẫn cần được theo dõi.
+Kết quả nhất quán nhất là tồn kho khớp với đơn hàng sau khi có khóa và số lần xác nhận giao dịch MySQL giảm khi tách luồng đọc. Ở tải xác thực cao, giới hạn theo IP và email chặn 94,67% lưu lượng tấn công khi tách IP, nhưng khi nhiều lượt xác thực hợp lệ cùng đi vào BCrypt thì bộ giới hạn đồng thời vẫn phải trả nhiều mã `503 AUTH_BUSY` và độ trễ đọc món tăng lên. Với Gatekeeper, số đơn và tồn kho ở vòng tích hợp đều khớp, trong khi tìm kiếm và thời gian chờ kết nối vẫn cần được theo dõi.
 
 Mỗi cấu hình hiện có một lượt tải chính. Ba phép đo tiếp theo sẽ giúp nhóm quyết định cấu hình vận hành.
 
-1. Đo lại TN3 và TN4 với cả khách dùng chung IP và khách dùng IP riêng. Tách tỷ lệ 429 của khách hợp lệ, số phản hồi thành công mỗi giây và p95 của riêng các phản hồi thành công.
+1. Đo đồng bộ cả ba vòng TN3 và TN4 với cùng cấu hình khách dùng chung IP và khách dùng IP riêng. Tách tỷ lệ 429 của khách hợp lệ, số phản hồi thành công mỗi giây và p95 của riêng các phản hồi thành công.
 2. Đối chiếu mã yêu cầu với kết quả ghi đơn khi xảy ra 504. Với TN1, tách kết quả trước và sau khi hết hàng để đo đúng thời gian đặt thành công.
 3. Lặp lại các cấu hình với cùng dữ liệu đầu và đảo thứ tự chạy. Ưu tiên TN2 vì p95 chỉ thấp hơn ngưỡng 500 ms khoảng 3,12 ms. Đo riêng khoảng thời gian Redis ngừng hoạt động ở tải cao.
 
