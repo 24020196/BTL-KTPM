@@ -18,6 +18,37 @@ Tài liệu này ghi nhận các tác vụ của **TV2** sau mốc đóng băng 
 
 ---
 
+## [LOG-TV2-003] Dựng 3 nhánh TN2 (`tn2/v0-base`, `tn2/v1-cache`, `tn2/v2-cqrs`), build 3 JAR và chuẩn bị chạy Kaggle (`W4.3`)
+
+- **Timestamp:** 2026-12-16 (+07:00), bắt đầu
+- **Status:** `IN_PROGRESS`
+- **Baseline Commit:** `f1bd0f6` (nhánh `feat/tv2-tn2-collector`, trên `main` `343ed6d`); mốc Phase 1 `be5eb8a`
+- **Request:** Thực hiện `W4.3` phần chuẩn bị chạy được ngay trên máy: 3 nhánh local qua `git worktree`, 3 JAR vào `phase2-benchmark/dataset/jars/tn2/`, notebook và script đẩy/chạy cho TN2. Phần chạy 3 vòng `full` trên Kaggle và xuất `18` JSON do TV2 tự chạy sau đó.
+- **Design Decisions:**
+  - Nhánh chỉ để build JAR, **không push** (giống `tn1/*` của TV1). `git worktree` đặt ngoài repo và gỡ sau khi build.
+  - `tn2/v0-base` = `be5eb8a` + ánh xạ lỗi theo `exception.md` + mở `/actuator/metrics` cho `ADMIN` + `tomcat.mbeanregistry`; `0` thay đổi ở `service/` và `repository/`.
+  - `tn2/v1-cache` = mã `main` nhưng đường đọc thực đơn còn nằm trong `@Transactional(readOnly = true)` (tách tác dụng của cache khỏi tác dụng của CQRS). Đây là **xấp xỉ** vòng `+3.1`, không phải mã đã từng tồn tại, nên ghi rõ khi phân tích.
+  - `tn2/v2-cqrs` = mã `main` hiện hành.
+  - Không sửa mã `main` và không sửa `benchmark_runner.ipynb` dùng chung của TN1.
+- **Planned / Changed Files:** `[LOCAL BRANCHES]` `tn2/*`; `[STAGED ARTIFACTS (gitignored)]` `phase2-benchmark/dataset/jars/tn2/application-v{0-base,1-cache,2-cqrs}.jar`; notebook/script TN2 (chốt sau); `docs/logs/tv2/{changelog,codebase-log}.md`; dòng `W4.3` trong checklist.
+- **Summary of Changes (đã làm, `W4.3` chưa đóng):**
+  - `[LOCAL BRANCHES]` `tn2/v0-base` (`ecb996c`, từ `be5eb8a`: bỏ `kaggle/`, `docs/`, `scripts/`, Docker/README; thêm `ErrorCodes`, `ServiceUnavailableException`, `GlobalErrors` từ `main`, mở `/actuator/metrics` cho `ADMIN`, `tomcat.mbeanregistry` + `health,metrics`, `GlobalErrorsTest`; `0` thay đổi `service/` và `repository/`), `tn2/v2-cqrs` (`55ca910`, mã `main` đã bỏ file không dùng để build), `tn2/v1-cache` (`13fdab0`, từ `tn2/v2-cqrs` + `@Transactional(readOnly = true)` trên `getActiveFoods`/`getFoodById`). Không push.
+  - `[STAGED ARTIFACTS (gitignored)]` `phase2-benchmark/dataset/jars/tn2/application-v{0-base,1-cache,2-cqrs}.jar` (SHA-256 đầu: `91E3E06D`, `B92116B9`, `2760C21E`); đã `git worktree remove` cả 3 worktree tạm.
+  - `[MODIFY]` `phase2-benchmark/kernel/benchmark_runner.ipynb`: thêm công tắc `EXPERIMENT` (mặc định `TN1`, giữ nguyên hành vi TN1), `TN2_ROUND_JARS`, seed `tn2-seed.sql`, `BYTEME_CACHE_ENABLED` bật ở `v1_cache`/`v2_cqrs` và tắt ở `base`, kiểm tra seed `323` user / `28` món, thư mục xuất `OUTPUT_DIR`, cell Mục 3/4 chạy `runner_tn2.py`/`k6_tn2.js` khi `EXPERIMENT=TN2`.
+  - `[NEW]` `phase2-benchmark/scripts/run-tn2-round.ps1`: sao từ `run-tn1-round.ps1`, đổi sang `base|v1_cache|v2_cqrs`, đặt `EXPERIMENT=TN2` khi push và trả về `TN1` sau khi push, xuất `6` JSON về `results/tn2/<round>/`.
+- **Verification (đã chạy trên máy):**
+  - `tn2/v0-base`: `./mvnw test "-Dtest=!*IntegrationTest,!DatabaseDesignTests"` đạt `65/65`; `git diff --stat be5eb8a -- service repository` rỗng.
+  - `tn2/v2-cqrs`: bộ test không cần Testcontainers đạt `115/115` (`ArchitectureTest` `5/5`, `MenuQueryServiceTest` `7/7`, `FoodCartSecurityTest` `10/10`).
+  - `tn2/v1-cache`: `ArchitectureTest` `5/5`, `MenuQueryServiceTest` `7/7`, `FoodCartSecurityTest` `10/10`, `FoodServiceTest` `11/11`.
+  - Smoke `runner_tn2.py --profile smoke` với từng JAR thật + MySQL `8.4` + Redis `7` (Docker): cả `3` vòng `k6_returncode=0`, `dropped_iterations=0`, `tx_unknown_error_total=0`. `base` không có `byteme.menu.cache` (`available=false`); `v1_cache`/`v2_cqrs` đọc được hit ratio. Chỉ là smoke trên laptop (admin `2%`): `Com_commit` `base=479`, `v1_cache=448`, `v2_cqrs=263` cùng lúc `Com_select` `1128 / 784 / 867` — hướng đúng như giả thuyết nhưng chưa có giá trị kết luận.
+  - `base`: kiểm tra bảo toàn tồn kho lệch `4` đơn vị (món `1`: `+1`, món `2`: `-3`) và có `1` lỗi `409 DB_DEADLOCK`. Đây là lỗi tranh chấp đã biết của Phase 1 (không khóa dòng, xem TN1), không phải lỗi bộ thu thập; `v1_cache`/`v2_cqrs` sạch vì main đã có khóa. Cần nhắc khi phân tích TN2 để không đổ lỗi này cho cache.
+  - `prepare-dataset.ps1 -SkipJars -SeedFile seeds\tn2-seed.sql` đã đưa `schema.sql` và `tn2-seed.sql` vào `dataset/seed/`. Cả `3` vòng dùng chung `schema.sql` của `main` (có index) để công bằng.
+  - Thử mô phỏng ô cấu hình notebook cho `TN1` mặc định, `TN2/base`, `TN2/v1_cache smoke` đúng JAR/seed/cache; vòng sai tên bị từ chối; mọi cell code của notebook biên dịch được; script `run-tn2-round.ps1` qua kiểm tra cú pháp PowerShell và hàm chuyển/khôi phục `EXPERIMENT` chạy đúng trên bản sao.
+- **Chưa làm / chưa verify (nên `W4.3` còn `IN_PROGRESS`):** đẩy dataset lên Kaggle, chạy `3` vòng `full` (TV2 tự chạy), xuất `18` JSON về `results/tn2/`, phân tích `Base → +3.1 → +3.2`; pha tắt/bật Redis trên Kaggle (`redis-cli`/`redis-server` thực tế); notebook chưa chạy trên Kaggle; `dataset/bin/k6` chưa được đưa vào dataset; Testcontainers (`MenuCacheRedisTest`, v.v.) chưa chạy trên các nhánh `tn2/*`.
+- **Ghi chú:** thư mục rỗng `D:\kaggle\working\artifacts\...` do ô mô phỏng notebook vô tình tạo ngoài repo; cần xóa tay.
+
+---
+
 ## [LOG-TV2-002] Bộ thu thập TN2 (cache + CQRS): spec, seed, k6, runner (`W4.2`)
 
 - **Timestamp:** 2026-12-16 (+07:00), bắt đầu
