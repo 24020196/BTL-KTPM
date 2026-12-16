@@ -36,3 +36,7 @@ docs/
 .gemini/
 AGENTS.md
 GEMINI.md
+
+# Local benchmark acceptance/review notes (consolidated into documents/baocaothinghiem.md)
+phase2-benchmark/results/**/nghiemthu.md
+phase2-benchmark/results/review-*.md

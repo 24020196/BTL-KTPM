@@ -4,7 +4,17 @@ ByteMe là hệ thống REST API đặt món cho một cơ sở nhà hàng, hỗ
 
 - Swagger UI: http://localhost:8080/swagger-ui/index.html
 - Đặc tả OpenAPI 3.0: http://localhost:8080/openapi.yaml
-- Báo cáo thí nghiệm, thiết kế CSDL và báo cáo bảo mật: [documents/](documents/)
+- Tài liệu dự án và báo cáo thí nghiệm: [documents/](documents/)
+
+## Mục lục
+
+1. [Các cải tiến nhóm đã triển khai trong Phase 2](#1-các-cải-tiến-nhóm-đã-triển-khai-trong-phase-2)
+2. [Các thí nghiệm hiệu năng và đối chứng (TN1-TN4)](#2-các-thí-nghiệm-hiệu-năng-và-đối-chứng-tn1-tn4)
+3. [Kiến trúc và cấu trúc mã nguồn](#3-kiến-trúc-và-cấu-trúc-mã-nguồn)
+4. [Cài đặt và khởi chạy](#4-cài-đặt-và-khởi-chạy)
+5. [Danh sách API và quy trình đặt hàng](#5-danh-sách-api-và-quy-trình-đặt-hàng)
+6. [Kiểm thử](#6-kiểm-thử)
+7. [Tài liệu kỹ thuật](#7-tài-liệu-kỹ-thuật)
 
 ## 1. Các cải tiến nhóm đã triển khai trong Phase 2
 
@@ -38,14 +48,14 @@ Mọi yêu cầu đi qua năm `GlobalFilter` theo thứ tự: dọn header giả
 
 ## 2. Các thí nghiệm hiệu năng và đối chứng (TN1-TN4)
 
-Toàn bộ bốn thí nghiệm được chạy trên Kaggle CPU (`4 vCPU`, `30 GB RAM`) với MySQL `8.4.10`, Redis `7`, Java `21` và `k6 v0.54.0`. Mỗi vòng đo dựng từ một file `.jar` tách biệt để cô lập đúng một thay đổi kiến trúc, tắt HTTP retry ở k6 và Gatekeeper, xuất đủ 6 file JSON số liệu thô mỗi vòng (`dropped_iterations = 0` trên mọi vòng). Thư mục kết quả và kịch bản nằm tại [phase2-benchmark/](phase2-benchmark/). Báo cáo tổng hợp bốn thí nghiệm: [documents/baocaothinghiem.md](documents/baocaothinghiem.md).
+Toàn bộ bốn thí nghiệm được chạy trên Kaggle CPU (`4 vCPU`, `30 GB RAM`) với MySQL `8.4.10`, Redis `7`, Java `21` và `k6 v0.54.0`. Mỗi vòng đo dựng từ một file `.jar` tách biệt để cô lập đúng một thay đổi kiến trúc, tắt HTTP retry ở k6 và Gatekeeper, xuất đủ 6 file JSON số liệu thô mỗi vòng (`dropped_iterations = 0` trên mọi vòng). Báo cáo tổng hợp chi tiết nằm tại [documents/baocaothinghiem.md](documents/baocaothinghiem.md), còn mã kịch bản và dữ liệu JSON gốc nằm tại [phase2-benchmark/](phase2-benchmark/).
 
 | Thí nghiệm | Các vòng đối chứng | Tải k6 (3 phút) | Kết quả đo chính | Đánh đổi và giới hạn ghi nhận | Báo cáo |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **TN1: Đồng thời và DB Retry** | `base` -> `v1_lock` -> `v2_order` -> `v3_retry` (24 JSON) | 55 VUs, 9 endpoint ghi | Lệch tồn kho giảm từ `1,504` xuống `0`; lỗi `500` từ `13` xuống `0`; `409 DB_DEADLOCK` trả client giảm `1,219 -> 296 -> 10 -> 0` (`13/13` deadlock lúc tăng tải được retry DB tự phục hồi, `0` retry nhầm trên `6,998` lỗi `4xx`). | `order_create` p95 ở `v3_retry` là `663.4 ms` (cao hơn `v1_lock` `270.9 ms`) vì hệ thống xử lý thành công gấp gần 4 lần số đơn (`1,191` so với `312`) qua pool HikariCP 10 kết nối. | [TN1](phase2-benchmark/results/tn1/nghiemthu.md) |
-| **TN2: Cache Redis và Logical CQRS** | `base` -> `v1_cache` -> `v2_cqrs` (18 JSON) | 320 VUs, 200 món | Đặt cache trong `@Transactional` (`v1_cache`) vẫn mượn pool DB mỗi request (`63,173` lần). Bỏ `@Transactional` ở `v2_cqrs` giảm `Com_commit` `90.3%`, `Com_select` `76.8%`, lượt mượn pool `81.3%` (ít nhất `54,349` request không mượn kết nối DB, `peak_pending = 0`), hit ratio metadata `95.98%` / `96.30%`, `menu_read` p95 `496.9 ms` / p99 `695.8 ms`. Ngắt Redis 15 giây vẫn trả `7,208/7,208` `200 OK`. | Độ trễ p95 đọc thực đơn phía client gần ngang `base` (`496.9` so với `494.9 ms`) do chi phí tuần tự hóa và giải mã JSON danh sách 200 món trên cùng máy 4 vCPU. | [TN2](phase2-benchmark/results/tn2/nghiemthu.md) |
-| **TN3: Bảo vệ xác thực** | `base` -> `v1_bulkhead` -> `v2_ratelimit` (18 JSON) | 200 VUs, trộn đọc/đặt món và bão auth | Cả 3 vòng chạy trên cùng nền DB có khóa (`0` lỗi `500`, `0` lệch kho). Bật `4.1` Bulkhead kéo `foods_list` p95 từ `519.0` xuống `366.0 ms` (`-29.5%`, `107` lần `503 AUTH_BUSY`, `0` rò sang menu/đơn). Bật thêm `4.2` Rate Limit kéo `foods_list` p95 xuống `259.9 ms` (`-49.9%`, p99 `423.8 ms`), `order_create` p95 giảm `46.4%`, tài khoản rác `/register` giảm `99.4%` (`2,692 -> 16`), tổng request tăng `35.2%` (`63,813 -> 86,261`). `7,264` header `X-Forwarded-For` giả chỉ tạo `2` khóa IP Redis (`0` khóa thiếu TTL). | Kịch bản bắn từ một IP loopback (`127.0.0.1`) nên `99.4%` request auth ở `v2_ratelimit` bị chặn `429`; người dùng thật dùng chung IP NAT với nguồn spam sẽ chịu ảnh hưởng nếu chỉ giới hạn theo IP. | [TN3](phase2-benchmark/results/tn3/nghiemthu.md) |
-| **TN4: Gatekeeper và đối chứng Phase 1** | `base` -> `v1_gateway` -> `v2_filters` -> `v3_parity` (24 JSON) | 500 VUs, 15 endpoint kèm dò bypass | `v1_gateway` không có filter làm lộ `24` lỗi `504` và lệch DB. Bật 5 filter (`v2_filters`) cắt `100%` tải rác tại biên (`21,231` request), giảm `73%` đỉnh RAM backend (`2,273 -> 614 MB`) và chặn toàn bộ mũi dò `:8081` bằng `403`. Bản hợp nhất `v3_parity` đạt `411.7 req/s` (gấp `4.16` lần Baseline Phase 1 `~99 req/s`), `0` lỗi `500`/`502`/`504`, `0` lệch kho (`4,726/4,726` đơn), `19,544/19,544` tải rác cắt tại biên (`backend/k6 = 0.7135`), endpoint chậm nhất `cart_add` p95 `1,773.7 ms` / p99 `2,529.9 ms` (Phase 1 là `8,560` / `10,020 ms`). | Ở mức 500 VUs, pool 10 kết nối DB vẫn đầy hàng đợi (`peak_pending = 190`) và luồng admin sửa món liên tục (`9.25` lần/giây) làm mất hiệu lực cache thực đơn thường xuyên. | [TN4](phase2-benchmark/results/tn4/nghiemthu.md) |
+| **TN1: Đồng thời và DB Retry** | `base` -> `v1_lock` -> `v2_order` -> `v3_retry` (24 JSON) | 55 VUs, 9 endpoint ghi | Lệch tồn kho giảm từ `1,504` xuống `0`; lỗi `500` từ `13` xuống `0`; `409 DB_DEADLOCK` trả client giảm `1,219 -> 296 -> 10 -> 0` (`13/13` deadlock lúc tăng tải được retry DB tự phục hồi, `0` retry nhầm trên `6,998` lỗi `4xx`). | `order_create` p95 ở `v3_retry` là `663.4 ms` (cao hơn `v1_lock` `270.9 ms`) vì hệ thống xử lý thành công gấp gần 4 lần số đơn (`1,191` so với `312`) qua pool HikariCP 10 kết nối. | [TN1](documents/baocaothinghiem.md#3-tn1-đặt-hàng-đồng-thời-và-bảo-toàn-tồn-kho) |
+| **TN2: Cache Redis và Logical CQRS** | `base` -> `v1_cache` -> `v2_cqrs` (18 JSON) | 320 VUs, 200 món | Đặt cache trong `@Transactional` (`v1_cache`) vẫn mượn pool DB mỗi request (`63,173` lần). Bỏ `@Transactional` ở `v2_cqrs` giảm `Com_commit` `90.3%`, `Com_select` `76.8%`, lượt mượn pool `81.3%` (ít nhất `54,349` request không mượn kết nối DB, `peak_pending = 0`), hit ratio metadata `95.98%` / `96.30%`, `menu_read` p95 `496.9 ms` / p99 `695.8 ms`. Ngắt Redis 15 giây vẫn trả `7,208/7,208` `200 OK`. | Độ trễ p95 đọc thực đơn phía client gần ngang `base` (`496.9` so với `494.9 ms`) do chi phí tuần tự hóa và giải mã JSON danh sách 200 món trên cùng máy 4 vCPU. | [TN2](documents/baocaothinghiem.md#4-tn2-đọc-thực-đơn-qua-redis-và-tách-luồng-đọc-ghi) |
+| **TN3: Bảo vệ xác thực** | `base` -> `v1_bulkhead` -> `v2_ratelimit` (18 JSON) | 200 VUs, trộn đọc/đặt món và bão auth | Cả 3 vòng chạy trên cùng nền DB có khóa (`0` lỗi `500`, `0` lệch kho). Bật `4.1` Bulkhead kéo `foods_list` p95 từ `519.0` xuống `366.0 ms` (`-29.5%`, `107` lần `503 AUTH_BUSY`, `0` rò sang menu/đơn). Bật thêm `4.2` Rate Limit kéo `foods_list` p95 xuống `259.9 ms` (`-49.9%`, p99 `423.8 ms`), `order_create` p95 giảm `46.4%`, tài khoản rác `/register` giảm `99.4%` (`2,692 -> 16`), tổng request tăng `35.2%` (`63,813 -> 86,261`). `7,264` header `X-Forwarded-For` giả chỉ tạo `2` khóa IP Redis (`0` khóa thiếu TTL). | Kịch bản bắn từ một IP loopback (`127.0.0.1`) nên `99.4%` request auth ở `v2_ratelimit` bị chặn `429`; người dùng thật dùng chung IP NAT với nguồn spam sẽ chịu ảnh hưởng nếu chỉ giới hạn theo IP. | [TN3](documents/baocaothinghiem.md#5-tn3-bảo-vệ-luồng-đặt-món-khi-xác-thực-quá-tải) |
+| **TN4: Gatekeeper và đối chứng Phase 1** | `base` -> `v1_gateway` -> `v2_filters` -> `v3_parity` (24 JSON) | 500 VUs, 15 endpoint kèm dò bypass | `v1_gateway` không có filter làm lộ `24` lỗi `504` và lệch DB. Bật 5 filter (`v2_filters`) cắt `100%` tải rác tại biên (`21,231` request), giảm `73%` đỉnh RAM backend (`2,273 -> 614 MB`) và chặn toàn bộ mũi dò `:8081` bằng `403`. Bản hợp nhất `v3_parity` đạt `411.7 req/s` (gấp `4.16` lần Baseline Phase 1 `~99 req/s`), `0` lỗi `500`/`502`/`504`, `0` lệch kho (`4,726/4,726` đơn), `19,544/19,544` tải rác cắt tại biên (`backend/k6 = 0.7135`), endpoint chậm nhất `cart_add` p95 `1,773.7 ms` / p99 `2,529.9 ms` (Phase 1 là `8,560` / `10,020 ms`). | Ở mức 500 VUs, pool 10 kết nối DB vẫn đầy hàng đợi (`peak_pending = 190`) và luồng admin sửa món liên tục (`9.25` lần/giây) làm mất hiệu lực cache thực đơn thường xuyên. | [TN4](documents/baocaothinghiem.md#6-tn4-kiểm-tra-hệ-thống-tích-hợp-qua-gatekeeper) |
 
 ## 3. Kiến trúc và cấu trúc mã nguồn
 
@@ -67,7 +77,7 @@ Backend tổ chức theo phân tầng kỹ thuật `controller -> service -> rep
 │   └── shared/api/           # AuthenticatedUser, Role, ErrorCodes, RedisKeys, Events, ServiceUnavailableException
 ├── gatekeeper/               # Spring Cloud Gateway (filters/, ratelimit/, security/, config/)
 ├── phase2-benchmark/         # Dataset, k6 scripts, Kaggle notebook và 84 file JSON kết quả TN1-TN4
-└── documents/                # Báo cáo thí nghiệm TN1-TN4, thiết kế CSDL và báo cáo bảo mật
+└── documents/                # Báo cáo tổng hợp thí nghiệm, thiết kế CSDL và báo cáo bảo mật
 ```
 
 ## 4. Cài đặt và khởi chạy
@@ -233,8 +243,7 @@ python -X utf8 scripts/test-endpoints.py
 
 | Tài liệu | Đường dẫn | Nội dung |
 | :--- | :--- | :--- |
-| Báo cáo thí nghiệm TN1-TN4 | [documents/baocaothinghiem.md](documents/baocaothinghiem.md) | Kết quả, cách đọc số liệu và giới hạn của bốn thí nghiệm Phase 2 |
-| Biên bản từng thí nghiệm | [TN1](phase2-benchmark/results/tn1/nghiemthu.md), [TN2](phase2-benchmark/results/tn2/nghiemthu.md), [TN3](phase2-benchmark/results/tn3/nghiemthu.md), [TN4](phase2-benchmark/results/tn4/nghiemthu.md) | Số liệu chi tiết theo từng vòng đo |
-| Hướng dẫn chạy benchmark | [phase2-benchmark/README.md](phase2-benchmark/README.md) | Cách đóng gói dataset và chạy từng vòng trên Kaggle |
+| Báo cáo tổng hợp thí nghiệm Phase 2 | [documents/baocaothinghiem.md](documents/baocaothinghiem.md) | Tổng hợp kết quả, đánh đổi và kiểm chứng bổ sung cho TN1-TN4 (`14` vòng, `802.862` yêu cầu HTTP) |
+| Hướng dẫn chạy benchmark | [phase2-benchmark/README.md](phase2-benchmark/README.md) | Quy trình chuẩn bị dataset, notebook Kaggle và cấu trúc 84 file JSON kết quả (`phase2-benchmark/results/`) |
+| Báo cáo bảo mật | [documents/security-report.md](documents/security-report.md) | Kết quả quét OWASP ZAP và kiểm thử phân quyền BOLA ([ZAP](zap/phase2/zap-gatekeeper-api.md), [BOLA](zap/phase2/bola-edge-audit.json)) |
 | Thiết kế CSDL | [documents/database-design.md](documents/database-design.md) | Schema 7 bảng MySQL, khóa ngoại, snapshot giá và múi giờ UTC |
-| Báo cáo bảo mật | [documents/security-report.md](documents/security-report.md) | Kết quả quét OWASP ZAP và kiểm thử phân quyền BOLA |

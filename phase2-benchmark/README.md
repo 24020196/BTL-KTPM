@@ -21,10 +21,10 @@ phase2-benchmark/
 │   ├── kernel-metadata.json         # Metadata Kaggle Code (CPU, enable_internet=true, is_private=true)
 │   └── benchmark_runner.ipynb       # Notebook điều phối chung cho TN1..TN4 (1 vòng = 1 bộ JAR)
 ├── results/
-│   ├── tn1/                         # nghiemthu.md + 4 vòng x 6 JSON (24/24)
-│   ├── tn2/                         # nghiemthu.md + 3 vòng x 6 JSON (18/18)
-│   ├── tn3/                         # nghiemthu.md + 4 vòng x 6 JSON (24/24)
-│   └── tn4/                         # nghiemthu.md + 4 vòng x 6 JSON (24/24)
+│   ├── tn1/                         # 4 vòng x 6 JSON (24/24)
+│   ├── tn2/                         # 3 vòng x 6 JSON (18/18)
+│   ├── tn3/                         # 3 vòng x 6 JSON (18/18)
+│   └── tn4/                         # 4 vòng x 6 JSON (24/24)
 ├── scripts/
 │   ├── prepare-dataset.ps1          # Stage JARs, binary k6 và seed vào dataset/
 │   ├── run-tn1-round.ps1            # Chạy/export từng vòng TN1 về results/tn1/<round>/

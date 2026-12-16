@@ -21,10 +21,10 @@ Cả 14 vòng đo đều hợp lệ. Hai kết quả rõ nhất là tồn kho kh
 
 | Thí nghiệm | Câu hỏi | Kết quả nổi bật | Điểm cần lưu ý |
 |---|---|---|---|
-| [TN1](../phase2-benchmark/results/tn1/nghiemthu.md) | Nhiều khách đặt cùng món có làm sai tồn kho? | Cả ba vòng có khóa đều khớp kho. Vòng cuối xử lý thành công 13 lần thử lại do xung đột. | p95 tạo đơn tăng khi áp dụng thứ tự khóa cố định. |
-| [TN2](../phase2-benchmark/results/tn2/nghiemthu.md) | Redis và việc tách luồng đọc giúp giảm bao nhiêu việc cho MySQL? | Số lệnh `COMMIT` trên 1.000 yêu cầu giảm 90,7% so với vòng đầu. | p95 đọc thực đơn đạt 496,88 ms, sát ngưỡng 500 ms và gần bằng mức ban đầu. |
-| [TN3](../phase2-benchmark/results/tn3/nghiemthu.md) | Khi xác thực quá tải, khách có thể tiếp tục xem món và đặt hàng không? | p95 xem danh sách món giảm từ 518,97 xuống 259,94 ms. Số đơn tạo thành công tăng từ 3.873 lên 5.303. | 99,39% yêu cầu xác thực nhận mã 429 khi các máy khách dùng chung IP. |
-| [TN4](../phase2-benchmark/results/tn4/nghiemthu.md) | Hệ thống tích hợp qua Gatekeeper xử lý tải và kiểm soát truy cập ra sao? | Vòng cuối ghi nhận 4.726 đơn khớp với cơ sở dữ liệu và chặn cả 3.371 lần gọi trực tiếp vào backend trong phép thử. | 96,42% lượt tìm kiếm bị giới hạn. p95 tạo đơn vẫn ở mức 1,68 giây. |
+| [TN1](#3-tn1-đặt-hàng-đồng-thời-và-bảo-toàn-tồn-kho) | Nhiều khách đặt cùng món có làm sai tồn kho? | Cả ba vòng có khóa đều khớp kho. Vòng cuối xử lý thành công 13 lần thử lại do xung đột. | p95 tạo đơn tăng khi áp dụng thứ tự khóa cố định. |
+| [TN2](#4-tn2-đọc-thực-đơn-qua-redis-và-tách-luồng-đọc-ghi) | Redis và việc tách luồng đọc giúp giảm bao nhiêu việc cho MySQL? | Số lệnh `COMMIT` trên 1.000 yêu cầu giảm 90,7% so với vòng đầu. | p95 đọc thực đơn đạt 496,88 ms, sát ngưỡng 500 ms và gần bằng mức ban đầu. |
+| [TN3](#5-tn3-bảo-vệ-luồng-đặt-món-khi-xác-thực-quá-tải) | Khi xác thực quá tải, khách có thể tiếp tục xem món và đặt hàng không? | p95 xem danh sách món giảm từ 518,97 xuống 259,94 ms. Số đơn tạo thành công tăng từ 3.873 lên 5.303. | 99,39% yêu cầu xác thực nhận mã 429 khi các máy khách dùng chung IP. |
+| [TN4](#6-tn4-kiểm-tra-hệ-thống-tích-hợp-qua-gatekeeper) | Hệ thống tích hợp qua Gatekeeper xử lý tải và kiểm soát truy cập ra sao? | Vòng cuối ghi nhận 4.726 đơn khớp với cơ sở dữ liệu và chặn cả 3.371 lần gọi trực tiếp vào backend trong phép thử. | 96,42% lượt tìm kiếm bị giới hạn. p95 tạo đơn vẫn ở mức 1,68 giây. |
 
 ## 2. Cách tổ chức và đọc kết quả
 
@@ -82,7 +82,7 @@ Khi hai giao dịch cùng chờ khóa do nhau giữ, MySQL có thể phải hủ
 
 **Khi Redis ngừng hoạt động.** Trong [phép thử riêng](../phase2-benchmark/dataset/scripts/tn2/runner_tn2.py) kéo dài 45 giây với 50 người dùng ảo, nhóm dừng Redis khoảng 15 giây. Hai vòng có cache ghi nhận lần lượt 7.863 và 7.653 yêu cầu, không có lỗi ngoài dự kiến. Số liệu này gộp cả thời gian trước, trong và sau khi dừng Redis.
 
-**Hai đợt đo TN2.** Đợt đầu dùng 28 món, 15% lượt đặt hàng dồn vào ba món, và vòng `base` chưa có khóa của TN1. Ở đợt này, `v2_cqrs` có p95 đọc 1.830 ms, không đạt ngưỡng 500 ms (số liệu còn trong lịch sử git, commit `e5179f9`). Đợt đo lại ở trên dùng 200 món, 2% lượt đặt hàng rải trên 199 món và `base` đã có khóa, để ba vòng chỉ khác nhau ở cache và cách tách luồng đọc. [Biên bản đo lại](../phase2-benchmark/results/tn2/nghiemthu.md) ghi đạt 6/6 tiêu chí. Do hai đợt dùng kịch bản tải khác nhau, không thể quy chênh lệch giữa hai đợt cho thay đổi mã nguồn. Kết quả đợt đo lại chỉ áp dụng cho tải thiên về đọc.
+**Hai đợt đo TN2.** Đợt đầu dùng 28 món, 15% lượt đặt hàng dồn vào ba món, và vòng `base` chưa có khóa của TN1. Ở đợt này, `v2_cqrs` có p95 đọc 1.830 ms, không đạt ngưỡng 500 ms (số liệu còn trong lịch sử git, commit `e5179f9`). Đợt đo lại ở trên dùng 200 món, 2% lượt đặt hàng rải trên 199 món và `base` đã có khóa, để ba vòng chỉ khác nhau ở cache và cách tách luồng đọc. [Bộ số liệu đo lại](../phase2-benchmark/results/tn2/) ghi đạt 6/6 tiêu chí. Do hai đợt dùng kịch bản tải khác nhau, không thể quy chênh lệch giữa hai đợt cho thay đổi mã nguồn. Kết quả đợt đo lại chỉ áp dụng cho tải thiên về đọc.
 
 ## 5. TN3. Bảo vệ luồng đặt món khi xác thực quá tải
 
@@ -100,7 +100,7 @@ Nhóm chạy đồng thời các thao tác đăng nhập, đăng ký, xem món v
 
 Kết quả cho thấy luồng đặt món vẫn hoạt động khi hệ thống từ chối phần lớn lưu lượng xác thực. Do các máy khách dùng chung một IP và kịch bản có cả thông tin đăng nhập sai, chưa thể xác định tỷ lệ khách hợp lệ bị chặn nhầm. Độ trễ đăng ký thấp ở vòng cuối chủ yếu phản ánh thời gian trả lời từ chối.
 
-Báo cáo dùng [ba vòng TN3 đã đo lại](../phase2-benchmark/results/tn3/nghiemthu.md). Nhóm đã bỏ `LoadSheddingFilter` vì lần thử trước không ghi nhận yêu cầu nào bị bộ lọc này từ chối. Các kết quả trên chỉ đánh giá giới hạn BCrypt và giới hạn tần suất.
+Báo cáo dùng [ba vòng TN3 đã đo lại](../phase2-benchmark/results/tn3/). Nhóm đã bỏ `LoadSheddingFilter` vì lần thử trước không ghi nhận yêu cầu nào bị bộ lọc này từ chối. Các kết quả trên chỉ đánh giá giới hạn BCrypt và giới hạn tần suất.
 
 ## 6. TN4. Kiểm tra hệ thống tích hợp qua Gatekeeper
 
@@ -126,7 +126,7 @@ Nhóm tăng tải từ 50 lên 200 rồi 500 người dùng ảo. Sau vòng gọ
 
 **Khả năng phục vụ.** Vòng cuối nhận ít hơn 5.865 yêu cầu HTTP so với `v2_filters` nhưng tạo thành công nhiều hơn 2.083 đơn. Tỷ lệ tạo đơn tăng từ 36,44% lên 69,93%. Trong khi đó, chỉ 360 lượt tìm kiếm không bị giới hạn ở cổng. Cần đo riêng tìm kiếm thông thường và tìm kiếm dồn dập để đánh giá ảnh hưởng đến khách.
 
-**So với Phase 1.** [Biên bản TN4](../phase2-benchmark/results/tn4/nghiemthu.md) ghi mốc Phase 1 khoảng 99 yêu cầu/giây, p95 toàn hệ thống 8,56 giây và p99 10,02 giây. Tệp số liệu gốc của Phase 1 không có trong repo. Chia 74.097 yêu cầu cho 180 giây của kịch bản, vòng tích hợp đạt khoảng 411,7 yêu cầu/giây, gồm cả các phản hồi từ chối. Thao tác thêm vào giỏ có p95 cao nhất ở vòng này, 1.773,68 ms. Phân vị của từng API và phân vị toàn hệ thống có tập mẫu khác nhau, nên chưa thể suy ra mọi thao tác đều nhanh hơn theo cùng một tỷ lệ.
+**So với Phase 1.** [Bộ số liệu TN4](../phase2-benchmark/results/tn4/) đối chiếu với mốc Phase 1 khoảng 99 yêu cầu/giây, p95 toàn hệ thống 8,56 giây và p99 10,02 giây. Tệp số liệu gốc của Phase 1 không có trong repo. Chia 74.097 yêu cầu cho 180 giây của kịch bản, vòng tích hợp đạt khoảng 411,7 yêu cầu/giây, gồm cả các phản hồi từ chối. Thao tác thêm vào giỏ có p95 cao nhất ở vòng này, 1.773,68 ms. Phân vị của từng API và phân vị toàn hệ thống có tập mẫu khác nhau, nên chưa thể suy ra mọi thao tác đều nhanh hơn theo cùng một tỷ lệ.
 
 Trong thời gian thử tải, [số liệu vòng tích hợp](../phase2-benchmark/results/tn4/v3_parity/run_result.json) ghi nhận tới 200 luồng Tomcat bận và 190 yêu cầu chờ kết nối cơ sở dữ liệu. Bản chạy TN4 còn ghi nhận hoạt động của `LoadSheddingFilter`, với 0 lần từ chối. TN4 diễn ra trước khi nhóm gỡ bộ lọc này và đo lại TN3. Vì vậy, kết quả TN4 gắn với bộ JAR đã chạy hôm đó.
 
