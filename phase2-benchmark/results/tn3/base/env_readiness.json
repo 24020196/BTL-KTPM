@@ -11,7 +11,7 @@
   "base_url": "http://127.0.0.1:8080",
   "redis_rate_limit_enabled": false,
   "pids": {
-    "backend": 1326,
+    "backend": 2089,
     "gatekeeper": null
   },
   "k6_binary": "/tmp/byteme-p2-bin/k6",
