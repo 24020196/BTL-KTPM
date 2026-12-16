@@ -4,7 +4,7 @@
 
 **Bản chất thí nghiệm:** TN2 thực hiện **quy trình lặp 3 vòng** trên **cùng 1 bộ kịch bản, cùng dữ liệu đầu vào và cùng tập 10 endpoint bị tác động** bởi mục `3.1`–`3.2`: chạy test → đọc tín hiệu HTTP, Redis & MySQL → chẩn đoán → áp dụng đúng 1 mục cải tiến → chạy lại để xem tín hiệu của vòng trước có giảm không.
 
-> **Trạng thái:** đây là **mô tả kịch bản và các giả thuyết cần kiểm chứng**. Chưa có số đo nào của TN2; mọi nhận định về kết quả bên dưới là **dự kiến** cho tới khi `phase2-benchmark/results/tn2/` có dữ liệu thật.
+> **Trạng thái:** **đã đo** 3 vòng `full` trên Kaggle (`2026-12-16`, `18` JSON trong `phase2-benchmark/results/tn2/`). Kết quả và phân tích ở [nghiemthu.md](../../phase2-benchmark/results/tn2/nghiemthu.md). Các nhận định ở Mục 2 là giả thuyết ban đầu; Mục 3 đặt giả thuyết cạnh số đo thật, kể cả chỗ không khớp.
 
 ```mermaid
 flowchart LR
@@ -67,7 +67,7 @@ Redis tắt **không** tạo mã lỗi riêng: đường đọc fallback về My
 
 ## 2. Diễn biến 3 Vòng Thí nghiệm (`Chạy → Chẩn đoán → Cải tiến → Chạy lại`)
 
-Các vòng được dựng bằng `git worktree` từ `be5eb8a` (Phase 1), mỗi vòng một file JAR (xem bước 4 trong [phase2-benchmark-playbook](../../.agents/skills/phase2-benchmark-playbook/SKILL.md)). Mọi nhận định về kết quả dưới đây là **giả thuyết cần kiểm chứng**.
+Các vòng được dựng bằng `git worktree` từ `be5eb8a` (Phase 1), mỗi vòng một file JAR (xem bước 4 trong [phase2-benchmark-playbook](../../.agents/skills/phase2-benchmark-playbook/SKILL.md)). Mọi nhận định về kết quả dưới đây là **giả thuyết viết trước khi đo**; số đo thật ở Mục 3.
 
 ### Vòng 0 — `base` (Phase 1: đọc thẳng MySQL, nằm trong `FoodService`)
 - **Hiện trạng:** `GET /api/foods`, `?categoryId=`, `/{id}` đi qua `FoodService` (`@Transactional(readOnly=true)`), không có Redis Cache-Aside. Cộng ánh xạ lỗi theo `exception.md` và mở `/actuator/metrics`, **không đổi `service/` và `repository/`**.
@@ -94,18 +94,21 @@ Các vòng được dựng bằng `git worktree` từ `be5eb8a` (Phase 1), mỗi
 
 ---
 
-## 3. Bảng Tóm tắt Tiến hóa qua 3 Vòng (`Base | +3.1 | +3.2`) — dự kiến, chưa đo
+## 3. Bảng Tóm tắt Tiến hóa qua 3 Vòng (`Base | +3.1 | +3.2`) — giả thuyết và số đo thật
 
-| Tín hiệu quan sát | Vòng 0: `base` | Vòng 1: `v1_cache` | Vòng 2: `v2_cqrs` |
-| :--- | :---: | :---: | :---: |
-| **`menu_read` `p95` / `p99` / `p99.9`** | Cao nhất (giả thuyết) | Thấp hơn khi trúng cache | Thấp nhất hoặc ngang vòng 1 |
-| **`Com_select`** (MySQL) | Cao | Giảm mạnh | Giảm mạnh |
-| **`Com_commit`** (đường đọc) | Theo số lượt đọc | Theo số lượt đọc (còn `@Transactional`) | Gần `0` với lượt trúng cache |
-| **`hikaricp.connections.pending`** | Cao | Chưa chắc giảm nhiều | Thấp hơn |
-| **`503 DB_POOL_EXHAUSTED` / `DB_QUERY_TIMEOUT`** | Có thể xuất hiện | Có thể giảm | Kỳ vọng `0` |
-| **Hit ratio `meta_list`** | Không có | Cao | Cao |
-| **Hit ratio `stock_all`** | Không có | Thấp hơn `meta_*` khi có đơn dồn dập | Như vòng 1 |
-| **Pha tắt Redis** | Không áp dụng | Quan sát `5xx` | Kỳ vọng `200` |
-| **`read_after_write_probe` (số lần đọc ra giá cũ)** | `0` (không cache) | Kỳ vọng `0` | Kỳ vọng `0` |
+Số đo của lượt `full` (`320` VU, `3` phút). Chi tiết ở [nghiemthu.md](../../phase2-benchmark/results/tn2/nghiemthu.md).
 
-Mọi ô trên là giả thuyết. Nếu số đo không khớp (ví dụ vòng 1 không lộ nghẽn pool, hoặc hit ratio thấp hơn kỳ vọng) thì ghi đúng như đo được và giải thích nguyên nhân, không điều chỉnh tải để "ép" kết quả.
+| Tín hiệu quan sát | Giả thuyết ban đầu | `base` | `v1_cache` | `v2_cqrs` | Khớp giả thuyết? |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **`menu_read` `p95` / `p99` (ms)** | Giảm dần, `v2` thấp nhất | `870 / 1,227` | `1,347 / 1,571` | `1,830 / 2,475` | **Không** |
+| **`Com_select` / request** | Giảm mạnh khi có cache | `2.42` | `1.93` | `2.05` | Một phần (`-15–20%`) |
+| **`Com_commit` / request** | `v2` giảm rõ | `0.91` | `1.00` | `0.60` | **Có** |
+| **Lần mượn kết nối Hikari / request** | `v2` thấp hơn | `1.00` | `1.00` | `0.81` | **Có** |
+| **`hikaricp.connections.pending` (đỉnh)** | `v2` thấp hơn | `190` | `190` | `190` | **Không** (cả 3 kịch trần) |
+| **`503 DB_POOL_EXHAUSTED` / `DB_QUERY_TIMEOUT`** | `v2` bằng `0` | `0` | `0` | `0` | Có (không vòng nào có) |
+| **Hit ratio `meta_list` / `meta_detail`** | Cao | không có | `96.9% / 97.1%` | `85.4% / 86.4%` | Có ở `v1`, không ở `v2` |
+| **Hit ratio `stock_all` / `stock_one`** | Thấp hơn `meta` | không có | `59.9% / 44.6%` | `51.7% / 38.0%` | **Có**, và là nguyên nhân chính |
+| **Pha tắt Redis** | `200` | không áp dụng | `0` lỗi đọc, `p95 12.9 ms` | `0` lỗi đọc, `p95 18.9 ms` | **Có** |
+| **`read_after_write_probe` (đọc ra giá cũ)** | `0` | `0/5` | `0/5` | `0/5` | **Có** |
+
+Điều không dự đoán trước: ở tải bão hòa, cache không làm giảm độ trễ và `v2_cqrs` còn chậm nhất. Nguyên nhân chính là `stock` bị xóa sau mỗi đơn hàng nên phần lớn lần xem thực đơn vẫn xuống DB, trong khi hồ kết nối và luồng Tomcat đã kịch trần ở cả 3 vòng. Giải thích đầy đủ và các giả thuyết chưa kiểm chứng ở Mục 3 của báo cáo nghiệm thu.
