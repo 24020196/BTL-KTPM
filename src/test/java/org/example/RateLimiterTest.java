@@ -25,22 +25,22 @@ class RateLimiterTest {
     @Test
     void fixedWindowAndIndependentBuckets() {
         var clock = new MutableClock();
-        var quota = new LoginRateLimiter(clock, 10, 100, 900);
-        for (int i = 0; i < 10; i++) quota.email("a@example.test");
+        var quota = new LoginRateLimiter(clock, 5, 60, 60);
+        for (int i = 0; i < 5; i++) quota.email("a@example.test");
         var emailEx = assertThrows(LoginRateLimiter.LimitExceeded.class, () -> quota.email("a@example.test"));
-        assertEquals(900, emailEx.retryAfter());
+        assertEquals(60, emailEx.retryAfter());
         assertEquals(ErrorCodes.LOGIN_RATE_LIMITED, emailEx.code());
         quota.email("b@example.test");
-        for (int i = 0; i < 100; i++) quota.ip("127.0.0.1");
+        for (int i = 0; i < 60; i++) quota.ip("127.0.0.1");
         assertThrows(LoginRateLimiter.LimitExceeded.class, () -> quota.ip("127.0.0.1"));
-        clock.time = clock.time.plusSeconds(900);
+        clock.time = clock.time.plusSeconds(60);
         quota.email("a@example.test");
         quota.ip("127.0.0.1");
     }
 
     @Test
     void concurrentRequestsCannotOverrunQuota() throws Exception {
-        var quota = new LoginRateLimiter(new MutableClock(), 10, 100, 900);
+        var quota = new LoginRateLimiter(new MutableClock(), 5, 60, 60);
         var accepted = new AtomicInteger();
         try (var pool = Executors.newFixedThreadPool(8)) {
             var work = new ArrayList<Future<?>>();
@@ -54,7 +54,7 @@ class RateLimiterTest {
             }
             for (var f : work) f.get(5, TimeUnit.SECONDS);
         }
-        assertEquals(10, accepted.get());
+        assertEquals(5, accepted.get());
     }
 
     @Test

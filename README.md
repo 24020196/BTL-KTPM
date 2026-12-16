@@ -36,7 +36,7 @@ Việc xóa hoặc đổi phiên bản cache chạy qua `@TransactionalEventList
 
 `BulkheadPasswordHasher` bọc quanh `BCryptPasswordHasher` bằng `Semaphore` không chặn (`AUTH_BCRYPT_MAX_CONCURRENT=8`). Khi đủ 8 luồng BCrypt đang chạy, yêu cầu mới nhận `503 AUTH_BUSY` kèm header `Retry-After` và `Cache-Control: no-store`.
 
-`LoginIpFilter` và `LoginRateLimiter` áp dụng cho cả `POST /api/auth/register` (`30` lượt/IP, trả `429 REGISTER_RATE_LIMITED`) và `POST /api/auth/token` (`100` lượt/IP, `10` lượt/email), dùng chung quota trên Redis qua Lua script (`RedisRateLimitStore`) và tự lùi về bộ nhớ nội bộ khi thiếu Redis. `ClientIpResolver` chỉ tin header `X-Forwarded-For` khi có chữ ký HMAC-SHA256 hợp lệ từ cổng biên.
+Trong mỗi cửa sổ `60` giây, backend mặc định cho phép `15` lượt đăng ký/IP (`POST /api/auth/register`) và `60` lượt đăng nhập/IP, tối đa `5` lượt/email (`POST /api/auth/token`). Khi vượt ngưỡng, API trả `429 REGISTER_RATE_LIMITED` hoặc `429 LOGIN_RATE_LIMITED` kèm `Retry-After`. `LoginIpFilter` và `LoginRateLimiter` dùng chung bộ đếm trên Redis qua Lua script (`RedisRateLimitStore`) và chuyển sang bộ nhớ nội bộ khi thiếu Redis. `ClientIpResolver` chỉ tin header `X-Forwarded-For` khi có chữ ký HMAC-SHA256 hợp lệ từ cổng biên.
 
 ### Cổng API biên Gatekeeper và cô lập hạ tầng
 

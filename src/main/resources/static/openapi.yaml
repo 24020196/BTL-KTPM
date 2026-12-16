@@ -53,6 +53,8 @@ paths:
         email chuyển về chữ thường. Password giữ nguyên và confirmPassword phải
         khớp chính xác, nếu không trả 400 PASSWORD_MISMATCH. Email hoặc phone đã
         dùng trả 409 ACCOUNT_CONFLICT; đầu vào sai trả 400 VALIDATION_ERROR.
+        Backend mặc định cho phép 15 lượt đăng ký/IP trong 60 giây.
+        Vượt ngưỡng trả 429 REGISTER_RATE_LIMITED kèm Retry-After.
       security: []
       requestBody:
         required: true
@@ -75,6 +77,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /api/auth/token:
@@ -86,8 +90,8 @@ paths:
         Email được trim và chuyển về chữ thường; password giữ nguyên. Sai email
         hoặc password trả 401 INVALID_CREDENTIALS; chỉ sau khi password đúng mới
         kiểm tra trạng thái tài khoản, INACTIVE/LOCKED trả 403 ACCOUNT_NOT_ACTIVE.
-        Quota in-memory mặc định 100 request/IP và 10 request/email đã chuẩn hóa
-        trong cửa sổ 900 giây, cấu hình được qua auth.login. Quota IP tính trước
+        Backend mặc định cho phép 60 lượt/IP và 5 lượt/email đã chuẩn hóa
+        trong cửa sổ 60 giây, cấu hình được qua auth.login. Quota IP tính trước
         khi đọc body; quota email tính sau khi email/password hợp lệ về định dạng;
         cả đăng nhập thành công và sai credentials đều tiêu quota. Vượt quota trả
         429 LOGIN_RATE_LIMITED và Retry-After. JWT RS256 có TTL mặc định 5400 giây
@@ -830,7 +834,7 @@ components:
           schema:
             $ref: '#/components/schemas/ApiError'
     TooManyRequests:
-      description: Vượt giới hạn đăng nhập theo email hoặc IP.
+      description: Vượt giới hạn đăng nhập theo email hoặc IP hoặc giới hạn đăng ký theo IP.
       headers:
         Retry-After:
           description: Số giây cần chờ trước khi thử lại.

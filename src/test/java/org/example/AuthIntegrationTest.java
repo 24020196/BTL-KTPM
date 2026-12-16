@@ -108,9 +108,11 @@ class AuthIntegrationTest {
         assertEquals(1,db.queryForObject("SELECT COUNT(*) FROM users WHERE email=?",Integer.class,input.email()));
     }
     @Test void loginEmailQuotaAndPublicBearerBehaviour() throws Exception {
-        for(int i=0;i<10;i++)send("/api/auth/token",Map.of("email","quota@integration.example","password","wrong"),401);
-        var limited=send("/api/auth/token",Map.of("email","quota@integration.example","password","wrong"),429);
-        assertTrue(Long.parseLong(limited.getResponse().getHeader("Retry-After"))>0);
+        var credentials = Map.<String,Object>of("email","quota@integration.example","password","wrong");
+        for (int i = 0; i < 5; i++) send("/api/auth/token", credentials, 401);
+        var limited = send("/api/auth/token", credentials, 429);
+        long retryAfter = Long.parseLong(limited.getResponse().getHeader("Retry-After"));
+        assertTrue(retryAfter > 0 && retryAfter <= 60);
         var body=registration("public@integration.example","0911111106");
         assertEquals(201,http.perform(post("/api/auth/register").header("Authorization","Bearer broken")
             .contentType("application/json").content(json.writeValueAsBytes(body))).andReturn().getResponse().getStatus());

@@ -85,7 +85,7 @@ public class AdapterConfiguration {
             RateLimitStore store,
             @Value("${auth.login.email-limit}") int email,
             @Value("${auth.login.ip-limit}") int ip,
-            @Value("${auth.register.ip-limit:30}") int registerIp,
+            @Value("${auth.register.ip-limit:15}") int registerIp,
             @Value("${auth.login.window-seconds}") long window,
             ObjectProvider<MeterRegistry> meterRegistryProvider) {
         return new LoginRateLimiter(store, email, ip, registerIp, window, meterRegistryProvider.getIfAvailable());
