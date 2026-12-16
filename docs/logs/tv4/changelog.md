@@ -18,6 +18,41 @@ Tài liệu này ghi nhận các tác vụ của **TV4** sau mốc đóng băng 
 
 ---
 
+## [LOG-TV4-002] Bước `W4.7` — Dựng 4 nhánh/JAR TN4, cập nhật Notebook/Script, đẩy Dataset & hoàn tất OWASP ZAP / BOLA Phase 2 (`W4.7` giữ `IN_PROGRESS` chờ chạy lại Kaggle)
+
+- **Timestamp:** 2026-12-16 14:00 → 14:25 (+07:00)
+- **Status:** `DONE` *(hoàn tất phần dựng 4 nhánh/JAR, cập nhật `benchmark_runner.ipynb` + `run-tn4-round.ps1`, đẩy Dataset lên Kaggle, và kiểm thử lại OWASP ZAP / BOLA 72 tổ hợp + `docs/security-report.md`; **bỏ qua chạy 4 vòng Kaggle theo chỉ đạo của người dùng do Kaggle Notebook đang lỗi queue** nên dòng `W4.7` trong `workload-checklist.md` giữ `IN_PROGRESS` chờ xuất đủ 24 JSON)*
+- **Baseline Commit:** `968b57d` (nhánh `feat/tv4-tn4-benchmark`)
+- **Request:** Thực hiện Chặng 2 (`W4.7` của TV4 theo `docs/logs/workload-checklist.md`), sau đó theo chỉ đạo mới của người dùng ("hiện tại kaggle notebook đang lỗi queue bỏ qua chạy notebook, hoàn thiện công việc khác và push github"): hoàn thiện toàn bộ phần việc cục bộ (4 nhánh/JAR, notebook/script, đẩy Dataset, kiểm chứng cô lập 4 container + OWASP ZAP + BOLA 72 tổ hợp, cập nhật `docs/security-report.md`), giữ trung thực trạng thái `W4.7` (`IN_PROGRESS`), commit và push `feat/tv4-tn4-benchmark` lên GitHub.
+- **Design Decisions:**
+  - Thực hiện dưới vai trò **TV4** trên nhánh `feat/tv4-tn4-benchmark`, ghi log phân vùng vào `docs/logs/tv4/` (`LOG-TV4-002`) và chỉ cập nhật dòng `W4.7` trong `docs/logs/workload-checklist.md`.
+  - Dựng 4 nhánh lũy tiến (`tn4/v0-base`, `tn4/v1-gateway`, `tn4/v2-filters`, `tn4/v3-parity`) qua `git worktree` ngoài cây repo (`scratch/worktrees/tn4-*`) rồi gỡ sạch toàn bộ worktree sau khi đóng gói đủ `7` file JAR vào `phase2-benchmark/dataset/jars/tn4/`.
+  - Cập nhật `phase2-benchmark/kernel/benchmark_runner.ipynb` hỗ trợ `EXPERIMENT_ID = "TN4"` (giữ tương thích ngược `TN1`/`TN3`), tạo `phase2-benchmark/scripts/run-tn4-round.ps1` và `phase2-benchmark/results/tn4/.gitkeep`, đẩy Dataset mới lên Kaggle (`vnnon123/byteme-phase-2-benchmark-dataset`, `ready`).
+  - Do Kaggle Notebook bị lỗi queue khi push vòng `base` (đã hủy polling theo yêu cầu người dùng), **không** tự ý đánh dấu `W4.7`/`V4` `DONE`; hoàn tất kiểm thử bảo mật Phase 2 trên stack 4 container `compose.yaml` (`ghcr.io/zaproxy/zaproxy:stable`, script BOLA 72 tổ hợp + kiểm soát biên) và cập nhật `docs/security-report.md`.
+- **Planned / Changed Files:**
+  - `[LOCAL BRANCHES]` `tn4/v0-base`, `tn4/v1-gateway`, `tn4/v2-filters`, `tn4/v3-parity`
+  - `[STAGED ARTIFACTS (gitignored)]` `phase2-benchmark/dataset/jars/tn4/{application-v0-base,application-v1-gateway,gatekeeper-v1-passthrough,application-v2-filters,gatekeeper-v2-filters,application-v3-parity,gatekeeper-v3-parity}.jar`
+  - `[MODIFY]` `phase2-benchmark/kernel/benchmark_runner.ipynb`
+  - `[NEW]` `phase2-benchmark/scripts/run-tn4-round.ps1`
+  - `[NEW]` `phase2-benchmark/results/tn4/.gitkeep`
+  - `[NEW]` `zap/phase2/zap-gatekeeper-api.json`, `zap/phase2/zap-gatekeeper-api.md`, `zap/phase2/bola-edge-audit.json`
+  - `[MODIFY]` `docs/security-report.md`
+  - `[MODIFY]` `docs/logs/tv4/{changelog.md,codebase-log.md}`
+  - `[MODIFY]` `docs/logs/workload-checklist.md` (chỉ dòng `W4.7` → `IN_PROGRESS` kèm bằng chứng trung thực)
+- **Summary of Changes:**
+  - Dựng 4 nhánh local cô lập qua `git worktree`, verify non-Docker tests & đóng gói đủ 7 JAR vào `phase2-benchmark/dataset/jars/tn4/` (`application-v0-base.jar` `66,984,480` bytes, `application-v1-gateway.jar` `66,984,480` bytes, `gatekeeper-v1-passthrough.jar` `45,781,845` bytes, `application-v2-filters.jar` `66,990,352` bytes, `gatekeeper-v2-filters.jar` `46,455,657` bytes, `application-v3-parity.jar` `76,368,185` bytes, `gatekeeper-v3-parity.jar` `46,455,669` bytes), và gỡ sạch 4 worktree.
+  - Cập nhật `phase2-benchmark/kernel/benchmark_runner.ipynb` (`EXPERIMENT_ID = "TN4"`, `TN4_ROUND_JARS` / `TN4_GATEKEEPER_JARS`, `ENFORCE_INTERNAL_AUTH`, `INTERNAL_BACKEND_URL`), tạo `phase2-benchmark/scripts/run-tn4-round.ps1` & `phase2-benchmark/results/tn4/.gitkeep`, và đẩy Dataset lên Kaggle (`DATASET_STATUS=ready`).
+  - Dựng stack 4 container `compose.yaml` (`mysql:8.4`, `redis:7-alpine`, `byteme-backend`, `byteme-gatekeeper`), nạp `seed.sql`, chạy **OWASP ZAP** (`zap-api-scan.py`) + kiểm toán **BOLA 72 tổ hợp** & phòng thủ biên, lưu báo cáo tại `zap/phase2/`, dọn sạch stack (`docker compose down -v --remove-orphans`) và bổ sung Mục `9` vào `docs/security-report.md`.
+- **Verification:**
+  - Worktree builds (`JAVA_HOME` JDK `24.0.2`): `tn4/v0-base` (`git diff --stat be5eb8a -- service repository` rỗng; `mvnw test -Dtest=!*IntegrationTest,!DatabaseDesignTests` & `package` exit `0`), `tn4/v1-gateway` (`GatekeeperApplicationTest` & `package` exit `0`), `tn4/v2-filters` (`service`/`repository` diff rỗng; backend non-Docker tests & gatekeeper `!IntegrationTest` & `package` exit `0`), `tn4/v3-parity` (backend non-Docker tests & gatekeeper `!IntegrationTest` & `package` exit `0`); `git worktree list` chỉ còn `D:/BTL-KTPM`.
+  - Notebook & script: `benchmark_runner.ipynb` `ast.parse` pass `9/9` code cells; `run-tn4-round.ps1` `PS1_PARSE_ERRORS=0`; Kaggle dataset upload `DATASET_STATUS=ready`; `PYCACHE_COUNT=0`.
+  - Cô lập 4 container `compose.yaml`: `byteme-gatekeeper` `/run/auth/` chỉ có `public.pem` (`0` biến `DB_*`/`AUTH_JWT_PRIVATE_KEY_FILE`), gọi thẳng `http://byteme-backend:8080/api/foods` & `/actuator/health` trên `internal-net` đều trả `403 FORBIDDEN` (`Cache-Control: no-store`).
+  - OWASP ZAP (`ghcr.io/zaproxy/zaproxy:stable`, `zap-api-scan.py` vào `http://byteme-gatekeeper:8080/openapi.yaml`): `FAIL-NEW=0`, `PASS=119`, `High=0`, `Medium=0`, `Low=1` (`90004` *Cross-Origin-Resource-Policy* x 2 trên `/openapi.yaml` & `/api/foods/10`), `Informational=3` (`100000`, `10111`, `10049`).
+  - Kiểm toán BOLA & Biên (`zap/phase2/bola-edge-audit.json`): RBAC **`72/72` PASS**, BOLA chéo chủ sở hữu **`4/4` PASS** (`403` khi `binh.customer` đọc/hủy đơn của `an.customer`), `/actuator/metrics` (`401`/`403`/`200` ADMIN), `401` JWT rác, `413` (`Content-Length` & `Transfer-Encoding: chunked`), `429 EDGE_RATE_LIMITED` (`19/135`), và `X-Correlation-Id` replacement pass `100%`; `docker compose ps -a` sạch (`0` container).
+  - Liên kết Markdown tương đối (`docs/security-report.md`, `docs/logs/workload-checklist.md`): `0` link gãy, `0` `file://`. Không sửa mã nguồn Java trên nhánh `feat/tv4-tn4-benchmark`.
+
+---
+
 ## [LOG-TV4-001] Bước `W4.6` — Chuẩn bị bộ thu thập thí nghiệm TN4 (Gatekeeper Edge & Kaggle Parity) & verify `smoke`
 
 - **Timestamp:** 2026-12-16 13:48 → 13:57 (+07:00)

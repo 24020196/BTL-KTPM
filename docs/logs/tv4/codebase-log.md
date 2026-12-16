@@ -18,6 +18,20 @@ Mỗi đợt thay đổi dùng tiêu đề `## [LOG-TV4-xxx] <Tóm tắt ngắn>
 
 ---
 
+## [LOG-TV4-002] Chuẩn bị Notebook/Script 4 vòng TN4 & Kiểm thử lại OWASP ZAP / BOLA Phase 2 (`W4.7`)
+
+| Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
+| :--- | :--- | :--- |
+| `[MODIFY]` | `phase2-benchmark/kernel/benchmark_runner.ipynb` | Bổ sung `EXPERIMENT_ID = "TN4"` (`TN4_ROUND_JARS` / `TN4_GATEKEEPER_JARS`, `ENFORCE_INTERNAL_AUTH`, `INTERNAL_BACKEND_URL`, assertion `tn4-seed.sql`, retry warmup `GET /api/foods`), giữ tương thích ngược `TN1` & `TN3` |
+| `[NEW]` | `phase2-benchmark/scripts/run-tn4-round.ps1` | Script PowerShell điều phối từng vòng TN4 (`base`/`v1_gateway`/`v2_filters`/`v3_parity`), tự động tìm `kaggle` CLI (kể cả `.venv`), cập nhật `benchmark_runner.ipynb`, kiểm tra khớp `round` và export 6 JSON phân tích |
+| `[NEW]` | `phase2-benchmark/results/tn4/.gitkeep` | Placeholder thư mục kết quả `phase2-benchmark/results/tn4/` |
+| `[NEW]` | `zap/phase2/zap-gatekeeper-api.json` | Báo cáo JSON thô từ `zap-api-scan.py` (`ghcr.io/zaproxy/zaproxy:stable`) quét `http://byteme-gatekeeper:8080/openapi.yaml` trên stack 4 container (`0` High/Medium, `1` Low `90004`, `3` Info) |
+| `[NEW]` | `zap/phase2/zap-gatekeeper-api.md` | Báo cáo Markdown từ đợt quét OWASP ZAP Phase 2 (`PASS: 119`, `WARN-NEW: 1`, `FAIL-NEW: 0`) |
+| `[NEW]` | `zap/phase2/bola-edge-audit.json` | Kết quả kiểm toán RBAC 72 tổ hợp (`72/72` PASS), BOLA chéo chủ sở hữu (`4/4` PASS), cô lập mạng nội bộ (`403` bypass `byteme-backend:8080`) và phòng thủ biên (`401`/`413` chunked/`429`/`X-Correlation-Id`) |
+| `[MODIFY]` | `docs/security-report.md` | Bổ sung Mục `9` tổng hợp đợt kiểm thử lại Phase 2 trên stack 4 container + Gatekeeper đối chiếu với Phase 1 |
+
+---
+
 ## [LOG-TV4-001] Bộ thu thập Thí nghiệm TN4 (`W4.6` — Gatekeeper Edge & Kaggle Parity)
 
 | Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |

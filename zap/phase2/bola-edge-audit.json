@@ -1,0 +1,885 @@
+{
+  "total_rbac_combinations": 72,
+  "rbac_passed": 72,
+  "rbac_failed": 0,
+  "bola_checks": [
+    {
+      "check": "binh_get_an_order",
+      "status": 403,
+      "pass": true
+    },
+    {
+      "check": "binh_cancel_an_order",
+      "status": 403,
+      "pass": true
+    },
+    {
+      "check": "an_order_absent_in_binh_list",
+      "an_order_id": 1013,
+      "pass": true
+    },
+    {
+      "check": "binh_modify_an_cart_item",
+      "status": 404,
+      "pass": true
+    }
+  ],
+  "edge_checks": {
+    "invalid_jwt_401": {
+      "status": 401,
+      "code": "UNAUTHENTICATED",
+      "www_authenticate": "Bearer",
+      "cache_control": "no-store"
+    },
+    "content_length_413": {
+      "status": 413,
+      "code": "PAYLOAD_TOO_LARGE",
+      "cache_control": "no-store"
+    },
+    "chunked_413": {
+      "status": 413,
+      "code": "PAYLOAD_TOO_LARGE",
+      "cache_control": "no-store"
+    },
+    "header_sanitization": {
+      "status": 200,
+      "correlation_id_replaced": true
+    },
+    "actuator_metrics_rbac": {
+      "anonymous": 401,
+      "CUSTOMER": 403,
+      "EMPLOYEE": 403,
+      "ADMIN": 200
+    },
+    "edge_rate_limit_sample": {
+      "status": 429,
+      "code": "EDGE_RATE_LIMITED",
+      "retry_after": "55"
+    },
+    "edge_rate_limit_429_count": 19
+  },
+  "matrix": [
+    {
+      "operation": "UC01_register",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "role": "anonymous",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "operation": "UC01_register",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "role": "CUSTOMER",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "operation": "UC01_register",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "role": "EMPLOYEE",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "operation": "UC01_register",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "role": "ADMIN",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "operation": "UC02_token",
+      "method": "POST",
+      "path": "/api/auth/token",
+      "role": "anonymous",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "operation": "UC02_token",
+      "method": "POST",
+      "path": "/api/auth/token",
+      "role": "CUSTOMER",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "operation": "UC02_token",
+      "method": "POST",
+      "path": "/api/auth/token",
+      "role": "EMPLOYEE",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "operation": "UC02_token",
+      "method": "POST",
+      "path": "/api/auth/token",
+      "role": "ADMIN",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "operation": "UC03_listFoods",
+      "method": "GET",
+      "path": "/api/foods",
+      "role": "anonymous",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "operation": "UC04_getFood",
+      "method": "GET",
+      "path": "/api/foods/19",
+      "role": "anonymous",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "operation": "UC05_searchFoods",
+      "method": "GET",
+      "path": "/api/foods/search?q=pho",
+      "role": "anonymous",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "operation": "UC03_listFoods",
+      "method": "GET",
+      "path": "/api/foods",
+      "role": "CUSTOMER",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "operation": "UC04_getFood",
+      "method": "GET",
+      "path": "/api/foods/19",
+      "role": "CUSTOMER",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "operation": "UC05_searchFoods",
+      "method": "GET",
+      "path": "/api/foods/search?q=pho",
+      "role": "CUSTOMER",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "operation": "UC03_listFoods",
+      "method": "GET",
+      "path": "/api/foods",
+      "role": "EMPLOYEE",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "operation": "UC04_getFood",
+      "method": "GET",
+      "path": "/api/foods/19",
+      "role": "EMPLOYEE",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "operation": "UC05_searchFoods",
+      "method": "GET",
+      "path": "/api/foods/search?q=pho",
+      "role": "EMPLOYEE",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "operation": "UC03_listFoods",
+      "method": "GET",
+      "path": "/api/foods",
+      "role": "ADMIN",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "operation": "UC04_getFood",
+      "method": "GET",
+      "path": "/api/foods/19",
+      "role": "ADMIN",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "operation": "UC05_searchFoods",
+      "method": "GET",
+      "path": "/api/foods/search?q=pho",
+      "role": "ADMIN",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "operation": "UC06_createFood",
+      "method": "POST",
+      "path": "/api/foods",
+      "role": "anonymous",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true
+    },
+    {
+      "operation": "UC07_updateFood",
+      "method": "PUT",
+      "path": "/api/foods/19",
+      "role": "anonymous",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true
+    },
+    {
+      "operation": "UC08_deleteFood",
+      "method": "DELETE",
+      "path": "/api/foods/19",
+      "role": "anonymous",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true
+    },
+    {
+      "operation": "UC06_createFood",
+      "method": "POST",
+      "path": "/api/foods",
+      "role": "CUSTOMER",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "operation": "UC07_updateFood",
+      "method": "PUT",
+      "path": "/api/foods/19",
+      "role": "CUSTOMER",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "operation": "UC08_deleteFood",
+      "method": "DELETE",
+      "path": "/api/foods/19",
+      "role": "CUSTOMER",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "operation": "UC06_createFood",
+      "method": "POST",
+      "path": "/api/foods",
+      "role": "EMPLOYEE",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "operation": "UC07_updateFood",
+      "method": "PUT",
+      "path": "/api/foods/19",
+      "role": "EMPLOYEE",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "operation": "UC08_deleteFood",
+      "method": "DELETE",
+      "path": "/api/foods/19",
+      "role": "EMPLOYEE",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "operation": "UC06_createFood",
+      "method": "POST",
+      "path": "/api/foods",
+      "role": "ADMIN",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "operation": "UC07_updateFood",
+      "method": "PUT",
+      "path": "/api/foods/19",
+      "role": "ADMIN",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "operation": "UC08_deleteFood",
+      "method": "DELETE",
+      "path": "/api/foods/19",
+      "role": "ADMIN",
+      "expected": [
+        204
+      ],
+      "actual": 204,
+      "pass": true
+    },
+    {
+      "operation": "UC09_getCart",
+      "method": "GET",
+      "path": "/api/cart",
+      "role": "anonymous",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true
+    },
+    {
+      "operation": "UC10_addCartItem",
+      "method": "POST",
+      "path": "/api/cart/items",
+      "role": "anonymous",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true
+    },
+    {
+      "operation": "UC09_getCart",
+      "method": "GET",
+      "path": "/api/cart",
+      "role": "CUSTOMER",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "operation": "UC10_addCartItem",
+      "method": "POST",
+      "path": "/api/cart/items",
+      "role": "CUSTOMER",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "operation": "UC09_getCart",
+      "method": "GET",
+      "path": "/api/cart",
+      "role": "EMPLOYEE",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "operation": "UC10_addCartItem",
+      "method": "POST",
+      "path": "/api/cart/items",
+      "role": "EMPLOYEE",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "operation": "UC09_getCart",
+      "method": "GET",
+      "path": "/api/cart",
+      "role": "ADMIN",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "operation": "UC10_addCartItem",
+      "method": "POST",
+      "path": "/api/cart/items",
+      "role": "ADMIN",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "operation": "UC11_updateCartItem",
+      "method": "PUT",
+      "path": "/api/cart/items/10",
+      "role": "anonymous",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true
+    },
+    {
+      "operation": "UC11_updateCartItem",
+      "method": "PUT",
+      "path": "/api/cart/items/10",
+      "role": "CUSTOMER",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "operation": "UC11_updateCartItem",
+      "method": "PUT",
+      "path": "/api/cart/items/10",
+      "role": "EMPLOYEE",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "operation": "UC11_updateCartItem",
+      "method": "PUT",
+      "path": "/api/cart/items/10",
+      "role": "ADMIN",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "operation": "UC12_deleteCartItem",
+      "method": "DELETE",
+      "path": "/api/cart/items/10",
+      "role": "anonymous",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true
+    },
+    {
+      "operation": "UC12_deleteCartItem",
+      "method": "DELETE",
+      "path": "/api/cart/items/10",
+      "role": "CUSTOMER",
+      "expected": [
+        200,
+        204
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "operation": "UC12_deleteCartItem",
+      "method": "DELETE",
+      "path": "/api/cart/items/10",
+      "role": "EMPLOYEE",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "operation": "UC12_deleteCartItem",
+      "method": "DELETE",
+      "path": "/api/cart/items/10",
+      "role": "ADMIN",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "operation": "UC13_createOrder",
+      "method": "POST",
+      "path": "/api/orders",
+      "role": "anonymous",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true
+    },
+    {
+      "operation": "UC14_getOrder",
+      "method": "GET",
+      "path": "/api/orders/1009",
+      "role": "anonymous",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true
+    },
+    {
+      "operation": "UC15_cancelOrder",
+      "method": "DELETE",
+      "path": "/api/orders/1010",
+      "role": "anonymous",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true
+    },
+    {
+      "operation": "UC16_confirmOrder",
+      "method": "POST",
+      "path": "/api/orders/1009/confirm",
+      "role": "anonymous",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true
+    },
+    {
+      "operation": "UC17_updateOrderStatus",
+      "method": "PUT",
+      "path": "/api/orders/1011/status",
+      "role": "anonymous",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true
+    },
+    {
+      "operation": "UC18_listOrders",
+      "method": "GET",
+      "path": "/api/orders?page=0&size=20",
+      "role": "anonymous",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true
+    },
+    {
+      "operation": "UC13_createOrder",
+      "method": "POST",
+      "path": "/api/orders",
+      "role": "CUSTOMER",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "operation": "UC14_getOrder",
+      "method": "GET",
+      "path": "/api/orders/1009",
+      "role": "CUSTOMER",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "operation": "UC15_cancelOrder",
+      "method": "DELETE",
+      "path": "/api/orders/1010",
+      "role": "CUSTOMER",
+      "expected": [
+        200,
+        204
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "operation": "UC16_confirmOrder",
+      "method": "POST",
+      "path": "/api/orders/1009/confirm",
+      "role": "CUSTOMER",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "operation": "UC17_updateOrderStatus",
+      "method": "PUT",
+      "path": "/api/orders/1011/status",
+      "role": "CUSTOMER",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "operation": "UC18_listOrders",
+      "method": "GET",
+      "path": "/api/orders?page=0&size=20",
+      "role": "CUSTOMER",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "operation": "UC13_createOrder",
+      "method": "POST",
+      "path": "/api/orders",
+      "role": "EMPLOYEE",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "operation": "UC14_getOrder",
+      "method": "GET",
+      "path": "/api/orders/1009",
+      "role": "EMPLOYEE",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "operation": "UC15_cancelOrder",
+      "method": "DELETE",
+      "path": "/api/orders/1010",
+      "role": "EMPLOYEE",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "operation": "UC16_confirmOrder",
+      "method": "POST",
+      "path": "/api/orders/1009/confirm",
+      "role": "EMPLOYEE",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "operation": "UC17_updateOrderStatus",
+      "method": "PUT",
+      "path": "/api/orders/1011/status",
+      "role": "EMPLOYEE",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "operation": "UC18_listOrders",
+      "method": "GET",
+      "path": "/api/orders?page=0&size=20",
+      "role": "EMPLOYEE",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "operation": "UC13_createOrder",
+      "method": "POST",
+      "path": "/api/orders",
+      "role": "ADMIN",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "operation": "UC14_getOrder",
+      "method": "GET",
+      "path": "/api/orders/1009",
+      "role": "ADMIN",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "operation": "UC15_cancelOrder",
+      "method": "DELETE",
+      "path": "/api/orders/1010",
+      "role": "ADMIN",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "operation": "UC16_confirmOrder",
+      "method": "POST",
+      "path": "/api/orders/1009/confirm",
+      "role": "ADMIN",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "operation": "UC17_updateOrderStatus",
+      "method": "PUT",
+      "path": "/api/orders/1011/status",
+      "role": "ADMIN",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "operation": "UC18_listOrders",
+      "method": "GET",
+      "path": "/api/orders?page=0&size=20",
+      "role": "ADMIN",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    }
+  ],
+  "internal_isolation": {
+    "gatekeeper_auth_files": [
+      "public.pem"
+    ],
+    "gatekeeper_db_or_private_key_env": 0,
+    "bypass_api_foods": {
+      "status": 403,
+      "cache_control": "no-store",
+      "body": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "message": "Yêu cầu phải đi qua Gatekeeper hợp lệ.",
+        "path": "/api/foods",
+        "fieldErrors": []
+      }
+    },
+    "bypass_actuator_health": {
+      "status": 403,
+      "cache_control": "no-store",
+      "body": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "message": "Yêu cầu phải đi qua Gatekeeper hợp lệ.",
+        "path": "/actuator/health",
+        "fieldErrors": []
+      }
+    }
+  }
+}

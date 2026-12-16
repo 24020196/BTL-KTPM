@@ -200,3 +200,44 @@ Mỗi cặp file có vai trò khác nhau: **ALERTS** chứa cảnh báo và di�
 - BOLA ownership: [ALERTS.json](../zap/bola-ownership/ALERTS.json), [RUN.json](../zap/bola-ownership/RUN.json).
 
 Trong ALERTS, tìm theo `pluginId` của từng mục SEC. Trong RUN, xem `scope`, `coverage`, `operations`, `limitations` và `taskCompletion`. File RUN lớn có thể cần mở bằng Raw/Download trên GitHub.
+
+---
+
+## 9. Đợt kiểm thử lại Phase 2 — Stack 4 container + Gatekeeper (16/12/2026)
+
+### 9.1. Môi trường & phạm vi kiểm thử lại
+
+- **Kiến trúc triển khai:** Stack 4 container theo [compose.yaml](../compose.yaml) (`byteme-gatekeeper` trên `public-net` + `internal-net` expose duy nhất `127.0.0.1:8080`; `byteme-backend`, `mysql:8.4`, `redis:7-alpine` cô lập trong `internal-net: internal: true`).
+- **Cô lập bí mật & cửa hậu:**
+  - Container `byteme-gatekeeper` `/run/auth/` chỉ chứa duy nhất `public.pem` (`0` `private.pem`, `0` biến môi trường `DB_*` hoặc `AUTH_JWT_PRIVATE_KEY_FILE`).
+  - Gọi trực tiếp `http://byteme-backend:8080/api/foods` và `http://byteme-backend:8080/actuator/health` từ trong `internal-net` (bỏ qua Gatekeeper) bị `InternalGatewayFilter` từ chối ngay với **`403 FORBIDDEN`** (`Cache-Control: no-store`).
+- **Tài liệu nguồn đợt kiểm thử Phase 2:**
+  - OWASP ZAP API Scan: [zap-gatekeeper-api.md](../zap/phase2/zap-gatekeeper-api.md), [zap-gatekeeper-api.json](../zap/phase2/zap-gatekeeper-api.json).
+  - Kiểm toán RBAC/BOLA 72 tổ hợp + kiểm soát biên Gatekeeper: [bola-edge-audit.json](../zap/phase2/bola-edge-audit.json).
+
+### 9.2. Kết quả OWASP ZAP API Scan (`ghcr.io/zaproxy/zaproxy:stable`)
+
+Chạy `zap-api-scan.py` đọc trực tiếp OpenAPI tại `http://byteme-gatekeeper:8080/openapi.yaml` (`18` imported URLs, `64` URLs tổng cộng; `119` rule PASS, `0` FAIL):
+
+| Mức độ (Risk Level) | Phase 1 (BE trực tiếp) | Phase 2 (qua Gatekeeper) | Chi tiết phát hiện Phase 2 |
+| :--- | :---: | :---: | :--- |
+| **High / Critical** | `0` | **`0`** | Không phát hiện lỗ hổng High/Critical. |
+| **Medium** | `2` nhóm (`3` instances) | **`0`** | `SEC-01` / `SEC-02` trên Swagger UI không xuất hiện trên bề mặt API qua `zap-api-scan`. |
+| **Low** | `3` nhóm (`68` instances) + `1` nhóm (`8` inst) | **`1` nhóm (`2` instances)** | `90004` — *Cross-Origin-Resource-Policy Header Missing or Invalid* trên `GET /openapi.yaml` và `GET /api/foods/10` (mặc định hợp lệ với REST API công khai; không phát sinh XSS/SQLi/Path Traversal). |
+| **Informational** | `4` + `2` nhóm | **`3` nhóm** | `100000` (*Client Error 4xx* `68` instances — do token/input rác bị chặn `401`/`400`), `10111` (*Authentication Request Identified* `1` instance), `10049` (*Non-Storable Content* `5` instances — khớp `Cache-Control: no-store`). |
+
+> **Đánh giá:** Không phát sinh lỗ hổng mới nào từ việc tách `byteme-gatekeeper`, Redis Cache-Aside hay Auth Bulkhead/Rate Limiting (`FAIL-NEW: 0`).
+
+### 9.3. Kết quả kiểm toán BOLA 72 tổ hợp & Phòng thủ biên Gatekeeper
+
+1. **Ma trận RBAC 72 tổ hợp (`18` thao tác × `4` vai trò `anonymous` / `CUSTOMER` / `EMPLOYEE` / `ADMIN`):** **`72 / 72` PASS (`0` sai lệch)**; `/actuator/metrics/**` xác nhận trả `401` (`anonymous`), `403` (`CUSTOMER`, `EMPLOYEE`), và chỉ cho phép `ADMIN` (`200`).
+2. **Kiểm thử BOLA chéo chủ sở hữu (`an.customer` vs `binh.customer`):** `4 / 4` PASS (`0` sai lệch):
+   - `binh.customer` gọi `GET /api/orders/{an_order_id}` → `403 FORBIDDEN`.
+   - `binh.customer` gọi `DELETE /api/orders/{an_order_id}` → `403 FORBIDDEN`.
+   - Danh sách `GET /api/orders` của `binh.customer` không chứa `an_order_id`.
+   - `binh.customer` gọi `PUT /api/cart/items/{an_cart_item_id}` → `404 NOT_FOUND` (tách biệt giỏ hàng theo `userId`).
+3. **Kiểm soát biên Gatekeeper (`Edge Filters`):**
+   - Token JWT rác/sai chữ ký → cắt ngay tại biên **`401 UNAUTHENTICATED`** (`WWW-Authenticate: Bearer`, `Cache-Control: no-store`).
+   - Payload `> 1 MB` (`Content-Length` và `Transfer-Encoding: chunked`) → cắt tại biên **`413 PAYLOAD_TOO_LARGE`** (`Cache-Control: no-store`).
+   - Flood `GET /api/foods/search` vượt `120/60s` → **`429 EDGE_RATE_LIMITED`** (`19` lần trong `135` request, kèm `Retry-After`).
+   - Header giả mạo (`X-Correlation-Id`, `X-Gateway-Signature`, `X-Real-Client-Ip`, `X-Forwarded-For`) bị strip và thay bằng `X-Correlation-Id` UUID mới (`correlation_id_replaced: true`).
