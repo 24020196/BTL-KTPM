@@ -18,6 +18,15 @@ Mỗi đợt thay đổi dùng tiêu đề `## [LOG-TV4-xxx] <Tóm tắt ngắn>
 
 ---
 
+## [LOG-TV4-003] Nghiệm thu Kết quả TN4 (`24/24` JSON & `nghiemthu.md`) — Đóng `W4.7` & `V4`
+
+| Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
+| :--- | :--- | :--- |
+| `[NEW]` | `phase2-benchmark/results/tn4/{base,v1_gateway,v2_filters,v3_parity}/*.json` | Trọn bộ `24` file JSON phân tích kết quả 4 vòng `full` (`50 → 200 → 500 VUs`) trên Kaggle 4 vCPU (`run_result.json`, `http_metrics.json`, `baseline_state.json`, `post_state.json`, `telemetry_samples.json`, `env_readiness.json` mỗi vòng) |
+| `[NEW]` | `phase2-benchmark/results/tn4/nghiemthu.md` | Báo cáo nghiệm thu TN4 (`W4.7` & `V4` = `PASS`): kiểm toán `24/24` JSON & kế toán `backend_biz / k6`, bảng tiến hóa 4 vòng (`base → v1_gateway → v2_filters → v3_parity`), phân tích 4 phát hiện cốt lõi, độ trễ đuôi `15/15` endpoint, và đối chiếu tiêu chí `W4.7`/`V4` kèm OWASP ZAP & BOLA `72/72` |
+
+---
+
 ## [LOG-TV4-002] Chuẩn bị Notebook/Script 4 vòng TN4 & Kiểm thử lại OWASP ZAP / BOLA Phase 2 (`W4.7`)
 
 | Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |

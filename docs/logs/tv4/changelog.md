@@ -18,6 +18,31 @@ Tài liệu này ghi nhận các tác vụ của **TV4** sau mốc đóng băng 
 
 ---
 
+## [LOG-TV4-003] Bước `W4.7` & `V4` — Nghiệm thu kết quả 4 vòng TN4 (`24/24` JSON), lập `nghiemthu.md` và đóng `W4.7` & `V4`
+
+- **Timestamp:** 2026-12-16 15:47 → 15:52 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `92dc313` (nhánh `feat/tv4-tn4-benchmark`)
+- **Request:** Nghiệm thu bộ `24/24` JSON kết quả 4 vòng TN4 (`base`, `v1_gateway`, `v2_filters`, `v3_parity`), tạo `phase2-benchmark/results/tn4/nghiemthu.md`, cập nhật log/checklist `TV4` (`W4.7` & `V4`), push lên `origin/feat/tv4-tn4-benchmark` rồi fast-forward merge vào `main` và push `origin/main`.
+- **Design Decisions:**
+  - Thực hiện dưới vai trò **TV4** trên nhánh `feat/tv4-tn4-benchmark`, chỉ ghi log vào `docs/logs/tv4/` (`LOG-TV4-003`) và chỉ cập nhật 2 dòng `W4.7`, `V4` trong `docs/logs/workload-checklist.md` (không sửa file `FROZEN`, 2 bảng `Progress Summary`, `docs/logs/tv{1,2,3}/`, và không chạy Consolidation `V5`).
+  - Đối chiếu chuẩn mẫu `phase2-benchmark/results/tn1/nghiemthu.md` & `tn3/nghiemthu.md`: kiểm toán đủ `24/24` JSON, chứng minh `dropped_iterations == 0` cả `4/4` vòng, đối soát kế toán `backend_biz / k6` đến từng request (`diff = 0` trên cả `3/3` vòng Gatekeeper), lập bảng tiến hóa 4 vòng & độ trễ đuôi `15/15` endpoint, phân tích 4 phát hiện cốt lõi (bao gồm giải trình minh bạch đánh đổi độ trễ nhóm DB-backed ở `500 VUs`), và đối chiếu đủ tiêu chí `W4.7` & `V4` (kể cả OWASP ZAP & BOLA `72/72` từ `zap/phase2/`).
+- **Planned / Changed Files:**
+  - `[NEW]` `phase2-benchmark/results/tn4/{base,v1_gateway,v2_filters,v3_parity}/{baseline_state,env_readiness,http_metrics,post_state,run_result,telemetry_samples}.json` (24 files)
+  - `[NEW]` `phase2-benchmark/results/tn4/nghiemthu.md`
+  - `[MODIFY]` `docs/logs/tv4/changelog.md`
+  - `[MODIFY]` `docs/logs/tv4/codebase-log.md`
+  - `[MODIFY]` `docs/logs/workload-checklist.md` (đóng `- [x]` / `DONE` cho đúng 2 dòng `W4.7` và `V4`)
+- **Summary of Changes:**
+  - Tiếp nhận & kiểm toán đủ `24/24` file JSON từ 4 vòng `full` TN4 (`50 → 200 → 500 VUs` trên Kaggle 4 vCPU / 30 GB RAM): `base` (`18,859` reqs), `v1_gateway` (`55,283` reqs), `v2_filters` (`79,962` reqs), `v3_parity` (`74,097` reqs), tổng `228,201` requests với `setup_warnings = []`.
+  - Tạo báo cáo nghiệm thu `phase2-benchmark/results/tn4/nghiemthu.md` gồm 5 mục: kiểm toán `24/24` JSON & kế toán `backend_biz / k6` (`diff = 0` trên cả 3 vòng Gatekeeper), bảng tiến hóa 4 vòng, 4 phân tích chẩn đoán chênh lệch/nguyên nhân gốc, bảng độ trễ đuôi `p95 / p99 / p99.9` cho `15/15` endpoint, và bảng đối chiếu tiêu chí `W4.7` & `V4`.
+  - Cập nhật `docs/logs/tv4/codebase-log.md` (`[LOG-TV4-003]`) và đóng `- [x]` / `DONE` cho `W4.7` & `V4` trong `docs/logs/workload-checklist.md`.
+- **Verification:**
+  - Kiểm toán JSON tự động trên `24/24` file JSON (`json.loads` hợp lệ, `http_metrics.json == run_result.http_metrics` cả 4 vòng, `k6_returncode = 0`, `dropped_iterations = 0` cả 4/4 vòng): khớp kế toán tuyệt đối ở client (`tx_success + tx_rejected + tx_unknown == http_reqs_total == Σ 15 endpoints`, `Σ by_error_code == tx_rejected + tx_unknown`) và ở Backend trên cả `3/3` vòng Gatekeeper (`diff = 0`, `v3_parity`: `backend_biz / k6 = 0.7135 <= 1.0`, `19,544/19,544` tải rác cắt tại biên, `bypass_403 = 3,371`, `0` `500`/`502`/`504`, `stock_conservation = 0`, `orders_match_k6_201 = 4,726/4,726`, `registered_users = 29/29`, `check_pass = 100%` trên `15/15` endpoint, `411.7 req/s` gấp `4.16×` Baseline Phase 1, endpoint chậm nhất `cart_add p95 = 1,773.7 ms / p99 = 2,529.9 ms`).
+  - Kiểm tra liên kết Markdown tương đối (`phase2-benchmark/results/tn4/nghiemthu.md`, `docs/logs/tv4/{changelog,codebase-log}.md`, `docs/logs/workload-checklist.md`): `0` link gãy, `0` `file://`. Kiểm tra `git diff` chỉ chạm file phân vùng `TV4` và 2 dòng `W4.7`, `V4` trong `docs/logs/workload-checklist.md`.
+
+---
+
 ## [LOG-TV4-002] Bước `W4.7` — Dựng 4 nhánh/JAR TN4, cập nhật Notebook/Script, đẩy Dataset & hoàn tất OWASP ZAP / BOLA Phase 2 (`W4.7` giữ `IN_PROGRESS` chờ chạy lại Kaggle)
 
 - **Timestamp:** 2026-12-16 14:00 → 14:25 (+07:00)
