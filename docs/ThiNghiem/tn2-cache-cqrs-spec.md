@@ -1,14 +1,16 @@
 # Mô tả Kịch bản Thí nghiệm TN2 — Quy trình Lặp 3 Vòng (`Base → 3.1 → 3.2`)
 
-> [← Quay lại README chính](../../README.md) | [Báo cáo Thông số Benchmark](./phase2-benchmark-metrics-report.md) | [Kế hoạch Phase 2](../phase2-improvements.md) | [Changelog TV1](../logs/tv1/changelog.md)
+> [← Quay lại README chính](../../README.md) | [Báo cáo Thông số Benchmark](./phase2-benchmark-metrics-report.md) | [Kế hoạch Phase 2](../phase2-improvements.md) | [Ghi chú Thí nghiệm](./note.md) | [Quy ước mã lỗi `exception.md`](./exception.md) | [Changelog TV2](../logs/tv2/changelog.md)
 
-**Bản chất thí nghiệm:** TN2 thực hiện **quy trình lặp 3 vòng** trên **cùng 1 bộ kịch bản, cùng dữ liệu đầu vào và cùng tập 10 endpoint bị tác động** bởi mục `3.1`–`3.2`: chạy test → đọc tín hiệu HTTP, Redis & MySQL → chẩn đoán nút thắt → áp dụng đúng 1 mục cải tiến → chạy lại để thấy lỗi đặc trưng của vòng trước giảm về `0` và quan sát đánh đổi kế tiếp.
+**Bản chất thí nghiệm:** TN2 thực hiện **quy trình lặp 3 vòng** trên **cùng 1 bộ kịch bản, cùng dữ liệu đầu vào và cùng tập 10 endpoint bị tác động** bởi mục `3.1`–`3.2`: chạy test → đọc tín hiệu HTTP, Redis & MySQL → chẩn đoán → áp dụng đúng 1 mục cải tiến → chạy lại để xem tín hiệu của vòng trước có giảm không.
+
+> **Trạng thái:** **đã đo** 3 vòng `full` trên Kaggle (`2026-12-16`, `18` JSON trong `phase2-benchmark/results/tn2/`). Kết quả và phân tích ở [nghiemthu.md](../../phase2-benchmark/results/tn2/nghiemthu.md). Các nhận định ở Mục 2 là giả thuyết ban đầu; Mục 3 đặt giả thuyết cạnh số đo thật, kể cả chỗ không khớp.
 
 ```mermaid
 flowchart LR
-    V0["Vòng 0: Base\n(Đọc thẳng MySQL, gộp trong FoodService)"] -->|"Chạy TN2: Com_select cao,\n504 Menu DB Read Timeout"| V1["Vòng 1: +3.1\n(Cache-Aside MenuItemView/Stock + AFTER_COMMIT)"]
-    V1 -->|"Chạy lại: 504=0, lộ 503 TX Pool Starvation\nvà mini-stampede trên stock:all"| V2["Vòng 2: +3.2\n(Logical CQRS: MenuQueryService không @Transactional)"]
-    V2 -->|"Chạy lại: 503=0, 502=0 khi tắt Redis,\nchỉ còn /search đối chứng đi thẳng DB"| DONE["Chốt kết quả 3.1 → 3.2"]
+    V0["Vòng 0: base\n(Phase 1: đọc thẳng MySQL qua FoodService, có @Transactional)"] -->|"Quan sát: Com_select, p95/p99,\nhikaricp.connections.pending"| V1["Vòng 1: v1_cache (+3.1)\n(Cache-Aside + AFTER_COMMIT,\nđường đọc vẫn trong @Transactional)"]
+    V1 -->|"Quan sát: hit ratio, Com_commit của đường đọc,\nhikaricp.connections.pending"| V2["Vòng 2: v2_cqrs (+3.2)\n(MenuQueryService không @Transactional)"]
+    V2 --> DONE["So sánh 3 vòng,\nghi cả điều không như dự kiến"]
 ```
 
 ---
@@ -30,62 +32,83 @@ flowchart LR
 | 9 | `DELETE /api/orders/{orderId}` ([OrderController](../../src/main/java/org/example/controller/OrderController.java#L57-L61)) | `CUSTOMER` | Hoàn kho khi hủy đơn & phát `StockChangedEvent` |
 | 10 | `PUT /api/orders/{orderId}/status` (`CANCELLED`) ([OrderController](../../src/main/java/org/example/controller/OrderController.java#L69-L75)) | `EMPLOYEE` | Hoàn kho khi nhân viên chuyển `CANCELLED` & phát `StockChangedEvent` |
 
-### 1.2. Dữ liệu Khởi đầu, Áp lực Tải & 1 Luồng Thống nhất (Không chia VU theo vai)
+Endpoint phụ trợ (không thuộc `3.1`–`3.2` nhưng cần để tạo đơn): `POST /api/cart/items`.
 
-- **Dữ liệu khởi đầu trước mỗi vòng:** Reset DB sạch từ [schema.sql](../../src/main/resources/db/schema.sql) + [seed.sql](../../src/main/resources/db/seed.sql), làm sạch Redis; nạp sẵn JWT cho 3 vai trò (`CUSTOMER`, `EMPLOYEE`, `ADMIN`). Dùng `[1, 2, 3]` làm nhóm món nóng cho luồng đọc/đặt đơn, và **món phụ `4`** cho thao tác Admin tạo/sửa/ngừng bán rồi bật lại `ACTIVE` (tránh làm tê liệt đường mua `[1, 2, 3]`).
-- **Áp lực tải & Điểm vào:** Gọi trực tiếp Backend `http://localhost:8080` (`0` HTTP retry từ client), chạy 1 kịch bản hỗn hợp duy nhất (`ramping-vus` `30 → 120 → 320 VUs` trong 3 phút trên 4 vCPU, bắt buộc `dropped_iterations == 0` và theo dõi `%iowait`), kèm pha tắt/bật lại Redis ở cuối Vòng 1 & Vòng 2 để kiểm chứng fail-fast fallback.
-- **1 luồng hành vi liên hoàn cho mọi VU:**
-  1. **Đọc thực đơn hỗn hợp (~70% lượt):** Gọi luân phiên `GET /api/foods`, `GET /api/foods?categoryId=1`, `GET /api/foods/{id}` trên `[1, 2, 3]` để đo `byteme_menu_read_duration` (`p95`/`p99`/`p99.9`), tuyệt đối không dùng `avg`.
-  2. **Tìm kiếm đối chứng (~10% lượt):** Gọi `GET /api/foods/search?q=Phở&categoryId=1` đánh thẳng DB để đối chiếu cô lập với luồng đọc có cache.
-  3. **Ghi đơn & hủy đơn (~15% lượt):** `POST /api/cart/items` → `POST /api/orders` tranh mua `[1, 2, 3]`, xen kẽ `DELETE /api/orders/{orderId}` (`CUSTOMER`) và `PUT /api/orders/{orderId}/status` chuyển `CANCELLED` (`EMPLOYEE`) nhằm bắn liên tục `StockChangedEvent`.
-  4. **Quản trị món (~5% lượt, `ADMIN`):** Tạo món phụ (`POST /api/foods`), sửa giá/mô tả (`PUT /api/foods/4`), gửi 1 lượt `PUT` cố ý trùng tên món `1` để ép rollback (`422 FOOD_NAME_CONFLICT`), và luân phiên `DELETE /api/foods/4` rồi bật lại `ACTIVE` qua `PUT /api/foods/4`.
+### 1.2. Dữ liệu Khởi đầu, Áp lực Tải & 1 Luồng Thống nhất
 
-### 1.3. Quy ước Mã HTTP Tách biệt Hoàn toàn giữa 3 Vòng
+- **Dữ liệu khởi đầu trước mỗi vòng:** Reset DB sạch từ [schema.sql](../../src/main/resources/db/schema.sql) + **[tn2-seed.sql](../../phase2-benchmark/seeds/tn2-seed.sql)** (tách riêng, không dùng `seed.sql` demo), làm sạch Redis. Seed gồm `1` ADMIN, `2` EMPLOYEE, **`320` CUSTOMER** (mỗi người dùng ảo một tài khoản riêng ở đỉnh `320` VU) và `28` món thuộc `4` danh mục. Món nóng `[1, 2, 3]` có tồn kho `200000` để không hết hàng giữa vòng; món `4` dành riêng cho thao tác ADMIN.
+- **Áp lực tải & Điểm vào:** Gọi trực tiếp Backend `http://127.0.0.1:8080` (`0` HTTP retry từ client). `ramping-vus` `30 → 120 → 320 VUs` trong `3` phút (`45s → 120`, `60s → 320`, giữ `75s`), có thời gian nghỉ giữa các lượt như TN1. Không đặt `thresholds`; kiểm tra `dropped_iterations == 0` và theo dõi `%iowait`.
+- **Timeout:** dùng mức mặc định cho cả 3 vòng. Nếu phải đổi vì kết quả không đủ dữ liệu phân tích thì **áp dụng cùng một giá trị cho cả 3 vòng và chạy lại toàn bộ**, không đổi riêng một vòng.
+- **1 luồng hành vi cho mọi VU** (mỗi VU đi hết một chu kỳ `1000` ô, xác định theo `VU` và số lượt nên giống nhau giữa các vòng):
+  1. **Đọc thực đơn (khoảng `75%` lượt):** luân phiên `GET /api/foods`, `GET /api/foods?categoryId=1..4`, `GET /api/foods/{1,2,3}`. Gọi chung một định nghĩa `menu_read` để `p95`/`p99`/`p99.9` là độ trễ gộp của đường đọc (không dùng `avg`).
+  2. **Tìm kiếm đối chứng (`10%` lượt):** `GET /api/foods/search?q=<từ khóa>&categoryId=<id>`, đi thẳng DB ở cả 3 vòng.
+  3. **Đặt đơn (`15%` lượt):** `POST /api/cart/items` (1–2 món nóng) → `POST /api/orders`, sau đó tùy nhánh: khách hủy (`DELETE /api/orders/{id}`), nhân viên hủy (`PUT /api/orders/{id}/status` `CANCELLED`) hoặc để nguyên. Mỗi đơn thành công bắn `StockChangedEvent`.
+  4. **Quản trị món (mặc định `0,1%` lượt, tham số `ADMIN_SLOTS`):** một chu kỳ gồm tạo món phụ (`POST /api/foods`), sửa món `4` cố ý trùng tên món `1` (phải bị từ chối `409 FOOD_NAME_CONFLICT` và rollback), sửa món phụ vừa tạo, rồi ngừng bán món phụ (`DELETE`).
+- **Vì sao admin chỉ `0,1%` thay vì `5%`:** mỗi lần ADMIN tạo/sửa/ngừng bán món là một `MenuChangedEvent` làm **tăng version**, khiến toàn bộ key thông tin món của version cũ không còn ai đọc. Với hàng trăm lượt mỗi giây, `5%` admin nghĩa là version đổi vài chục lần mỗi giây và cache thông tin món gần như không kịp ấm lại. Đó là hệ quả của thiết kế tải, không phải của cache. Thực tế quán hiếm khi sửa món liên tục. Có thể chỉnh bằng `ADMIN_SLOTS` (số ô admin trên `1000`) nếu muốn khảo sát riêng ảnh hưởng của việc sửa món.
+- **Pha tắt/bật Redis (chỉ vòng `v1_cache` và `v2_cqrs`):** sau lượt chạy chính, chạy thêm `45s` tải vừa (`50` VU) rồi dừng Redis ở giây `15` và bật lại ở giây `30`. Redis bật lại ở trạng thái **trống** (không lưu đĩa), nên trường hợp "Redis rớt mạng nhưng giữ dữ liệu cũ" **không** được khảo sát ở đây.
 
-| Nhóm kết quả | HTTP Code | Mã lỗi đại diện & Ý nghĩa trong TN2 | Dấu hiệu qua các vòng |
+### 1.3. Quy ước Mã HTTP (theo [exception.md](./exception.md), RFC 9110)
+
+Backend **không trả `504` hay `502`** (hai mã này chỉ dành cho proxy/gateway, và TN2 gọi thẳng Backend). Các mã dưới đây là mã thật trong code hiện tại:
+
+| Nhóm kết quả | HTTP Code | Mã lỗi (`code`) | Ghi chú |
 | :--- | :---: | :--- | :--- |
-| **Thành công (cả 3 vòng)** | **`200` / `201` / `204`** | `200` (đọc/cập nhật/hủy), `201` (tạo đơn/món), `204` (ngừng bán món `4`) | `menu_read p95 < 500ms`, `p99 < 1.200ms` ở Vòng 2 |
-| **Từ chối nghiệp vụ hợp lệ (cả 3 vòng)** | **`400` / `404` / `422`** | `400 VALIDATION_ERROR`; `404 FOOD_NOT_FOUND`/`CATEGORY_NOT_FOUND`; `422 INSUFFICIENT_STOCK`/`FOOD_NAME_CONFLICT` | Nhánh rollback `PUT` trùng tên trả `422` & không đổi cache |
-| **Lỗi đặc trưng Vòng 0 (`Base`)** | **`504`** | `MENU_DB_READ_TIMEOUT` (hết thời gian chờ đọc thực đơn khi toàn bộ traffic đọc đánh thẳng MySQL) | Vòng 0 `> 0` → sang **Vòng 1 phải `== 0`** |
-| **Lỗi đặc trưng Vòng 1 (`+3.1` chưa CQRS)** | **`503`** | `TX_POOL_STARVATION` (cạn kết nối HikariCP / timeout mượn pool vì đường đọc vẫn giữ `@Transactional(readOnly=true)`) | Vòng 1 `> 0` → sang **Vòng 2 giảm về `0`** trên `menu_read` |
-| **Lỗi đối chứng Fallback Vòng 2 (`+3.2`)** | **`502`** | `REDIS_FALLBACK_FAILURE` (lỗi khi Redis bị tắt giữa chừng hoặc mất đồng bộ Query/Command Side) | Vòng 2 phải **`== 0`** (tắt Redis vẫn trả `200` mượt) |
+| **Thành công** | `200` / `201` / `204` | — | `201` tạo đơn/món, `204` ngừng bán món |
+| **Từ chối nghiệp vụ hợp lệ** | `400` | `EMPTY_CART` | Giỏ rỗng |
+| | `404` | `FOOD_NOT_FOUND` | Món không tồn tại hoặc đã ngừng bán |
+| | `409` | `INSUFFICIENT_STOCK`, `FOOD_UNAVAILABLE`, `FOOD_NAME_CONFLICT`, `INVALID_ORDER_TRANSITION` | `FOOD_NAME_CONFLICT` là nhánh cố ý ép rollback khi ADMIN sửa món |
+| **Lỗi kỹ thuật DB** | `409` | `DB_DEADLOCK`, `CONCURRENT_UPDATE`, `CONFLICT` | Tranh chấp khóa / ràng buộc |
+| | `503` (+ `Retry-After: 1`) | `DB_LOCK_TIMEOUT`, `DB_QUERY_TIMEOUT`, **`DB_POOL_EXHAUSTED`**, `DB_TRANSIENT_FAILURE` | `DB_POOL_EXHAUSTED` là tín hiệu cạn kết nối HikariCP |
+| **Lỗi ứng dụng** | `500` | `INTERNAL_ERROR` | Phải bằng `0` |
 
-> **Lưu ý đối chiếu mã nguồn ([GlobalErrors.java](../../src/main/java/org/example/common/GlobalErrors.java#L25-L90), [RedisMenuCacheAdapter.java](../../src/main/java/org/example/platform/cache/RedisMenuCacheAdapter.java#L50-L110)):** Mã nguồn hiện tại trả `409` cho `FOOD_NAME_CONFLICT`/`INSUFFICIENT_STOCK` và rơi về `500` nếu timeout DB/HikariCP; adapter Redis nuốt `RuntimeException` để fallback `200` về MySQL. Bảng trên là quy ước **tách mã HTTP cho 3 build thí nghiệm của TN2**.
+Redis tắt **không** tạo mã lỗi riêng: đường đọc fallback về MySQL nên kỳ vọng vẫn trả `200`; mọi `5xx` trong pha tắt Redis là tín hiệu fallback chưa đạt.
 
 ---
 
 ## 2. Diễn biến 3 Vòng Thí nghiệm (`Chạy → Chẩn đoán → Cải tiến → Chạy lại`)
 
-### Vòng 0 — `Base` (Đọc thẳng MySQL, gộp chung trong `FoodService`)
-- **Hiện trạng:** Mọi `GET /api/foods`, `?categoryId=`, `/{id}` đều đi qua `FoodService` (`@Transactional(readOnly=true)`), không có Redis Cache-Aside.
-- **Kết quả chạy TN2 & Chẩn đoán:** `Com_select` trên `foods` tăng vọt theo tải 320 VU, HikariCP giữ kết nối cho cả request đọc, `menu_read p95`/`p99` vượt ngưỡng nhiều giây và phát sinh **`504` (`MENU_DB_READ_TIMEOUT`)**.
-- **Quyết định cải tiến:** Đưa đường đọc nóng ra Redis ⇒ áp dụng **Mục `3.1` (Cache-Aside tách `MenuItemView` & `Stock`)**.
+Các vòng được dựng bằng `git worktree` từ `be5eb8a` (Phase 1), mỗi vòng một file JAR (xem bước 4 trong [phase2-benchmark-playbook](../../.agents/skills/phase2-benchmark-playbook/SKILL.md)). Mọi nhận định về kết quả dưới đây là **giả thuyết viết trước khi đo**; số đo thật ở Mục 3.
 
-### Vòng 1 — Cải tiến `3.1` (Cache-Aside với Redis + `MenuItemView` / `Stock` + `AFTER_COMMIT`)
-- **Cải tiến áp dụng:** Bật Cache-Aside đọc `MenuItemView` (`60s + jitter 10s`) và `Stock` (`3s`), evict qua `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)` trong [MenuCacheInvalidationListener](../../src/main/java/org/example/platform/cache/MenuCacheInvalidationListener.java#L24-L32).
-- **Hai edge-case tinh vi trong mã nguồn [MenuQueryService](../../src/main/java/org/example/service/MenuQueryService.java#L46-L115):**
-  1. **Đọc `currentMetaVersion()` trước khi truy vấn DB & chỉ ghi `stock:all` khi `categoryId == null`:** Nếu đọc DB trước rồi mới đọc `version` trong khi `ADMIN` vừa commit `PUT /api/foods/4` và tăng `version`, luồng đọc sẽ ghi dữ liệu cũ vào key version mới (cache poisoning); ngoài ra `stock:all` phải chứa toàn bộ món đang bán nên `GET /api/foods?categoryId=1` bị cấm ghi đè để tránh `withStock()` thấy thiếu món và dội ngược về MySQL.
-  2. **`AFTER_COMMIT` chống bẩn cache khi rollback & mini-stampede trên `stock:all`:** Khi `PUT /api/foods/4` lỗi `422 FOOD_NAME_CONFLICT` rollback, `byteme:menu:meta:version` giữ nguyên. Ngược lại, mỗi `POST /api/orders` thành công lại bắn `StockChangedEvent` xóa `byteme:menu:stock:all` khiến `byteme.menu.cache{kind=stock_all}` miss liên tục (*mini-stampede*), khác hẳn `kind=meta_list` giữ Hit Ratio `>= 95%`.
-- **Kết quả chạy lại TN2 & Chẩn đoán mới:**
-  - **Đã giải quyết:** **`504` giảm về `0`**, MySQL `Com_select` giảm mạnh nhờ `meta` Hit Ratio `>= 95%`.
-  - **Vấn đề MỚI lộ ra:** Khi đường đọc vẫn nằm trong `FoodService` còn `@Transactional(readOnly=true)` (hoặc `menu_search` + `checkout` tranh X-lock `foods`), mỗi request đọc vẫn mở giao dịch và mượn pool DB trước khi vào Redis, làm phát sinh **`503` (`TX_POOL_STARVATION`)** kèm `hikaricp.connections.pending > 0`.
-- **Quyết định cải tiến:** Tách hẳn đường đọc không giữ transaction DB ⇒ áp dụng **Mục `3.2` (Logical CQRS)**.
+### Vòng 0 — `base` (Phase 1: đọc thẳng MySQL, nằm trong `FoodService`)
+- **Hiện trạng:** `GET /api/foods`, `?categoryId=`, `/{id}` đi qua `FoodService` (`@Transactional(readOnly=true)`), không có Redis Cache-Aside. Cộng ánh xạ lỗi theo `exception.md` và mở `/actuator/metrics`, **không đổi `service/` và `repository/`**.
+- **Tín hiệu cần đọc:** `Com_select`, `menu_read p95/p99/p99.9`, `hikaricp.connections.active/pending`, số `503 DB_POOL_EXHAUSTED`/`DB_QUERY_TIMEOUT` nếu có.
+- **Giả thuyết:** mọi lượt xem thực đơn đều chạy truy vấn và mượn một kết nối DB, nên `Com_select` và `hikaricp.connections.pending` tăng theo tải. Nếu timeout mặc định đủ dài thì có thể **không** xuất hiện `503` mà chỉ thấy chậm; khi đó bằng chứng là độ trễ đuôi và `pending`.
 
-### Vòng 2 — Cải tiến `3.2` (Logical CQRS + Tuân thủ `ArchitectureTest`)
-- **Cải tiến áp dụng:** Chuyển `GET /api/foods` và `GET /api/foods/{id}` sang `MenuQueryService` (**không gắn `@Transactional`**) gọi qua interface thuần Java `MenuCachePort` (pass `ArchitectureTest` `5/5`); tách rõ JPQL `findAllActive()`, `findActiveByCategory(categoryId)` (dùng `fk_foods_category`) và projection `findActiveStock()`, giữ `GET /api/foods/search` (`LIKE '%...%'`) tại `FoodService` để đối chứng.
-- **Kết quả chạy lại TN2 & Chẩn đoán đánh đổi:**
-  - **Đã giải quyết:** **`503` trên `menu_read` giảm về `0`**, warm hit không mượn kết nối HikariCP (`Com_begin`/`Com_commit == 0` với hit), `menu_read` giữ phẳng `p95 < 500ms` & `p99 < 1.200ms` ngay cả khi `checkout` khóa X trên `foods`; khi tắt Redis đột ngột, fail-fast fallback trả **`200` (`502 == 0`)**.
-  - **Đánh đổi (Guardrails):** Theo dõi `jvm.gc.pause` (do 3 lệnh Redis + double deserialization `GenericJackson2JsonRedisSerializer`) và `menu_search p99` (vẫn quét bảng `LIKE '%...%'` trực tiếp MySQL trên schema 7 bảng gốc).
+### Vòng 1 — `v1_cache` (+3.1: Cache-Aside với Redis + `MenuItemView` / `Stock` + `AFTER_COMMIT`)
+- **Cải tiến áp dụng:** Cache-Aside đọc `MenuItemView` (`60s + jitter 10s`) và `Stock` (`3s`), xóa qua `@TransactionalEventListener(phase = AFTER_COMMIT)` trong [MenuCacheInvalidationListener](../../src/main/java/org/example/platform/cache/MenuCacheInvalidationListener.java). Đường đọc **vẫn nằm trong `@Transactional(readOnly=true)`**, để tách riêng tác dụng của cache khỏi tác dụng của CQRS.
+- **Hai điểm tinh vi trong [MenuQueryService](../../src/main/java/org/example/service/MenuQueryService.java):**
+  1. Đọc `currentMetaVersion()` **trước** khi truy vấn DB, và chỉ ghi `stock:all` khi `categoryId == null`, để request chậm không cất dữ liệu cũ vào key của version mới và danh sách theo danh mục không ghi đè bản đồ tồn kho thiếu món.
+  2. `AFTER_COMMIT` giúp giao dịch rollback (ví dụ `PUT` trùng tên) không làm đổi cache. Ngược lại mỗi đơn thành công xóa `stock:all` (`TTL 3s`) nên `stock_all` có thể trượt nhiều (mini-stampede), khác với `meta_list`.
+- **Tín hiệu cần đọc:** hit ratio theo `byteme.menu.cache{kind,result}` (tách `meta_list`, `meta_detail`, `stock_all`, `stock_one`), `Com_select`, **`Com_commit`** (mỗi lượt đọc còn nằm trong giao dịch có thể vẫn tạo một `COMMIT`), `hikaricp.connections.pending`.
+- **Giả thuyết:** `Com_select` giảm mạnh nhờ trúng cache, nhưng vì đường đọc còn `@Transactional` nên mỗi lượt đọc vẫn mượn kết nối và `Com_commit` vẫn tăng theo số lượt đọc. Chưa chắc nó đủ để gây `503`.
+
+### Vòng 2 — `v2_cqrs` (+3.2: Logical CQRS)
+- **Cải tiến áp dụng:** `GET /api/foods` và `GET /api/foods/{id}` đi qua `MenuQueryService` (**không `@Transactional`**) gọi cổng `MenuCachePort` (đạt `ArchitectureTest`); tách `findAllActive()`, `findActiveByCategory(categoryId)` và `findActiveStock()`; giữ `GET /api/foods/search` ở `FoodService` làm đối chứng.
+- **Tín hiệu cần đọc:** `Com_commit` của đường đọc, `hikaricp.connections.active/pending`, `menu_read p95/p99/p99.9`, hit ratio, kết quả pha tắt Redis.
+- **Giả thuyết:** khi cache trúng thì không mượn kết nối, nên `Com_commit` do đường đọc gần như về `0` và `pending` thấp hơn vòng 1. Khi tắt Redis, đường đọc fallback về MySQL và vẫn trả `200`.
+- **Đánh đổi cần theo dõi:** `jvm.gc.pause` (do nhiều lệnh Redis và chuyển JSON) và `menu_search p99` (quét `LIKE '%...%'` thẳng MySQL).
+
+### Việc kiểm tra ngoài tải
+- **Kiểm tra đọc ngay sau khi ghi:** sau lượt chạy chính, runner cập nhật giá món `4` rồi đọc lại ngay `5` lần và ghi số lần đọc ra giá cũ (`read_after_write_probe`). Chỉ là số liệu thô, không có PASS/FAIL tự động.
+- **Kiểm tra SQL sống** (số liệu thô): tồn kho âm, bảo toàn tồn kho món `[1,2,3]`, số đơn trong DB so với số `201` của k6, tên món `4` không bị đổi bởi lần sửa bị từ chối, và vòng đời đơn.
 
 ---
 
-## 3. Bảng Tóm tắt Tiến hóa qua 3 Vòng (`Base | +3.1 | +3.2`)
+## 3. Bảng Tóm tắt Tiến hóa qua 3 Vòng (`Base | +3.1 | +3.2`) — giả thuyết và số đo thật
 
-| Tín hiệu quan sát | Vòng 0: `Base` | Vòng 1: `+3.1` (Cache-Aside + `AFTER_COMMIT`) | Vòng 2: `+3.2` (+ Logical CQRS) |
-| :--- | :---: | :---: | :---: |
-| **`menu_read` `p95` / `p99` (10 endpoint)** | Quá ngưỡng (`> 5s`) | Giảm mạnh trên hit | **`< 500ms` / `< 1.200ms`** (cô lập khỏi X-lock) |
-| **Hết giờ đọc DB — `504`** (`MENU_DB_READ_TIMEOUT`) | **`> 0`** *(lộ lỗi)* | **`0`** *(đã xử lý)* | **`0`** |
-| **Nghẽn pool TX khi đọc — `503`** (`TX_POOL_STARVATION`) | Chưa tách biệt | **`> 0`** *(lộ lỗi còn `@Transactional`)* | **`0` trên `menu_read`** (`0` kết nối DB khi hit) |
-| **Fallback khi tắt Redis — `502`** (`REDIS_FALLBACK_FAILURE`) | Không áp dụng | Trả `200`, dễ kéo cạn pool | **`0`** (fail-fast `200` ổn định) |
-| **Cache Hit & Nhất quán** (`meta` / `stock_all` / rollback) | `0%` | `meta >= 95%`; lộ *mini-stampede* `stock_all` | `meta >= 95%`, rollback không bẩn cache, `0` lệch kho checkout |
-| **Kết luận chẩn đoán chuyển vòng** | Cần Cache-Aside ⇒ **`+3.1`** | Cần tách `MenuQueryService` không TX ⇒ **`+3.2`** | **Hoàn tất**, giám sát GC & `/search` `Seq Scan` |
+Số đo của lượt `full` (`320` VU, `3` phút). Chi tiết ở [nghiemthu.md](../../phase2-benchmark/results/tn2/nghiemthu.md).
+
+| Tín hiệu quan sát | Giả thuyết ban đầu | `base` | `v1_cache` | `v2_cqrs` | Khớp giả thuyết? |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **`menu_read` `p95` / `p99` (ms)** | Giảm dần, `v2` thấp nhất | `870 / 1,227` | `1,347 / 1,571` | `1,830 / 2,475` | **Không** |
+| **`Com_select` / request** | Giảm mạnh khi có cache | `2.42` | `1.93` | `2.05` | Một phần (`-15–20%`) |
+| **`Com_commit` / request** | `v2` giảm rõ | `0.91` | `1.00` | `0.60` | **Có** |
+| **Lần mượn kết nối Hikari / request** | `v2` thấp hơn | `1.00` | `1.00` | `0.81` | **Có** |
+| **`hikaricp.connections.pending` (đỉnh)** | `v2` thấp hơn | `190` | `190` | `190` | **Không** (cả 3 kịch trần) |
+| **`503 DB_POOL_EXHAUSTED` / `DB_QUERY_TIMEOUT`** | `v2` bằng `0` | `0` | `0` | `0` | Có (không vòng nào có) |
+| **Hit ratio `meta_list` / `meta_detail`** | Cao | không có | `96.9% / 97.1%` | `85.4% / 86.4%` | Có ở `v1`, không ở `v2` |
+| **Hit ratio `stock_all` / `stock_one`** | Thấp hơn `meta` | không có | `59.9% / 44.6%` | `51.7% / 38.0%` | **Có**, và là nguyên nhân chính |
+| **Pha tắt Redis** | `200` | không áp dụng | `0` lỗi đọc, `p95 12.9 ms` | `0` lỗi đọc, `p95 18.9 ms` | **Có** |
+| **`read_after_write_probe` (đọc ra giá cũ)** | `0` | `0/5` | `0/5` | `0/5` | **Có** |
+
+Điều không dự đoán trước: ở tải bão hòa, cache không làm giảm độ trễ và `v2_cqrs` còn chậm nhất. Nguyên nhân chính là `stock` bị xóa sau mỗi đơn hàng nên phần lớn lần xem thực đơn vẫn xuống DB, trong khi hồ kết nối và luồng Tomcat đã kịch trần ở cả 3 vòng. Giải thích đầy đủ và các giả thuyết chưa kiểm chứng ở Mục 3 của báo cáo nghiệm thu.

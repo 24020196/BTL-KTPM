@@ -1,0 +1,3970 @@
+[
+  {
+    "timestamp": "2026-12-16T09:46:59.681119+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 327.0,
+        "TOTAL_TIME": 0.007396909,
+        "MAX": 0.001332637
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 1.0
+      },
+      "http.server.requests": {
+        "COUNT": 355.0,
+        "TOTAL_TIME": 36.038760620000005,
+        "MAX": 0.901148603
+      },
+      "jvm.gc.pause": {
+        "COUNT": 3.0,
+        "TOTAL_TIME": 0.038,
+        "MAX": 0.015
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.4125
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:00.741996+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 6.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 366.0,
+        "TOTAL_TIME": 0.297139968,
+        "MAX": 0.046655526
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 11.0
+      },
+      "http.server.requests": {
+        "COUNT": 400.0,
+        "TOTAL_TIME": 39.899209580000004,
+        "MAX": 0.901148603
+      },
+      "jvm.gc.pause": {
+        "COUNT": 3.0,
+        "TOTAL_TIME": 0.038,
+        "MAX": 0.015
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.4288461538461538
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:01.980464+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 4.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 419.0,
+        "TOTAL_TIME": 0.308715213,
+        "MAX": 0.046655526
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 10.0
+      },
+      "http.server.requests": {
+        "COUNT": 520.0,
+        "TOTAL_TIME": 55.332221526,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 3.0,
+        "TOTAL_TIME": 0.038,
+        "MAX": 0.015
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.7346153846153847
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:03.323683+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 5.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 520.0,
+        "TOTAL_TIME": 0.314861928,
+        "MAX": 0.046655526
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 9.0
+      },
+      "http.server.requests": {
+        "COUNT": 660.0,
+        "TOTAL_TIME": 66.91135322000001,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 3.0,
+        "TOTAL_TIME": 0.038,
+        "MAX": 0.015
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.775
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:04.639542+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 628.0,
+        "TOTAL_TIME": 2.115115737,
+        "MAX": 0.114394888
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 15.0
+      },
+      "http.server.requests": {
+        "COUNT": 807.0,
+        "TOTAL_TIME": 84.47073958599998,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 4.0,
+        "TOTAL_TIME": 0.068,
+        "MAX": 0.03
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.775
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:05.932636+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 3.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 719.0,
+        "TOTAL_TIME": 5.369838066,
+        "MAX": 0.131152439
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 18.0
+      },
+      "http.server.requests": {
+        "COUNT": 928.0,
+        "TOTAL_TIME": 103.60608117199999,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 4.0,
+        "TOTAL_TIME": 0.068,
+        "MAX": 0.03
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.6541666666666667
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:07.115980+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 8.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 835.0,
+        "TOTAL_TIME": 6.417622492,
+        "MAX": 0.131152439
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 18.0
+      },
+      "http.server.requests": {
+        "COUNT": 1079.0,
+        "TOTAL_TIME": 118.14118519799999,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 4.0,
+        "TOTAL_TIME": 0.068,
+        "MAX": 0.03
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.7270833333333333
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:08.354295+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 4.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 959.0,
+        "TOTAL_TIME": 7.222129773,
+        "MAX": 0.131152439
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 7.0
+      },
+      "http.server.requests": {
+        "COUNT": 1259.0,
+        "TOTAL_TIME": 129.47459882599998,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 4.0,
+        "TOTAL_TIME": 0.068,
+        "MAX": 0.03
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.6645833333333333
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:09.510079+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 8.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 1088.0,
+        "TOTAL_TIME": 7.301641133,
+        "MAX": 0.131152439
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 9.0
+      },
+      "http.server.requests": {
+        "COUNT": 1450.0,
+        "TOTAL_TIME": 140.059339252,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 4.0,
+        "TOTAL_TIME": 0.068,
+        "MAX": 0.03
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.70625
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:10.673293+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 1216.0,
+        "TOTAL_TIME": 8.697376723,
+        "MAX": 0.131152439
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 15.0
+      },
+      "http.server.requests": {
+        "COUNT": 1627.0,
+        "TOTAL_TIME": 153.78714605300001,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 4.0,
+        "TOTAL_TIME": 0.068,
+        "MAX": 0.03
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.7386363636363636
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:11.879698+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 18.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 1317.0,
+        "TOTAL_TIME": 21.828912954,
+        "MAX": 0.425151921
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 34.0
+      },
+      "http.server.requests": {
+        "COUNT": 1769.0,
+        "TOTAL_TIME": 178.23797388300002,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 5.0,
+        "TOTAL_TIME": 0.096,
+        "MAX": 0.03
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.7020833333333333
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:12.972074+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 1.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 1454.0,
+        "TOTAL_TIME": 34.797125862,
+        "MAX": 0.425151921
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 10.0
+      },
+      "http.server.requests": {
+        "COUNT": 1946.0,
+        "TOTAL_TIME": 206.45568493000002,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 5.0,
+        "TOTAL_TIME": 0.096,
+        "MAX": 0.03
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.7045454545454546
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:14.108485+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 7.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 1576.0,
+        "TOTAL_TIME": 34.891462199,
+        "MAX": 0.425151921
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 12.0
+      },
+      "http.server.requests": {
+        "COUNT": 2159.0,
+        "TOTAL_TIME": 217.88676063300002,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 5.0,
+        "TOTAL_TIME": 0.096,
+        "MAX": 0.03
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.6729166666666667
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:15.282381+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 4.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 1705.0,
+        "TOTAL_TIME": 35.328346753,
+        "MAX": 0.425151921
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 12.0
+      },
+      "http.server.requests": {
+        "COUNT": 2356.0,
+        "TOTAL_TIME": 229.661074345,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 5.0,
+        "TOTAL_TIME": 0.096,
+        "MAX": 0.03
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.6458333333333334
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:16.500271+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 16.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 1851.0,
+        "TOTAL_TIME": 39.070657161,
+        "MAX": 0.425151921
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 26.0
+      },
+      "http.server.requests": {
+        "COUNT": 2568.0,
+        "TOTAL_TIME": 247.23280903000003,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 5.0,
+        "TOTAL_TIME": 0.096,
+        "MAX": 0.03
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.7318181818181818
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:17.648580+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 8.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 1983.0,
+        "TOTAL_TIME": 61.962105466,
+        "MAX": 0.518756346
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 25.0
+      },
+      "http.server.requests": {
+        "COUNT": 2720.0,
+        "TOTAL_TIME": 281.84602215200005,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 5.0,
+        "TOTAL_TIME": 0.096,
+        "MAX": 0.03
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.6568181818181819
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:18.747777+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 13.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 2125.0,
+        "TOTAL_TIME": 80.884579981,
+        "MAX": 0.518756346
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 22.0
+      },
+      "http.server.requests": {
+        "COUNT": 2899.0,
+        "TOTAL_TIME": 314.48201191300006,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 5.0,
+        "TOTAL_TIME": 0.096,
+        "MAX": 0.03
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.6833333333333333
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:19.927968+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 16.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 2267.0,
+        "TOTAL_TIME": 86.281678335,
+        "MAX": 0.518756346
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 30.0
+      },
+      "http.server.requests": {
+        "COUNT": 3104.0,
+        "TOTAL_TIME": 332.93551570299996,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 6.0,
+        "TOTAL_TIME": 0.137,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.6181818181818182
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:21.000456+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 4.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 2442.0,
+        "TOTAL_TIME": 95.594737296,
+        "MAX": 0.518756346
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 25.0
+      },
+      "http.server.requests": {
+        "COUNT": 3377.0,
+        "TOTAL_TIME": 358.95505016600004,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 6.0,
+        "TOTAL_TIME": 0.137,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.6230769230769231
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:22.342514+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 15.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 2636.0,
+        "TOTAL_TIME": 106.424614314,
+        "MAX": 0.518756346
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 24.0
+      },
+      "http.server.requests": {
+        "COUNT": 3627.0,
+        "TOTAL_TIME": 383.47389563,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 6.0,
+        "TOTAL_TIME": 0.137,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.6333333333333333
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:23.502589+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 27.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 2773.0,
+        "TOTAL_TIME": 138.947642713,
+        "MAX": 0.60880696
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 33.0
+      },
+      "http.server.requests": {
+        "COUNT": 3807.0,
+        "TOTAL_TIME": 429.286261421,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 6.0,
+        "TOTAL_TIME": 0.137,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.7159090909090909
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:24.678111+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 2923.0,
+        "TOTAL_TIME": 173.398268087,
+        "MAX": 0.60880696
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 31.0
+      },
+      "http.server.requests": {
+        "COUNT": 3999.0,
+        "TOTAL_TIME": 477.43389142399997,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 6.0,
+        "TOTAL_TIME": 0.137,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.6208333333333333
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:25.798501+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 38.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 3062.0,
+        "TOTAL_TIME": 197.104687765,
+        "MAX": 0.60880696
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 49.0
+      },
+      "http.server.requests": {
+        "COUNT": 4179.0,
+        "TOTAL_TIME": 515.6126120280001,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 6.0,
+        "TOTAL_TIME": 0.137,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.59375
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:26.976724+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 29.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 3228.0,
+        "TOTAL_TIME": 231.829537865,
+        "MAX": 0.60880696
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 51.0
+      },
+      "http.server.requests": {
+        "COUNT": 4387.0,
+        "TOTAL_TIME": 564.3581953590001,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 6.0,
+        "TOTAL_TIME": 0.137,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.7318181818181818
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:28.151421+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 37.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 3381.0,
+        "TOTAL_TIME": 267.489035394,
+        "MAX": 0.74638441
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 49.0
+      },
+      "http.server.requests": {
+        "COUNT": 4584.0,
+        "TOTAL_TIME": 612.4075437890001,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 7.0,
+        "TOTAL_TIME": 0.167,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.6295454545454545
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:29.269721+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 33.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 3534.0,
+        "TOTAL_TIME": 307.270026317,
+        "MAX": 0.74638441
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 46.0
+      },
+      "http.server.requests": {
+        "COUNT": 4790.0,
+        "TOTAL_TIME": 665.2028295470001,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 7.0,
+        "TOTAL_TIME": 0.167,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.64375
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:30.443294+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 45.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 3654.0,
+        "TOTAL_TIME": 338.269736486,
+        "MAX": 0.74638441
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 62.0
+      },
+      "http.server.requests": {
+        "COUNT": 4981.0,
+        "TOTAL_TIME": 707.7792703440001,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 7.0,
+        "TOTAL_TIME": 0.167,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.5931818181818181
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:31.522284+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 30.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 3797.0,
+        "TOTAL_TIME": 381.409221077,
+        "MAX": 0.74638441
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 44.0
+      },
+      "http.server.requests": {
+        "COUNT": 5181.0,
+        "TOTAL_TIME": 764.2474461740001,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 7.0,
+        "TOTAL_TIME": 0.167,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.6431818181818182
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:32.624630+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 39.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 3950.0,
+        "TOTAL_TIME": 417.995903371,
+        "MAX": 0.74638441
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 50.0
+      },
+      "http.server.requests": {
+        "COUNT": 5389.0,
+        "TOTAL_TIME": 816.299648691,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 7.0,
+        "TOTAL_TIME": 0.167,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.5886363636363636
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:33.710031+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 26.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 4121.0,
+        "TOTAL_TIME": 453.545692339,
+        "MAX": 0.74638441
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 34.0
+      },
+      "http.server.requests": {
+        "COUNT": 5639.0,
+        "TOTAL_TIME": 865.1130585230001,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 7.0,
+        "TOTAL_TIME": 0.167,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.6727272727272727
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:34.872262+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 26.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 4292.0,
+        "TOTAL_TIME": 494.027296982,
+        "MAX": 0.765116393
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 48.0
+      },
+      "http.server.requests": {
+        "COUNT": 5865.0,
+        "TOTAL_TIME": 918.3644006910001,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 8.0,
+        "TOTAL_TIME": 0.201,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.6181818181818182
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:35.967933+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 43.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 4440.0,
+        "TOTAL_TIME": 530.254540084,
+        "MAX": 0.765116393
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 58.0
+      },
+      "http.server.requests": {
+        "COUNT": 6076.0,
+        "TOTAL_TIME": 966.575999538,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 8.0,
+        "TOTAL_TIME": 0.201,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.5818181818181818
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:37.038018+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 38.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 4575.0,
+        "TOTAL_TIME": 586.33187749,
+        "MAX": 0.985667518
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 51.0
+      },
+      "http.server.requests": {
+        "COUNT": 6262.0,
+        "TOTAL_TIME": 1035.727533146,
+        "MAX": 1.26050545
+      },
+      "jvm.gc.pause": {
+        "COUNT": 8.0,
+        "TOTAL_TIME": 0.201,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.61875
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:38.178861+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 44.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 4741.0,
+        "TOTAL_TIME": 638.550476882,
+        "MAX": 1.050267079
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 56.0
+      },
+      "http.server.requests": {
+        "COUNT": 6483.0,
+        "TOTAL_TIME": 1101.435885221,
+        "MAX": 1.300237079
+      },
+      "jvm.gc.pause": {
+        "COUNT": 8.0,
+        "TOTAL_TIME": 0.201,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.6386363636363637
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:39.294621+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 44.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 4911.0,
+        "TOTAL_TIME": 694.373330261,
+        "MAX": 1.050267079
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 57.0
+      },
+      "http.server.requests": {
+        "COUNT": 6694.0,
+        "TOTAL_TIME": 1170.1389362249997,
+        "MAX": 1.300237079
+      },
+      "jvm.gc.pause": {
+        "COUNT": 8.0,
+        "TOTAL_TIME": 0.201,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.5931818181818181
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:40.419169+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 57.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 5093.0,
+        "TOTAL_TIME": 749.343531435,
+        "MAX": 1.050267079
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 65.0
+      },
+      "http.server.requests": {
+        "COUNT": 6925.0,
+        "TOTAL_TIME": 1237.4446578579998,
+        "MAX": 1.300237079
+      },
+      "jvm.gc.pause": {
+        "COUNT": 8.0,
+        "TOTAL_TIME": 0.201,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.6045454545454545
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:41.531846+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 82.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 5231.0,
+        "TOTAL_TIME": 796.993580053,
+        "MAX": 1.05355462
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 99.0
+      },
+      "http.server.requests": {
+        "COUNT": 7104.0,
+        "TOTAL_TIME": 1295.7555911129998,
+        "MAX": 1.303627194
+      },
+      "jvm.gc.pause": {
+        "COUNT": 8.0,
+        "TOTAL_TIME": 0.201,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.6318181818181818
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:42.648862+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 66.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 5390.0,
+        "TOTAL_TIME": 867.7306657,
+        "MAX": 1.326987069
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 80.0
+      },
+      "http.server.requests": {
+        "COUNT": 7294.0,
+        "TOTAL_TIME": 1379.6699932189997,
+        "MAX": 1.479087628
+      },
+      "jvm.gc.pause": {
+        "COUNT": 9.0,
+        "TOTAL_TIME": 0.232,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.65
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:43.763279+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 34.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 5599.0,
+        "TOTAL_TIME": 946.560996976,
+        "MAX": 1.326987069
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 48.0
+      },
+      "http.server.requests": {
+        "COUNT": 7534.0,
+        "TOTAL_TIME": 1473.2359065959995,
+        "MAX": 1.479087628
+      },
+      "jvm.gc.pause": {
+        "COUNT": 9.0,
+        "TOTAL_TIME": 0.232,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.5458333333333333
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:44.888644+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 71.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 5760.0,
+        "TOTAL_TIME": 991.167101795,
+        "MAX": 1.326987069
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 78.0
+      },
+      "http.server.requests": {
+        "COUNT": 7763.0,
+        "TOTAL_TIME": 1532.987659774,
+        "MAX": 1.479087628
+      },
+      "jvm.gc.pause": {
+        "COUNT": 9.0,
+        "TOTAL_TIME": 0.232,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.6022727272727273
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:45.974506+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 54.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 5930.0,
+        "TOTAL_TIME": 1054.691795245,
+        "MAX": 1.326987069
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 74.0
+      },
+      "http.server.requests": {
+        "COUNT": 7972.0,
+        "TOTAL_TIME": 1605.5683865469998,
+        "MAX": 1.479087628
+      },
+      "jvm.gc.pause": {
+        "COUNT": 9.0,
+        "TOTAL_TIME": 0.232,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.5772727272727273
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:47.098054+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 66.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 6142.0,
+        "TOTAL_TIME": 1126.688431,
+        "MAX": 1.54848365
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 73.0
+      },
+      "http.server.requests": {
+        "COUNT": 8199.0,
+        "TOTAL_TIME": 1687.4797019419996,
+        "MAX": 1.565754913
+      },
+      "jvm.gc.pause": {
+        "COUNT": 9.0,
+        "TOTAL_TIME": 0.232,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.6775
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:48.158283+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 45.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 6363.0,
+        "TOTAL_TIME": 1187.495781126,
+        "MAX": 1.54848365
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 47.0
+      },
+      "http.server.requests": {
+        "COUNT": 8460.0,
+        "TOTAL_TIME": 1769.3261436479997,
+        "MAX": 1.565754913
+      },
+      "jvm.gc.pause": {
+        "COUNT": 9.0,
+        "TOTAL_TIME": 0.232,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.6038461538461538
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:49.435036+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 80.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 6537.0,
+        "TOTAL_TIME": 1238.929357597,
+        "MAX": 1.54848365
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 104.0
+      },
+      "http.server.requests": {
+        "COUNT": 8694.0,
+        "TOTAL_TIME": 1831.0948855449997,
+        "MAX": 1.565754913
+      },
+      "jvm.gc.pause": {
+        "COUNT": 10.0,
+        "TOTAL_TIME": 0.272,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.575
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:50.572649+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 8.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 92.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 6700.0,
+        "TOTAL_TIME": 1321.175508939,
+        "MAX": 1.54848365
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 105.0
+      },
+      "http.server.requests": {
+        "COUNT": 8918.0,
+        "TOTAL_TIME": 1928.478739184,
+        "MAX": 1.573152811
+      },
+      "jvm.gc.pause": {
+        "COUNT": 10.0,
+        "TOTAL_TIME": 0.272,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.6113636363636363
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:51.711613+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 82.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 6879.0,
+        "TOTAL_TIME": 1413.452609923,
+        "MAX": 1.54848365
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 89.0
+      },
+      "http.server.requests": {
+        "COUNT": 9144.0,
+        "TOTAL_TIME": 2032.602679057,
+        "MAX": 1.573152811
+      },
+      "jvm.gc.pause": {
+        "COUNT": 10.0,
+        "TOTAL_TIME": 0.272,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.5795454545454546
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:52.794625+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 49.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 7081.0,
+        "TOTAL_TIME": 1497.073715921,
+        "MAX": 1.54848365
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 70.0
+      },
+      "http.server.requests": {
+        "COUNT": 9426.0,
+        "TOTAL_TIME": 2126.352101237,
+        "MAX": 1.592840601
+      },
+      "jvm.gc.pause": {
+        "COUNT": 10.0,
+        "TOTAL_TIME": 0.272,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.5181818181818182
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:53.873257+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 100.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 7267.0,
+        "TOTAL_TIME": 1562.456157299,
+        "MAX": 1.54848365
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 111.0
+      },
+      "http.server.requests": {
+        "COUNT": 9673.0,
+        "TOTAL_TIME": 2205.5661616059997,
+        "MAX": 1.592840601
+      },
+      "jvm.gc.pause": {
+        "COUNT": 10.0,
+        "TOTAL_TIME": 0.272,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.6225
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:54.970612+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 102.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 7468.0,
+        "TOTAL_TIME": 1660.207611938,
+        "MAX": 1.54848365
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 102.0
+      },
+      "http.server.requests": {
+        "COUNT": 9927.0,
+        "TOTAL_TIME": 2319.7361100479993,
+        "MAX": 1.592840601
+      },
+      "jvm.gc.pause": {
+        "COUNT": 10.0,
+        "TOTAL_TIME": 0.272,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.48125
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:56.101890+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 112.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 7631.0,
+        "TOTAL_TIME": 1761.390256821,
+        "MAX": 1.54848365
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 122.0
+      },
+      "http.server.requests": {
+        "COUNT": 10071.0,
+        "TOTAL_TIME": 2417.740615391999,
+        "MAX": 1.667695403
+      },
+      "jvm.gc.pause": {
+        "COUNT": 11.0,
+        "TOTAL_TIME": 0.30100000000000005,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.615
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:57.152542+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 116.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 7836.0,
+        "TOTAL_TIME": 1874.618319925,
+        "MAX": 1.804598884
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 127.0
+      },
+      "http.server.requests": {
+        "COUNT": 10252.0,
+        "TOTAL_TIME": 2546.5415709599997,
+        "MAX": 1.968546997
+      },
+      "jvm.gc.pause": {
+        "COUNT": 11.0,
+        "TOTAL_TIME": 0.30100000000000005,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.5545454545454546
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:58.252747+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 112.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 8073.0,
+        "TOTAL_TIME": 1998.409671811,
+        "MAX": 2.326668943
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 120.0
+      },
+      "http.server.requests": {
+        "COUNT": 10475.0,
+        "TOTAL_TIME": 2686.901261234,
+        "MAX": 2.806564961
+      },
+      "jvm.gc.pause": {
+        "COUNT": 11.0,
+        "TOTAL_TIME": 0.30100000000000005,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.5409090909090909
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:47:59.328840+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 80.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 8295.0,
+        "TOTAL_TIME": 2108.42894283,
+        "MAX": 2.326668943
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 104.0
+      },
+      "http.server.requests": {
+        "COUNT": 10761.0,
+        "TOTAL_TIME": 2816.319406829,
+        "MAX": 2.806564961
+      },
+      "jvm.gc.pause": {
+        "COUNT": 11.0,
+        "TOTAL_TIME": 0.30100000000000005,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.5318181818181819
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:00.444435+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 119.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 8475.0,
+        "TOTAL_TIME": 2209.403689226,
+        "MAX": 2.326668943
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 126.0
+      },
+      "http.server.requests": {
+        "COUNT": 10950.0,
+        "TOTAL_TIME": 2918.805599327,
+        "MAX": 2.806564961
+      },
+      "jvm.gc.pause": {
+        "COUNT": 11.0,
+        "TOTAL_TIME": 0.30100000000000005,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.5409090909090909
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:01.512759+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 107.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 8692.0,
+        "TOTAL_TIME": 2339.199614654,
+        "MAX": 2.326668943
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 123.0
+      },
+      "http.server.requests": {
+        "COUNT": 11164.0,
+        "TOTAL_TIME": 3066.912773889,
+        "MAX": 2.806564961
+      },
+      "jvm.gc.pause": {
+        "COUNT": 11.0,
+        "TOTAL_TIME": 0.30100000000000005,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.43636363636363634
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:02.576267+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 109.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 8913.0,
+        "TOTAL_TIME": 2456.943508885,
+        "MAX": 2.326668943
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 125.0
+      },
+      "http.server.requests": {
+        "COUNT": 11435.0,
+        "TOTAL_TIME": 3202.863950953,
+        "MAX": 2.806564961
+      },
+      "jvm.gc.pause": {
+        "COUNT": 12.0,
+        "TOTAL_TIME": 0.321,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.6270833333333333
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:03.798599+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 90.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 9120.0,
+        "TOTAL_TIME": 2588.444981356,
+        "MAX": 2.326668943
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 124.0
+      },
+      "http.server.requests": {
+        "COUNT": 11715.0,
+        "TOTAL_TIME": 3347.523524667,
+        "MAX": 2.806564961
+      },
+      "jvm.gc.pause": {
+        "COUNT": 12.0,
+        "TOTAL_TIME": 0.321,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.5729166666666666
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:05.031695+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 110.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 9283.0,
+        "TOTAL_TIME": 2724.265136209,
+        "MAX": 3.680479669
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 123.0
+      },
+      "http.server.requests": {
+        "COUNT": 11947.0,
+        "TOTAL_TIME": 3500.0524666479996,
+        "MAX": 3.68934331
+      },
+      "jvm.gc.pause": {
+        "COUNT": 12.0,
+        "TOTAL_TIME": 0.321,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.5604166666666667
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:06.185541+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 118.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 9450.0,
+        "TOTAL_TIME": 2862.712385998,
+        "MAX": 3.680479669
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 132.0
+      },
+      "http.server.requests": {
+        "COUNT": 12155.0,
+        "TOTAL_TIME": 3647.543300949,
+        "MAX": 3.68934331
+      },
+      "jvm.gc.pause": {
+        "COUNT": 12.0,
+        "TOTAL_TIME": 0.321,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.53
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:07.268831+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 138.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 9615.0,
+        "TOTAL_TIME": 3000.176294495,
+        "MAX": 3.680479669
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 150.0
+      },
+      "http.server.requests": {
+        "COUNT": 12355.0,
+        "TOTAL_TIME": 3791.3349704029997,
+        "MAX": 3.68934331
+      },
+      "jvm.gc.pause": {
+        "COUNT": 12.0,
+        "TOTAL_TIME": 0.321,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.5454545454545454
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:08.329347+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 131.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 9824.0,
+        "TOTAL_TIME": 3146.095272617,
+        "MAX": 3.680479669
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 141.0
+      },
+      "http.server.requests": {
+        "COUNT": 12641.0,
+        "TOTAL_TIME": 3951.8802190919996,
+        "MAX": 3.68934331
+      },
+      "jvm.gc.pause": {
+        "COUNT": 12.0,
+        "TOTAL_TIME": 0.321,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.3659090909090909
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:09.366068+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 133.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 10007.0,
+        "TOTAL_TIME": 3270.923866293,
+        "MAX": 3.680479669
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 144.0
+      },
+      "http.server.requests": {
+        "COUNT": 12905.0,
+        "TOTAL_TIME": 4092.2562676370003,
+        "MAX": 3.68934331
+      },
+      "jvm.gc.pause": {
+        "COUNT": 13.0,
+        "TOTAL_TIME": 0.34800000000000003,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.4275
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:10.423065+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 140.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 10200.0,
+        "TOTAL_TIME": 3409.530239606,
+        "MAX": 3.680479669
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 146.0
+      },
+      "http.server.requests": {
+        "COUNT": 13154.0,
+        "TOTAL_TIME": 4238.700891439,
+        "MAX": 3.68934331
+      },
+      "jvm.gc.pause": {
+        "COUNT": 13.0,
+        "TOTAL_TIME": 0.34800000000000003,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.5204545454545455
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:11.506710+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 135.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 10402.0,
+        "TOTAL_TIME": 3569.513063667,
+        "MAX": 3.680479669
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 145.0
+      },
+      "http.server.requests": {
+        "COUNT": 13399.0,
+        "TOTAL_TIME": 4409.707011681001,
+        "MAX": 3.68934331
+      },
+      "jvm.gc.pause": {
+        "COUNT": 13.0,
+        "TOTAL_TIME": 0.34800000000000003,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.5625
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:12.561330+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 141.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 10576.0,
+        "TOTAL_TIME": 3707.411179316,
+        "MAX": 3.680479669
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 154.0
+      },
+      "http.server.requests": {
+        "COUNT": 13628.0,
+        "TOTAL_TIME": 4559.965319957001,
+        "MAX": 3.68934331
+      },
+      "jvm.gc.pause": {
+        "COUNT": 13.0,
+        "TOTAL_TIME": 0.34800000000000003,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.3704545454545455
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:13.625434+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 146.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 10787.0,
+        "TOTAL_TIME": 3854.865407397,
+        "MAX": 3.680479669
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 166.0
+      },
+      "http.server.requests": {
+        "COUNT": 13929.0,
+        "TOTAL_TIME": 4722.725680934001,
+        "MAX": 3.68934331
+      },
+      "jvm.gc.pause": {
+        "COUNT": 13.0,
+        "TOTAL_TIME": 0.34800000000000003,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.4068181818181818
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:14.729997+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 181.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 10996.0,
+        "TOTAL_TIME": 3997.763684334,
+        "MAX": 3.680479669
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 194.0
+      },
+      "http.server.requests": {
+        "COUNT": 14192.0,
+        "TOTAL_TIME": 4871.168042679001,
+        "MAX": 3.68934331
+      },
+      "jvm.gc.pause": {
+        "COUNT": 14.0,
+        "TOTAL_TIME": 0.37400000000000005,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.41363636363636364
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:15.805458+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 159.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 11204.0,
+        "TOTAL_TIME": 4165.080736778,
+        "MAX": 3.680479669
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 173.0
+      },
+      "http.server.requests": {
+        "COUNT": 14442.0,
+        "TOTAL_TIME": 5053.1633156200005,
+        "MAX": 3.68934331
+      },
+      "jvm.gc.pause": {
+        "COUNT": 14.0,
+        "TOTAL_TIME": 0.37400000000000005,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.37272727272727274
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:16.872303+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 187.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 11394.0,
+        "TOTAL_TIME": 4328.610256092,
+        "MAX": 3.680479669
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 196.0
+      },
+      "http.server.requests": {
+        "COUNT": 14641.0,
+        "TOTAL_TIME": 5220.874327330001,
+        "MAX": 3.68934331
+      },
+      "jvm.gc.pause": {
+        "COUNT": 14.0,
+        "TOTAL_TIME": 0.37400000000000005,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.25681818181818183
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:17.987668+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 154.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 11605.0,
+        "TOTAL_TIME": 4542.735194439,
+        "MAX": 3.680479669
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 165.0
+      },
+      "http.server.requests": {
+        "COUNT": 14851.0,
+        "TOTAL_TIME": 5436.22912778,
+        "MAX": 3.68934331
+      },
+      "jvm.gc.pause": {
+        "COUNT": 14.0,
+        "TOTAL_TIME": 0.37400000000000005,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.2975
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:19.032267+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 173.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 11784.0,
+        "TOTAL_TIME": 4705.684239674,
+        "MAX": 3.680479669
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 186.0
+      },
+      "http.server.requests": {
+        "COUNT": 15086.0,
+        "TOTAL_TIME": 5628.106159259,
+        "MAX": 3.68934331
+      },
+      "jvm.gc.pause": {
+        "COUNT": 14.0,
+        "TOTAL_TIME": 0.37400000000000005,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.38636363636363635
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:20.091714+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 180.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 12000.0,
+        "TOTAL_TIME": 4893.811126128,
+        "MAX": 3.680479669
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 189.0
+      },
+      "http.server.requests": {
+        "COUNT": 15303.0,
+        "TOTAL_TIME": 5813.774606221001,
+        "MAX": 3.68934331
+      },
+      "jvm.gc.pause": {
+        "COUNT": 14.0,
+        "TOTAL_TIME": 0.37400000000000005,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.3975
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:21.160161+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 167.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 12211.0,
+        "TOTAL_TIME": 5083.630610088,
+        "MAX": 3.680479669
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 181.0
+      },
+      "http.server.requests": {
+        "COUNT": 15541.0,
+        "TOTAL_TIME": 6017.957027537,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 15.0,
+        "TOTAL_TIME": 0.402,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.3416666666666667
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:22.325587+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 152.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 12445.0,
+        "TOTAL_TIME": 5296.362462646,
+        "MAX": 3.680479669
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 160.0
+      },
+      "http.server.requests": {
+        "COUNT": 15855.0,
+        "TOTAL_TIME": 6252.9020923630005,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 15.0,
+        "TOTAL_TIME": 0.402,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.5113636363636364
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:23.444090+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 156.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 12669.0,
+        "TOTAL_TIME": 5490.156518767,
+        "MAX": 3.680479669
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 159.0
+      },
+      "http.server.requests": {
+        "COUNT": 16151.0,
+        "TOTAL_TIME": 6464.6107957780005,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 15.0,
+        "TOTAL_TIME": 0.402,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.4340909090909091
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:24.509022+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 144.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 12900.0,
+        "TOTAL_TIME": 5676.567267897,
+        "MAX": 3.680479669
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 157.0
+      },
+      "http.server.requests": {
+        "COUNT": 16461.0,
+        "TOTAL_TIME": 6660.142253102,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 15.0,
+        "TOTAL_TIME": 0.402,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.38181818181818183
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:25.587052+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 183.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 13138.0,
+        "TOTAL_TIME": 5831.089004815,
+        "MAX": 3.680479669
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 191.0
+      },
+      "http.server.requests": {
+        "COUNT": 16790.0,
+        "TOTAL_TIME": 6826.815000977001,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 15.0,
+        "TOTAL_TIME": 0.402,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.3068181818181818
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:26.676502+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 164.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 13355.0,
+        "TOTAL_TIME": 6014.597062934,
+        "MAX": 3.680479669
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 176.0
+      },
+      "http.server.requests": {
+        "COUNT": 17084.0,
+        "TOTAL_TIME": 7025.964698369001,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 16.0,
+        "TOTAL_TIME": 0.41900000000000004,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.325
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:27.733905+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 157.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 13563.0,
+        "TOTAL_TIME": 6205.587359205,
+        "MAX": 3.680479669
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 168.0
+      },
+      "http.server.requests": {
+        "COUNT": 17397.0,
+        "TOTAL_TIME": 7228.238604945,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 16.0,
+        "TOTAL_TIME": 0.41900000000000004,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.40454545454545454
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:28.832568+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 189.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 13786.0,
+        "TOTAL_TIME": 6397.842934413,
+        "MAX": 3.680479669
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 186.0
+      },
+      "http.server.requests": {
+        "COUNT": 17718.0,
+        "TOTAL_TIME": 7440.196096919001,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 16.0,
+        "TOTAL_TIME": 0.41900000000000004,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.2833333333333333
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:30.000313+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 189.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 14024.0,
+        "TOTAL_TIME": 6601.157275713,
+        "MAX": 3.680479669
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 18019.0,
+        "TOTAL_TIME": 7653.320669719001,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 16.0,
+        "TOTAL_TIME": 0.41900000000000004,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.2772727272727273
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:31.115168+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 189.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 14304.0,
+        "TOTAL_TIME": 6843.933854305,
+        "MAX": 3.680479669
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 18424.0,
+        "TOTAL_TIME": 7918.189055467001,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 17.0,
+        "TOTAL_TIME": 0.44100000000000006,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.34833333333333333
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:32.662255+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 189.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 14579.0,
+        "TOTAL_TIME": 7103.101420924,
+        "MAX": 3.680479669
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 18804.0,
+        "TOTAL_TIME": 8202.100335680998,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 17.0,
+        "TOTAL_TIME": 0.44100000000000006,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.29833333333333334
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:34.158789+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 189.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 14938.0,
+        "TOTAL_TIME": 7478.307548077,
+        "MAX": 3.680479669
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 19270.0,
+        "TOTAL_TIME": 8627.515979179998,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 17.0,
+        "TOTAL_TIME": 0.44100000000000006,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.2423076923076923
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:36.673139+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 187.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 15478.0,
+        "TOTAL_TIME": 7934.699874732,
+        "MAX": 3.884531189
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 19778.0,
+        "TOTAL_TIME": 9102.969532702002,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 18.0,
+        "TOTAL_TIME": 0.459,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.326
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:39.184873+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 188.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 16043.0,
+        "TOTAL_TIME": 8442.182956309,
+        "MAX": 3.884531189
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 20395.0,
+        "TOTAL_TIME": 9649.341629643,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 18.0,
+        "TOTAL_TIME": 0.459,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.2988095238095238
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:41.285597+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 186.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 16369.0,
+        "TOTAL_TIME": 8726.794997739,
+        "MAX": 3.884531189
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 20828.0,
+        "TOTAL_TIME": 9903.300102857,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 18.0,
+        "TOTAL_TIME": 0.459,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.32708333333333334
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:42.501735+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 188.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 16684.0,
+        "TOTAL_TIME": 9018.025658835,
+        "MAX": 3.884531189
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 199.0
+      },
+      "http.server.requests": {
+        "COUNT": 21301.0,
+        "TOTAL_TIME": 10210.558956710998,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 19.0,
+        "TOTAL_TIME": 0.47500000000000003,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.2833333333333333
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:44.028447+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 184.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 16952.0,
+        "TOTAL_TIME": 9255.705791979,
+        "MAX": 3.884531189
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 21735.0,
+        "TOTAL_TIME": 10473.291090104001,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 19.0,
+        "TOTAL_TIME": 0.47500000000000003,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.365
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:45.571615+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 187.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 17249.0,
+        "TOTAL_TIME": 9563.445209642,
+        "MAX": 3.884531189
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 22253.0,
+        "TOTAL_TIME": 10873.748554220001,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 19.0,
+        "TOTAL_TIME": 0.47500000000000003,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.25
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:47.891663+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 189.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 17960.0,
+        "TOTAL_TIME": 10139.869650226,
+        "MAX": 3.884531189
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 23050.0,
+        "TOTAL_TIME": 11521.659900319,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 20.0,
+        "TOTAL_TIME": 0.49600000000000005,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.278030303030303
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:51.178366+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 8.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 188.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 18825.0,
+        "TOTAL_TIME": 10738.842640255,
+        "MAX": 3.884531189
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 23730.0,
+        "TOTAL_TIME": 12093.510828395,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 20.0,
+        "TOTAL_TIME": 0.49600000000000005,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.2767241379310345
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:54.153684+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 188.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 19615.0,
+        "TOTAL_TIME": 11318.48837584,
+        "MAX": 3.884531189
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 24458.0,
+        "TOTAL_TIME": 12684.649007238999,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 21.0,
+        "TOTAL_TIME": 0.516,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.3695652173913043
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:56.443016+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 189.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 20010.0,
+        "TOTAL_TIME": 11641.819791874,
+        "MAX": 3.884531189
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 24935.0,
+        "TOTAL_TIME": 12994.211383233998,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 21.0,
+        "TOTAL_TIME": 0.516,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.2514705882352941
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:48:58.115572+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 189.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 20338.0,
+        "TOTAL_TIME": 11984.376102416,
+        "MAX": 3.884531189
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 25556.0,
+        "TOTAL_TIME": 13469.712830673998,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 22.0,
+        "TOTAL_TIME": 0.533,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.2824074074074074
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:49:00.846279+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 190.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 20982.0,
+        "TOTAL_TIME": 12478.281152758,
+        "MAX": 3.884531189
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 26190.0,
+        "TOTAL_TIME": 13925.888604470998,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 22.0,
+        "TOTAL_TIME": 0.533,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.24431818181818182
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:49:03.036423+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 189.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 21794.0,
+        "TOTAL_TIME": 12971.988874391,
+        "MAX": 3.884531189
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 26949.0,
+        "TOTAL_TIME": 14478.214059744998,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 23.0,
+        "TOTAL_TIME": 0.559,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.26
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:49:05.494652+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 188.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 22522.0,
+        "TOTAL_TIME": 13438.717268491,
+        "MAX": 3.884531189
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 27585.0,
+        "TOTAL_TIME": 14949.948546762998,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 23.0,
+        "TOTAL_TIME": 0.559,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.22788461538461538
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:49:08.131262+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 188.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 23315.0,
+        "TOTAL_TIME": 13957.872216804,
+        "MAX": 3.884531189
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 28324.0,
+        "TOTAL_TIME": 15507.825642361002,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 23.0,
+        "TOTAL_TIME": 0.559,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.219
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:49:10.569964+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 186.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 23778.0,
+        "TOTAL_TIME": 14393.413713336,
+        "MAX": 3.884531189
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 28889.0,
+        "TOTAL_TIME": 15984.046786182997,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 24.0,
+        "TOTAL_TIME": 0.5840000000000001,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.333
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:49:13.140338+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 188.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 24367.0,
+        "TOTAL_TIME": 14819.375347068,
+        "MAX": 3.884531189
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 29591.0,
+        "TOTAL_TIME": 16502.784802366004,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 24.0,
+        "TOTAL_TIME": 0.5840000000000001,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.23173076923076924
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:49:15.689393+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 188.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 24971.0,
+        "TOTAL_TIME": 15271.063091657,
+        "MAX": 3.884531189
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 30142.0,
+        "TOTAL_TIME": 16846.513252285004,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 25.0,
+        "TOTAL_TIME": 0.607,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.2394736842105263
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:49:17.571650+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 183.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 25343.0,
+        "TOTAL_TIME": 15633.00594582,
+        "MAX": 3.884531189
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 30778.0,
+        "TOTAL_TIME": 17237.693805238003,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 25.0,
+        "TOTAL_TIME": 0.607,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.25441176470588234
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:49:19.311265+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 188.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 25760.0,
+        "TOTAL_TIME": 15998.567637197,
+        "MAX": 3.884531189
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 31433.0,
+        "TOTAL_TIME": 17644.139007988004,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 26.0,
+        "TOTAL_TIME": 0.634,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.2571428571428571
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:49:21.444848+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 186.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 26092.0,
+        "TOTAL_TIME": 16314.918166635,
+        "MAX": 3.884531189
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 31880.0,
+        "TOTAL_TIME": 17939.839067107,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 26.0,
+        "TOTAL_TIME": 0.634,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.2653846153846154
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:49:22.768043+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 189.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 26467.0,
+        "TOTAL_TIME": 16713.241357149,
+        "MAX": 3.884531189
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 32494.0,
+        "TOTAL_TIME": 18473.284187690006,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 26.0,
+        "TOTAL_TIME": 0.634,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.20227272727272727
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:49:25.989492+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 188.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 27124.0,
+        "TOTAL_TIME": 17370.19019002,
+        "MAX": 4.019161199
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 33290.0,
+        "TOTAL_TIME": 19188.224984499,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 27.0,
+        "TOTAL_TIME": 0.652,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.2757142857142857
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:49:29.535033+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 189.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 27831.0,
+        "TOTAL_TIME": 17963.254211396,
+        "MAX": 4.019161199
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 33996.0,
+        "TOTAL_TIME": 19788.830737300003,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 27.0,
+        "TOTAL_TIME": 0.652,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.2601851851851852
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:49:32.242718+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 188.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 28313.0,
+        "TOTAL_TIME": 18463.019092949,
+        "MAX": 4.019161199
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 34594.0,
+        "TOTAL_TIME": 20276.32277951,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 28.0,
+        "TOTAL_TIME": 0.67,
+        "MAX": 0.041
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.219
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:49:34.755599+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 185.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 28713.0,
+        "TOTAL_TIME": 18871.392831931,
+        "MAX": 4.019161199
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 35221.0,
+        "TOTAL_TIME": 20728.708343529,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 28.0,
+        "TOTAL_TIME": 0.67,
+        "MAX": 0.04
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.23333333333333334
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:49:37.409903+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 189.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 29269.0,
+        "TOTAL_TIME": 19456.263763053,
+        "MAX": 4.347899986
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 35975.0,
+        "TOTAL_TIME": 21299.115035942003,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 29.0,
+        "TOTAL_TIME": 0.6900000000000001,
+        "MAX": 0.04
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.33214285714285713
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:49:39.534991+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 189.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 29692.0,
+        "TOTAL_TIME": 19853.159293507,
+        "MAX": 4.347899986
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 36633.0,
+        "TOTAL_TIME": 21733.53946025,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 29.0,
+        "TOTAL_TIME": 0.6900000000000001,
+        "MAX": 0.04
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.27954545454545454
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:49:41.723263+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 188.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 30019.0,
+        "TOTAL_TIME": 20187.084212382,
+        "MAX": 4.347899986
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 37090.0,
+        "TOTAL_TIME": 22050.022773443005,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 29.0,
+        "TOTAL_TIME": 0.6900000000000001,
+        "MAX": 0.04
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.23
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:49:43.202297+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 183.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 30357.0,
+        "TOTAL_TIME": 20533.802250043,
+        "MAX": 4.347899986
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 37612.0,
+        "TOTAL_TIME": 22432.373043262,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 30.0,
+        "TOTAL_TIME": 0.7040000000000001,
+        "MAX": 0.04
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.27875
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:49:45.263899+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 186.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 30642.0,
+        "TOTAL_TIME": 20806.474437692,
+        "MAX": 4.347899986
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 38085.0,
+        "TOTAL_TIME": 22716.316410622,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 30.0,
+        "TOTAL_TIME": 0.7040000000000001,
+        "MAX": 0.04
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.22678571428571428
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:49:46.648312+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 9.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 188.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 31013.0,
+        "TOTAL_TIME": 21143.229974992,
+        "MAX": 4.347899986
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 38689.0,
+        "TOTAL_TIME": 23097.102689684998,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 30.0,
+        "TOTAL_TIME": 0.7040000000000001,
+        "MAX": 0.04
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.26704545454545453
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:49:48.840227+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 189.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 31453.0,
+        "TOTAL_TIME": 21557.975827466,
+        "MAX": 4.347899986
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 39424.0,
+        "TOTAL_TIME": 23597.606535437997,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 31.0,
+        "TOTAL_TIME": 0.7180000000000001,
+        "MAX": 0.04
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.22934782608695653
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:49:51.110411+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 188.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 31891.0,
+        "TOTAL_TIME": 22010.934858457,
+        "MAX": 4.347899986
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 39980.0,
+        "TOTAL_TIME": 24002.019577592997,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 31.0,
+        "TOTAL_TIME": 0.7180000000000001,
+        "MAX": 0.04
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.21625
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:49:53.125021+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 189.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 32261.0,
+        "TOTAL_TIME": 22361.377108815,
+        "MAX": 4.347899986
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 40491.0,
+        "TOTAL_TIME": 24364.191814769998,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 32.0,
+        "TOTAL_TIME": 0.737,
+        "MAX": 0.04
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.22272727272727272
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:49:55.353748+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 185.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 32745.0,
+        "TOTAL_TIME": 22843.500548076,
+        "MAX": 4.347899986
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 41267.0,
+        "TOTAL_TIME": 24938.47481711,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 32.0,
+        "TOTAL_TIME": 0.737,
+        "MAX": 0.04
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.2076923076923077
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:49:57.909349+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 189.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 33208.0,
+        "TOTAL_TIME": 23291.307709026,
+        "MAX": 4.347899986
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 200.0
+      },
+      "http.server.requests": {
+        "COUNT": 41891.0,
+        "TOTAL_TIME": 25406.917762249,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 33.0,
+        "TOTAL_TIME": 0.75,
+        "MAX": 0.04
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.2217741935483871
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:50:01.043179+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 106.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 33635.0,
+        "TOTAL_TIME": 23760.110083211,
+        "MAX": 4.347899986
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 117.0
+      },
+      "http.server.requests": {
+        "COUNT": 42330.0,
+        "TOTAL_TIME": 25808.676739242,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 33.0,
+        "TOTAL_TIME": 0.75,
+        "MAX": 0.04
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.21818181818181817
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:50:02.076210+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 10.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 40.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 33742.0,
+        "TOTAL_TIME": 23891.444422648,
+        "MAX": 4.347899986
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 52.0
+      },
+      "http.server.requests": {
+        "COUNT": 42443.0,
+        "TOTAL_TIME": 25948.857888998,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 33.0,
+        "TOTAL_TIME": 0.75,
+        "MAX": 0.04
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.1225
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-16T09:50:03.110290+00:00",
+    "metrics": {
+      "hikaricp.connections.active": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.pending": {
+        "VALUE": 0.0
+      },
+      "hikaricp.connections.acquire": {
+        "COUNT": 33802.0,
+        "TOTAL_TIME": 23934.905674685,
+        "MAX": 4.347899986
+      },
+      "tomcat.threads.busy": {
+        "VALUE": 1.0
+      },
+      "http.server.requests": {
+        "COUNT": 42520.0,
+        "TOTAL_TIME": 26013.643596687994,
+        "MAX": 4.735497328
+      },
+      "jvm.gc.pause": {
+        "COUNT": 33.0,
+        "TOTAL_TIME": 0.75,
+        "MAX": 0.04
+      },
+      "process.cpu.usage": {
+        "VALUE": 0.09
+      }
+    }
+  }
+]
