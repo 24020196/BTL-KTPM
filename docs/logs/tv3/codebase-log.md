@@ -18,4 +18,13 @@ Mỗi đợt thay đổi dùng tiêu đề `## [LOG-TV3-xxx] <Tóm tắt ngắn>
 
 ---
 
-*(Chưa có thay đổi delta nào sau mốc đóng băng nền `LOG-023` / `LOG-024`.)*
+## [LOG-TV3-001] Bộ thu thập thí nghiệm TN3 (`Auth Resilience`) & đồng bộ đặc tả RFC 9110 (`W4.4`)
+
+| Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
+| :--- | :--- | :--- |
+| `[MODIFY]` | `docs/ThiNghiem/tn3-auth-resilience-spec.md` | Đồng bộ đặc tả TN3 (`base → v1_bulkhead → v2_ratelimit → v3_shedding`) theo chuẩn RFC 9110 (`exception.md`) và mã nguồn thật (`503 AUTH_BUSY` + Micrometer `auth.*`, `429 LOGIN/REGISTER_RATE_LIMITED`, seed riêng `tn3-seed.sql`, chế độ Pure Raw-Metrics). |
+| `[MODIFY]` | `phase2-benchmark/dataset/scripts/common/k6_common.js` | Mở rộng tương thích ngược `authParams` (hỗ trợ public endpoint không token & `extraHeaders`), hỗ trợ `kind: 'protect'` + `def.protect` kiểm tra bắt buộc `Retry-After` & `Cache-Control: no-store` chỉ trên endpoint được phép. |
+| `[MODIFY]` | `phase2-benchmark/dataset/scripts/common/telemetry.py` | Thêm `fetch_actuator_metric` (hỗ trợ `?tag=k:v`), `fetch_tagged_counters`, `compute_tagged_delta` và tùy chọn `extra_peak_metrics` trên `TelemetrySampler` (giữ nguyên tương thích TN1). |
+| `[NEW]` | `phase2-benchmark/seeds/tn3-seed.sql` | File SQL seed idempotent cho MySQL `8.4`: `38` users (`1 ADMIN`, `2 EMPLOYEE`, `15` background `CUSTOMER`, `20` login-target `CUSTOMER`), `4` categories, `6` foods `ACTIVE` tồn kho `50,000`/món, giỏ/đơn rỗng. |
+| `[NEW]` | `phase2-benchmark/dataset/scripts/tn3/k6_tn3.js` | Kịch bản k6 mỏng TN3 (`smoke`: `5 VUs/25s`; `full`: `ramping-vus` `20→80→200→0` trong 3 phút, `0` HTTP retry, không `thresholds`), phủ `6/6` endpoint TN3 + `cart_add`, tách `2xx`/`4xx`/`429`/`503 AUTH_BUSY`, `dummyHash`, giả `X-Forwarded-For` và đếm rò `503` sang `/api/foods` & `/api/orders`. |
+| `[NEW]` | `phase2-benchmark/dataset/scripts/tn3/runner_tn3.py` | Orchestrator 3 pha TN3 tái sử dụng `scripts/common/`: reset DB/Redis + dọn `byteme:rl:*` sau pre-auth, poll Micrometer `auth.*` & tính `auth_delta`/`auth_rate_limit_429_by_tag_delta`/`post_active_permits`, kiểm tra live SQL + Redis TTL và cờ `--verify-redis-fallback`. |
