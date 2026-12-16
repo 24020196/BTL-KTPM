@@ -21,7 +21,8 @@ Tài liệu này ghi nhận các tác vụ của **TV2** sau mốc đóng băng 
 ## [LOG-TV2-010] Công bố báo cáo rà soát TN1–TN4
 
 - **Timestamp:** 2026-12-16 19:16 (+07:00)
-- **Status:** `IN_PROGRESS`
+- **Status:** `DONE`
+- **Verification:** `git diff --cached --check` đạt. Commit `b309dfe` gồm đúng ba file. Sau khi push, `git ls-remote` khớp HEAD ở `b309dfe`.
 - **Baseline Commit:** `1542b0b`
 - **Request:** Commit và push nhánh `docs/tv2-review-tn1-tn4` lên origin.
 - **Design Decisions:** Chỉ đưa báo cáo và hai log TV2 lên nhánh riêng, giữ nguyên main.

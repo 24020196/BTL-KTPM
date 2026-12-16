@@ -18,6 +18,14 @@ Mỗi đợt thay đổi dùng tiêu đề `## [LOG-TV2-xxx] <Tóm tắt ngắn>
 
 ---
 
+## [LOG-TV2-010] Công bố báo cáo rà soát trên GitHub
+
+| Thao tác | Đường dẫn | Nội dung |
+| :--- | :--- | :--- |
+| `[MODIFY]` | `docs/logs/tv2/changelog.md`, `docs/logs/tv2/codebase-log.md` | Xác nhận commit báo cáo `b309dfe` đã có trên nhánh `docs/tv2-review-tn1-tn4` của origin. |
+
+---
+
 ## [LOG-TV2-009] Báo cáo rà soát bốn thí nghiệm
 
 | Thao tác | Đường dẫn | Nội dung |
