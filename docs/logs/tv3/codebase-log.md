@@ -18,6 +18,21 @@ Mỗi đợt thay đổi dùng tiêu đề `## [LOG-TV3-xxx] <Tóm tắt ngắn>
 
 ---
 
+## [LOG-TV3-005] Gỡ bỏ `LoadSheddingFilter` (`4.3`) khỏi `src/` & đồng bộ test/tài liệu TN3
+
+| Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
+| :--- | :--- | :--- |
+| `[DELETE]` | `src/main/java/org/example/platform/web/LoadSheddingFilter.java` | Xóa filter load shedding `4.3` cùng thư mục rỗng `platform/web/`. |
+| `[DELETE]` | `src/test/java/org/example/LoadSheddingFilterTest.java` | Xóa unit test của `LoadSheddingFilter`. |
+| `[MODIFY]` | `src/main/java/org/example/config/SecurityConfiguration.java` | Gỡ import/wiring `LoadSheddingFilter` và tham số `byteme.load-shedding.*` khỏi `publicAuth`; nối `LoginIpFilter` trực tiếp sau `InternalGatewayFilter`. |
+| `[MODIFY]` | `src/main/resources/application.yml` | Xóa khối cấu hình `byteme.load-shedding` (`auth-max-in-flight`, `retry-after-seconds`). |
+| `[MODIFY]` | `src/main/java/org/example/shared/api/ErrorCodes.java` | Cập nhật Javadoc đầu file (giữ nguyên toàn bộ hằng số `ErrorCodes.*` thuộc `C3`). |
+| `[MODIFY]` | `src/test/java/org/example/AuthResilienceTest.java` | Gỡ import, dynamic properties và assertions `LoadSheddingFilter.METRIC_*`; giữ nguyên `3/3` test E2E Tomcat thật cho `BulkheadPasswordHasher` (`503 AUTH_BUSY`) & `LoginRateLimiter` (`429`). |
+| `[MODIFY]` | `docs/ThiNghiem/tn3-auth-resilience-spec.md` | Đồng bộ ghi chú phạm vi đã tinh gọn gỡ bỏ `4.3 LoadSheddingFilter` khỏi `src/`. |
+| `[MODIFY]` | `phase2-benchmark/results/tn3/nghiemthu.md` | Đồng bộ ghi chú mục `4.3` và tiêu chí #8 (`.\mvnw.cmd test` pass `168/168`). |
+
+---
+
 ## [LOG-TV3-004] Tinh gọn TN3 về 3 vòng sạch trên nền DB có khóa, bổ sung đối soát tồn kho & đo lại Kaggle (`18` JSON)
 
 | Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |

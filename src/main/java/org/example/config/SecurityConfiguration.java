@@ -2,7 +2,6 @@ package org.example.config;
 import java.util.List;
 import org.springframework.http.HttpMethod;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.*;
@@ -15,7 +14,6 @@ import org.springframework.security.oauth2.server.resource.web.authentication.Be
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.example.platform.security.*;
-import org.example.platform.web.LoadSheddingFilter;
 import org.example.common.ApiError;
 import org.example.shared.api.Role;
 import org.example.shared.api.AuthenticatedUser;
@@ -26,21 +24,15 @@ public class SecurityConfiguration {
             LoginRateLimiter limiter,
             ObjectMapper json,
             ObjectProvider<ClientIpResolver> ipResolverProvider,
-            ObjectProvider<MeterRegistry> meterRegistryProvider,
-            @Value("${byteme.gateway.enforce-internal-auth:false}") boolean enforceInternalAuth,
-            @Value("${byteme.load-shedding.auth-max-in-flight:16}") int authMaxInFlight,
-            @Value("${byteme.load-shedding.retry-after-seconds:2}") long loadSheddingRetryAfter) throws Exception {
+            @Value("${byteme.gateway.enforce-internal-auth:false}") boolean enforceInternalAuth) throws Exception {
         ClientIpResolver ipResolver = ipResolverProvider.getIfAvailable(ClientIpResolver::untrusted);
         InternalGatewayFilter internalGatewayFilter = new InternalGatewayFilter(enforceInternalAuth, ipResolver, json);
-        LoadSheddingFilter loadSheddingFilter = new LoadSheddingFilter(
-                authMaxInFlight, loadSheddingRetryAfter, json, meterRegistryProvider.getIfAvailable());
         LoginIpFilter loginIpFilter = new LoginIpFilter(limiter, json, ipResolver);
         return http.securityMatcher("/api/auth/register","/api/auth/token")
           .csrf(csrf->csrf.disable()).sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
           .authorizeHttpRequests(auth->auth.anyRequest().permitAll())
           .addFilterBefore(internalGatewayFilter, UsernamePasswordAuthenticationFilter.class)
-          .addFilterAfter(loadSheddingFilter, InternalGatewayFilter.class)
-          .addFilterAfter(loginIpFilter, LoadSheddingFilter.class).build();
+          .addFilterAfter(loginIpFilter, InternalGatewayFilter.class).build();
     }
     @Bean @Order(2) SecurityFilterChain protectedApi(
             HttpSecurity http,

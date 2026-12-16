@@ -1,7 +1,7 @@
 package org.example.shared.api;
 
 /**
- * Extended HTTP error codes shared across Phase 2 concurrency, rate limiting, and load shedding.
+ * Extended HTTP error codes shared across Phase 2 concurrency, rate limiting, and auth bulkhead.
  */
 public final class ErrorCodes {
     // 409 Conflict
