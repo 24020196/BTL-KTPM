@@ -88,23 +88,33 @@ Kịch bản dùng 200 món thuộc bốn danh mục. Trong 1.000 lượt chọn
 
 Kịch bản chạy 200 người dùng ảo. Bên cạnh xem món và đặt hàng, các máy khách liên tục đăng nhập và đăng ký, có cả mật khẩu sai và header `X-Forwarded-For` giả. Cả ba vòng đều tắt cache thực đơn và dùng chung cơ chế khóa, sắp thứ tự khóa và thử lại giao dịch của TN1. Vòng `base` đã giới hạn đăng nhập theo IP, nên có phản hồi 429 ngay từ đầu.
 
-Câu hỏi của TN3 là khách xem món và đặt hàng có bị kéo chậm khi phần xác thực quá tải hay không. Bảng dưới đây đọc theo ba nhóm số liệu.
+Câu hỏi của TN3 là khách xem món và đặt hàng có bị kéo chậm khi phần xác thực quá tải hay không. Hai bảng dưới đây đọc theo ba nhóm số liệu.
 
 - **Khách thường:** p95 danh sách món và tạo đơn, so với mục tiêu 500 ms.
 - **Mức tiêu tốn của BCrypt:** p95 đăng ký và số tài khoản được tạo. Mỗi lượt đăng ký thành công phải băm mật khẩu bằng BCrypt, nên số này cho biết BCrypt phải chạy bao nhiêu.
 - **Cơ chế bảo vệ:** số tác vụ BCrypt chạy cùng lúc cao nhất, số phản hồi `503 AUTH_BUSY` và số phản hồi 429.
 
-| Vòng | p95 danh sách món / tạo đơn (ms) | p95 đăng ký (ms) | Tài khoản mới / lượt đăng ký | BCrypt cùng lúc cao nhất | 503 AUTH_BUSY | 429 / yêu cầu xác thực | Đơn tạo / lần gọi |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| [base](../phase2-benchmark/results/tn3/base/run_result.json) | 518,97 / 569,09 | 1.113,26 | 2.692 / 5.193 | không đo | 0 | 10.321 / 15.597 | 3.873 / 5.213 |
-| [v1_bulkhead](../phase2-benchmark/results/tn3/v1_bulkhead/run_result.json) | 365,99 / 409,73 | 668,99 | 3.070 / 6.116 | 8 | 107 | 12.143 / 18.342 | 4.612 / 6.121 |
-| [v2_ratelimit](../phase2-benchmark/results/tn3/v2_ratelimit/run_result.json) | 259,94 / 304,94 | 16,22 | 16 / 7.030 | 6 | 15 | 20.952 / 21.081 | 5.303 / 7.043 |
+Khách thường và mức nghẽn của backend:
+
+| Vòng | p95 / p99 danh sách món (ms) | p95 tạo đơn (ms) | Đơn tạo / lần gọi | Luồng Tomcat bận cao nhất | Yêu cầu chờ kết nối cao nhất |
+|---|---:|---:|---:|---:|---:|
+| [base](../phase2-benchmark/results/tn3/base/run_result.json) | 518,97 / 799,85 | 569,09 | 3.873 / 5.213 | 128 | 113 |
+| [v1_bulkhead](../phase2-benchmark/results/tn3/v1_bulkhead/run_result.json) | 365,99 / 589,11 | 409,73 | 4.612 / 6.121 | 140 | 121 |
+| [v2_ratelimit](../phase2-benchmark/results/tn3/v2_ratelimit/run_result.json) | 259,94 / 423,79 | 304,94 | 5.303 / 7.043 | 107 | 98 |
+
+Xác thực và cơ chế bảo vệ:
+
+| Vòng | p95 đăng ký (ms) | Tài khoản mới / lượt đăng ký | BCrypt cùng lúc cao nhất | 503 AUTH_BUSY | 429 / yêu cầu xác thực |
+|---|---:|---:|---:|---:|---:|
+| base | 1.113,26 | 2.692 / 5.193 | không đo | 0 | 10.321 / 15.597 |
+| v1_bulkhead | 668,99 | 3.070 / 6.116 | 8 | 107 | 12.143 / 18.342 |
+| v2_ratelimit | 16,22 | 16 / 7.030 | 6 | 15 | 20.952 / 21.081 |
 
 **`base`.** Đăng ký là nguồn tải BCrypt. Giới hạn theo IP đã chặn 10.321 trong 10.404 lượt đăng nhập, nên p95 đăng nhập chỉ 30,70 ms. Đăng ký thì chưa bị giới hạn. Có 2.692 tài khoản được tạo và p95 đăng ký lên 1.113,26 ms. Cùng lúc đó, p95 danh sách món là 518,97 ms, vượt mục tiêu 500 ms. Hướng cải tiến vì vậy là giới hạn phần việc BCrypt.
 
 **`v1_bulkhead`.** Backend chỉ cho tối đa tám tác vụ BCrypt chạy song song. Khi hết chỗ, yêu cầu nhận ngay `503 AUTH_BUSY`. Số tác vụ cao nhất ghi nhận đúng bằng 8, và có 107 phản hồi 503. p95 đăng ký giảm còn 668,99 ms, p95 danh sách món xuống 365,99 ms và đạt mục tiêu. Nhưng số tài khoản được tạo vẫn tăng lên 3.070. Bulkhead giới hạn số việc làm cùng lúc chứ không giới hạn tổng số việc, nên đăng ký hàng loạt vẫn đi qua.
 
-**`v2_ratelimit`.** Giới hạn tần suất được mở rộng sang đăng ký và dùng chung qua Redis. Có 7.000 lượt đăng ký nhận 429, chỉ 16 tài khoản được tạo. p95 đăng ký còn 16,22 ms, chủ yếu là thời gian trả lời từ chối. Số tác vụ BCrypt cùng lúc cao nhất giảm còn 6 và chỉ còn 15 phản hồi 503. p95 danh sách món giảm tiếp còn 259,94 ms. Số đơn tạo thành công tăng từ 3.873 ở `base` lên 5.303. Dù kịch bản gửi 7.264 header `X-Forwarded-For` giả, Redis chỉ có 2 khóa giới hạn theo IP, nghĩa là các IP giả không được tính.
+**`v2_ratelimit`.** Giới hạn tần suất được mở rộng sang đăng ký và dùng chung qua Redis. Trong 20.952 phản hồi 429 có 13.952 lượt đăng nhập và 7.000 lượt đăng ký. Chỉ 129 yêu cầu xác thực vượt qua giới hạn, trong đó có 24 lượt đăng nhập và 16 lượt đăng ký thành công. p95 đăng ký còn 16,22 ms, chủ yếu là thời gian trả lời từ chối. Số tác vụ BCrypt cùng lúc cao nhất giảm còn 6 và chỉ còn 15 phản hồi 503. p95 danh sách món giảm tiếp còn 259,94 ms, luồng Tomcat bận cao nhất giảm từ 140 xuống 107 và số yêu cầu chờ kết nối cao nhất từ 121 xuống 98. Số đơn tạo thành công tăng từ 3.873 ở `base` lên 5.303. Dù kịch bản gửi 7.264 header `X-Forwarded-For` giả, Redis chỉ có 2 khóa giới hạn theo IP, nghĩa là các IP giả không được tính.
 
 **Giới hạn của kết quả.** Các máy khách trong bài đo dùng chung một IP và kịch bản có cả mật khẩu sai, nên 99,39% yêu cầu xác thực nhận 429. Chưa thể biết bao nhiêu khách hợp lệ bị chặn nhầm. Trong cả ba vòng, số liệu sáu món đều khớp với đơn hàng và luồng xem món, đặt hàng không có lỗi 500 hay 503. MySQL vẫn ghi nhận 473, 594 và 763 deadlock ở ba vòng, và khách nhận lần lượt 4, 1 và 4 lỗi `409 DB_DEADLOCK`. Khác với vòng cuối của TN1, cơ chế thử lại chưa xử lý hết deadlock ở tải này. Nhóm chưa tìm ra nguyên nhân.
 
@@ -112,17 +122,28 @@ Câu hỏi của TN3 là khách xem món và đặt hàng có bị kéo chậm k
 
 Kịch bản tăng từ 50 lên 200 rồi 500 người dùng ảo. Ngoài thao tác của khách, kịch bản gửi thêm ba loại yêu cầu xấu: token sai, nội dung vượt giới hạn kích thước và tìm kiếm dồn dập kèm header giả. Một phần yêu cầu gọi thẳng backend, bỏ qua cổng. Câu hỏi của TN4 là cổng biên có chặn được các yêu cầu này trước khi chúng tới backend không, và hệ thống tích hợp đủ thay đổi có giữ đúng dữ liệu ở tải 500 người dùng ảo không.
 
-Bảng dưới đây đọc theo hai nhóm số liệu.
+Hai bảng dưới đây đọc theo hai nhóm số liệu.
 
 - **Cổng biên:** yêu cầu xấu bị chặn ngay tại cổng, số lần gọi thẳng backend vẫn nhận 200, và bộ nhớ JVM cao nhất của backend, cho biết backend phải xử lý bao nhiêu việc thừa.
 - **Dữ liệu và đơn hàng:** lệch kho, lỗi 500 và 504, tỷ lệ tạo đơn thành công.
 
-| Vòng | Yêu cầu xấu bị chặn tại cổng | Gọi thẳng backend nhận 200 | Bộ nhớ JVM backend cao nhất (MB) | Lệch kho (đơn vị) | HTTP 500 / 504 | Đơn tạo / lần gọi | p95 tạo đơn (ms) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| [base](../phase2-benchmark/results/tn4/base/run_result.json) | không có cổng | 805 / 805 | 2.273 | 685 | 30 / 0 | 816 / 1.773 | 6.049,40 |
-| [v1_gateway](../phase2-benchmark/results/tn4/v1_gateway/run_result.json) | 0 | 2.519 / 2.519 | 1.753 | 2.050 | 84 / 24 | 2.290 / 5.059 | 2.326,45 |
-| [v2_filters](../phase2-benchmark/results/tn4/v2_filters/run_result.json) | 21.231 | 0 / 3.654 | 614 | 3.251 | 89 / 0 | 2.643 / 7.254 | 1.690,53 |
-| [v3_parity](../phase2-benchmark/results/tn4/v3_parity/run_result.json) | 19.544 | 0 / 3.371 | 618 | 0 | 0 / 0 | 4.726 / 6.758 | 1.679,88 |
+Cổng biên:
+
+| Vòng | Tổng HTTP | Yêu cầu xấu bị chặn tại cổng | Gọi thẳng backend nhận 200 | Bộ nhớ JVM backend cao nhất (MB) |
+|---|---:|---:|---:|---:|
+| [base](../phase2-benchmark/results/tn4/base/run_result.json) | 18.859 | không có cổng | 805 / 805 | 2.273 |
+| [v1_gateway](../phase2-benchmark/results/tn4/v1_gateway/run_result.json) | 55.283 | 0 | 2.519 / 2.519 | 1.753 |
+| [v2_filters](../phase2-benchmark/results/tn4/v2_filters/run_result.json) | 79.962 | 21.231 | 0 / 3.654 | 614 |
+| [v3_parity](../phase2-benchmark/results/tn4/v3_parity/run_result.json) | 74.097 | 19.544 | 0 / 3.371 | 618 |
+
+Dữ liệu, đơn hàng và mức nghẽn của backend:
+
+| Vòng | Lệch kho (đơn vị) | HTTP 500 / 504 | Đơn tạo / lần gọi | p95 / p99 tạo đơn (ms) | Luồng Tomcat bận / yêu cầu chờ kết nối cao nhất |
+|---|---:|---:|---:|---:|---:|
+| base | 685 | 30 / 0 | 816 / 1.773 | 6.049,40 / 8.136,21 | 200 / 149 |
+| v1_gateway | 2.050 | 84 / 24 | 2.290 / 5.059 | 2.326,45 / 3.224,47 | 200 / 189 |
+| v2_filters | 3.251 | 89 / 0 | 2.643 / 7.254 | 1.690,53 / 2.311,74 | 200 / 190 |
+| v3_parity | 0 | 0 / 0 | 4.726 / 6.758 | 1.679,88 / 2.202,82 | 200 / 190 |
 
 **`base`.** Không có cổng, nên mọi yêu cầu xấu đều vào tới backend. Yêu cầu mang token sai vẫn bị từ chối 401, nhưng phải chờ tới p95 2.373,32 ms. Nội dung quá lớn được backend đọc hết rồi mới trả 400, với p95 15.179,89 ms. Bộ nhớ JVM lên tới 2.273 MB, các thao tác xem món, giỏ hàng và đặt đơn có p95 khoảng 5,6 đến 6,3 giây, và có 30 lỗi 500.
 
@@ -130,7 +151,7 @@ Bảng dưới đây đọc theo hai nhóm số liệu.
 
 **`v2_filters`.** Cổng bật bộ lọc và chặn 21.231 yêu cầu xấu: 3.624 yêu cầu token sai nhận 401, 3.633 yêu cầu quá kích thước nhận 413 và 13.974 lượt bị giới hạn tần suất nhận 429. Thời gian trả 401 và 413 giảm còn khoảng 160 ms ở p95, vì cổng trả lời mà không chuyển xuống backend. Cả 3.654 lần gọi thẳng backend đều nhận 403. Bộ nhớ JVM cao nhất của backend giảm từ 2.273 xuống 614 MB. Tuy vậy, kho vẫn lệch 3.251 đơn vị, có 89 lỗi 500 và 3.744 lỗi `409 DB_DEADLOCK`. Backend ở vòng này chưa có các thay đổi của TN1 đến TN3, nên cổng chỉ giảm tải xấu chứ không sửa được lỗi giao dịch.
 
-**`v3_parity`.** Backend đã tích hợp các thay đổi của TN1 đến TN3. Cổng giữ nguyên hiệu quả chặn: 19.544 yêu cầu xấu bị chặn và cả 3.371 lần gọi thẳng backend nhận 403. Phía backend, kho khớp trên cả năm món, không còn lỗi 500 hay 504, và khách không nhận lỗi deadlock nào dù MySQL ghi nhận 272 deadlock. Tỷ lệ tạo đơn thành công tăng từ 36,44% lên 69,93%. Số đơn trong cơ sở dữ liệu khớp với 4.726 phản hồi tạo đơn. Món số 4 được kiểm tra riêng vì quản trị viên cập nhật món này trong lúc chạy.
+**`v3_parity`.** Backend đã tích hợp các thay đổi của TN1 đến TN3. Cổng giữ nguyên hiệu quả chặn: 19.544 yêu cầu xấu bị chặn và cả 3.371 lần gọi thẳng backend nhận 403. Phía backend, kho khớp trên cả năm món, không còn lỗi 500 hay 504, và khách không nhận lỗi deadlock nào dù MySQL ghi nhận 272 deadlock. Vòng này nhận ít hơn `v2_filters` 5.865 yêu cầu HTTP nhưng tạo thành công nhiều hơn 2.083 đơn. Tỷ lệ tạo đơn thành công tăng từ 36,44% lên 69,93%. Số đơn trong cơ sở dữ liệu khớp với 4.726 phản hồi tạo đơn. Món số 4 được kiểm tra riêng vì quản trị viên cập nhật món này trong lúc chạy.
 
 | Phép thử ở `v3_parity` | Kết quả |
 |---|---:|
@@ -139,7 +160,7 @@ Bảng dưới đây đọc theo hai nhóm số liệu.
 | Gửi nội dung hợp lệ khoảng 700 KB | 1.131 / 1.131 nhận 200 |
 | Tìm kiếm món, gồm cả lượt gửi dồn dập | 9.684 / 10.044 nhận 429 |
 
-**Điều còn chưa đạt.** Ở `v3_parity`, p95 tạo đơn vẫn là 1.679,88 ms và p95 danh sách món là 1.642,46 ms. Có tới 200 luồng Tomcat bận và 190 yêu cầu chờ kết nối cơ sở dữ liệu, tức là hồ kết nối vẫn là điểm nghẽn ở 500 người dùng ảo. Cache thực đơn cũng ít tác dụng trong kịch bản này. Tỷ lệ trúng cache chỉ 35,19% ở danh sách và 18,35% ở trang chi tiết, vì quản trị viên gửi 1.665 lần cập nhật món, khoảng 9,25 lần mỗi giây, và mỗi lần cập nhật làm mất hiệu lực cache thông tin món. Ngoài ra, 96,42% lượt tìm kiếm bị giới hạn vì bài đo chưa tách tìm kiếm thông thường khỏi tìm kiếm dồn dập.
+**Điều còn chưa đạt.** Ở `v3_parity`, p95 tạo đơn vẫn là 1.679,88 ms và p95 danh sách món là 1.642,46 ms. Giống ba vòng trước, số luồng Tomcat bận chạm 200, và có tới 190 yêu cầu chờ kết nối cơ sở dữ liệu, tức là hồ kết nối vẫn là điểm nghẽn ở 500 người dùng ảo. Cache thực đơn cũng ít tác dụng trong kịch bản này. Tỷ lệ trúng cache chỉ 35,19% ở danh sách và 18,35% ở trang chi tiết, vì quản trị viên gửi 1.665 lần cập nhật món, khoảng 9,25 lần mỗi giây, và mỗi lần cập nhật làm mất hiệu lực cache thông tin món. Ngoài ra, 96,42% lượt tìm kiếm bị giới hạn, chỉ 360 lượt đi qua cổng, vì bài đo chưa tách tìm kiếm thông thường khỏi tìm kiếm dồn dập.
 
 **So với Phase 1.** [Bộ số liệu TN4](../phase2-benchmark/results/tn4/) đối chiếu với mốc Phase 1 khoảng 99 yêu cầu/giây, p95 toàn hệ thống 8,56 giây và p99 10,02 giây. Chia 74.097 yêu cầu cho 180 giây của kịch bản, vòng tích hợp đạt khoảng 411,7 yêu cầu/giây, gồm cả các phản hồi từ chối. Thao tác thêm vào giỏ có p95 cao nhất ở vòng này, 1.773,68 ms. Phân vị của từng API và phân vị toàn hệ thống có tập mẫu khác nhau, nên chưa thể suy ra mọi thao tác đều nhanh hơn theo cùng một tỷ lệ.
 
