@@ -18,6 +18,14 @@ Mỗi đợt thay đổi dùng tiêu đề `## [LOG-TV3-xxx] <Tóm tắt ngắn>
 
 ---
 
+## [LOG-TV3-006] Viết lại `README.md` tổng hợp thành quả Phase 2 & kết quả `TN1`–`TN4` (Humanizer v4.0.0)
+
+| Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
+| :--- | :--- | :--- |
+| `[MODIFY]` | `README.md` | Viết lại 7 mục tổng quan: 4 nhóm cải tiến Phase 2, bảng tóm tắt số liệu & giới hạn thực tế của `TN1`–`TN4` (`84` JSON) cùng OWASP ZAP/BOLA, cập nhật cấu trúc mã nguồn sau khi gỡ `LoadSheddingFilter`/`platform/web/`, sửa 2 liên kết gãy cũ tới `kaggle/`, áp dụng bộ quy tắc Humanizer v4.0.0. |
+
+---
+
 ## [LOG-TV3-005] Gỡ bỏ `LoadSheddingFilter` (`4.3`) khỏi `src/` & đồng bộ test/tài liệu TN3
 
 | Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |

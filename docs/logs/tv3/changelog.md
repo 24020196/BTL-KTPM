@@ -18,6 +18,27 @@ Tài liệu này ghi nhận các tác vụ của **TV3** sau mốc đóng băng 
 
 ---
 
+## [LOG-TV3-006] Viết lại `README.md` tổng hợp thành quả Phase 2, cải tiến và kết quả `TN1`–`TN4` (áp dụng Humanizer v4.0.0)
+
+- **Timestamp:** 2026-12-16 21:18 → 21:21 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `0d0afbc` (nhánh `feat/tv3-tn3-3rounds`)
+- **Request:** Viết lại `README.md` làm rõ các phần nhóm đã làm được trong Phase 2, các điểm cải tiến kiến trúc và các thí nghiệm đã thực hiện (`TN1`–`TN4`), áp dụng quy tắc tránh văn phong AI (Humanizer v4.0.0).
+- **Design Decisions:**
+  - Thực hiện dưới vai trò **TV3** trên nhánh `feat/tv3-tn3-3rounds`, ghi log vào `docs/logs/tv3/` (`LOG-TV3-006`), không chạm `docs/logs/workload-checklist.md`, file `FROZEN`, `Progress Summary`, `docs/logs/tv{1,2,4}/` hay `phase2-benchmark/results/review-tn1-tn4.md`.
+  - Cập nhật đồng bộ theo trạng thái mã nguồn sau `LOG-TV3-005` (không còn `LoadSheddingFilter` hay `platform/web/`), trích dẫn số liệu thực đo trực tiếp từ `phase2-benchmark/results/tn{1..4}/nghiemthu.md` kèm hạn chế thực tế, giữ nguyên lệnh cài đặt/chạy test/API chính xác và rà soát toàn bộ 26 mẫu Humanizer v4.0.0.
+- **Planned / Changed Files:**
+  - `[MODIFY]` `README.md`
+  - `[MODIFY]` `docs/logs/tv3/{changelog.md,codebase-log.md}`
+- **Summary of Changes:**
+  - Viết lại toàn bộ `README.md` (7 mục) làm rõ 4 nhóm cải tiến Phase 2 (đồng thời & DB Retry, Redis Cache-Aside & Logical CQRS, Auth Bulkhead & Rate Limit, Gatekeeper & OWASP ZAP/BOLA), tổng hợp bảng kết quả & giới hạn thực tế của cả 4 thí nghiệm `TN1`–`TN4` (`84` file JSON), cập nhật cây mã nguồn không còn `platform/web/`, cập nhật số lượng test (`168` backend + `7` gatekeeper) và sửa 2 liên kết gãy cũ từng trỏ tới `kaggle/`.
+  - Áp dụng đầy đủ 26 mẫu Humanizer v4.0.0: văn phong trung tính trực diện, không dùng dấu gạch ngang nối mệnh đề (`0` em/en dash), không dùng đường kẻ `---` giữa mọi mục, không in đậm trang trí mọi đầu dòng, tiêu đề dạng câu thường, giữ nguyên toàn bộ định danh/lệnh/số liệu thực đo.
+- **Verification:**
+  - Chạy `audit_readme.py`: `22/22` liên kết Markdown tương đối hợp lệ (`0` gãy, `0` `file://`), `0` em-dash/en-dash, `0` đường kẻ `---`, `platform/web` không còn xuất hiện, đối khớp `84` file JSON thực tế trong `phase2-benchmark/results/tn{1..4}/`.
+  - Không thay đổi mã nguồn Java/config nên không cần chạy lại `./mvnw test`. Kiểm tra phân quyền `git status --short` chỉ chạm `README.md` và `docs/logs/tv3/{changelog,codebase-log}.md`.
+
+---
+
 ## [LOG-TV3-005] Gỡ bỏ `LoadSheddingFilter` (`4.3`) khỏi `src/` & đồng bộ test/tài liệu TN3
 
 - **Timestamp:** 2026-12-16 20:58 → 21:05 (+07:00)
