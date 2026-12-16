@@ -69,7 +69,7 @@ Khi hai giao dịch cùng chờ khóa do nhau giữ, MySQL có thể phải hủ
 
 **Khi Redis ngừng hoạt động.** Trong [phép thử riêng](phase2-benchmark/dataset/scripts/tn2/runner_tn2.py) kéo dài 45 giây với 50 người dùng ảo, nhóm dừng Redis khoảng 15 giây. Hai vòng có cache ghi nhận lần lượt 7.863 và 7.653 yêu cầu, không có lỗi ngoài dự kiến. Số liệu này gộp cả thời gian trước, trong và sau khi dừng Redis.
 
-**Vì sao V2 vẫn ghi `BLOCKED`?** [Checklist](docs/logs/workload-checklist.md) lưu kết quả đợt đầu đạt 4/6 tiêu chí, với p95 đọc 1.830 ms. [Biên bản đo lại](phase2-benchmark/results/tn2/nghiemthu.md) ghi đạt 6/6 trên kịch bản 200 món. Do nhóm đã đổi cách phân bổ tải, không thể quy toàn bộ chênh lệch giữa hai đợt cho thay đổi mã nguồn.
+**Vì sao V2 vẫn ghi `BLOCKED`?** Checklist dự án (`docs/logs/workload-checklist.md`, đã lưu trước khi dọn thư mục `docs/`) ghi kết quả đợt đầu đạt 4/6 tiêu chí, với p95 đọc 1.830 ms. [Biên bản đo lại](phase2-benchmark/results/tn2/nghiemthu.md) ghi đạt 6/6 trên kịch bản 200 món. Do nhóm đã đổi cách phân bổ tải, không thể quy toàn bộ chênh lệch giữa hai đợt cho thay đổi mã nguồn.
 
 ## 5. TN3. Bảo vệ luồng đặt món khi xác thực quá tải
 
@@ -129,13 +129,13 @@ Nhóm kiểm tra riêng trên hệ thống Docker Compose gồm Gatekeeper, back
 | [Phân quyền theo vai trò](zap/phase2/bola-edge-audit.json) | Đạt 72/72 tổ hợp vai trò và thao tác. |
 | [Truy cập dữ liệu của người khác](zap/phase2/bola-edge-audit.json) | Đạt 4/4 phép kiểm tra về xem, hủy, liệt kê đơn và sửa giỏ hàng của tài khoản khác. |
 
-ZAP ghi nhận 99% phản hồi thuộc nhóm 4xx. Khi đọc [báo cáo bảo mật](docs/security-report.md), cần tính đến giới hạn này vì nhiều yêu cầu quét có thể bị từ chối trước khi đi sâu vào nghiệp vụ.
+ZAP ghi nhận 99% phản hồi thuộc nhóm 4xx. Khi đọc báo cáo bảo mật chi tiết từ đợt kiểm tra trước, cần tính đến giới hạn này vì nhiều yêu cầu quét có thể bị từ chối trước khi đi sâu vào nghiệp vụ.
 
 ### Thử nghiệm chỉ mục MySQL
 
-Trong một phép đo riêng với một triệu đơn, [nhật ký thí nghiệm của TV2](docs/logs/tv2/changelog.md) ghi nhận truy vấn hàng đợi nhân viên giảm từ 2.000.006 xuống 408 dòng đọc khi thêm chỉ mục. Truy vấn lọc đơn chờ tại bàn còn đọc 51 dòng. Đổi lại, thời gian ghi 2.000 đơn tăng khoảng ba lần và dung lượng chỉ mục phụ của bảng `orders` tăng từ 51 lên 92 MB.
+Trong một phép đo riêng với một triệu đơn, nhật ký thí nghiệm của TV2 ghi nhận truy vấn hàng đợi nhân viên giảm từ 2.000.006 xuống 408 dòng đọc khi thêm chỉ mục. Truy vấn lọc đơn chờ tại bàn còn đọc 51 dòng. Đổi lại, thời gian ghi 2.000 đơn tăng khoảng ba lần và dung lượng chỉ mục phụ của bảng `orders` tăng từ 51 lên 92 MB.
 
-Nhóm sau đó [gỡ bốn chỉ mục thử nghiệm khỏi schema](docs/logs/tv1/changelog.md) tại `LOG-TV1-004`. Kết quả trên lấy từ nhật ký `LOG-TV2-001` và được trình bày riêng để tránh quy mức giảm truy vấn trong TN2 cho các chỉ mục này.
+Nhóm sau đó gỡ bốn chỉ mục thử nghiệm khỏi schema tại `LOG-TV1-004`. Kết quả trên lấy từ nhật ký `LOG-TV2-001` và được trình bày riêng để tránh quy mức giảm truy vấn trong TN2 cho các chỉ mục này.
 
 ## 8. Kết luận và hướng kiểm chứng tiếp
 
@@ -149,6 +149,6 @@ Mỗi cấu hình hiện có một lượt tải chính. Ba phép đo tiếp the
 
 ### Nguồn dữ liệu
 
-Báo cáo tổng hợp [kết quả đã lưu](phase2-benchmark/results/) theo [đặc tả chỉ số Phase 2](docs/ThiNghiem/phase2-benchmark-metrics-report.md). Mỗi vòng có sáu tệp JSON. `run_result.json` chứa kết quả chung và đối soát nghiệp vụ, `http_metrics.json` chứa bộ đếm và độ trễ theo API, `baseline_state.json` và `post_state.json` lưu trạng thái đầu và cuối, `telemetry_samples.json` lưu các mẫu giám sát, còn `env_readiness.json` ghi cấu hình chạy.
+Báo cáo tổng hợp [kết quả đã lưu](phase2-benchmark/results/) theo bộ tiêu chí chỉ số Phase 2 (trình bày chi tiết tại [tài liệu hướng dẫn benchmark](phase2-benchmark/README.md)). Mỗi vòng có sáu tệp JSON. `run_result.json` chứa kết quả chung và đối soát nghiệp vụ, `http_metrics.json` chứa bộ đếm và độ trễ theo API, `baseline_state.json` và `post_state.json` lưu trạng thái đầu và cuối, `telemetry_samples.json` lưu các mẫu giám sát, còn `env_readiness.json` ghi cấu hình chạy.
 
-[Checklist dự án](docs/logs/workload-checklist.md) ghi V1, V3 và V4 đã hoàn thành, V2 còn `BLOCKED` theo đợt đo đầu và V5 còn `TODO`. Báo cáo này không thay đổi trạng thái nghiệm thu của dự án.
+Checklist dự án ghi V1, V3 và V4 đã hoàn thành, V2 còn `BLOCKED` theo đợt đo đầu và V5 còn `TODO`. Báo cáo này không thay đổi trạng thái nghiệm thu của dự án.
