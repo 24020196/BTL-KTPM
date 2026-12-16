@@ -1,0 +1,57 @@
+{
+  "counts": {
+    "total_users": 107,
+    "active_customers": 104,
+    "total_carts": 55,
+    "total_cart_items": 0,
+    "total_orders": 4726,
+    "total_order_items": 5497
+  },
+  "foods": {
+    "1": {
+      "stock_quantity": 45497,
+      "status": "ACTIVE"
+    },
+    "2": {
+      "stock_quantity": 50000,
+      "status": "ACTIVE"
+    },
+    "3": {
+      "stock_quantity": 50000,
+      "status": "ACTIVE"
+    },
+    "4": {
+      "stock_quantity": 50000,
+      "status": "ACTIVE"
+    },
+    "5": {
+      "stock_quantity": 50000,
+      "status": "ACTIVE"
+    },
+    "6": {
+      "stock_quantity": 47745,
+      "status": "ACTIVE"
+    }
+  },
+  "innodb_row_lock_status": {
+    "Innodb_row_lock_current_waits": "0",
+    "Innodb_row_lock_time": "1402111",
+    "Innodb_row_lock_time_avg": "39",
+    "Innodb_row_lock_time_max": "711",
+    "Innodb_row_lock_waits": "35783"
+  },
+  "innodb_metrics": {
+    "lock_deadlocks": {
+      "count": 6803,
+      "status": "enabled"
+    },
+    "lock_row_lock_time_max": {
+      "count": 711,
+      "status": "enabled"
+    },
+    "lock_timeouts": {
+      "count": 0,
+      "status": "enabled"
+    }
+  }
+}

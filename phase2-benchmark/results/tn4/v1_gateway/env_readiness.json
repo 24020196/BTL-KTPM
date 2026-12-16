@@ -1,0 +1,64 @@
+{
+  "experiment_id": "TN4",
+  "round": "v1_gateway",
+  "profile": "full",
+  "round_label": "tn4-v1_gateway",
+  "backend_jar": "tn4/application-v1-gateway.jar",
+  "gatekeeper_jar": "tn4/gatekeeper-v1-passthrough.jar",
+  "topology_mode": "gatekeeper",
+  "enforce_internal_auth": false,
+  "cache_enabled": false,
+  "base_url": "http://127.0.0.1:8080",
+  "redis_rate_limit_enabled": false,
+  "pids": {
+    "backend": 1672,
+    "gatekeeper": 1716
+  },
+  "k6_binary": "/tmp/byteme-p2-bin/k6",
+  "seed_sql": "tn4-seed.sql",
+  "foods_count": 6,
+  "actuator_metrics": {
+    "hikaricp.connections.active": {
+      "status": 200,
+      "value": 0.0
+    },
+    "tomcat.threads.busy": {
+      "status": 200,
+      "value": 1.0
+    },
+    "auth.bcrypt.active": {
+      "status": 404,
+      "value": null
+    },
+    "auth.load_shedding.active": {
+      "status": 404,
+      "value": null
+    },
+    "byteme.menu.cache": {
+      "status": 404,
+      "value": null
+    },
+    "jvm.memory.used": {
+      "status": 200,
+      "value": 238187864.0
+    }
+  },
+  "direct_bypass_probe_status": 200,
+  "innodb_metrics": [
+    {
+      "NAME": "lock_deadlocks",
+      "COUNT": 715,
+      "STATUS": "enabled"
+    },
+    {
+      "NAME": "lock_row_lock_time_max",
+      "COUNT": 497,
+      "STATUS": "enabled"
+    },
+    {
+      "NAME": "lock_timeouts",
+      "COUNT": 0,
+      "STATUS": "enabled"
+    }
+  ]
+}

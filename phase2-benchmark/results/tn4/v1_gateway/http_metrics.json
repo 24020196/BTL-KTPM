@@ -1,0 +1,175 @@
+{
+  "dropped_iterations": 0,
+  "counters": {
+    "tx_success_total": 44225,
+    "tx_rejected_expected_total": 10950,
+    "tx_unknown_error_total": 108,
+    "order_create_201_total": 2290,
+    "auth_login_200_total": 42,
+    "auth_register_201_total": 483,
+    "large_700kb_sent_total": 837,
+    "large_700kb_200_total": 821,
+    "spoofed_headers_sent_total": 12530,
+    "correlation_id_present_total": 0,
+    "correlation_id_missing_total": 52764,
+    "edge_blocked_401_total": 2492,
+    "edge_blocked_413_total": 0,
+    "edge_blocked_429_total": 0,
+    "bypass_200_exposed_total": 2519,
+    "bypass_403_blocked_total": 0,
+    "health_local_total": 1261,
+    "by_error_code": {
+      "400_VALIDATION_ERROR": 2499,
+      "400_EMPTY_CART": 644,
+      "401_INVALID_CREDENTIALS": 0,
+      "404_NOT_FOUND": 0,
+      "409_ACCOUNT_CONFLICT": 0,
+      "409_INSUFFICIENT_STOCK": 0,
+      "401_UNAUTHENTICATED": 2492,
+      "403_FORBIDDEN": 1245,
+      "413_PAYLOAD_TOO_LARGE": 0,
+      "429_EDGE_RATE_LIMITED": 0,
+      "429_LOGIN_RATE_LIMITED": 1958,
+      "429_REGISTER_RATE_LIMITED": 0,
+      "503_AUTH_BUSY": 0,
+      "409_CONFLICT": 41,
+      "409_DB_DEADLOCK": 2071,
+      "409_CONCURRENT_UPDATE": 0,
+      "503_DB_LOCK_TIMEOUT": 0,
+      "503_DB_QUERY_TIMEOUT": 0,
+      "503_DB_POOL_EXHAUSTED": 0,
+      "503_DB_TRANSIENT_FAILURE": 0,
+      "502_BAD_GATEWAY": 0,
+      "504_GATEWAY_TIMEOUT": 24,
+      "500_INTERNAL_ERROR": 84
+    }
+  },
+  "endpoints": {
+    "foods_list": {
+      "count": 12592,
+      "p95_ms": 2124.099,
+      "p99_ms": 3051.87,
+      "p999_ms": 4329.377,
+      "http_fail_rate": 0.000318,
+      "check_pass_rate": 0.999682
+    },
+    "food_detail": {
+      "count": 7551,
+      "p95_ms": 2103.563,
+      "p99_ms": 3003.435,
+      "p999_ms": 4442.186,
+      "http_fail_rate": 0.000265,
+      "check_pass_rate": 0.999735
+    },
+    "openapi_spec": {
+      "count": 1264,
+      "p95_ms": 550.261,
+      "p99_ms": 684.33,
+      "p999_ms": 760.896,
+      "http_fail_rate": 0,
+      "check_pass_rate": 1
+    },
+    "health_check": {
+      "count": 1261,
+      "p95_ms": 162.024,
+      "p99_ms": 255.083,
+      "p999_ms": 368.274,
+      "http_fail_rate": 0,
+      "check_pass_rate": 1
+    },
+    "foods_search": {
+      "count": 7517,
+      "p95_ms": 2106.853,
+      "p99_ms": 2921.9,
+      "p999_ms": 4303.507,
+      "http_fail_rate": 0.000532,
+      "check_pass_rate": 0.999468
+    },
+    "auth_login": {
+      "count": 2000,
+      "p95_ms": 567.393,
+      "p99_ms": 1540.111,
+      "p999_ms": 2270.959,
+      "http_fail_rate": 0,
+      "check_pass_rate": 1
+    },
+    "auth_register": {
+      "count": 492,
+      "p95_ms": 4029.918,
+      "p99_ms": 5037.844,
+      "p999_ms": 5261.268,
+      "http_fail_rate": 0.018293,
+      "check_pass_rate": 0.981707
+    },
+    "cart_add": {
+      "count": 5059,
+      "p95_ms": 2301.898,
+      "p99_ms": 3187.241,
+      "p999_ms": 4514.277,
+      "http_fail_rate": 0.006918,
+      "check_pass_rate": 0.993082
+    },
+    "order_create": {
+      "count": 5059,
+      "p95_ms": 2326.447,
+      "p99_ms": 3224.473,
+      "p999_ms": 4454.443,
+      "http_fail_rate": 0.010674,
+      "check_pass_rate": 0.989326
+    },
+    "orders_list": {
+      "count": 1247,
+      "p95_ms": 2352.053,
+      "p99_ms": 3308.858,
+      "p999_ms": 3889.53,
+      "http_fail_rate": 0,
+      "check_pass_rate": 1
+    },
+    "food_update_admin": {
+      "count": 1245,
+      "p95_ms": 2336.167,
+      "p99_ms": 3136.421,
+      "p999_ms": 4146.609,
+      "http_fail_rate": 0,
+      "check_pass_rate": 1
+    },
+    "actuator_metrics": {
+      "count": 2486,
+      "p95_ms": 545.73,
+      "p99_ms": 673.984,
+      "p999_ms": 740.364,
+      "http_fail_rate": 0,
+      "check_pass_rate": 1
+    },
+    "edge_attack_401": {
+      "count": 2492,
+      "p95_ms": 531.505,
+      "p99_ms": 646.121,
+      "p999_ms": 743.606,
+      "http_fail_rate": 0,
+      "check_pass_rate": 1
+    },
+    "edge_attack_413": {
+      "count": 2499,
+      "p95_ms": 704.085,
+      "p99_ms": 895.994,
+      "p999_ms": 3709.473,
+      "http_fail_rate": 0,
+      "check_pass_rate": 1
+    },
+    "bypass_probe": {
+      "count": 2519,
+      "p95_ms": 2029.515,
+      "p99_ms": 3033.481,
+      "p999_ms": 4273.411,
+      "http_fail_rate": 0,
+      "check_pass_rate": 1
+    }
+  },
+  "meta": {
+    "round": "v1_gateway",
+    "profile": "full",
+    "base_url": "http://127.0.0.1:8080",
+    "http_reqs_total": 55283
+  }
+}

@@ -140,25 +140,32 @@ export function createCollector({
     const protectKeys = def.protect || [];
     const body = parseJsonBody(res);
     const code = body && typeof body.code === 'string' ? body.code : null;
-    const pair = `${res.status}:${code || ''}`;
-    const errCfg = errorMap[pair];
+    const exactPair = `${res.status}:${code || ''}`;
+    const wildcardPair = `${res.status}:*`;
+    const matchedKey = errorMap[exactPair] ? exactPair : (errorMap[wildcardPair] ? wildcardPair : null);
+    const errCfg = matchedKey ? errorMap[matchedKey] : null;
     let contractOk = false;
 
     if (okStatuses.includes(res.status)) {
       txSuccess.add(1);
       contractOk = def.validateOk ? Boolean(def.validateOk(body, res)) : true;
-    } else if (errCfg && errCfg.kind === 'biz' && bizKeys.includes(pair)) {
+    } else if (errCfg && errCfg.kind === 'biz' && bizKeys.includes(matchedKey)) {
       txRejectedExpected.add(1);
-      errorCounters[pair].add(1);
+      errorCounters[matchedKey].add(1);
       contractOk = true;
-    } else if (errCfg && errCfg.kind === 'protect' && protectKeys.includes(pair)) {
+    } else if (errCfg && errCfg.kind === 'protect' && protectKeys.includes(matchedKey)) {
       txRejectedExpected.add(1);
-      errorCounters[pair].add(1);
-      contractOk = hasRetryAfterHeader(res) && hasNoStoreCacheControl(res);
+      errorCounters[matchedKey].add(1);
+      const needsRetryAfter = errCfg.requireRetryAfter !== false;
+      contractOk = (!needsRetryAfter || hasRetryAfterHeader(res)) && hasNoStoreCacheControl(res);
     } else if (errCfg && errCfg.kind === 'db') {
       txRejectedExpected.add(1);
-      errorCounters[pair].add(1);
+      errorCounters[matchedKey].add(1);
       contractOk = res.status !== 503 || hasRetryAfterHeader(res);
+    } else if (errCfg && errCfg.kind === 'gateway') {
+      errorCounters[matchedKey].add(1);
+      txUnknownError.add(1);
+      contractOk = false;
     } else if (res.status === 500) {
       internalErrorCounter.add(1);
       txUnknownError.add(1);
@@ -177,12 +184,19 @@ export function createCollector({
     return { status: res.status, code, body, headers: res.headers || {} };
   }
 
+  function serializePayload(payload) {
+    if (payload === null || payload === undefined) {
+      return null;
+    }
+    return typeof payload === 'string' ? payload : JSON.stringify(payload);
+  }
+
   function call(ep, url, payload, token, extraHeaders) {
     const def = endpointDefs[ep];
     if (!def) {
       throw new Error(`Unknown endpoint definition: ${ep}`);
     }
-    const bodyStr = payload !== null && payload !== undefined ? JSON.stringify(payload) : null;
+    const bodyStr = serializePayload(payload);
     const res = http.request(def.method, url, bodyStr, authParams(token, ep, extraHeaders));
     return classifyAndCheck(res, ep);
   }
@@ -196,7 +210,7 @@ export function createCollector({
       return [
         def.method,
         url,
-        payload !== null && payload !== undefined ? JSON.stringify(payload) : null,
+        serializePayload(payload),
         authParams(token, ep, extraHeaders),
       ];
     });

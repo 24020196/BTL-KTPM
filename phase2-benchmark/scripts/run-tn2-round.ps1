@@ -188,7 +188,7 @@ if ($Push) {
         }
     }
     finally {
-        # Put the shared notebook back to its committed default experiment (TN3) in the working tree.
+        # Put the shared notebook back to its committed default experiment (TN4) in the working tree.
         $pythonCmd = Get-Command python -ErrorAction SilentlyContinue
         if (-not $pythonCmd) { $pythonCmd = Get-Command python3 -ErrorAction SilentlyContinue }
         if ($pythonCmd) {
@@ -196,7 +196,7 @@ if ($Push) {
 import pathlib, re, sys
 p = pathlib.Path(sys.argv[1])
 text = p.read_text(encoding="utf-8")
-text = re.sub(r'(EXPERIMENT_ID\s*=\s*os\.environ\.get\(\\"BYTEME_EXPERIMENT_ID\\",\s*\\")TN2(\\"\))', r'\g<1>TN3\g<2>', text)
+text = re.sub(r'(EXPERIMENT_ID\s*=\s*os\.environ\.get\(\\"BYTEME_EXPERIMENT_ID\\",\s*\\")TN2(\\"\))', r'\g<1>TN4\g<2>', text)
 p.write_text(text, encoding="utf-8")
 '@
             $resetScript | & $pythonCmd.Source "-" $notebookPath
