@@ -18,6 +18,32 @@ Tài liệu này ghi nhận các tác vụ của **TV2** sau mốc đóng băng 
 
 ---
 
+## [LOG-TV2-002] Bộ thu thập TN2 (cache + CQRS): spec, seed, k6, runner (`W4.2`)
+
+- **Timestamp:** 2026-12-16 (+07:00), bắt đầu
+- **Status:** `DONE`
+- **Baseline Commit:** `343ed6d` (nhánh `feat/tv2-tn2-collector`, tách từ `main`)
+- **Request:** Thực hiện `W4.2`: chuẩn bị bộ thu thập TN2 tái sử dụng `phase2-benchmark/dataset/scripts/common/`; đồng bộ spec TN2 theo `exception.md`; tạo seed kiểm thử riêng; viết `k6_tn2.js` và `runner_tn2.py`; kiểm chứng `smoke`. Chưa đụng `W4.3` (dựng 3 nhánh, build JAR, chạy Kaggle).
+- **Design Decisions:**
+  - Mỗi người dùng ảo một tài khoản khách riêng, tồn kho đủ lớn để không hết hàng giữa vòng, nạp bằng seed tách khỏi `seed.sql`.
+  - Số liệu thuần: không đặt `thresholds`, không sinh PASS/FAIL trong runner (theo playbook).
+  - Mã lỗi dùng theo `exception.md` (RFC 9110): 503 `DB_POOL_EXHAUSTED` / `DB_QUERY_TIMEOUT`, 409 cho từ chối nghiệp vụ, không dùng 504/502/422.
+  - `Com_select`, `Com_begin`, `Com_commit` của MySQL đọc trong `runner_tn2.py` (không sửa `common/db.py` để không ảnh hưởng TN1).
+  - Không sửa mã sản phẩm trong `src/`.
+- **Planned / Changed Files:** `[MODIFY]` `docs/ThiNghiem/tn2-cache-cqrs-spec.md`; `[NEW]` `phase2-benchmark/seeds/tn2-seed.sql`, `phase2-benchmark/dataset/scripts/tn2/k6_tn2.js`, `phase2-benchmark/dataset/scripts/tn2/runner_tn2.py`; `[MODIFY]` `docs/logs/tv2/{changelog,codebase-log}.md`, dòng `W4.2` trong `docs/logs/workload-checklist.md`.
+- **Summary of Changes (đã làm, chưa đóng `W4.2`):**
+  - `[NEW]` `phase2-benchmark/seeds/tn2-seed.sql`: `1` ADMIN, `2` EMPLOYEE, `320` CUSTOMER, `28` món / `4` danh mục; món `[1,2,3]` tồn kho `200000`, món `4` dành cho ADMIN.
+  - `[NEW]` `phase2-benchmark/dataset/scripts/tn2/k6_tn2.js`: một luồng thống nhất theo chu kỳ `1000` ô (đọc thực đơn / tìm kiếm / đặt đơn / admin), `ramping-vus` `30 → 120 → 320`, các profile `smoke` và `redis`, không đặt `thresholds`.
+  - `[NEW]` `phase2-benchmark/dataset/scripts/tn2/runner_tn2.py`: tái sử dụng `common/`, thêm đọc `byteme.menu.cache{kind,result}`, `Com_select/Com_begin/Com_commit/...` của MySQL, các kiểm tra SQL sống, thăm dò đọc-sau-ghi, pha tắt/bật Redis (chỉ vòng có cache).
+  - `[MODIFY]` `docs/ThiNghiem/tn2-cache-cqrs-spec.md`: đồng bộ theo `exception.md` (bỏ `504`/`502`/`422`, dùng `503 DB_POOL_EXHAUSTED` ... và `409`), đổi kết quả sang "giả thuyết, chưa đo", ghi quyết định tải admin `0,1%`.
+- **Quyết định cần nhóm biết:** spec cũ đặt `5%` lượt là admin sửa món. Mỗi lần sửa tăng version nên với hàng trăm lượt/giây, version đổi vài chục lần/giây và cache thông tin món không kịp ấm. Bộ thu thập mặc định `0,1%` (`ADMIN_SLOTS=1` trên `1000` ô), chỉnh được bằng biến môi trường.
+- **Verification (đã chạy):** `python -m py_compile runner_tn2.py` OK; `node --input-type=module --check k6_tn2.js` OK; gọi thử các hàm thuần của runner với `pymysql`/`redis` giả (`build_accounts`, `cache_counter_delta`, `mysql_status_delta`, `redis_commands`, `parse_args`) cho kết quả đúng; kiểm tra tĩnh seed: `323` email và `323` số điện thoại không trùng, mật khẩu băm khớp `ck_users_password_hash`.
+- **Verify bổ sung (16/12, Docker bật):** nạp `tn2-seed.sql` hai lần liên tiếp trên `mysql:8.4` sau `schema.sql`: không lỗi, đúng `323` users (`320` CUSTOMER), `28` món, `4` danh mục, tồn kho món `1–3` = `200000`. `k6 inspect -e PROFILE=smoke` (image `grafana/k6`) đạt. Chạy `smoke` (`5` VU, `25s`) vào một HTTP stub giả: `dropped_iterations=0`, `502` request đạt, `5` lượt bị từ chối đúng kỳ vọng (`FOOD_NAME_CONFLICT`), `unknown=0`, `http_metrics.json` đủ `9` định nghĩa endpoint (`menu_read` gộp list/category/detail). Stub chỉ kiểm cấu trúc k6, không có ý nghĩa về hiệu năng.
+- **Verify runner smoke với hệ thống thật (16/12):** dựng `mysql:8.4` + `redis:7` bằng Docker, backend `main` (JAR build lại, `BYTEME_CACHE_ENABLED=true`) chạy trên máy; runner chạy trong container có k6, vòng `v2_cqrs`, profile `smoke` (`5` VU, `25s`). Kết quả: `k6_returncode=0`, `dropped_iterations=0`, `tx_unknown_error_total=0`, `500=0`; `9` endpoint có số liệu; kiểm tra SQL đều sạch (tồn kho âm `0`, bảo toàn tồn kho `diff=0`, đơn trong DB `51` = k6 `201` `51`, tên món `4` không đổi sau `5` lần sửa bị từ chối `409`, vòng đời đơn sạch); `byteme.menu.cache` đọc được (hit `meta_list` `0,85`, `meta_detail` `0,90`, `stock_all` `0,85`, `stock_one` `0,68` — chỉ là smoke, admin `2%`); `Com_select=850`, `Com_commit=256`, `Com_rollback=5`, `Com_begin=0` (đúng dự đoán: JDBC không gửi `BEGIN`); `read_after_write_probe` `0/5` lệch; file `.tokens.tmp.json` đã tự xóa. Đã dọn container/ảnh/tiến trình tạm.
+- **Chưa verify:** pha tắt/bật Redis (chỉ chạy ở profile `full` vòng có cache); vòng `base` và `v1_cache` (cần JAR từ `W4.3`); `meta_version` luôn `0` là đúng thiết kế vì adapter chỉ đếm lỗi cho loại này. Smoke chạy trên laptop nên số `ms` không dùng làm kết quả.
+
+---
+
 ## [LOG-TV2-001] Thí nghiệm index trên Kaggle: từ Phase 1, đề xuất và nghiệm thu bằng cùng bài đo (`T2.5`)
 
 - **Timestamp:** 2026-12-13 01:40 (+07:00)

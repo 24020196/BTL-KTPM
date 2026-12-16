@@ -18,6 +18,17 @@ Mỗi đợt thay đổi dùng tiêu đề `## [LOG-TV2-xxx] <Tóm tắt ngắn>
 
 ---
 
+## [LOG-TV2-002] Bộ thu thập TN2 (cache + CQRS): spec, seed, k6, runner
+
+| Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
+| :--- | :--- | :--- |
+| `[NEW]` | `phase2-benchmark/seeds/tn2-seed.sql` | Seed kiểm thử riêng cho TN2: `320` khách (mỗi VU một tài khoản), `28` món, tồn kho món nóng `200000`. |
+| `[NEW]` | `phase2-benchmark/dataset/scripts/tn2/k6_tn2.js` | Kịch bản k6 một luồng cho cả 3 vòng; định nghĩa `menu_read` gộp list/category/detail; profile `full`, `smoke`, `redis`. |
+| `[NEW]` | `phase2-benchmark/dataset/scripts/tn2/runner_tn2.py` | Runner TN2: setup, k6 + telemetry, hit/miss `byteme.menu.cache`, MySQL status delta, kiểm tra SQL sống, `read_after_write_probe`, pha tắt/bật Redis. |
+| `[MODIFY]` | `docs/ThiNghiem/tn2-cache-cqrs-spec.md` | Đồng bộ mã lỗi theo `exception.md`, đổi kết quả thành giả thuyết, cập nhật mô tả luồng tải và dữ liệu. |
+
+---
+
 ## [LOG-TV2-001] Thí nghiệm index trên Kaggle (chuyển từ `LOG-024` / PR #57)
 
 | Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
