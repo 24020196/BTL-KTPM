@@ -11,7 +11,7 @@
   "base_url": "http://127.0.0.1:8080",
   "redis_rate_limit_enabled": true,
   "pids": {
-    "backend": 1401,
+    "backend": 2603,
     "gatekeeper": null
   },
   "k6_binary": "/tmp/byteme-p2-bin/k6",
@@ -35,12 +35,12 @@
   "innodb_metrics": [
     {
       "NAME": "lock_deadlocks",
-      "COUNT": 0,
+      "COUNT": 434,
       "STATUS": "enabled"
     },
     {
       "NAME": "lock_row_lock_time_max",
-      "COUNT": 0,
+      "COUNT": 886,
       "STATUS": "enabled"
     },
     {
