@@ -18,6 +18,38 @@ Tài liệu này ghi nhận các tác vụ của **TV3** sau mốc đóng băng 
 
 ---
 
+## [LOG-TV3-004] Tinh gọn TN3 về 3 vòng sạch (`base → v1_bulkhead → v2_ratelimit`) trên cùng nền DB có khóa, bổ sung đối soát tồn kho & đo lại trên Kaggle CLI
+
+- **Timestamp:** 2026-12-16 20:16 → 20:55 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `1542b0b` (nhánh `feat/tv3-tn3-3rounds` từ `main`)
+- **Request:** Thực hiện Lựa chọn 2 theo phản biện `review-tn1-tn4.md`: bỏ vòng `v3_shedding` (`LoadSheddingFilter`) khỏi phạm vi benchmark TN3 trên Kaggle đơn IP (giữ nguyên code Java `LoadSheddingFilter` và `AuthResilienceTest` trên nhánh chính), cố định chung nền DB có khóa/retry của `main` cho cả 3 vòng `base → v1_bulkhead → v2_ratelimit`, bổ sung kiểm tra đối soát kho (`no_negative_stock` & `stock_conservation`) vào `runner_tn3.py`, build lại 3 JAR sạch, chạy lại 3 vòng `full` trên Kaggle CLI và cập nhật báo cáo `nghiemthu.md` (`18/18` JSON).
+- **Design Decisions:**
+  - Thực hiện dưới vai trò **TV3** trên nhánh `feat/tv3-tn3-3rounds`, ghi log vào `docs/logs/tv3/` (`LOG-TV3-004`), chỉ cập nhật đúng các dòng thuộc TV3 (`W4.5`, `V3`) trong `docs/logs/workload-checklist.md`; không chạm file `FROZEN`, 2 bảng `Progress Summary`, `docs/logs/tv{1,2,4}/` hay file untracked `phase2-benchmark/results/review-tn1-tn4.md`.
+  - Dựng 3 nhánh local cô lập qua `git worktree` từ `main` (`1542b0b`, giữ nguyên 100% lớp DB/Lock/Retry của TV1 và tắt `BYTEME_CACHE_ENABLED=false`, không gắn `LoadSheddingFilter`): `tn3/v0-base` (`3eeb1f3`) → `tn3/v1-bulkhead` (`cf99738`, `+4.1` `BulkheadPasswordHasher` `Semaphore(8)`) → `tn3/v2-ratelimit` (`be80051`, `+4.2` Redis Rate Limit + `/register` + HMAC `ClientIpResolver`).
+  - Bổ sung `no_negative_stock` & `stock_conservation` (6 món) vào `runner_tn3.py` và rút gọn `ROUND_CHOICES` / `TN3_ROUND_JARS` / `run-tn3-round.ps1` / `tn3-auth-resilience-spec.md` về 3 vòng (`18` JSON), xóa thư mục cũ `phase2-benchmark/results/tn3/v3_shedding/`.
+- **Planned / Changed Files:**
+  - `[MODIFY]` `docs/ThiNghiem/tn3-auth-resilience-spec.md`
+  - `[MODIFY]` `phase2-benchmark/dataset/scripts/tn3/{k6_tn3.js,runner_tn3.py}`
+  - `[MODIFY]` `phase2-benchmark/kernel/benchmark_runner.ipynb`
+  - `[MODIFY]` `phase2-benchmark/scripts/run-tn3-round.ps1`
+  - `[DELETE]` `phase2-benchmark/results/tn3/v3_shedding/*` (`6` file JSON)
+  - `[MODIFY]` `phase2-benchmark/results/tn3/{base,v1_bulkhead,v2_ratelimit}/*.json` (`18` file JSON mới)
+  - `[MODIFY]` `phase2-benchmark/results/tn3/nghiemthu.md`
+  - `[MODIFY]` `docs/logs/tv3/{changelog.md,codebase-log.md}`
+  - `[MODIFY]` `docs/logs/workload-checklist.md` (chỉ dòng `W4.5` và `V3`)
+- **Summary of Changes:**
+  - Rút gọn bộ benchmark TN3 (`k6_tn3.js`, `runner_tn3.py`, `benchmark_runner.ipynb`, `run-tn3-round.ps1`, `tn3-auth-resilience-spec.md`) về đúng 3 vòng sạch `base → v1_bulkhead → v2_ratelimit`, bỏ `auth.load_shedding.*` khỏi tập metric TN3 (giữ nguyên cho `TN4` và giữ nguyên mã nguồn Java `LoadSheddingFilter` trong `src/`), đồng thời bổ sung đối soát SQL sống `no_negative_stock` & `stock_conservation` (6 món) vào `runner_tn3.py`.
+  - Dựng lại 3 nhánh cô lập từ `main` (`1542b0b`) trên cùng nền DB có khóa/Retry, test & build 3 JAR sạch vào `phase2-benchmark/dataset/jars/tn3/`: `application-v0-base.jar` (`3eeb1f3`, `112/112` tests, `76,367,343` B), `application-v1-bulkhead.jar` (`cf99738`, `112/112` tests, `76,367,506` B), `application-v2-ratelimit.jar` (`be80051`, `115/115` tests, `76,367,914` B, `git diff 1542b0b` chỉ gỡ `LoadSheddingFilter` tại `SecurityConfiguration.java`), gỡ sạch 3 worktree.
+  - Cập nhật Dataset `cuongpluss/byteme-phase-2-benchmark-dataset` (`-r tar`), chạy tuần tự 3 vòng `full` trên Kaggle CPU (versions 5–7), export `18/18` JSON mới về `phase2-benchmark/results/tn3/{base,v1_bulkhead,v2_ratelimit}/`, xóa thư mục cũ `results/tn3/v3_shedding/`, khôi phục `dataset-metadata.json`, `kernel-metadata.json` & `benchmark_runner.ipynb` về mặc định repo, viết lại báo cáo `phase2-benchmark/results/tn3/nghiemthu.md` và chốt `DONE` cho `W4.5` & `V3`.
+- **Verification:**
+  - Kiểm tra cú pháp: `py_compile` (`runner_tn3.py`), `ast.parse` (`9/9` code cells `benchmark_runner.ipynb`), `node --input-type=module --check` (`k6_tn3.js`), PowerShell `Language.Parser::ParseFile` (`run-tn3-round.ps1`), và `grafana/k6:0.54.0 inspect` (`full`) đều pass exit `0`.
+  - Kiểm thử trên 3 worktree build JAR: `tn3/v0-base` `112/112`, `tn3/v1-bulkhead` `112/112`, `tn3/v2-ratelimit` `115/115` (gồm `ArchitectureTest` `5/5`, `BulkheadPasswordHasherTest`, `LoginIpFilterTest`, `RetryPolicyTest` `9/9`, `GlobalErrorsTest`). Nhánh `feat/tv3-tn3-3rounds` không sửa mã Java trong `src/`.
+  - Kiểm toán `18/18` JSON (`audit_tn3_3rounds.py` pass 100%): `k6_returncode=0`, `dropped_iterations=0`, `setup_warnings=[]`, `500_INTERNAL_ERROR=0`, `no_negative_stock=0`, `stock_conservation.total_abs_diff=0`, `orders_match_k6_201.diff=0`, `registered_users_integrity.diff=0`, `foods_503_leak=0`, `orders_503_leak=0`, `post_auth_bcrypt_active=0.0`, `keys_without_ttl=0`, và đối soát Actuator khớp tuyệt đối `diff=0` (`delta == k6 + 8*N + 11`: `65,040`, `76,303`, `87,592`) trên cả `3/3` vòng. Tiến hóa đơn điệu `base → v1_bulkhead → v2_ratelimit`: `http_reqs` `63,813 → 74,980 → 86,261` (`+35.2%`), `order_create 201` `3,873 → 4,612 → 5,303` (`+36.9%`), `foods_list p95` `519.0 → 366.0 → 259.9 ms` (`-49.9%`, `p99=423.8 ms`), `auth_register p95` `1,113.3 → 669.0 → 16.2 ms` (`-98.5%`), tài khoản rác `/register` `2,692 → 3,070 → 16` (`-99.4%`, chỉ `2` khóa IP Redis dù `7,264` XFF giả).
+  - Kiểm tra liên kết Markdown tương đối (`0` link gãy, `0` `file://`) và `git diff main -- docs/logs/` (chỉ chạm `docs/logs/tv3/*` và đúng dòng `W4.5`, `V3` trong `workload-checklist.md`; không chạm `FROZEN`, `Progress Summary`, `tv{1,2,4}/`, hay `review-tn1-tn4.md`).
+
+---
+
 ## [LOG-TV3-003] Bước `W4.5` & `V3` — Đẩy Dataset, chạy đủ 4 vòng `full` TN3 trên Kaggle, export 24 JSON & lập báo cáo nghiệm thu `nghiemthu.md`
 
 - **Timestamp:** 2026-12-16 09:54 → 10:21 (+07:00)

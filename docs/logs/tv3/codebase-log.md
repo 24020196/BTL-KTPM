@@ -18,6 +18,21 @@ Mỗi đợt thay đổi dùng tiêu đề `## [LOG-TV3-xxx] <Tóm tắt ngắn>
 
 ---
 
+## [LOG-TV3-004] Tinh gọn TN3 về 3 vòng sạch trên nền DB có khóa, bổ sung đối soát tồn kho & đo lại Kaggle (`18` JSON)
+
+| Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
+| :--- | :--- | :--- |
+| `[MODIFY]` | `docs/ThiNghiem/tn3-auth-resilience-spec.md` | Rút gọn đặc tả TN3 về 3 vòng sạch (`base → v1_bulkhead → v2_ratelimit`) cố định chung nền DB có khóa/Retry (`main`), bổ sung bất biến bảo toàn tồn kho và ghi chú `4.3 LoadSheddingFilter` được kiểm chứng qua `AuthResilienceTest`. |
+| `[MODIFY]` | `phase2-benchmark/dataset/scripts/tn3/k6_tn3.js` | Cập nhật `ROUND` mặc định sang `v2_ratelimit` (khớp phạm vi 3 vòng TN3). |
+| `[MODIFY]` | `phase2-benchmark/dataset/scripts/tn3/runner_tn3.py` | Rút gọn `ROUND_CHOICES` về `("base", "v1_bulkhead", "v2_ratelimit")`, bỏ `auth.load_shedding.*` khỏi tập metric TN3 (`8` metric poll/mẫu), bổ sung đối soát SQL sống `no_negative_stock` & `stock_conservation` (6 món) vào `check_db_and_redis_integrity`. |
+| `[MODIFY]` | `phase2-benchmark/kernel/benchmark_runner.ipynb` | Rút gọn `TN3_ROUND_JARS`, `DEFAULT_REDIS_RL` (`v2_ratelimit`), health probe (`auth.bcrypt.active`) và bảng mô tả TN3 về 3 vòng (giữ nguyên `TN1`/`TN2`/`TN4`). |
+| `[MODIFY]` | `phase2-benchmark/scripts/run-tn3-round.ps1` | Rút gọn `ValidateSet` và `$roundJarMap` về 3 vòng `base`, `v1_bulkhead`, `v2_ratelimit`. |
+| `[DELETE]` | `phase2-benchmark/results/tn3/v3_shedding/*.json` | Xóa `6` file JSON cũ của vòng `v3_shedding`. |
+| `[MODIFY]` | `phase2-benchmark/results/tn3/{base,v1_bulkhead,v2_ratelimit}/*.json` | Cập nhật `18/18` file JSON kết quả mới từ 3 vòng `full` chạy trên nền DB có khóa/Retry sạch (`500=0`, `stock_conservation=0`, Actuator `diff=0`). |
+| `[MODIFY]` | `phase2-benchmark/results/tn3/nghiemthu.md` | Viết lại báo cáo nghiệm thu `PASS` (`V3`) cho 3 vòng sạch kèm phân tích chuỗi thời gian `telemetry_samples.json` và cơ chế nhân quả `Base → +4.1 → +4.2`. |
+
+---
+
 ## [LOG-TV3-003] Kết quả Benchmark TN3 trên Kaggle (`24` JSON) & Báo cáo Nghiệm thu (`W4.5`, `V3`)
 
 | Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |

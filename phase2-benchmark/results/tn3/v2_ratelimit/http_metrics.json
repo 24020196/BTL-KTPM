@@ -1,91 +1,91 @@
 {
   "dropped_iterations": 0,
   "counters": {
-    "tx_success_total": 60685,
-    "tx_rejected_expected_total": 31643,
-    "tx_unknown_error_total": 460,
-    "auth_login_200_total": 23,
+    "tx_success_total": 59008,
+    "tx_rejected_expected_total": 27253,
+    "tx_unknown_error_total": 0,
+    "auth_login_200_total": 24,
     "auth_register_201_total": 16,
-    "auth_dummy_hash_total": 3778,
-    "auth_spoofed_xff_total": 7767,
-    "order_create_201_total": 3364,
+    "auth_dummy_hash_total": 3509,
+    "auth_spoofed_xff_total": 7264,
+    "order_create_201_total": 5303,
     "foods_503_leak_total": 0,
     "orders_503_leak_total": 0,
     "by_error_code": {
-      "400_PASSWORD_MISMATCH": 8,
+      "400_PASSWORD_MISMATCH": 6,
       "400_VALIDATION_ERROR": 0,
-      "400_EMPTY_CART": 340,
-      "401_INVALID_CREDENTIALS": 59,
-      "403_FORBIDDEN": 4818,
+      "400_EMPTY_CART": 1740,
+      "401_INVALID_CREDENTIALS": 63,
+      "403_FORBIDDEN": 4468,
       "409_ACCOUNT_CONFLICT": 5,
       "409_INSUFFICIENT_STOCK": 0,
-      "429_LOGIN_RATE_LIMITED": 15013,
-      "429_REGISTER_RATE_LIMITED": 7525,
-      "503_AUTH_BUSY": 19,
-      "409_CONFLICT": 297,
-      "409_DB_DEADLOCK": 3559,
+      "429_LOGIN_RATE_LIMITED": 13952,
+      "429_REGISTER_RATE_LIMITED": 7000,
+      "503_AUTH_BUSY": 15,
+      "409_CONFLICT": 0,
+      "409_DB_DEADLOCK": 4,
       "409_CONCURRENT_UPDATE": 0,
       "503_DB_LOCK_TIMEOUT": 0,
       "503_DB_QUERY_TIMEOUT": 0,
       "503_DB_POOL_EXHAUSTED": 0,
       "503_DB_TRANSIENT_FAILURE": 0,
-      "500_INTERNAL_ERROR": 460
+      "500_INTERNAL_ERROR": 0
     }
   },
   "endpoints": {
     "foods_list": {
-      "count": 30285,
-      "p95_ms": 154.233,
-      "p99_ms": 250.504,
-      "p999_ms": 421.738,
+      "count": 28132,
+      "p95_ms": 259.941,
+      "p99_ms": 423.787,
+      "p999_ms": 641.592,
       "http_fail_rate": 0,
       "check_pass_rate": 1
     },
     "food_detail": {
-      "count": 15141,
-      "p95_ms": 149.768,
-      "p99_ms": 253.768,
-      "p999_ms": 408.686,
+      "count": 14084,
+      "p95_ms": 201.847,
+      "p99_ms": 342.844,
+      "p999_ms": 545.025,
       "http_fail_rate": 0,
       "check_pass_rate": 1
     },
     "cart_add": {
-      "count": 7571,
-      "p95_ms": 209.047,
-      "p99_ms": 321.317,
-      "p999_ms": 885.421,
-      "http_fail_rate": 0.020077,
-      "check_pass_rate": 0.979923
+      "count": 7043,
+      "p95_ms": 358.723,
+      "p99_ms": 531.072,
+      "p999_ms": 811.357,
+      "http_fail_rate": 0,
+      "check_pass_rate": 1
     },
     "order_create": {
-      "count": 7571,
-      "p95_ms": 238.732,
-      "p99_ms": 333.194,
-      "p999_ms": 486.001,
-      "http_fail_rate": 0.040682,
-      "check_pass_rate": 0.959318
+      "count": 7043,
+      "p95_ms": 304.943,
+      "p99_ms": 442.983,
+      "p999_ms": 565.298,
+      "http_fail_rate": 0,
+      "check_pass_rate": 1
     },
     "auth_login": {
-      "count": 15113,
-      "p95_ms": 22.797,
-      "p99_ms": 60.194,
-      "p999_ms": 586.265,
+      "count": 14051,
+      "p95_ms": 15.435,
+      "p99_ms": 40.801,
+      "p999_ms": 680.586,
       "http_fail_rate": 0,
       "check_pass_rate": 1
     },
     "auth_register": {
-      "count": 7555,
-      "p95_ms": 23.049,
-      "p99_ms": 50.33,
-      "p999_ms": 484.504,
+      "count": 7030,
+      "p95_ms": 16.216,
+      "p99_ms": 33.167,
+      "p999_ms": 563.634,
       "http_fail_rate": 0,
       "check_pass_rate": 1
     },
     "actuator_metrics": {
-      "count": 9552,
-      "p95_ms": 21.583,
-      "p99_ms": 42.03,
-      "p999_ms": 78.502,
+      "count": 8878,
+      "p95_ms": 15.271,
+      "p99_ms": 30.882,
+      "p999_ms": 58.962,
       "http_fail_rate": 0,
       "check_pass_rate": 1
     }
@@ -94,6 +94,6 @@
     "round": "v2_ratelimit",
     "profile": "full",
     "base_url": "http://127.0.0.1:8080",
-    "http_reqs_total": 92788
+    "http_reqs_total": 86261
   }
 }

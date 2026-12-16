@@ -1,96 +1,145 @@
-# Báo cáo Nghiệm thu Kết quả TN3 — Auth Resilience (`Base → +4.1 → +4.2 → +4.3`)
+# Báo cáo Nghiệm thu Thí nghiệm TN3 — Auth Resilience (`base → v1_bulkhead → v2_ratelimit`)
 
-> [← Đặc tả kịch bản TN3](../../../docs/ThiNghiem/tn3-auth-resilience-spec.md) · [Báo cáo thông số Phase 2](../../../docs/ThiNghiem/phase2-benchmark-metrics-report.md) · [Workload Checklist](../../../docs/logs/workload-checklist.md) · [Changelog TV3](../../../docs/logs/tv3/changelog.md)
-
-## Kết luận Nghiệm thu: `PASS` (`W4.5` & `V3`)
-
-- **Phạm vi (Scope):** `API Integration / Resilience` — phủ `6/6` endpoint bị tác động bởi mục `4.1`–`4.3` (kèm `POST /api/cart/items` nạp giỏ cho `POST /api/orders`), gọi trực tiếp Backend `http://127.0.0.1:8080` trên Kaggle CPU (`4 vCPU / 30 GB RAM`), MySQL `8.4.10`, Redis `7`, `BYTEME_CACHE_ENABLED=false`, `1 vòng = 1 file .jar` cô lập.
-- **Mục tiêu (Objective):** Chứng minh từng lớp phòng vệ xác thực (`4.1` Bulkhead `Semaphore(8)` → `4.2` Rate Limiting Redis + `/register` + HMAC `ClientIpResolver` → `4.3` `LoadSheddingFilter(16)`), kiểm chứng tách bạch `2xx` / `4xx` / `429` / `503 AUTH_BUSY`, `0` permit leak, `0` rò `503` sang `/api/foods` & `/api/orders`, và bảo vệ SLO đọc thực đơn (`p95 < 500 ms`, `p99 < 1.200 ms`) trong bão auth.
-- **Mô hình tải (Workload):** Closed model `ramping-vus` 3 phút (`startVUs: 20` → `45s` lên `80 VUs` → `1m30s` lên `200 VUs` → `45s` hạ `0 VUs`, `0` HTTP retry ở k6, chế độ **Pure Raw-Metrics Collection** — xem [k6_tn3.js](../../dataset/scripts/tn3/k6_tn3.js) và [runner_tn3.py](../../dataset/scripts/tn3/runner_tn3.py)).
-- **Kết quả tổng quát:** Đủ `24/24` JSON phân tích (`6` JSON/vòng), `k6_returncode == 0` và `dropped_iterations == 0` ở cả `4/4` vòng, tỷ lệ `backend_biz_reqs / k6_reqs == 1.0000` (`diff = +0` trên tổng `311,722` request); vòng `v3_shedding` đạt thông lượng **`95,945` reqs (`+60.6%` so với `base`)**, `GET /api/foods` giữ **`p95 = 170.1 ms` / `p99 = 288.3 ms`** (`0` lần `503`/`429`), `0` lỗi `500 INTERNAL_ERROR`, `check_pass_rate = 100%` trên `7/7` endpoint, `0` permit leak (`auth.bcrypt.active = 0`, `auth.load_shedding.active = 0`), và chặn đứng spam `/register` (`2,514 → 17` user mới) bất chấp `8,014` header `X-Forwarded-For` giả mạo.
-
----
-
-## 1. Kiểm toán Artifact & Tính hợp lệ Phép đo (`24/24` JSON)
-
-| Vòng | File JSON | JAR thực thi (`env_readiness`) | `k6_rc` | `dropped_iterations` | `k6 http_reqs` | `Σ 7 endpoints` | `Backend biz reqs`\* | Tỷ lệ `backend / k6` |
-| :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`base`** | `6/6` | `tn3/application-v0-base.jar` | `0` | **`0`** | `59,739` | `59,739` | `59,739` | **`1.0000`** |
-| **`v1_bulkhead`** | `6/6` | `tn3/application-v1-bulkhead.jar` | `0` | **`0`** | `63,250` | `63,250` | `63,250` | **`1.0000`** |
-| **`v2_ratelimit`** | `6/6` | `tn3/application-v2-ratelimit.jar` | `0` | **`0`** | `92,788` | `92,788` | `92,788` | **`1.0000`** |
-| **`v3_shedding`** | `6/6` | `tn3/application-v3-shedding.jar` | `0` | **`0`** | `95,945` | `95,945` | `95,945` | **`1.0000`** |
-
-- **Đủ `24/24` JSON phân tích** tại `phase2-benchmark/results/tn3/{base,v1_bulkhead,v2_ratelimit,v3_shedding}/` gồm `run_result.json`, `http_metrics.json`, `baseline_state.json`, `post_state.json`, `telemetry_samples.json`, `env_readiness.json` (`0` file thiếu, `0` file thừa, `setup_warnings = []`).
-- **Khớp kế toán tuyệt đối (`diff = 0`) trên toàn bộ `311,722` request:** trên cả `4/4` vòng, `tx_success_total + tx_rejected_expected_total + tx_unknown_error_total == http_reqs_total == Σ 7 endpoints`, `Σ by_error_code == tx_rejected_expected_total + tx_unknown_error_total`, `new_registered_users == k6_auth_register_201_total`, và `db_orders_count == k6_order_create_201_total`.
-- \*`Backend biz reqs = http_server_requests_delta - (sample_count × 10 + 13)` (loại trừ chính xác `10` lệnh poll `/actuator/metrics/**` mỗi mẫu của `TelemetrySampler`, `3` lệnh đọc tagged counter `pre_tagged_rl` và `10` lệnh `post_actuator`): chênh lệch **`+0` request** ở cả `4/4` vòng (`sample_count`: `138`, `142`, `158`, `166`), chứng minh **`0` HTTP retry** ở client/k6.
+- **Ngày lập báo cáo:** `2026-12-16`
+- **Thành viên thực hiện:** `TV3` (nhánh `feat/tv3-tn3-3rounds`, bản cập nhật sạch `LOG-TV3-004`)
+- **Hạ tầng đo:** Kaggle CPU (`4 vCPU / 30 GB RAM`), MySQL `8.4.10` (`innodb_buffer_pool_size=2G`, `max_connections=500`), Redis `7`, Java `21`, `k6 v0.54.0`, chế độ `direct` (`:8080`), `BYTEME_CACHE_ENABLED=false` (cô lập hoàn toàn khỏi biến cache TN2).
+- **Đặc tả & tài liệu đối chiếu:**
+  - Đặc tả TN3: [`docs/ThiNghiem/tn3-auth-resilience-spec.md`](../../../docs/ThiNghiem/tn3-auth-resilience-spec.md)
+  - Chuẩn hợp đồng lỗi RFC 9110: [`docs/ThiNghiem/exception.md`](../../../docs/ThiNghiem/exception.md)
+  - Báo cáo ma trận chỉ số Phase 2: [`docs/ThiNghiem/phase2-benchmark-metrics-report.md`](../../../docs/ThiNghiem/phase2-benchmark-metrics-report.md)
+- **Kết luận nghiệm thu (`V3`):** **`PASS` (100% tiêu chí đạt, `18/18` file JSON sạch, `0` nhiễu tầng DB)**
 
 ---
 
-## 2. Bảng Đối chiếu Tiến hóa 4 Vòng (`Base → +4.1 → +4.2 → +4.3`)
+## 1. Phạm vi Thí nghiệm & Thiết kế Cô lập 3 Vòng Sạch
 
-Nguồn dữ liệu: [base/run_result.json](./base/run_result.json), [v1_bulkhead/run_result.json](./v1_bulkhead/run_result.json), [v2_ratelimit/run_result.json](./v2_ratelimit/run_result.json), [v3_shedding/run_result.json](./v3_shedding/run_result.json).
+Để khắc phục triệt để hiện tượng nhiễu tầng cơ sở dữ liệu (confounding) khi đối chiếu giữa các vòng và loại bỏ thành phần không kích hoạt trên môi trường đơn IP loopback Kaggle (`127.0.0.1`), bộ thí nghiệm TN3 được chuẩn hóa về **3 vòng lũy tiến sạch trên cùng một nền DB có khóa bi quan + Lock Ordering + Retry của `main` (`1542b0b`)**:
 
-| Chỉ số / Tín hiệu | Vòng 0: `base` | Vòng 1: `v1_bulkhead` (`+4.1`) | Vòng 2: `v2_ratelimit` (`+4.2`) | Vòng 3: `v3_shedding` (`+4.3`) | Nhận định |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| **Tổng thông lượng (`http_reqs` / 3 phút)** | `59,739` | `63,250` (`+5.9%`) | `92,788` (`+55.3%`) | **`95,945` (`+60.6%`)** | Giải phóng CPU & thread pool rõ rệt |
-| **`GET /api/foods` `p95` / `p99` / `p99.9` (ms)** | `587.7 / 881.7 / 1,275.6` *(vượt `500ms`)* | `505.6 / 731.0 / 1,049.1` *(còn sát `500ms`)* | `154.2 / 250.5 / 421.7` | **`170.1 / 288.3 / 480.3`** | Đạt sâu dưới SLO `< 500ms` / `< 1.200ms` |
-| **`GET /api/foods/{id}` `p95` / `p99` (ms)** | `584.0 / 872.4` | `510.6 / 793.5` | `149.8 / 253.8` | **`132.0 / 231.2`** | Giảm `4.4×` ở `p95` so với `base` |
-| **`foods_503_leak_total` / `orders_503_leak_total`** | `0 / 0` | `0 / 0` | `0 / 0` | **`0 / 0`** | Cô lập tuyệt đối khỏi `503 AUTH_BUSY` |
-| **`peak_auth_bcrypt_active` → `post`** | `N/A` | **`8.0 → 0.0`** | **`8.0 → 0.0`** | **`8.0 → 0.0`** | Chặn chuẩn trần `8`, **`0` permit leak** |
-| **`peak_auth_load_shedding_active` → `post`** | `N/A` | `N/A` | `N/A` | **`9.0 → 0.0`** | Trong biên `<= 16`, **`0` permit leak** |
-| **`503 AUTH_BUSY`** *(k6 vs Micrometer `bcrypt + shed`)* | `0` (`N/A`) | **`323`** (`323 + N/A`) | **`19`** (`19 + N/A`) | **`17`** (`17 + 0`) | Khớp `1:1`, kèm `Retry-After` & `no-store` |
-| **`429 LOGIN_RATE_LIMITED`** *(k6 / Micrometer `login_ip`)* | `9,655` (`N/A`) | `10,214` (`N/A`) | **`15,013`** (`15,013`) | **`15,543`** (`15,543`) | Chặn sớm trước BCrypt |
-| **`429 REGISTER_RATE_LIMITED`** *(k6 / Micrometer `register_ip`)* | **`0`** *(thả nổi)* | **`0`** *(thả nổi)* | **`7,525`** (`7,525`) | **`7,788`** (`7,788`) | Chặn tuyệt đối spam `/register` |
-| **User rác tạo mới DB (`new_registered_users`, `diff`)** | **`2,514`** (`diff=0`) | **`2,368`** (`diff=0`) | **`16`** (`diff=0`) | **`17`** (`diff=0`) | Giảm **`99.3%`** user rác (`<= 30/IP`) |
-| **Header `X-Forwarded-For` giả / Redis `ip_keys` / `no_ttl`** | `4,941` / `0` / `0` | `5,247` / `0` / `0` | **`7,767` / `2` / `0`** | **`8,014` / `2` / `0`** | Bỏ qua `100%` XFF giả, `0` key rò TTL |
-| **`POST /api/auth/register` `p95` / `p99` (ms)** | `1,417.6 / 1,857.3` | `1,057.8 / 1,492.1` | `23.0 / 50.3` | **`11.5 / 28.7`** | Giảm `123×` nhờ chặn sớm `429` |
-| **`500 INTERNAL_ERROR`** *(lỗi đường nền chưa khóa DB)* | `281` | `357` | `460` | **`0`** | Sạch `100%` ở bản tích hợp Phase 2 |
-| **`peak_tomcat_threads_busy`** *(trần `200`)* | `137` | `134` | `103` | **`94`** (`47.0%`) | Giảm liên tục qua cả 4 vòng |
-| **`peak_hikaricp_connections_pending`** | `129` | `114` | `92` | **`85`** | Giảm mạnh hàng đợi DB khi cắt bão auth |
+| Vòng | Nhánh / Commit Build | File JAR (`phase2-benchmark/dataset/jars/tn3/`) | SHA-256 (rút gọn) | Cấu hình Auth Resilience | `BYTEME_CACHE_ENABLED` | `BYTEME_RATE_LIMIT_REDIS_ENABLED` |
+| :--- | :--- | :--- | :---: | :--- | :---: | :---: |
+| **`base`** | `tn3/v0-base` (`3eeb1f3`) | `application-v0-base.jar` (`76,367,343` B) | `AA3A88E3…1CE2` | Nền `main` có khóa DB/Retry; tắt `4.1` Bulkhead (`BCryptPasswordHasher` trần), tắt `4.2` Register/Redis Rate Limit & HMAC IP, tắt `4.3` Load Shedding (`LoginIpFilter` in-memory chỉ phủ `/token`) | `false` | `false` |
+| **`v1_bulkhead`** | `tn3/v1-bulkhead` (`cf99738`) | `application-v1-bulkhead.jar` (`76,367,506` B) | `B922453C…7BD2` | `base` **+ `4.1` `BulkheadPasswordHasher`** (`Semaphore(8)`, fail-fast `503 AUTH_BUSY` + `Retry-After` + `Cache-Control: no-store`, metrics `auth.bcrypt.*`) | `false` | `false` |
+| **`v2_ratelimit`** | `tn3/v2-ratelimit` (`be80051`) | `application-v2-ratelimit.jar` (`76,367,914` B) | `0C77D20D…6D0` | `v1_bulkhead` **+ `4.2` Redis Rate Limit Lua + phủ `POST /api/auth/register` (`30/phút/IP`) + HMAC `ClientIpResolver`** (chặn giả mạo `X-Forwarded-For`), không gắn `LoadSheddingFilter` | `false` | `true` |
+
+> **Ghi chú minh bạch về Mục `4.3 LoadSheddingFilter` (`AUTH_MAX_IN_FLIGHT=16`):**
+> Trên môi trường chạy đơn máy Kaggle (`127.0.0.1`), `ClientIpResolver` chặn toàn bộ header `X-Forwarded-For` giả nên mọi request auth quy về 1 IP duy nhất; khi `4.2` Rate Limiting hoạt động, `>99%` bão auth bị chặn `429` trong `~15 ms` trước khi số request đồng thời có thể chạm ngưỡng `16`. Do đó, vòng `v3_shedding` được tinh gọn khỏi benchmark Kaggle để giữ bộ thí nghiệm TN3 thuần túy cô lập đúng 2 lớp có tín hiệu định lượng rõ ràng (`4.1` & `4.2`). Mã nguồn `LoadSheddingFilter` vẫn được **giữ nguyên trong `src/`** trên nhánh chính và được kiểm chứng độc lập bởi bộ kiểm thử tự động Tomcat thật: `LoadSheddingFilterTest` (`3/3`) và `AuthResilienceTest` (`3/3`, `T3.5` & `T3.6`).
+
+- **Tải `full` cố định cả 3 vòng:** `k6 v0.54.0`, `ramping-vus` 3 phút (`20 → 80` trong `45s`, `80 → 200` trong `90s`, `200 → 0` trong `45s`, `gracefulRampDown = 10s`), `0` HTTP retry, không đặt `thresholds` để bảo toàn dữ liệu thô (`Pure Raw-Metrics`).
+- **Phân bổ tải nền & bão auth:** `~60%` đọc thực đơn (`GET /api/foods`, `GET /api/foods/{id}`), `~10%` giỏ/đặt đơn (`POST /api/cart/items` + `POST /api/orders`), `~20%` bão đăng nhập (`200` hợp lệ, `401` sai mật khẩu, email không tồn tại kích hoạt `dummyHash`, spam hot-email kèm `X-Forwarded-For` giả), `~10%` bão đăng ký (tài khoản mới kèm `X-Forwarded-For` giả, trùng `409`, lệch mật khẩu `400`), kèm dò định kỳ RBAC `/actuator/metrics/{name}` (`ADMIN → 200`, `CUSTOMER → 403`).
 
 ---
 
-## 3. Phân tích Chẩn đoán 3 Phát hiện Cốt lõi (Root-Cause & Guardrails)
+## 2. Kiểm toán 18/18 JSON, Kế toán Request & Toàn vẹn Dữ liệu
 
-1. **Vòng 0 (`base`) → Vòng 1 (`v1_bulkhead`, `+4.1`) chứng minh Bulkhead giảm tải CPU nhưng chưa đủ khi `/register` thả nổi:**
-   - Ở `base`, không có giới hạn BCrypt và `/register` thả nổi (`429_REGISTER_RATE_LIMITED = 0`) cho chèn tới **`2,514` tài khoản rác**, đẩy `auth_register p95 = 1,417.6 ms`, `peak_tomcat_threads_busy = 137`, và kéo trượt `GET /api/foods` lên **`p95 = 587.7 ms`** (vượt SLO `< 500 ms`) / `p99.9 = 1,275.6 ms`.
-   - Khi bật **`BulkheadPasswordHasher(8)`** ở `v1_bulkhead`, hệ thống giữ chuẩn trần `peak_auth_bcrypt_active = 8.0` (`post = 0.0`, `0` permit leak), cắt **`323`** lượt tràn bằng `503 AUTH_BUSY` (`auth.bcrypt.rejected.503 = 323.0`) và kéo `foods_list p95` giảm từ `587.7 → 505.6 ms`, `p99` từ `881.7 → 731.0 ms`.
-   - Tuy nhiên đúng như dự báo guardrail trên máy `4 vCPU`: khi spam `/register` vẫn chưa bị giới hạn (`2,368` user rác tiếp tục được băm BCrypt), `8` luồng BCrypt chạy liên tục trên `4 vCPU` vẫn giữ `GET /api/foods p95 = 505.6 ms` sát ngưỡng `500 ms`.
+Cả 3 vòng đều đạt `k6_returncode = 0`, `dropped_iterations = 0`, `setup_warnings = []` và `check_pass_rate = 100.0%` trên toàn bộ `7/7` endpoint (`225,054` tổng request):
 
-2. **Vòng 2 (`v2_ratelimit`, `+4.2`) tạo bước nhảy quyết định & chứng minh chống giả mạo `X-Forwarded-For` 100%:**
-   - Khi bật `LoginIpFilter` + `LoginRateLimiter` trên Redis Lua bảo vệ cả `/register` (`30/900s`) và `ClientIpResolver` (xác thực HMAC-SHA256):
-     - Tổng cộng **`22,538`** request spam bị chặn tức thì bằng `429` (`15,013 LOGIN_RATE_LIMITED` + `7,525 REGISTER_RATE_LIMITED`, khớp tuyệt đối `auth.rate_limit.429 = 22,538.0`), giảm số user rác từ `2,368` xuống **`16`** (`<= 30/IP`) và giảm `503 AUTH_BUSY` tại Bulkhead từ `323 → 19`.
-     - Mặc dù k6 gửi tới **`7,767`** header `X-Forwarded-For` giả (`203.0.113.*`, `198.51.100.*`) không kèm chữ ký HMAC, Redis chỉ tồn tại đúng **`2` IP key** (`byteme:rl:ip:login:127.0.0.1` & `byteme:rl:ip:register:127.0.0.1`) với **`keys_without_ttl = 0`**, chứng minh không thể né quota bằng xoay header.
-     - Kết quả trực tiếp: thông lượng tăng `+46.7%` (`63,250 → 92,788` reqs) và `GET /api/foods` giảm mạnh `3.3×` xuống **`p95 = 154.2 ms`**, **`p99 = 250.5 ms`**.
+| Hạng mục kiểm toán | `base` | `v1_bulkhead` | `v2_ratelimit` | Đánh giá |
+| :--- | :---: | :---: | :---: | :---: |
+| Số file JSON phân tích | `6/6` | `6/6` | `6/6` | **Đủ `18/18`** |
+| `k6_returncode` / `dropped_iterations` / `setup_warnings` | `0 / 0 / []` | `0 / 0 / []` | `0 / 0 / []` | **Sạch tuyệt đối** |
+| Tổng `http_reqs_total` (k6) | `63,813` | `74,980` | `86,261` | Tổng `225,054` |
+| Tổng `tx_success + tx_rejected + tx_unknown` | `46,252 + 17,561 + 0 = 63,813` | `54,318 + 20,662 + 0 = 74,980` | `59,008 + 27,253 + 0 = 86,261` | **`diff = 0` (3/3)** |
+| Số mẫu Actuator (`sample_count`) | `152` | `164` | `165` | — |
+| `http_server_requests_delta` (Actuator) | `65,040` | `76,303` | `87,592` | — |
+| Sai lệch Actuator (`delta - (k6 + 8*N + 11)`) | **`0`** | **`0`** | **`0`** | **`backend_biz / k6 = 1.0000` (`0` HTTP retry)** |
+| `500_INTERNAL_ERROR` | **`0`** | **`0`** | **`0`** | **Không nhiễu DB** |
+| `no_negative_stock` (SQL sống) | **`0`** | **`0`** | **`0`** | **An toàn kho** |
+| `stock_conservation.total_abs_diff` (6 món, SQL sống) | **`0`** | **`0`** | **`0`** | **Bảo toàn tồn kho 100%** |
+| `orders_match_k6_201` (`DB == k6`, `diff`) | `3,873 == 3,873` (`0`) | `4,612 == 4,612` (`0`) | `5,303 == 5,303` (`0`) | **Khớp 100%** |
+| `registered_users_integrity` (`DB == k6`, `diff`) | `2,692 == 2,692` (`0`) | `3,070 == 3,070` (`0`) | `16 == 16` (`0`) | **Khớp 100%** |
+| `foods_503_leak_total` / `orders_503_leak_total` | `0 / 0` | `0 / 0` | `0 / 0` | **Cô lập lỗi 100%** |
+| `auth.bcrypt.rejected.503` (Actuator) vs `503_AUTH_BUSY` (k6) | `null` vs `0` | **`107 == 107`** | **`15 == 15`** | **Khớp 1:1** |
+| `auth.rate_limit.429` (Actuator) vs tổng `429` (k6) | **`10,321 == 10,321`** | **`12,143 == 12,143`** | **`20,952 == 20,952`** | **Khớp 1:1** |
+| `post_auth_bcrypt_active` (Permit leak sau tải) | `null` | **`0.0`** | **`0.0`** | **`0` rò rỉ permit** |
+| Redis RL keys (`total / ip / email / keys_without_ttl`) | `0 / 0 / 0 / 0` | `0 / 0 / 0 / 0` | **`38 / 2 / 36 / 0`** | **`0` key thiếu TTL** |
 
-3. **Vòng 3 (`v3_shedding`, `+4.3`) hợp nhất trọn lớp bảo vệ & giải thích minh bạch `auth.load_shedding.rejected.503 = 0`:**
-   - Trên `v3_shedding`, hệ thống đạt thông lượng cao nhất (**`95,945` reqs**, **`6,089` đơn hàng** khớp `diff=0`), `0` lỗi `500 INTERNAL_ERROR` (khác với `281`/`357`/`460` ở `v0`–`v2` vốn nhánh từ Phase 1 chưa có khóa bi quan giỏ hàng của TV1), `check_pass_rate = 100%` trên cả `7/7` endpoint, `peak_tomcat_threads_busy` giảm còn `94 / 200`, `GET /api/foods` giữ **`p95 = 170.1 ms` / `p99 = 288.3 ms`**, `GET /api/foods/{id}` giữ **`p95 = 132.0 ms` / `p99 = 231.2 ms`**, và **`0` permit leak** ở cả hai Semaphore (`auth.bcrypt.active = 0.0`, `auth.load_shedding.active = 0.0`).
-   - **Ghi chú minh bạch về `auth.load_shedding.rejected.503 = 0.0` (`peak = 9.0 / 16`):** Vì bài đo bắn từ loopback đơn IP `127.0.0.1` và `ClientIpResolver` đã chặn đứng toàn bộ `8,014` header `X-Forwarded-For` giả, ngay sau cửa sổ khởi đầu (`100` login + `30` register), `LoginIpFilter` (Redis Lua `~1ms`) cắt nhanh phần lớn bão auth trong `p95 = 11.5–11.9 ms`, nên số luồng auth in-flight thực tế chỉ lên đỉnh `9.0` (chưa vượt trần `16` của `LoadSheddingFilter`); riêng đợt burst khởi đầu chạm `BulkheadPasswordHasher(8)` cắt `17` lượt `503 AUTH_BUSY`. Với kịch bản burst phân tán đa IP vượt `16` in-flight, cơ chế `LoadSheddingFilter` đã được kiểm chứng trực tiếp bằng Tomcat thật trong `AuthResilienceTest` (`3/3` pass) và `LoadSheddingFilterTest` (`3/3` pass).
+> **Giải thích công thức đối soát Actuator (`diff = 0`):** Mỗi lần `TelemetrySampler` lấy mẫu gọi đúng `8` endpoint `/actuator/metrics/<name>` (`3` metric auth + `5` metric lõi); ngoài ra có `3` lệnh poll `pre_tagged_rl` trước k6 và `8` lệnh `post_actuator` sau k6 (đều đo giữa 2 mốc đọc `http.server.requests`), nên tổng lệnh poll cố định là `8 × sample_count + 11`. Cả `3/3` vòng khớp chính xác đến từng request đơn lẻ (`0` sai lệch).
 
 ---
 
-## 4. Độ trễ Đuôi (`p95 / p99 / p99.9 ms`) trên `7/7` Endpoint
+## 3. Tiến hóa Hiệu năng & Phân tách Độ trễ Đuôi (`Base → +4.1 → +4.2`)
 
-| Endpoint | `base` (`n` \| `p95 / p99 / p99.9`) | `v1_bulkhead` (`n` \| `p95 / p99 / p99.9`) | `v2_ratelimit` (`n` \| `p95 / p99 / p99.9`) | `v3_shedding` (`n` \| `p95 / p99 / p99.9`) | `v3_shedding` `check_pass` |
+### 3.1. Tổng quan Thông lượng, Goodput & Độ trễ theo từng Endpoint (`p95 / p99 / p99.9`)
+
+| Chỉ số / Endpoint | `base` | `v1_bulkhead` (`+4.1`) | `v2_ratelimit` (`+4.2`) | Cải thiện `base → v1` | Cải thiện `base → v2` |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| `GET /api/foods` (`foods_list`) | `19,473` \| `587.7 / 881.7 / 1,275.6` | `20,635` \| `505.6 / 731.0 / 1,049.1` | `30,285` \| `154.2 / 250.5 / 421.7` | **`31,294` \| `170.1 / 288.3 / 480.3`** | **`100%`** |
-| `GET /api/foods/{id}` (`food_detail`) | `9,740` \| `584.0 / 872.4 / 1,329.0` | `10,311` \| `510.6 / 793.5 / 1,111.5` | `15,141` \| `149.8 / 253.8 / 408.7` | **`15,655` \| `132.0 / 231.2 / 371.9`** | **`100%`** |
-| `POST /api/cart/items` (`cart_add`) | `4,870` \| `668.6 / 956.9 / 1,451.1` | `5,156` \| `578.0 / 846.3 / 1,220.5` | `7,571` \| `209.0 / 321.3 / 885.4` | **`7,834` \| `257.8 / 409.6 / 665.7`** | **`100%`** |
-| `POST /api/orders` (`order_create`) | `4,870` \| `685.9 / 993.0 / 1,316.3` | `5,156` \| `593.9 / 854.6 / 1,289.1` | `7,571` \| `238.7 / 333.2 / 486.0` | **`7,834` \| `215.6 / 316.5 / 441.0`** | **`100%`** |
-| `POST /api/auth/token` (`auth_login`) | `9,738` \| `41.9 / 138.9 / 758.4` | `10,297` \| `40.9 / 122.4 / 497.4` | `15,113` \| `22.8 / 60.2 / 586.3` | **`15,643` \| `11.9 / 39.5 / 502.2`** | **`100%`** |
-| `POST /api/auth/register` (`auth_register`) | `4,878` \| `1,417.6 / 1,857.3 / 2,381.4` | `5,160` \| `1,057.8 / 1,492.1 / 2,069.4` | `7,555` \| `23.0 / 50.3 / 484.5` | **`7,818` \| `11.5 / 28.7 / 418.6`** | **`100%`** |
-| `GET /actuator/metrics/{name}` (`actuator_metrics`) | `6,170` \| `47.3 / 81.0 / 138.6` | `6,535` \| `44.8 / 80.4 / 162.0` | `9,552` \| `21.6 / 42.0 / 78.5` | **`9,867` \| `11.1 / 22.7 / 59.1`** | **`100%`** |
+| **Tổng `http_reqs_total`** | `63,813` | `74,980` | **`86,261`** | `+17.5%` | **`+35.2%`** |
+| **Goodput `tx_success_total` (`2xx`)** | `46,252` | `54,318` | **`59,008`** | `+17.4%` | **`+27.6%`** |
+| **Đơn hàng tạo thành công (`201`)** | `3,873` | `4,612` | **`5,303`** | `+19.1%` | **`+36.9%`** |
+| **`foods_list`** `p95 / p99 / p99.9` (ms) | `519.0 / 799.8 / 1,223.9` | `366.0 / 589.1 / 963.2` | **`259.9 / 423.8 / 641.6`** | `-29.5%` (`p95`) | **`-49.9%` (`p95`) / `-47.0%` (`p99`)** |
+| **`food_detail`** `p95 / p99 / p99.9` (ms) | `469.5 / 727.5 / 1,082.7` | `331.3 / 514.2 / 805.3` | **`201.8 / 342.8 / 545.0`** | `-29.4%` (`p95`) | **`-57.0%` (`p95`) / `-52.9%` (`p99`)** |
+| **`cart_add`** `p95 / p99 / p99.9` (ms) | `650.0 / 963.0 / 1,467.5` | `490.4 / 737.8 / 1,088.0` | **`358.7 / 531.1 / 811.4`** | `-24.6%` (`p95`) | **`-44.8%` (`p95`) / `-44.8%` (`p99`)** |
+| **`order_create`** `p95 / p99 / p99.9` (ms) | `569.1 / 839.7 / 1,222.2` | `409.7 / 605.9 / 866.8` | **`304.9 / 443.0 / 565.3`** | `-28.0%` (`p95`) | **`-46.4%` (`p95`) / `-47.2%` (`p99`)** |
+| **`auth_register`** `p95 / p99 / p99.9` (ms) | `1,113.3 / 1,505.4 / 1,997.4` | `669.0 / 936.3 / 1,230.9` | **`16.2 / 33.2 / 563.6`** | `-39.9%` (`p95`) | **`-98.5%` (`p95`) / `-97.8%` (`p99`)** |
+| **`auth_login`** `p95 / p99 / p99.9` (ms) | `30.7 / 116.2 / 589.5` | `15.3 / 39.1 / 368.2` | **`15.4 / 40.8 / 680.6`** | `-50.0%` (`p95`) | **`-49.7%` (`p95`)** |
+| **`actuator_metrics`** `p95 / p99 / p99.9` (ms) | `34.9 / 62.9 / 121.5` | `18.3 / 33.2 / 58.1` | **`15.3 / 30.9 / 59.0`** | `-47.6%` (`p95`) | **`-56.3%` (`p95`)** |
+
+### 3.2. Phân tách Phản hồi Bảo vệ Auth & Chống Spam
+
+| Chỉ số Auth / Security | `base` | `v1_bulkhead` (`+4.1`) | `v2_ratelimit` (`+4.2`) |
+| :--- | :---: | :---: | :---: |
+| `429_LOGIN_RATE_LIMITED` (`login_ip` / `login_email`) | `10,321` (`10,321 / 0`) | `12,143` (`12,143 / 0`) | **`13,952`** (`13,951 / 1`) |
+| `429_REGISTER_RATE_LIMITED` (`register_ip`) | `0` | `0` | **`7,000`** |
+| `503_AUTH_BUSY` (Bulkhead fail-fast) | `0` | **`107`** | **`15`** |
+| Tài khoản rác `/register` tạo mới (`201`) | `2,692` | `3,070` | **`16`** (`-99.4%` vs `base`) |
+| Tổng request gắn `X-Forwarded-For` giả | `5,296` | `6,219` | **`7,264`** |
+| Số khóa IP thực tế tạo trong Redis (`ip_keys`) | `0` (in-memory) | `0` (in-memory) | **`2`** (`login:127.0.0.1` & `register:127.0.0.1`) |
+| `409_DB_DEADLOCK` (rò ra client sau Retry) | `4` (`0.08%` đơn) | `1` (`0.02%` đơn) | `4` (`0.06%` đơn) |
+
+### 3.3. Chuỗi thời gian Tài nguyên Nội bộ (`telemetry_samples.json` — toàn phiên & cửa sổ đỉnh `[45s–135s]`)
+
+| Metric Nội bộ (Actuator ~1s/mẫu) | `base` (`n=152`) | `v1_bulkhead` (`n=164`) | `v2_ratelimit` (`n=165`) | Xu hướng `base → v2` |
+| :--- | :---: | :---: | :---: | :---: |
+| `tomcat.threads.busy` trung bình toàn phiên | `46.4` | `38.1` (`-17.9%`) | **`27.5`** | **`-40.7%`** |
+| `tomcat.threads.busy` trung bình cửa sổ đỉnh `[45–135s]` | `69.3` | `56.2` (`-18.9%`) | **`38.5`** | **`-44.4%`** |
+| `tomcat.threads.busy` đỉnh (`max`) | `128` | `140` | **`107`** | **`-16.4%`** |
+| `hikaricp.connections.pending` trung bình toàn phiên | `32.0` | `26.2` (`-18.1%`) | **`17.7`** | **`-44.7%`** |
+| `hikaricp.connections.pending` trung bình đỉnh `[45–135s]` | `52.0` | `41.2` (`-20.8%`) | **`26.3`** | **`-49.4%`** |
+| `hikaricp.connections.pending` đỉnh (`max`) | `113` | `121` | **`98`** | **`-13.3%`** |
+| `hikaricp.connections.acquire` `MAX` (ms) | `1,774.0` | `1,534.1` (`-13.5%`) | **`774.5`** | **`-56.3%`** |
+| `auth.bcrypt.active` trung bình / đỉnh | `null` | `2.70` / **`8`** | **`0.15`** / **`6`** | **`-94.4%` trung bình** |
+| Tỷ lệ mẫu có BCrypt đang chạy (`auth.bcrypt.active > 0`) | `null` | `143/164` (`87.2%`) | **`5/165` (`3.0%`)** | **Giải phóng `97%` thời gian CPU** |
 
 ---
 
-## 5. Đối chiếu Tiêu chí Nghiệm thu `W4.5` & `V3`
+## 4. Phân tích Nhân quả — Tại sao từng Bước Cải tiến Tạo ra Bước nhảy Rõ rệt
 
-| Hạng mục Nghiệm thu (`W4.5` & `V3`) | Ngưỡng Yêu cầu | Kết quả Thực đo | Trạng thái |
-| :--- | :---: | :--- | :---: |
-| Đủ `24` JSON phân tích (`4` vòng × `6` file) | `24/24` | `24/24` JSON sạch tại `phase2-benchmark/results/tn3/` | **ĐẠT** |
-| Tính hợp lệ bộ phát tải (`dropped_iterations`) | `0` trên `4/4` vòng | `0` (`base`, `v1_bulkhead`, `v2_ratelimit`, `v3_shedding`) | **ĐẠT** |
-| `0` HTTP retry ở client/k6 | `backend / k6 == 1.0` | `1.0000` (`diff = +0` trên `311,722` reqs cả `4/4` vòng) | **ĐẠT** |
-| `v3_shedding`: tách bạch `2xx` / `429` / `503 AUTH_BUSY` | Rõ ràng, kèm `Retry-After` & `no-store`, `0` `500` | `2xx=65,806`, `429=23,331`, `503 AUTH_BUSY=17`, `500=0`, `check_pass=100%` | **ĐẠT** |
-| `v3_shedding`: `0` permit leak sau tải | `auth.bcrypt.active == 0` & `auth.load_shedding.active == 0` | `0.0` và `0.0` (đỉnh `8.0 <= 8` và `9.0 <= 16`) | **ĐẠT** |
-| `v3_shedding`: bảo vệ `GET /api/foods` trong bão auth | `p95 < 500 ms`, `p99 < 1.200 ms`, `0` lần `503` | `p95 = 170.1 ms`, `p99 = 288.3 ms`, `foods_503_leak = 0`, `orders_503_leak = 0` | **ĐẠT** |
-| Chống giả `X-Forwarded-For` & Redis TTL sạch | Không né quota IP, `keys_without_ttl == 0` | `8,014` XFF giả chỉ tạo `2` IP key, `17` user mới (`<= 30/IP`), `keys_without_ttl = 0` | **ĐẠT** |
+1. **Vòng `base` (Không có `4.1` & `4.2` trên `/register`):** Dù tầng DB đã có khóa bi quan và Retry (nên `500 = 0`, `stock_conservation = 0`), lỗ hổng không giới hạn `/api/auth/register` cùng việc không giới hạn số luồng BCrypt đồng thời khiến hàng chục request đăng ký chạy BCrypt (`cost 10`) cùng lúc trên 4 vCPU. Kết quả là CPU bị nghẽn và tranh chấp ngữ cảnh (context switching) nặng: trung bình `69.3` thread Tomcat bị giữ trong cửa sổ đỉnh, kéo hàng đợi HikariCP lên trung bình `52.0` (đỉnh chờ kết nối `1,774 ms`), làm **dịch vụ vô tội** `GET /api/foods` bị vạ lây lên `p95 = 519.0 ms` (vượt ngưỡng `< 500 ms`) và `auth_register` vọt lên `p95 = 1,113.3 ms`.
+2. **Bước `+4.1` (`v1_bulkhead` — `BulkheadPasswordHasher` `Semaphore(8)`):** Chỉ thêm đúng 1 thay đổi là chốt trần `8` phép BCrypt đồng thời và trả nhanh `503 AUTH_BUSY` (`107` lần khớp tuyệt đối với Actuator, `0` rò rỉ permit). Ngay lập tức:
+   - Ngăn chặn tình trạng hàng chục luồng BCrypt tranh CPU cùng lúc → **`foods_list p95` giảm thẳng `-29.5%` (`519.0 → 366.0 ms`)**, vượt qua ngưỡng `< 500 ms` ngay từ bước `4.1`!
+   - `order_create p95` giảm `-28.0%` (`569.1 → 409.7 ms`), `auth_register p95` giảm `-39.9%` (`1,113.3 → 669.0 ms`), tổng thông lượng tăng `+17.5%` và đơn hàng `201` tăng `+19.1%`.
+   - Tuy nhiên, vì `/register` chưa có rate limit, BCrypt vẫn chạy liên tục trong **`87.2%` thời lượng test** (`143/164` mẫu, trung bình `2.70` permit active) và vẫn tạo ra `3,070` tài khoản rác vào bảng `users`.
+3. **Bước `+4.2` (`v2_ratelimit` — Redis Rate Limit Lua + `/register` `30/phút/IP` + HMAC `ClientIpResolver`):**
+   - **Cắt tận gốc bão `/register` tại tầng Filter trước khi vào BCrypt/DB:** `7,000` request đăng ký quá hạn bị chặn `429 REGISTER_RATE_LIMITED` chỉ trong `p95 = 16.2 ms` (`-98.5%` so với `base`), kéo số tài khoản rác từ `2,692` (`base`) / `3,070` (`v1`) xuống còn đúng **`16`** (`-99.4%`).
+   - **Chống 100% giả mạo `X-Forwarded-For`:** Bất chấp `7,264` request gửi header `X-Forwarded-For` ngẫu nhiên (`203.0.113.x`, `198.51.100.x`), `ClientIpResolver` từ chối mọi header không có chữ ký HMAC hợp lệ → Redis chỉ xuất hiện đúng **`2` khóa IP** (`login:127.0.0.1`, `register:127.0.0.1`) và `0` khóa thiếu TTL.
+   - **Hiệu ứng giải phóng CPU toàn hệ thống (Defense-in-Depth cùng `4.1`):** Bulkhead vẫn đứng chốt chặn đợt bùng phát đầu tiên (`15` lần `503 AUTH_BUSY` trước khi quota `30/phút` đóng cửa), sau đó `97%` thời lượng bài test không còn bị BCrypt chiếm CPU (`auth.bcrypt.active > 0` chỉ còn `5/165` mẫu, trung bình `0.15`). Nhờ đó:
+     - `foods_list p95` giảm tiếp xuống **`259.9 ms`** (`-49.9%` so với `base`, gần bằng một nửa ngưỡng `500 ms`), `p99 = 423.8 ms` (thấp hơn `2.8×` ngưỡng `1,200 ms`).
+     - `food_detail p95` giảm `-57.0%` (`469.5 → 201.8 ms`), `order_create p95` giảm `-46.4%` (`569.1 → 304.9 ms`).
+     - `tomcat.threads.busy` trung bình cửa sổ đỉnh giảm `-44.4%` (`69.3 → 38.5`), `hikaricp.connections.pending` đỉnh giảm `-49.4%` (`52.0 → 26.3`), thời gian chờ mượn kết nối cực đại `acquire.MAX` giảm `-56.3%` (`1,774.0 → 774.5 ms`).
+     - Lưu ý phụ: `lock_deadlocks` ở InnoDB tăng nhẹ theo tỷ lệ thuận với số đơn hàng xử lý thành công tăng `+36.9%` (`3,873 → 5,303` đơn), và cơ chế `TransientRetryExecutor` của TV1 đã tự phục hồi `>99.4%` deadlock nội bộ (chỉ `4/7,043` lệnh `order_create` trả `409 DB_DEADLOCK`, `0` lỗi `500`, `0` lệch kho).
+
+---
+
+## 5. Bảng Đối chiếu Tiêu chí Nghiệm thu (`V3`)
+
+| # | Tiêu chí Nghiệm thu (`V3` / `tn3-auth-resilience-spec.md`) | Ngưỡng Yêu cầu | Kết quả Thực đo (`v2_ratelimit` & chuỗi 3 vòng) | Trạng thái |
+| :-: | :--- | :--- | :--- | :---: |
+| 1 | Đủ bộ artifact JSON phân tích sạch | `18/18` JSON (`3 × 6`), `k6_rc = 0`, `dropped_iterations = 0`, `setup_warnings = []` | `18/18` JSON hợp lệ, `0` dropped, `0` warnings ở `3/3` vòng | **PASS** |
+| 2 | Không nhiễu tầng DB & Bảo toàn tồn kho | `500_INTERNAL_ERROR = 0`, `no_negative_stock = 0`, `stock_conservation = 0` (`3/3` vòng) | `500 = 0`, `no_negative_stock = 0`, `stock_conservation.total_abs_diff = 0` cả `3/3` vòng | **PASS** |
+| 3 | Khớp kế toán request & `0` HTTP retry | `diff = 0`, `backend_biz / k6 = 1.0000` | `0` sai lệch Actuator ở cả `3/3` vòng (`65,040`, `76,303`, `87,592`) | **PASS** |
+| 4 | Bảo vệ endpoint đọc thực đơn trong bão auth | `GET /api/foods` `p95 < 500 ms`, `p99 < 1,200 ms`, `foods_503_leak = 0`, `orders_503_leak = 0` | `foods_list`: `p95 = 259.9 ms`, `p99 = 423.8 ms`; `food_detail`: `p95 = 201.8 ms`, `p99 = 342.8 ms`; `0` rò `503` | **PASS** |
+| 5 | Tách bạch phản hồi `2xx` / `429` / `503 AUTH_BUSY` & hợp đồng header | `check_pass_rate = 100%` (gồm `Retry-After` & `Cache-Control: no-store` trên mọi `429`/`503`) | `check_pass_rate = 100%` trên `7/7` endpoint; `2xx = 59,008`, `429 = 20,952` (`13,952` login + `7,000` register), `503 AUTH_BUSY = 15` (và `107` ở `v1`) | **PASS** |
+| 6 | Không rò rỉ Semaphore permit & Không rò rỉ Redis key | `post auth.bcrypt.active == 0.0`, `keys_without_ttl == 0`, chặn giả `X-Forwarded-For` | `post auth.bcrypt.active = 0.0` (`v1`, `v2`), `keys_without_ttl = 0`, chỉ `2` khóa IP dù `7,264` XFF giả | **PASS** |
+| 7 | Khớp toàn vẹn DB User & Order | `registered_users_integrity.diff = 0`, `orders_match_k6_201.diff = 0` | Khớp `0` sai lệch cả `3/3` vòng; tài khoản rác `/register` giảm `99.4%` (`2,692 → 16`) | **PASS** |
+| 8 | Phạm vi `4.3 LoadSheddingFilter` (ngoài Kaggle đơn IP) | Bảo toàn mã nguồn `src/` & chứng minh bằng test Tomcat thật | `LoadSheddingFilterTest` (`3/3`) & `AuthResilienceTest` (`3/3`) pass (đã xác nhận ở `T3.5`, `T3.6`) | **PASS** |
+
+---
+
+## 6. Danh mục `18` Artifact JSON đã Export
+
+- **Vòng `base` (`tn3/v0-base`, `application-v0-base.jar`):**
+  [`run_result.json`](./base/run_result.json) · [`http_metrics.json`](./base/http_metrics.json) · [`baseline_state.json`](./base/baseline_state.json) · [`post_state.json`](./base/post_state.json) · [`telemetry_samples.json`](./base/telemetry_samples.json) · [`env_readiness.json`](./base/env_readiness.json)
+- **Vòng `v1_bulkhead` (`tn3/v1-bulkhead`, `application-v1-bulkhead.jar`):**
+  [`run_result.json`](./v1_bulkhead/run_result.json) · [`http_metrics.json`](./v1_bulkhead/http_metrics.json) · [`baseline_state.json`](./v1_bulkhead/baseline_state.json) · [`post_state.json`](./v1_bulkhead/post_state.json) · [`telemetry_samples.json`](./v1_bulkhead/telemetry_samples.json) · [`env_readiness.json`](./v1_bulkhead/env_readiness.json)
+- **Vòng `v2_ratelimit` (`tn3/v2-ratelimit`, `application-v2-ratelimit.jar`):**
+  [`run_result.json`](./v2_ratelimit/run_result.json) · [`http_metrics.json`](./v2_ratelimit/http_metrics.json) · [`baseline_state.json`](./v2_ratelimit/baseline_state.json) · [`post_state.json`](./v2_ratelimit/post_state.json) · [`telemetry_samples.json`](./v2_ratelimit/telemetry_samples.json) · [`env_readiness.json`](./v2_ratelimit/env_readiness.json)
