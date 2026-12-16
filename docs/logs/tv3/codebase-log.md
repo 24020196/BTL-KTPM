@@ -18,6 +18,14 @@ Mỗi đợt thay đổi dùng tiêu đề `## [LOG-TV3-xxx] <Tóm tắt ngắn>
 
 ---
 
+## [LOG-TV3-007] Báo cáo tổng hợp thí nghiệm Phase 2 (`baocaothinghiem.md`)
+
+| Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
+| :--- | :--- | :--- |
+| `[NEW]` | `baocaothinghiem.md` | Báo cáo tổng hợp 4 thí nghiệm `TN1`–`TN4` (`14` vòng chính, `802,862` HTTP reqs) kèm kết quả OWASP ZAP/BOLA, thử nghiệm chỉ mục MySQL và hướng kiểm chứng tiếp theo. |
+
+---
+
 ## [LOG-TV3-006] Viết lại `README.md` tổng hợp thành quả Phase 2 & kết quả `TN1`–`TN4` (Humanizer v4.0.0)
 
 | Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |

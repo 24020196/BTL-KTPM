@@ -18,6 +18,26 @@ Tài liệu này ghi nhận các tác vụ của **TV3** sau mốc đóng băng 
 
 ---
 
+## [LOG-TV3-007] Tổng hợp kết quả thí nghiệm Phase 2 trong `baocaothinghiem.md`
+
+- **Timestamp:** 2026-12-16 21:33 → 21:40 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `914ff2d` (nhánh `feat/tv3-tn3-3rounds`)
+- **Request:** Viết báo cáo tổng hợp các thí nghiệm đã thực hiện trong Phase 2.
+- **Design Decisions:**
+  - TV3 viết báo cáo tại thư mục gốc, đối chiếu TN1 đến TN4 theo từng vòng với dữ liệu JSON và biên bản nghiệm thu. Tách kết quả bảo mật khỏi số liệu tải.
+  - Phân biệt kết quả đo lại TN2 với trạng thái V2 trên checklist. Giữ nguyên checklist, log tổng, log của thành viên khác, dữ liệu đo và bản review có sẵn.
+- **Planned / Changed Files:**
+  - `[NEW]` `baocaothinghiem.md`
+  - `[MODIFY]` `docs/logs/tv3/changelog.md`, `docs/logs/tv3/codebase-log.md`
+- **Summary of Changes:**
+  - Tạo [baocaothinghiem.md](../../../baocaothinghiem.md) tổng hợp kết quả đo của cả 4 thí nghiệm `TN1`–`TN4` (`14` vòng tải chính, `802,862` yêu cầu HTTP), tách riêng phần OWASP ZAP/BOLA (`72/72` RBAC, `4/4` cross-owner) và thử nghiệm chỉ mục MySQL (`LOG-TV2-001`), đối chiếu rõ trạng thái `V2` trên checklist với kết quả đo lại, và đề xuất 3 hướng kiểm chứng tiếp theo.
+- **Verification:**
+  - Kiểm tra `40/40` liên kết Markdown tương đối trong `baocaothinghiem.md`: `0` link gãy, `0` `file://`.
+  - Không thay đổi mã nguồn Java/config nên không cần chạy lại `./mvnw test`. Commit & push nhánh `feat/tv3-tn3-3rounds` lên `origin`.
+
+---
+
 ## [LOG-TV3-006] Viết lại `README.md` tổng hợp thành quả Phase 2, cải tiến và kết quả `TN1`–`TN4` (áp dụng Humanizer v4.0.0)
 
 - **Timestamp:** 2026-12-16 21:18 → 21:21 (+07:00)
