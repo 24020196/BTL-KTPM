@@ -105,6 +105,9 @@ python3 -m venv .venv
 Cách 1 dùng Docker Compose với 4 container cô lập mạng (`mysql`, `redis`, `byteme-backend` trong `internal-net` và `byteme-gatekeeper` mở `127.0.0.1:8080`, chỉ gắn `public.pem`):
 
 ```sh
+# Tạo file .env với mật khẩu DB và khóa chia sẻ Gatekeeper sinh ngẫu nhiên (không commit .env)
+python scripts/generate-env.py
+
 # Tạo bản sao khóa phân quyền cho Docker (.local/docker-keys/)
 python scripts/prepare-docker-keys.py
 
