@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import json
+import os
+import socket
 import sys
 import time
 from pathlib import Path
@@ -122,6 +124,63 @@ def inspect_redis_rate_limit_keys(cfg: dict[str, Any]) -> dict[str, Any]:
 def extract_gauge_value(snapshot: dict[str, Any] | None, metric_name: str) -> float | None:
     val = ((snapshot or {}).get(metric_name) or {}).get("VALUE")
     return float(val) if val is not None else None
+
+
+def probe_loopback_bind(probe_ips: tuple[str, ...] = ("127.0.1.1", "127.0.2.1")) -> tuple[bool, str | None]:
+    """Check whether Linux loopback aliases can be bound as source IPs for k6."""
+    if not sys.platform.startswith("linux"):
+        return False, "non_linux_platform"
+    for ip in probe_ips:
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        try:
+            sock.bind((ip, 0))
+        except OSError as exc:
+            return False, f"bind_failed:{ip}:{exc.errno}"
+        finally:
+            sock.close()
+    return True, None
+
+
+def build_tn3_local_ips(profile: str, mode: str) -> tuple[str | None, dict[str, Any]]:
+    """Build a deterministic 80/20 (legit/attacker) K6_LOCAL_IPS pool across TN3 VUs."""
+    vu_count = 5 if profile == "smoke" else 200
+    attacker_ip = "127.0.2.1"
+    if mode != "auto":
+        return None, {
+            "enabled": False,
+            "mode": mode,
+            "reason": "disabled_by_flag",
+            "pool_size": 0,
+            "legit_ip_count": 0,
+            "attacker_ip": None,
+        }
+    ok, err = probe_loopback_bind()
+    if not ok:
+        return None, {
+            "enabled": False,
+            "mode": mode,
+            "reason": err,
+            "pool_size": 0,
+            "legit_ip_count": 0,
+            "attacker_ip": None,
+        }
+    pool: list[str] = []
+    legit_idx = 0
+    for vu in range(1, vu_count + 1):
+        if vu % 5 == 0:
+            pool.append(attacker_ip)
+        else:
+            legit_idx += 1
+            pool.append(f"127.0.1.{legit_idx}")
+    return ",".join(pool), {
+        "enabled": True,
+        "mode": mode,
+        "reason": "ok",
+        "pool_size": len(pool),
+        "legit_ip_count": legit_idx,
+        "attacker_vu_slots": vu_count - legit_idx,
+        "attacker_ip": attacker_ip,
+    }
 
 
 def check_db_and_redis_integrity(
@@ -261,6 +320,12 @@ def parse_args(argv: list[str] | None = None):
         action="store_true",
         help="Run standalone post-round /api/auth/register probe (intended when Redis is manually stopped)",
     )
+    parser.add_argument(
+        "--local-ips-mode",
+        choices=("auto", "off"),
+        default=os.getenv("TN3_LOCAL_IPS_MODE", "auto"),
+        help="Assign multi-loopback K6_LOCAL_IPS on Linux (80% legit IPs / 20% attacker IP) or disable",
+    )
     return parser.parse_args(argv)
 
 
@@ -311,6 +376,8 @@ def main(argv: list[str] | None = None) -> int:
 
         # Phase 2: Capture pre-run Actuator snapshots, run k6 + background TelemetrySampler, capture post-run snapshots.
         print(f"[TN3 Phase 2] Running k6 profile={args.profile} against {args.base_url} ...")
+        k6_local_ips, local_ips_meta = build_tn3_local_ips(args.profile, args.local_ips_mode)
+        print(f"[TN3 Phase 2] localIPs config: {json.dumps(local_ips_meta, ensure_ascii=False)}")
         pre_actuator = fetch_actuator_snapshot(args.base_url, admin_token, ACTUATOR_METRIC_NAMES)
         pre_tagged_rl = fetch_tagged_counters(args.base_url, admin_token, AUTH_RATE_LIMIT_TAGGED_SPECS)
 
@@ -323,22 +390,28 @@ def main(argv: list[str] | None = None) -> int:
         )
         sampler.start()
         try:
+            k6_env_vars = {
+                "BASE_URL": args.base_url.rstrip("/"),
+                "PROFILE": args.profile,
+                "ROUND": args.round,
+                "TOKENS_FILE": str(tokens_path.resolve()),
+                "SUMMARY_PATH": str(summary_path.resolve()),
+                "ACCOUNT_PASSWORD": cfg["account_password"],
+                "LOCAL_IPS_ENABLED": "true" if k6_local_ips else "false",
+            }
+            if k6_local_ips:
+                k6_env_vars["K6_LOCAL_IPS"] = k6_local_ips
             k6_result = run_k6(
                 k6_bin=cfg["k6_bin"],
                 k6_script=cfg["k6_script"],
-                env_vars={
-                    "BASE_URL": args.base_url.rstrip("/"),
-                    "PROFILE": args.profile,
-                    "ROUND": args.round,
-                    "TOKENS_FILE": str(tokens_path.resolve()),
-                    "SUMMARY_PATH": str(summary_path.resolve()),
-                    "ACCOUNT_PASSWORD": cfg["account_password"],
-                },
+                env_vars=k6_env_vars,
                 summary_path=summary_path,
                 round_dir=round_dir,
             )
         finally:
             telemetry_summary = sampler.stop()
+
+        telemetry_summary["local_ips_config"] = local_ips_meta
 
         time.sleep(0.5)
         post_actuator = fetch_actuator_snapshot(args.base_url, admin_token, ACTUATOR_METRIC_NAMES)
