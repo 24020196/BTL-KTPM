@@ -2,14 +2,27 @@
 
 Ngày đo 16/12/2026 (UTC+7) · 4 thí nghiệm · 14 vòng tải chính · 802.862 yêu cầu HTTP
 
+## Mục lục
+
+1. [Kết quả chính](#1-kết-quả-chính)
+2. [Cách tổ chức và đọc kết quả](#2-cách-tổ-chức-và-đọc-kết-quả)
+3. [TN1. Đặt hàng đồng thời và bảo toàn tồn kho](#3-tn1-đặt-hàng-đồng-thời-và-bảo-toàn-tồn-kho)
+4. [TN2. Đọc thực đơn qua Redis và tách luồng đọc, ghi](#4-tn2-đọc-thực-đơn-qua-redis-và-tách-luồng-đọc-ghi)
+5. [TN3. Bảo vệ luồng đặt món khi xác thực quá tải](#5-tn3-bảo-vệ-luồng-đặt-món-khi-xác-thực-quá-tải)
+6. [TN4. Kiểm tra hệ thống tích hợp qua Gatekeeper](#6-tn4-kiểm-tra-hệ-thống-tích-hợp-qua-gatekeeper)
+7. [Các phép kiểm tra bổ sung](#7-các-phép-kiểm-tra-bổ-sung)
+8. [Kết luận và hướng kiểm chứng tiếp](#8-kết-luận-và-hướng-kiểm-chứng-tiếp)
+
 ## 1. Kết quả chính
 
-Ở vòng đầu của TN1, không món nào có tồn kho âm. Tuy vậy, khi đối chiếu từng đơn, nhóm phát hiện kho đã trừ thiếu 1.504 đơn vị hàng. Sau khi nhóm bổ sung khóa, số liệu của cả sáu món đều khớp. Kết quả này cho thấy vì sao cần đối chiếu đơn hàng với tồn kho ngay cả khi hệ thống trả lời nhanh và không báo hết hàng sai.
+Cả 14 vòng đo đều hợp lệ. Hai kết quả rõ nhất là tồn kho khớp với đơn hàng sau khi có khóa (TN1) và số giao dịch MySQL giảm mạnh khi tách luồng đọc (TN2). Độ trễ đọc thực đơn ở TN2 thì gần bằng mức ban đầu.
+
+Ở vòng đầu của TN1, không món nào có tồn kho âm. Tuy vậy, ba món chỉ có 450 đơn vị mà các đơn chưa hủy chứa tới 1.916 đơn vị. Như vậy hệ thống đã bán vượt, kho trừ thiếu 1.504 đơn vị. Sau khi nhóm bổ sung khóa, số liệu của cả sáu món đều khớp. Vì vậy cần đối chiếu đơn hàng với tồn kho, không chỉ kiểm tra tồn kho âm.
 
 | Thí nghiệm | Câu hỏi | Kết quả nổi bật | Điểm cần lưu ý |
 |---|---|---|---|
 | [TN1](phase2-benchmark/results/tn1/nghiemthu.md) | Nhiều khách đặt cùng món có làm sai tồn kho? | Cả ba vòng có khóa đều khớp kho. Vòng cuối xử lý thành công 13 lần thử lại do xung đột. | p95 tạo đơn tăng khi áp dụng thứ tự khóa cố định. |
-| [TN2](phase2-benchmark/results/tn2/nghiemthu.md) | Redis và việc tách luồng đọc giúp giảm bao nhiêu việc cho MySQL? | Số lệnh `COMMIT` giảm 90,3% so với vòng đầu. | p95 đọc thực đơn đạt 496,88 ms, sát ngưỡng 500 ms và gần bằng mức ban đầu. |
+| [TN2](phase2-benchmark/results/tn2/nghiemthu.md) | Redis và việc tách luồng đọc giúp giảm bao nhiêu việc cho MySQL? | Số lệnh `COMMIT` trên 1.000 yêu cầu giảm 90,7% so với vòng đầu. | p95 đọc thực đơn đạt 496,88 ms, sát ngưỡng 500 ms và gần bằng mức ban đầu. |
 | [TN3](phase2-benchmark/results/tn3/nghiemthu.md) | Khi xác thực quá tải, khách có thể tiếp tục xem món và đặt hàng không? | p95 xem danh sách món giảm từ 518,97 xuống 259,94 ms. Số đơn tạo thành công tăng từ 3.873 lên 5.303. | 99,39% yêu cầu xác thực nhận mã 429 khi các máy khách dùng chung IP. |
 | [TN4](phase2-benchmark/results/tn4/nghiemthu.md) | Hệ thống tích hợp qua Gatekeeper xử lý tải và kiểm soát truy cập ra sao? | Vòng cuối ghi nhận 4.726 đơn khớp với cơ sở dữ liệu và chặn cả 3.371 lần gọi trực tiếp vào backend trong phép thử. | 96,42% lượt tìm kiếm bị giới hạn. p95 tạo đơn vẫn ở mức 1,68 giây. |
 
@@ -53,15 +66,15 @@ Khi hai giao dịch cùng chờ khóa do nhau giữ, MySQL có thể phải hủ
 
 Đợt đo lại dùng 200 món thuộc bốn danh mục. Trong 1.000 lượt chọn thao tác, kịch bản dành 979 lượt cho đọc thực đơn, 20 lượt cho đặt hàng và một lượt cho quản trị. Mỗi thao tác có thể phát sinh nhiều yêu cầu HTTP. Nhóm dành riêng món số 4 cho quản trị và phân bổ đơn hàng trên 199 món còn lại.
 
-Ở `v1_cache`, ứng dụng tìm dữ liệu trong Redis trước khi truy vấn MySQL. Ở `v2_cqrs`, nhóm tách phần đọc sang `MenuQueryService` để tránh mở giao dịch cơ sở dữ liệu khi cache đã có đủ dữ liệu.
+Ở `v1_cache`, ứng dụng tìm dữ liệu trong Redis trước khi truy vấn MySQL, nhưng đường đọc vẫn nằm trong `@Transactional(readOnly = true)`. Vì vậy mỗi yêu cầu vẫn mượn một kết nối MySQL dù dữ liệu đã có trong Redis. Ở `v2_cqrs`, nhóm tách phần đọc sang `MenuQueryService` không mở giao dịch, nên các lần trúng cache không cần mượn kết nối.
 
-| Vòng | Lượt đọc thực đơn | p95 / p99 đọc (ms) | Lệnh SELECT | Lệnh COMMIT | Số yêu cầu chờ kết nối cao nhất ghi nhận |
-|---|---:|---:|---:|---:|---:|
-| [base](phase2-benchmark/results/tn2/base/run_result.json) | 59.548 | 494,90 / 714,58 | 105.107 | 63.182 | 29 |
-| [v1_cache](phase2-benchmark/results/tn2/v1_cache/run_result.json) | 59.498 | 529,65 / 730,31 | 22.263 | 63.108 | 57 |
-| [v2_cqrs](phase2-benchmark/results/tn2/v2_cqrs/run_result.json) | 62.312 | 496,88 / 695,82 | 24.430 | 6.124 | 0 |
+| Vòng | Lượt đọc thực đơn | p95 / p99 đọc (ms) | Lệnh SELECT | Lệnh COMMIT | Lượt mượn kết nối | Số yêu cầu chờ kết nối cao nhất ghi nhận |
+|---|---:|---:|---:|---:|---:|---:|
+| [base](phase2-benchmark/results/tn2/base/run_result.json) | 59.548 | 494,90 / 714,58 | 105.107 | 63.182 | 63.049 | 29 |
+| [v1_cache](phase2-benchmark/results/tn2/v1_cache/run_result.json) | 59.498 | 529,65 / 730,31 | 22.263 | 63.108 | 63.173 | 57 |
+| [v2_cqrs](phase2-benchmark/results/tn2/v2_cqrs/run_result.json) | 62.312 | 496,88 / 695,82 | 24.430 | 6.124 | 11.820 | 0 |
 
-**MySQL xử lý ít việc hơn.** Redis giúp giảm số lệnh `SELECT` ngay ở vòng thứ hai, trong khi số lệnh `COMMIT` gần như giữ nguyên. Sau khi tách luồng đọc, số lệnh `COMMIT` giảm còn 6.124. Tính trên 1.000 yêu cầu HTTP để điều chỉnh chênh lệch tải, vòng cuối giảm 77,8% số lệnh `SELECT` và 90,7% số lệnh `COMMIT` so với `base`.
+**MySQL xử lý ít việc hơn.** Redis giúp giảm số lệnh `SELECT` ngay ở vòng thứ hai, trong khi số lệnh `COMMIT` và số lượt mượn kết nối gần như giữ nguyên vì đường đọc vẫn mở giao dịch. Số yêu cầu chờ kết nối cao nhất còn tăng từ 29 lên 57, và `v1_cache` có p95 đọc cao nhất trong ba vòng. Sau khi tách luồng đọc, số lệnh `COMMIT` giảm còn 6.124. Tính trên 1.000 yêu cầu HTTP để điều chỉnh chênh lệch tải, vòng cuối giảm 77,8% số lệnh `SELECT` và 90,7% số lệnh `COMMIT` so với `base`.
 
 **Khách xem thực đơn vẫn chờ gần nửa giây ở p95.** Vòng cuối đạt cả hai ngưỡng p95 dưới 500 ms và p99 dưới 1.200 ms. Tỷ lệ tìm thấy thông tin món trong cache đạt 95,98% ở danh sách và 96,30% ở trang chi tiết. Tuy vậy, p95 cao hơn `base` 1,98 ms và p99,9 tăng từ 1.101,85 lên 1.123,39 ms. Lợi ích đo được rõ nhất nằm ở số giao dịch MySQL.
 
@@ -69,7 +82,7 @@ Khi hai giao dịch cùng chờ khóa do nhau giữ, MySQL có thể phải hủ
 
 **Khi Redis ngừng hoạt động.** Trong [phép thử riêng](phase2-benchmark/dataset/scripts/tn2/runner_tn2.py) kéo dài 45 giây với 50 người dùng ảo, nhóm dừng Redis khoảng 15 giây. Hai vòng có cache ghi nhận lần lượt 7.863 và 7.653 yêu cầu, không có lỗi ngoài dự kiến. Số liệu này gộp cả thời gian trước, trong và sau khi dừng Redis.
 
-**Vì sao V2 vẫn ghi `BLOCKED`?** Checklist dự án (`docs/logs/workload-checklist.md`, đã lưu trước khi dọn thư mục `docs/`) ghi kết quả đợt đầu đạt 4/6 tiêu chí, với p95 đọc 1.830 ms. [Biên bản đo lại](phase2-benchmark/results/tn2/nghiemthu.md) ghi đạt 6/6 trên kịch bản 200 món. Do nhóm đã đổi cách phân bổ tải, không thể quy toàn bộ chênh lệch giữa hai đợt cho thay đổi mã nguồn.
+**Hai đợt đo TN2.** Đợt đầu dùng 28 món, 15% lượt đặt hàng dồn vào ba món, và vòng `base` chưa có khóa của TN1. Ở đợt này, `v2_cqrs` có p95 đọc 1.830 ms, không đạt ngưỡng 500 ms (số liệu còn trong lịch sử git, commit `e5179f9`). Đợt đo lại ở trên dùng 200 món, 2% lượt đặt hàng rải trên 199 món và `base` đã có khóa, để ba vòng chỉ khác nhau ở cache và cách tách luồng đọc. [Biên bản đo lại](phase2-benchmark/results/tn2/nghiemthu.md) ghi đạt 6/6 tiêu chí. Do hai đợt dùng kịch bản tải khác nhau, không thể quy chênh lệch giữa hai đợt cho thay đổi mã nguồn. Kết quả đợt đo lại chỉ áp dụng cho tải thiên về đọc.
 
 ## 5. TN3. Bảo vệ luồng đặt món khi xác thực quá tải
 
@@ -81,7 +94,7 @@ Nhóm chạy đồng thời các thao tác đăng nhập, đăng ký, xem món v
 | [v1_bulkhead](phase2-benchmark/results/tn3/v1_bulkhead/run_result.json) | 365,99 / 589,11 | 409,73 | 4.612 / 6.121 | 12.143 / 18.342 | 107 | 3.070 |
 | [v2_ratelimit](phase2-benchmark/results/tn3/v2_ratelimit/run_result.json) | 259,94 / 423,79 | 304,94 | 5.303 / 7.043 | 20.952 / 21.081 | 15 | 16 |
 
-Ở `v1_bulkhead`, backend chỉ cho phép tối đa tám tác vụ băm hoặc kiểm tra mật khẩu bằng BCrypt cùng lúc. Khi hết chỗ, backend trả `503 AUTH_BUSY`. Ngay ở bước này, p95 danh sách món đã xuống dưới 500 ms. Trong cả ba vòng, số liệu của sáu món đều khớp với đơn hàng. Nhóm không ghi nhận lỗi 500 hay phản hồi 503 ở luồng xem món và đặt hàng.
+Ở `v1_bulkhead`, backend chỉ cho phép tối đa tám tác vụ băm hoặc kiểm tra mật khẩu bằng BCrypt cùng lúc. Khi hết chỗ, backend trả `503 AUTH_BUSY`. Ngay ở bước này, p95 danh sách món đã xuống dưới 500 ms. Trong cả ba vòng, số liệu của sáu món đều khớp với đơn hàng. Nhóm không ghi nhận lỗi 500 hay phản hồi 503 ở luồng xem món và đặt hàng. Tuy vậy, MySQL vẫn ghi nhận 473, 594 và 763 deadlock ở ba vòng, và khách nhận lần lượt 4, 1 và 4 lỗi `409 DB_DEADLOCK`. Khác với vòng cuối của TN1, cơ chế thử lại chưa xử lý hết deadlock ở tải này. Nhóm chưa tìm ra nguyên nhân.
 
 Ở `v2_ratelimit`, nhóm dùng Redis để giới hạn tần suất và mở rộng giới hạn sang cả đăng ký. Trong 20.952 phản hồi 429 có 13.952 lượt đăng nhập và 7.000 lượt đăng ký. Chỉ 129 yêu cầu xác thực vượt qua giới hạn này, trong đó có 24 lượt đăng nhập và 16 lượt đăng ký thành công.
 
@@ -113,7 +126,7 @@ Nhóm tăng tải từ 50 lên 200 rồi 500 người dùng ảo. Sau vòng gọ
 
 **Khả năng phục vụ.** Vòng cuối nhận ít hơn 5.865 yêu cầu HTTP so với `v2_filters` nhưng tạo thành công nhiều hơn 2.083 đơn. Tỷ lệ tạo đơn tăng từ 36,44% lên 69,93%. Trong khi đó, chỉ 360 lượt tìm kiếm không bị giới hạn ở cổng. Cần đo riêng tìm kiếm thông thường và tìm kiếm dồn dập để đánh giá ảnh hưởng đến khách.
 
-**So với Phase 1.** [Biên bản TN4](phase2-benchmark/results/tn4/nghiemthu.md) ghi mốc Phase 1 khoảng 99 yêu cầu/giây, p95 toàn hệ thống 8,56 giây và p99 10,02 giây. Chia 74.097 yêu cầu cho 180 giây của kịch bản, vòng tích hợp đạt khoảng 411,7 yêu cầu/giây, gồm cả các phản hồi từ chối. Thao tác thêm vào giỏ có p95 cao nhất ở vòng này, 1.773,68 ms. Phân vị của từng API và phân vị toàn hệ thống có tập mẫu khác nhau, nên chưa thể suy ra mọi thao tác đều nhanh hơn theo cùng một tỷ lệ.
+**So với Phase 1.** [Biên bản TN4](phase2-benchmark/results/tn4/nghiemthu.md) ghi mốc Phase 1 khoảng 99 yêu cầu/giây, p95 toàn hệ thống 8,56 giây và p99 10,02 giây. Tệp số liệu gốc của Phase 1 không có trong repo. Chia 74.097 yêu cầu cho 180 giây của kịch bản, vòng tích hợp đạt khoảng 411,7 yêu cầu/giây, gồm cả các phản hồi từ chối. Thao tác thêm vào giỏ có p95 cao nhất ở vòng này, 1.773,68 ms. Phân vị của từng API và phân vị toàn hệ thống có tập mẫu khác nhau, nên chưa thể suy ra mọi thao tác đều nhanh hơn theo cùng một tỷ lệ.
 
 Trong thời gian thử tải, [số liệu vòng tích hợp](phase2-benchmark/results/tn4/v3_parity/run_result.json) ghi nhận tới 200 luồng Tomcat bận và 190 yêu cầu chờ kết nối cơ sở dữ liệu. Bản chạy TN4 còn ghi nhận hoạt động của `LoadSheddingFilter`, với 0 lần từ chối. TN4 diễn ra trước khi nhóm gỡ bộ lọc này và đo lại TN3. Vì vậy, kết quả TN4 gắn với bộ JAR đã chạy hôm đó.
 
@@ -133,9 +146,9 @@ ZAP ghi nhận 99% phản hồi thuộc nhóm 4xx. Khi đọc báo cáo bảo m�
 
 ### Thử nghiệm chỉ mục MySQL
 
-Trong một phép đo riêng với một triệu đơn, nhật ký thí nghiệm của TV2 ghi nhận truy vấn hàng đợi nhân viên giảm từ 2.000.006 xuống 408 dòng đọc khi thêm chỉ mục. Truy vấn lọc đơn chờ tại bàn còn đọc 51 dòng. Đổi lại, thời gian ghi 2.000 đơn tăng khoảng ba lần và dung lượng chỉ mục phụ của bảng `orders` tăng từ 51 lên 92 MB.
+Trong một phép đo riêng với một triệu đơn, nhật ký thí nghiệm của TV2 ghi nhận truy vấn hàng đợi nhân viên giảm từ 2.000.006 xuống 408 dòng đọc khi thêm chỉ mục. Truy vấn lọc đơn chờ tại bàn còn đọc 51 dòng. Đổi lại, thời gian ghi 2.000 đơn tăng khoảng ba lần và dung lượng chỉ mục phụ của bảng `orders` tăng từ 51 lên 92 MB. Riêng truy vấn lọc đơn đã hoàn tất không cải thiện, thời gian còn tăng khoảng gấp đôi.
 
-Nhóm sau đó gỡ bốn chỉ mục thử nghiệm khỏi schema tại `LOG-TV1-004`. Kết quả trên lấy từ nhật ký `LOG-TV2-001` và được trình bày riêng để tránh quy mức giảm truy vấn trong TN2 cho các chỉ mục này.
+Nhóm sau đó gỡ bốn chỉ mục thử nghiệm khỏi schema tại `LOG-TV1-004`. Kết quả trên lấy từ nhật ký `LOG-TV2-001` và được trình bày riêng để tránh quy mức giảm truy vấn trong TN2 cho các chỉ mục này. Nhật ký này và thư mục `kaggle/index/` không còn trong repo. Có thể xem lại nhật ký ở commit `716329b`.
 
 ## 8. Kết luận và hướng kiểm chứng tiếp
 
@@ -151,4 +164,4 @@ Mỗi cấu hình hiện có một lượt tải chính. Ba phép đo tiếp the
 
 Báo cáo tổng hợp [kết quả đã lưu](phase2-benchmark/results/) theo bộ tiêu chí chỉ số Phase 2 (trình bày chi tiết tại [tài liệu hướng dẫn benchmark](phase2-benchmark/README.md)). Mỗi vòng có sáu tệp JSON. `run_result.json` chứa kết quả chung và đối soát nghiệp vụ, `http_metrics.json` chứa bộ đếm và độ trễ theo API, `baseline_state.json` và `post_state.json` lưu trạng thái đầu và cuối, `telemetry_samples.json` lưu các mẫu giám sát, còn `env_readiness.json` ghi cấu hình chạy.
 
-Checklist dự án ghi V1, V3 và V4 đã hoàn thành, V2 còn `BLOCKED` theo đợt đo đầu và V5 còn `TODO`. Báo cáo này không thay đổi trạng thái nghiệm thu của dự án.
+Checklist nghiệm thu V1–V5 đã được gỡ khỏi repo cùng thư mục `docs/`. Báo cáo này không thay đổi trạng thái nghiệm thu của dự án.
