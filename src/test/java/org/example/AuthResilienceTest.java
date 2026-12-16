@@ -22,7 +22,6 @@ import java.util.concurrent.TimeUnit;
 import org.example.platform.security.BulkheadPasswordHasher;
 import org.example.platform.security.ClientIpResolver;
 import org.example.platform.security.LoginRateLimiter;
-import org.example.platform.web.LoadSheddingFilter;
 import org.example.service.TokenIssuer;
 import org.example.shared.api.AuthenticatedUser;
 import org.example.shared.api.ErrorCodes;
@@ -68,8 +67,6 @@ class AuthResilienceTest {
         registry.add("spring.datasource.password", MYSQL::getPassword);
         registry.add("auth.bcrypt.max-concurrent", () -> "2");
         registry.add("auth.bcrypt.retry-after-seconds", () -> "2");
-        registry.add("byteme.load-shedding.auth-max-in-flight", () -> "4");
-        registry.add("byteme.load-shedding.retry-after-seconds", () -> "2");
         registry.add("auth.login.ip-limit", () -> "4");
         registry.add("auth.login.email-limit", () -> "4");
         registry.add("auth.register.ip-limit", () -> "3");
@@ -184,11 +181,9 @@ class AuthResilienceTest {
         // Zero permit leak verified through real Actuator metrics (ADMIN token).
         String adminToken = adminToken();
         assertEquals(0.0, readMetricValue(BulkheadPasswordHasher.METRIC_ACTIVE, adminToken), 0.0001);
-        assertEquals(0.0, readMetricValue(LoadSheddingFilter.METRIC_ACTIVE, adminToken), 0.0001);
-        double rejected503 = readMetricValue(BulkheadPasswordHasher.METRIC_REJECTED, adminToken)
-                + readMetricValue(LoadSheddingFilter.METRIC_REJECTED, adminToken);
+        double rejected503 = readMetricValue(BulkheadPasswordHasher.METRIC_REJECTED, adminToken);
         assertTrue(rejected503 >= count503,
-                "Actuator 503 counters (" + rejected503 + ") must record shed requests (" + count503 + ")");
+                "Actuator 503 counters (" + rejected503 + ") must record bulkhead-rejected requests (" + count503 + ")");
 
         // Recovery immediately after flood: valid login succeeds with 200 OK.
         CallOutcome recovery = postSigned(
@@ -286,7 +281,6 @@ class AuthResilienceTest {
 
         String adminToken = adminToken();
         assertEquals(0.0, readMetricValue(BulkheadPasswordHasher.METRIC_ACTIVE, adminToken), 0.0001);
-        assertEquals(0.0, readMetricValue(LoadSheddingFilter.METRIC_ACTIVE, adminToken), 0.0001);
     }
 
     @Test

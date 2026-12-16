@@ -18,6 +18,38 @@ Tài liệu này ghi nhận các tác vụ của **TV3** sau mốc đóng băng 
 
 ---
 
+## [LOG-TV3-005] Gỡ bỏ `LoadSheddingFilter` (`4.3`) khỏi `src/` & đồng bộ test/tài liệu TN3
+
+- **Timestamp:** 2026-12-16 20:58 → 21:05 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `b604bf3` (nhánh `feat/tv3-tn3-3rounds`)
+- **Request:** Gỡ bỏ toàn bộ code, cấu hình và unit test liên quan đến `LoadSheddingFilter` (`4.3`) trong `src/`, giữ nguyên các hợp đồng dùng chung `C3` (`ErrorCodes`) và đồng bộ ghi chú tài liệu TN3 + checklist TV3.
+- **Design Decisions:**
+  - Thực hiện dưới vai trò **TV3** trên nhánh `feat/tv3-tn3-3rounds`, ghi log vào `docs/logs/tv3/` (`LOG-TV3-005`), chỉ cập nhật đúng dòng thuộc `Owner: TV3` (`T3.5`, `W4.5`, `V3`) trong `docs/logs/workload-checklist.md`; không chạm file `FROZEN`, 2 bảng `Progress Summary`, `docs/logs/tv{1,2,4}/` hay `phase2-benchmark/results/review-tn1-tn4.md`.
+  - Xóa `LoadSheddingFilter.java`, `LoadSheddingFilterTest.java`; gỡ wiring `LoadSheddingFilter` khỏi `SecurityConfiguration.publicAuth(...)`, gỡ `byteme.load-shedding.*` khỏi `application.yml`, gỡ assertions `LoadSheddingFilter` khỏi `AuthResilienceTest.java` (giữ trọn 3 kịch bản E2E Tomcat thật cho `4.1 Bulkhead` & `4.2 Rate Limit`), giữ nguyên toàn bộ hằng số trong `ErrorCodes.java` (`C3`).
+  - Xác minh bằng full `.\mvnw.cmd test` trên Docker Testcontainers.
+- **Planned / Changed Files:**
+  - `[DELETE]` `src/main/java/org/example/platform/web/LoadSheddingFilter.java`
+  - `[DELETE]` `src/test/java/org/example/LoadSheddingFilterTest.java`
+  - `[MODIFY]` `src/main/java/org/example/config/SecurityConfiguration.java`
+  - `[MODIFY]` `src/main/resources/application.yml`
+  - `[MODIFY]` `src/main/java/org/example/shared/api/ErrorCodes.java`
+  - `[MODIFY]` `src/test/java/org/example/AuthResilienceTest.java`
+  - `[MODIFY]` `docs/ThiNghiem/tn3-auth-resilience-spec.md`
+  - `[MODIFY]` `phase2-benchmark/results/tn3/nghiemthu.md`
+  - `[MODIFY]` `docs/logs/tv3/{changelog.md,codebase-log.md}`
+  - `[MODIFY]` `docs/logs/workload-checklist.md` (chỉ dòng `T3.5`, `W4.5`, `V3`)
+- **Summary of Changes:**
+  - Xóa `LoadSheddingFilter.java` (và thư mục rỗng `src/main/java/org/example/platform/web/`) cùng `LoadSheddingFilterTest.java`.
+  - Gỡ wiring `LoadSheddingFilter` và các tham số `byteme.load-shedding.*` khỏi `SecurityConfiguration.publicAuth(...)` (`LoginIpFilter` gắn trực tiếp sau `InternalGatewayFilter`), xóa khối `byteme.load-shedding` khỏi `src/main/resources/application.yml`, cập nhật dòng Javadoc đầu file `ErrorCodes.java` (giữ nguyên 100% hằng số `C3`), và cập nhật `AuthResilienceTest.java` giữ nguyên 3 kịch bản E2E cho `4.1 BulkheadPasswordHasher` + `4.2 Rate Limit`.
+  - Đồng bộ ghi chú phạm vi mục `4.3` trong `docs/ThiNghiem/tn3-auth-resilience-spec.md`, `phase2-benchmark/results/tn3/nghiemthu.md` và các dòng `T3.5`, `W4.5`, `V3` (thuộc TV3) trong `docs/logs/workload-checklist.md`.
+- **Verification:**
+  - Quét toàn bộ `src/` theo regex `shedding|LoadShedding|MAX_IN_FLIGHT|max-in-flight`: **`0` kết quả còn sót**.
+  - Chạy full **`.\mvnw.cmd test`** trên Docker `29.8.0` Testcontainers (MySQL `8.4` + Redis `7`): **`Tests run: 168, Failures: 0, Errors: 0, Skipped: 0 — BUILD SUCCESS`** (`ArchitectureTest` `5/5`, `Phase2ContractsTest` `6/6`, `BulkheadPasswordHasherTest` `3/3`, `LoginIpFilterTest` `3/3`, `AuthWebAndServiceTest`, `AuthResilienceTest` `3/3`, `AuthIntegrationTest`, `OrderConcurrencyTest`, `RetryPolicyTest` `9/9`, ...).
+  - Kiểm tra liên kết Markdown tương đối (`0` link gãy, `0` `file://`) và `git diff main -- docs/logs/` (chỉ chạm `docs/logs/tv3/*` và đúng dòng `T3.5`, `W4.5`, `V3` trong `workload-checklist.md`; không chạm `FROZEN`, `Progress Summary`, `tv{1,2,4}/`, hay `review-tn1-tn4.md`).
+
+---
+
 ## [LOG-TV3-004] Tinh gọn TN3 về 3 vòng sạch (`base → v1_bulkhead → v2_ratelimit`) trên cùng nền DB có khóa, bổ sung đối soát tồn kho & đo lại trên Kaggle CLI
 
 - **Timestamp:** 2026-12-16 20:16 → 20:55 (+07:00)
