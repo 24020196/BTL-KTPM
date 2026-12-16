@@ -18,6 +18,24 @@ Mỗi đợt thay đổi dùng tiêu đề `## [LOG-TV2-xxx] <Tóm tắt ngắn>
 
 ---
 
+## [LOG-TV2-009] Báo cáo rà soát bốn thí nghiệm
+
+| Thao tác | Đường dẫn | Nội dung |
+| :--- | :--- | :--- |
+| `[NEW]` | `phase2-benchmark/results/review-tn1-tn4.md` | Tổng hợp TN1–TN4 cho trưởng nhóm, nêu căn cứ, giới hạn và đề xuất trước khi chốt V5. |
+| `[MODIFY]` | `docs/logs/tv2/changelog.md`, `docs/logs/tv2/codebase-log.md` | Ghi nhận phạm vi tài liệu, kết quả đối chiếu và kiểm tra liên kết. |
+
+---
+
+## [LOG-TV2-008] Đối chiếu nghiệm thu với main tại `1542b0b`
+
+| Thao tác | Đường dẫn | Nội dung |
+| :--- | :--- | :--- |
+| `[MODIFY]` | `docs/logs/tv2/changelog.md` | Ghi kết quả cập nhật main và kiểm định lại bốn báo cáo, gồm bộ đo TN2 mới của PR #65. |
+| `[MODIFY]` | `docs/logs/tv2/codebase-log.md` | Ghi nhận việc đánh giá trên nhánh TV2, giữ nguyên mã ứng dụng và dữ liệu thí nghiệm. |
+
+---
+
 ## [LOG-TV2-007] Báo cáo Swagger UI trên GitHub
 
 | Thao tác | Đường dẫn | Nội dung |

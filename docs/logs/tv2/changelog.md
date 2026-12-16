@@ -18,6 +18,43 @@ Tài liệu này ghi nhận các tác vụ của **TV2** sau mốc đóng băng 
 
 ---
 
+## [LOG-TV2-010] Công bố báo cáo rà soát TN1–TN4
+
+- **Timestamp:** 2026-12-16 19:16 (+07:00)
+- **Status:** `IN_PROGRESS`
+- **Baseline Commit:** `1542b0b`
+- **Request:** Commit và push nhánh `docs/tv2-review-tn1-tn4` lên origin.
+- **Design Decisions:** Chỉ đưa báo cáo và hai log TV2 lên nhánh riêng, giữ nguyên main.
+- **Planned / Changed Files:** `[NEW]` `phase2-benchmark/results/review-tn1-tn4.md`, `[MODIFY]` `docs/logs/tv2/changelog.md`, `docs/logs/tv2/codebase-log.md`.
+
+---
+
+## [LOG-TV2-009] Viết báo cáo rà soát nghiệm thu TN1–TN4 cho trưởng nhóm
+
+- **Timestamp:** 2026-12-16 19:06 → 19:09 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `1542b0b` (main), tạo nhánh `docs/tv2-review-tn1-tn4` cho TV2. Giữ nguyên nội dung LOG-TV2-008 đang có trong thư mục làm việc.
+- **Request:** Tạo một file Markdown độc lập để trưởng nhóm xem kết quả và quyết định nghiệm thu.
+- **Design Decisions:** Đối chiếu bốn báo cáo với JSON gốc, checklist và mục tiêu kỹ thuật. Dẫn nguồn bằng liên kết GitHub cố định theo commit. Giữ nguyên báo cáo gốc, mã nguồn và checklist.
+- **Planned / Changed Files:** `[NEW]` `phase2-benchmark/results/review-tn1-tn4.md`, `[MODIFY]` `docs/logs/tv2/changelog.md` và `docs/logs/tv2/codebase-log.md`.
+- **Summary of Changes:** [Báo cáo cho trưởng nhóm](../../../phase2-benchmark/results/review-tn1-tn4.md) phân biệt trạng thái checklist với đề xuất nghiệm thu, nêu phạm vi đo TN2 mới và độ trễ TN4, kèm việc cần xác minh cho mỗi TV.
+- **Verification:** Đối chiếu 90 JSON của 15 vòng, 592 giá trị trong bảng endpoint khớp sau làm tròn. Kiểm tra lại số liệu trong báo cáo, 20 liên kết và phạm vi dòng tại commit `1542b0b`, cấu trúc bảng và khoảng trắng Markdown. `git diff --check` đạt. Không chạy lại benchmark hoặc sửa checklist.
+
+---
+
+## [LOG-TV2-008] Cập nhật main cục bộ và kiểm định lại TN1–TN4
+
+- **Timestamp:** 2026-12-16 19:01 → 19:03 (+07:00)
+- **Status:** `DONE`
+- **Baseline Commit:** `main` tại `6766604`, nhánh TV2 `test/tv2-swagger-endpoints` tại `b041ff3`.
+- **Request:** Lấy bản mới nhất từ GitHub để đánh giá nghiệm thu bốn thí nghiệm.
+- **Design Decisions:** Chỉ cập nhật fast-forward cho main. Giữ nhánh Swagger riêng, đọc trực tiếp cây Git của main để kiểm tra dữ liệu và đối chiếu tiêu chí.
+- **Planned / Changed Files:** `[MODIFY]` `docs/logs/tv2/changelog.md` và `docs/logs/tv2/codebase-log.md` trên nhánh TV2. Không sửa checklist, báo cáo hoặc dữ liệu thí nghiệm.
+- **Verification:** `git fetch --no-tags origin main:main` cập nhật fast-forward tới `1542b0b`, khớp `git ls-remote`. Đọc 90 JSON của 15 vòng full từ cây Git main, đối chiếu 889.530 request, 592 giá trị count/p95/p99/p99.9 khớp sau làm tròn. `git diff --check` đạt.
+- **Kết quả:** Chỉ TN2 thay bộ đo. Với 200 món và 2% lượt đặt hàng, `v2_cqrs` đạt p95/p99 đọc 496,878/695,816 ms, meta list/detail 95,98%/96,30%. Báo cáo mới ghi PASS, checklist V2 còn BLOCKED theo đợt cũ. Tổng lượt mượn Hikari chưa định danh từng warm hit. Lỗi trùng tên xảy ra trước khi phát sự kiện, chưa thử rollback sau khi phát sự kiện. Không chạy lại tải.
+
+---
+
 ## [LOG-TV2-007] Đưa báo cáo Swagger UI lên GitHub
 
 - **Timestamp:** 2026-12-16 17:58 → 17:59 (+07:00)
