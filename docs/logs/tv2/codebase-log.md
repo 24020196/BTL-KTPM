@@ -18,6 +18,36 @@ Mỗi đợt thay đổi dùng tiêu đề `## [LOG-TV2-xxx] <Tóm tắt ngắn>
 
 ---
 
+## [LOG-TV2-007] Báo cáo Swagger UI trên GitHub
+
+| Thao tác | Đường dẫn | Nội dung |
+| :--- | :--- | :--- |
+| `[NEW]` | `docs/swagger-tv2/README.md` | Kết quả 18 thao tác và liên kết từng lượt gọi. |
+| `[NEW]` | `docs/swagger-tv2/index.html`, `docs/swagger-tv2/*.png` | Trang tổng hợp và 33 ảnh đã che thông tin xác thực. |
+| `[MODIFY]` | `docs/logs/tv2/changelog.md`, `docs/logs/tv2/codebase-log.md` | Ghi nhận việc đóng gói và xác minh tài liệu. |
+
+---
+
+## [LOG-TV2-006] Kiểm thử trực quan Swagger UI trên Google Chrome
+
+| Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
+| :--- | :--- | :--- |
+| `[MODIFY]` | `docs/logs/tv2/changelog.md` | Ghi kết quả Chrome trên Windows, 18/18 thao tác, 30 request và 33 ảnh kiểm chứng. |
+| `[MODIFY]` | `docs/logs/tv2/codebase-log.md` | Ghi nhận lượt kiểm tra trực quan trên nhánh TV2. |
+| `[NEW]` | `target/swagger-tv2-chrome/`, `.local/swagger-chrome-tv2/` (gitignored) | Công cụ thử cục bộ và ảnh minh chứng. Mở `target/swagger-tv2-chrome/proof/index.html` trên Windows. |
+
+---
+
+## [LOG-TV2-005] Kiểm thử Swagger UI và API qua Gatekeeper
+
+| Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
+| :--- | :--- | :--- |
+| `[MODIFY]` | `docs/logs/tv2/changelog.md` | Ghi kết quả 18/18 thao tác Swagger UI trong jsdom, 196/196 kiểm tra API và kiểm tra health, metrics, OpenAPI trên môi trường tách biệt. |
+| `[MODIFY]` | `docs/logs/tv2/codebase-log.md` | Ghi nhận lần kiểm thử trên nhánh `test/tv2-swagger-endpoints`. Mã nguồn, cấu hình, đặc tả và checklist giữ nguyên. |
+| `[NEW]` | `.local/` (gitignored) | Script dự án tạo khóa phát triển và bản sao cho Docker. Stack kiểm thử dùng khóa tạm độc lập đã dọn cùng volume. |
+
+---
+
 ## [LOG-TV2-004] Kết quả và nghiệm thu TN2
 
 | Thao tác | Đường dẫn | Tóm tắt thay đổi / Thành phần chính |
